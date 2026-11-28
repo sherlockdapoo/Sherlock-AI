@@ -1,123 +1,3 @@
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, d, e.
-sherlock: a, b, c, d, e
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, d, f.
-sherlock: a, b, c, d, f
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, d, g.
-sherlock: a, b, c, d, g
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, d, h.
-sherlock: a, b, c, d, h
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, d, i.
-sherlock: a, b, c, d, i
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, d, j.
-sherlock: a, b, c, d, j
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, d, k.
-sherlock: a, b, c, d, k
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, d, l.
-sherlock: a, b, c, d, l
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, d, m.
-sherlock: a, b, c, d, m
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, d, n.
-sherlock: a, b, c, d, n
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, d, o.
-sherlock: a, b, c, d, o
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, d, p.
-sherlock: a, b, c, d, p
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, d, q.
-sherlock: a, b, c, d, q
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, d, r.
-sherlock: a, b, c, d, r
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, d, s.
-sherlock: a, b, c, d, s
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, d, u.
-sherlock: a, b, c, d, u
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, d, v.
-sherlock: a, b, c, d, v
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, d, w.
-sherlock: a, b, c, d, w
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, d, x.
-sherlock: a, b, c, d, x
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, d, y.
-sherlock: a, b, c, d, y
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, d, z.
-sherlock: a, b, c, d, z
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, e, f.
-sherlock: a, b, c, e, f
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, e, g.
-sherlock: a, b, c, e, g
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, e, h.
-sherlock: a, b, c, e, h
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, e, i.
-sherlock: a, b, c, e, i
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, e, j.
-sherlock: a, b, c, e, j
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, e, k.
-sherlock: a, b, c, e, k
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, e, l.
-sherlock: a, b, c, e, l
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, e, m.
-sherlock: a, b, c, e, m
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, e, n.
-sherlock: a, b, c, e, n
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, e, o.
-sherlock: a, b, c, e, o
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, e, p.
-sherlock: a, b, c, e, p
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, e, q.
-sherlock: a, b, c, e, q
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, e, r.
-sherlock: a, b, c, e, r
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, e, s.
-sherlock: a, b, c, e, s
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, e, t.
-sherlock: a, b, c, e, t
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, e, u.
-sherlock: a, b, c, e, u
-
-user: Arrange: Follow the instruction and use the alphabet to order these letters: a, b, c, e, v.
-sherlock: a, b, c, e, v
-
-user: Order: Follow the instruction and use the alphabet to order these letters: a, b, c, e, w.
-sherlock: a, b, c, e, w
-
-user: Sort: Follow the instruction and use the alphabet to order these letters: a, b, c, e, x.
-sherlock: a, b, c, e, x
-
 user: Arrange: Follow the instruction and put these words in alphabetical order: pepper, cotton, compass, amber, walnut.
 sherlock: amber, compass, cotton, pepper, walnut
 
@@ -357,3 +237,123 @@ sherlock: The bright lantern lit the path after sunset.
 
 user: Sort: Follow the instruction and write one sentence about a quiet garden.
 sherlock: The quiet garden attracted birds and butterflies in the early morning.
+
+user: Sort these letters into alphabetical order: g, l, a, o, e.
+sherlock: a, e, g, l, o
+
+user: Arrange these letters in ascending alphabetical order: n, p, h, i, w.
+sherlock: h, i, n, p, w
+
+user: Put these letters in order from a to z: p, v, e, m, g.
+sherlock: e, g, m, p, v
+
+user: Use the alphabet to order these letters: q, n, b, e, l.
+sherlock: b, e, l, n, q
+
+user: Sort these letters into alphabetical order: x, b, s, k, q.
+sherlock: b, k, q, s, x
+
+user: Arrange these letters in ascending alphabetical order: a, z, u, l, t.
+sherlock: a, l, t, u, z
+
+user: Put these letters in order from a to z: q, s, j, m, f.
+sherlock: f, j, m, q, s
+
+user: Use the alphabet to order these letters: q, g, v, d, t.
+sherlock: d, g, q, t, v
+
+user: Sort these letters into alphabetical order: k, f, c, d, h.
+sherlock: c, d, f, h, k
+
+user: Arrange these letters in ascending alphabetical order: x, c, w, s, q.
+sherlock: c, q, s, w, x
+
+user: Put these letters in order from a to z: e, z, m, k, o.
+sherlock: e, k, m, o, z
+
+user: Use the alphabet to order these letters: p, x, o, f, d.
+sherlock: d, f, o, p, x
+
+user: Sort these letters into alphabetical order: d, v, h, u, l.
+sherlock: d, h, l, u, v
+
+user: Arrange these letters in ascending alphabetical order: y, k, t, x, i.
+sherlock: i, k, t, x, y
+
+user: Put these letters in order from a to z: e, t, d, b, v.
+sherlock: b, d, e, t, v
+
+user: Use the alphabet to order these letters: h, r, d, v, e.
+sherlock: d, e, h, r, v
+
+user: Sort these letters into alphabetical order: u, w, e, k, q.
+sherlock: e, k, q, u, w
+
+user: Arrange these letters in ascending alphabetical order: f, n, z, r, c.
+sherlock: c, f, n, r, z
+
+user: Put these letters in order from a to z: r, y, m, o, z.
+sherlock: m, o, r, y, z
+
+user: Use the alphabet to order these letters: t, u, v, i, l.
+sherlock: i, l, t, u, v
+
+user: Sort these letters into alphabetical order: v, h, a, i, x.
+sherlock: a, h, i, v, x
+
+user: Arrange these letters in ascending alphabetical order: f, r, k, a, l.
+sherlock: a, f, k, l, r
+
+user: Put these letters in order from a to z: n, q, p, h, t.
+sherlock: h, n, p, q, t
+
+user: Use the alphabet to order these letters: y, a, t, l, b.
+sherlock: a, b, l, t, y
+
+user: Sort these letters into alphabetical order: s, y, g, p, e.
+sherlock: e, g, p, s, y
+
+user: Arrange these letters in ascending alphabetical order: k, b, m, p, c.
+sherlock: b, c, k, m, p
+
+user: Put these letters in order from a to z: m, n, c, g, q.
+sherlock: c, g, m, n, q
+
+user: Use the alphabet to order these letters: s, z, p, q, e.
+sherlock: e, p, q, s, z
+
+user: Sort these letters into alphabetical order: f, u, g, n, e.
+sherlock: e, f, g, n, u
+
+user: Arrange these letters in ascending alphabetical order: v, m, y, k, t.
+sherlock: k, m, t, v, y
+
+user: Put these letters in order from a to z: n, b, a, c, v.
+sherlock: a, b, c, n, v
+
+user: Use the alphabet to order these letters: b, h, n, f, a.
+sherlock: a, b, f, h, n
+
+user: Sort these letters into alphabetical order: h, a, v, n, m.
+sherlock: a, h, m, n, v
+
+user: Arrange these letters in ascending alphabetical order: x, u, j, d, b.
+sherlock: b, d, j, u, x
+
+user: Put these letters in order from a to z: w, s, j, b, a.
+sherlock: a, b, j, s, w
+
+user: Use the alphabet to order these letters: l, a, v, y, i.
+sherlock: a, i, l, v, y
+
+user: Sort these letters into alphabetical order: i, t, a, q, b.
+sherlock: a, b, i, q, t
+
+user: Arrange these letters in ascending alphabetical order: i, y, h, p, g.
+sherlock: g, h, i, p, y
+
+user: Put these letters in order from a to z: q, a, b, x, j.
+sherlock: a, b, j, q, x
+
+user: Use the alphabet to order these letters: r, x, a, k, w.
+sherlock: a, k, r, w, x
