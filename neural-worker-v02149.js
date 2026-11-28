@@ -22,14 +22,14 @@ const W2_OFFSET = B1_OFFSET + HIDDEN;
 const B2_OFFSET = W2_OFFSET + VOCAB * HIDDEN;
 const PARAMS = B2_OFFSET + VOCAB;
 
-const DEFAULT_BATCH_SIZE = 64;
+const DEFAULT_BATCH_SIZE = 32;
 const PERMANENT_MAX_STEPS = 0;
 let activeBatchSize = DEFAULT_BATCH_SIZE;
 let activeMaxSteps = 0;
 let runStartSteps = 0;
 const DEFAULT_LEARNING_RATE = 0.001;
 let activeLearningRate = DEFAULT_LEARNING_RATE;
-const ADAMW_WEIGHT_DECAY = 0.001;
+const ADAMW_WEIGHT_DECAY = 0.0001;
 let activeOptimizer = "adamw";
 const EVAL_EVERY = 50;
 const EVAL_SAMPLES = 640;
