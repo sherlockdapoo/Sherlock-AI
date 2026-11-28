@@ -1,59 +1,59 @@
-user: Use alphabetical order to arrange these words: meadow, copper, thunder, lantern, pencil.
-sherlock: copper, lantern, meadow, pencil, thunder
+user: Use alphabetical order to arrange these words: garden, amber, thunder, lantern, pencil.
+sherlock: amber, garden, lantern, pencil, thunder
 
-user: Arrange the words below in alphabetical order: velvet, candle, mirror, basket, orchard.
-sherlock: basket, candle, mirror, orchard, velvet
+user: Arrange the words in alphabetical order: velvet, candle, mirror, bag, village.
+sherlock: bag, candle, mirror, velvet, village
 
-user: Please put this word set in alphabetical order: silver, cactus, marble, ribbon, window.
-sherlock: cactus, marble, ribbon, silver, window
+user: Please put this word group in alphabetical order: silver, forest, marble, ribbon, window.
+sherlock: forest, marble, ribbon, silver, window
 
-user: Can you list these words in alphabetical order? dolphin, helmet, walnut, engine, carpet.
+user: Can you put these words in alphabetical order? dolphin, helmet, walnut, engine, carpet.
 sherlock: carpet, dolphin, engine, helmet, walnut
 
-user: Place the following words into alphabetical order: quartz, jungle, feather, anchor, magnet.
+user: Put the following words in alphabetical order: quartz, jungle, feather, anchor, magnet.
 sherlock: anchor, feather, jungle, magnet, quartz
 
 user: Write these words in alphabetical order from A to Z: ocean, violin, crystal, berry, tunnel.
 sherlock: berry, crystal, ocean, tunnel, violin
 
-user: Sort the following list into alphabetical order: garden, planet, cabin, mustard, velvet.
+user: Sort the following words into alphabetical order: garden, planet, cabin, mustard, velvet.
 sherlock: cabin, garden, mustard, planet, velvet
 
-user: Rearrange these words alphabetically: nectar, island, ladder, comet, fabric.
+user: Arrange this word group in alphabetical order: nectar, island, ladder, comet, fabric.
 sherlock: comet, fabric, island, ladder, nectar
 
-user: Put this collection of words in alphabetical order: lemon, temple, badge, willow, rocket.
+user: Put this group of words in alphabetical order: lemon, temple, badge, willow, rocket.
 sherlock: badge, lemon, rocket, temple, willow
 
 user: Give the alphabetical order of these words: rainbow, shadow, bamboo, squirrel, ticket.
 sherlock: bamboo, rainbow, shadow, squirrel, ticket
 
-user: Reverse this list of words: lantern, pepper, castle, garden, mirror.
+user: Reverse this group of words: lantern, pepper, castle, garden, mirror.
 sherlock: mirror, garden, castle, pepper, lantern
 
-user: Read these words from last to first, reversing their order: silver, meadow, trumpet, basket, ocean.
-sherlock: ocean, basket, trumpet, meadow, silver
+user: Read these words from right to left and reverse their order: silver, garden, talent, bag, ocean.
+sherlock: ocean, bag, talent, garden, silver
 
-user: Give the same words in reverse order: walnut, feather, compass, ribbon, marble.
+user: Give these words in reverse order: walnut, feather, compass, ribbon, marble.
 sherlock: marble, ribbon, compass, feather, walnut
 
-user: Change the order of this word list to reverse order: tunnel, candle, rocket, velvet, anchor.
+user: Change the order of this word group to reverse order: tunnel, candle, rocket, velvet, anchor.
 sherlock: anchor, velvet, rocket, candle, tunnel
 
-user: Starting with the final word, write this list backwards: puzzle, orchard, copper, dolphin, window.
-sherlock: window, dolphin, copper, orchard, puzzle
+user: Start with word five and reverse the order of these words: puzzle, garden, bronze, dolphin, window.
+sherlock: window, dolphin, bronze, garden, puzzle
 
-user: Return these words in reverse order, without changing them: magnet, forest, violin, quartz, button.
+user: Return these words in reverse order: magnet, forest, violin, quartz, button.
 sherlock: button, quartz, violin, forest, magnet
 
-user: Put the last word first and continue backwards: cactus, planet, basket, shadow, lemon.
-sherlock: lemon, shadow, basket, planet, cactus
+user: Reverse the order of this word group: coral, planet, bag, shadow, lemon.
+sherlock: lemon, shadow, bag, planet, coral
 
-user: Reverse the sequence of words shown here: engine, rainbow, island, velvet, feather.
+user: Reverse the sequence of words: engine, rainbow, island, velvet, feather.
 sherlock: feather, velvet, island, rainbow, engine
 
-user: Show this word sequence in the opposite order: thunder, cabin, silver, meadow, ticket.
-sherlock: ticket, meadow, silver, cabin, thunder
+user: Show this word sequence in reverse order: thunder, cabin, silver, garden, ticket.
+sherlock: ticket, garden, silver, cabin, thunder
 
-user: Take the words below and list them from the end to the beginning: dolphin, temple, rocket, bamboo, garden.
+user: Take these words and reverse their order: dolphin, temple, rocket, bamboo, garden.
 sherlock: garden, bamboo, rocket, temple, dolphin
