@@ -201,7 +201,7 @@ function taskSubtaskName(prompt, familyIndex) {
     return "other-instruction";
   }
   if (familyIndex === 6) {
-    if (/\b(?:practis|practice|learn|study|revision|investigat|exercise|routine|improve|starting point|beginner-friendly|find gaps|check what i know)\b/.test(value))
+    if (/\b(?:practis|practice|learn|study|revision|investigat|investigation|exercise|routine|improve|starting point|first step|get started|beginner-friendly|find gaps|check what i know|check whether|suggest|recommend|outline|inquiry|activity|collect evidence|useful exercise|practical way|what should i include|what points should i cover|clear explanation|organise my thoughts|structure for explaining)\b/.test(value))
       return "learning-guidance";
     if (/^(?:why|what|how|where|when|which|who|does|do|is|are|can|could)\b/.test(value))
       return "factual-question";
