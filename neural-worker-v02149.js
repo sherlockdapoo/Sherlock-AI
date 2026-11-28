@@ -167,6 +167,36 @@ function walkTokens(text, callback) {
   }
 }
 
+// Preserve whole-word tokens when available. For an out-of-vocabulary word,
+// fall back to the already-reserved alphabet tokens instead of collapsing the
+// entire word to <unk>. The same expanded stream is used for encoding and
+// target-position indexing so training/evaluation positions remain aligned.
+function walkEncodedTokens(text, callback) {
+  let tokenIndex = 0;
+  let fallbackWords = 0;
+  let fallbackCharacters = 0;
+  walkTokens(text, (token, offset) => {
+    if (tokenToId.has(token)) {
+      callback(token, offset, tokenIndex++);
+      return;
+    }
+    if (/^[a-z]+(?:'[a-z]+)?$/.test(token)) {
+      fallbackWords++;
+      for (const character of token) {
+        if (tokenToId.has(character)) {
+          callback(character, offset, tokenIndex++);
+          fallbackCharacters++;
+        } else {
+          callback(character, offset, tokenIndex++);
+        }
+      }
+      return;
+    }
+    callback(token, offset, tokenIndex++);
+  });
+  return {totalTokens: tokenIndex, fallbackWords, fallbackCharacters};
+}
+
 // Insert a dedicated target at the end of each Sherlock response.
 function markAssistantEndTokens(text) {
   const rolePattern = /(?:^|\n)(user|sherlock):[ \t]*/g;
@@ -231,7 +261,7 @@ function collectAssistantTrainingTargets(text, tokenCount) {
   const positions = [], positionsByFamily = TASK_FAMILY_NAMES.map(() => []), examplesByFamily = TASK_FAMILY_NAMES.map(() => []);
   const contextStartByPosition = new Uint32Array(tokenCount);
   let rangeIndex = 0, tokenIndex = 0, exampleStartTokenIndex = 0, startResolved = false, activeExample = null;
-  walkTokens(text, (_token, offset) => {
+  walkEncodedTokens(text, (_token, offset) => {
     while (rangeIndex < ranges.length && offset >= ranges[rangeIndex][1]) { rangeIndex++; startResolved = false; activeExample = null; }
     const range = ranges[rangeIndex];
     if (range) {
@@ -474,8 +504,7 @@ function buildTokenizer(trainingText) {
 function encodeText(text) {
   const ids = [];
   let unknown = 0;
-  let total = 0;
-  walkTokens(text, token => {
+  const walk = walkEncodedTokens(text, token => {
     const id = tokenToId.get(token);
     if (id === undefined) {
       ids.push(UNK_ID);
@@ -483,12 +512,13 @@ function encodeText(text) {
     } else {
       ids.push(id);
     }
-    total++;
   });
   return {
     data: Uint16Array.from(ids),
-    unknownRate: total ? unknown * 100 / total : 0,
-    totalTokens: total
+    unknownRate: walk.totalTokens ? unknown * 100 / walk.totalTokens : 0,
+    totalTokens: walk.totalTokens,
+    fallbackWords: walk.fallbackWords,
+    fallbackCharacters: walk.fallbackCharacters
   };
 }
 
@@ -502,7 +532,7 @@ function diagnoseUnknownTokens(trainBuffer, validationBuffer) {
   let totalTokens = 0;
   let unknownTokens = 0;
   const missingCounts = new Map();
-  walkTokens(validationText, token => {
+  const walk = walkEncodedTokens(validationText, token => {
     totalTokens++;
     if (!knownTokens.has(token)) {
       unknownTokens++;
@@ -519,6 +549,8 @@ function diagnoseUnknownTokens(trainBuffer, validationBuffer) {
     unknownTokens,
     unknownRate: totalTokens ? unknownTokens * 100 / totalTokens : 0,
     uniqueUnknownTokens: missingCounts.size,
+    fallbackWords: walk.fallbackWords,
+    fallbackCharacters: walk.fallbackCharacters,
     topUnknownTokens
   };
 }
@@ -1297,7 +1329,8 @@ async function generate(prompt, requestedLength, greedy = false, generationId = 
     method, inputTokens, inputTokenCount: encodedInput.totalTokens,
     unknownTokens: encodedInput.data.reduce((count, id) => count + (id === UNK_ID ? 1 : 0), 0),
     unknownRate: encodedInput.unknownRate,
-    unknownTokenList: (() => { const missing = []; walkTokens("user: " + String(prompt || "").trim().slice(0, 180).toLowerCase() + "\nsherlock: ", token => { if (!tokenToId.has(token) && !missing.includes(token)) missing.push(token); }); return missing.slice(0, 12); })()
+    fallbackWordCount: encodedInput.fallbackWords || 0,
+    unknownTokenList: (() => { const missing = []; walkEncodedTokens("user: " + String(prompt || "").trim().slice(0, 180).toLowerCase() + "\nsherlock: ", token => { if (!tokenToId.has(token) && !missing.includes(token)) missing.push(token); }); return missing.slice(0, 12); })()
   });
   let diagnostics = null;
   if (answer !== null) {
@@ -1336,13 +1369,18 @@ async function generateLanguageModel(prompt, requestedLength, greedy = false, ge
     return /^[^a-z0-9\s]+$/i.test(previous);
   }
   function lastGeneratedWord() {
+    const reversed = [];
     for (let j = history.length - 1; j >= generatedStart; j--) {
       const token = vocabulary[history[j]] || "";
-      if (/^[a-z]+(?:'[a-z]+)?$/i.test(token)) return token.toLowerCase();
-      if (history[j] === SPACE_ID || /^[,;:!?]+$/.test(token)) continue;
-      if (history[j] !== SPACE_ID) break;
+      if (/^[a-z]+(?:'[a-z]+)?$/i.test(token)) {
+        reversed.push(token.toLowerCase());
+        continue;
+      }
+      if (history[j] === SPACE_ID) break;
+      if (/^[,;:!?]+$/.test(token)) break;
+      break;
     }
-    return "";
+    return reversed.reverse().join("");
   }
   function candidateAllowed(tokenId) {
     if (tokenId === NEWLINE_ID) return false;
@@ -1376,6 +1414,8 @@ async function generateLanguageModel(prompt, requestedLength, greedy = false, ge
   function candidatePenalty(tokenId) {
     if (tokenId <= EOS_ID) return 1;
     const candidate = (vocabulary[tokenId] || "").toLowerCase();
+    // Character fallback must allow repeated letters inside ordinary words.
+    if (/^[a-z]$/.test(candidate)) return 1;
     const recentStart = Math.max(generatedStart, history.length - 14);
     let recentWordCount = 0;
     for (let j = recentStart; j < history.length; j++) {
