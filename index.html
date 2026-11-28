@@ -1878,8 +1878,11 @@ const MAX_TRAIN_CORPUS_BYTES = 9 * 1024 * 1024; // Use the existing 9 MiB traini
 const MAX_VALIDATION_CORPUS_BYTES = 192 * 1024; // v0.18.5 adds a separate 60-example held-out supplement.
 const VALIDATION_SOURCE_BUDGET = 30000;
 const LEGACY_NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0170-legacy-v1';
-const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-v1';
-const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-best-v1';
+const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0201-v1';
+const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0201-best-v1';
+// Keep the previous dataset's saved model and best checkpoint untouched.
+const NEURAL_PREVIOUS_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-v1';
+const NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-best-v1';
 const NEURAL_FRESH_RESET_MARKER = 'sherlock-neural-fresh-reset-v0191-v1';
 const NEURAL_ARCHIVE_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-archive-v1';
 const NEURAL_DATASET_REVISION = 'sherlock-knowledge-curriculum-v0201-2026-11';
@@ -2591,7 +2594,7 @@ async function runReadOnlyCheckpointDiagnostic() {
     ].join('\\n');
   };
   try {
-    const keys = [NEURAL_CHECKPOINT_KEY, NEURAL_BEST_CHECKPOINT_KEY, NEURAL_ARCHIVE_CHECKPOINT_KEY, NEURAL_ARCHIVE_CHECKPOINT_KEY + '-backup', NEURAL_FRESH_RESET_MARKER];
+    const keys = [NEURAL_CHECKPOINT_KEY, NEURAL_BEST_CHECKPOINT_KEY, NEURAL_PREVIOUS_CHECKPOINT_KEY, NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY, NEURAL_ARCHIVE_CHECKPOINT_KEY, NEURAL_ARCHIVE_CHECKPOINT_KEY + '-backup', NEURAL_FRESH_RESET_MARKER];
     const rows = [];
     try {
       for (const key of keys) rows.push('IndexedDB ' + key + ':\\n' + describe(await readNeuralCheckpointRecord(key)));
@@ -2658,6 +2661,19 @@ async function restoreSavedNeuralCheckpoint() {
           checkpointSource = 'best-checkpoint fallback';
         }
       }
+      if (!record) {
+        const previousStored = await readNeuralCheckpointRecord(NEURAL_PREVIOUS_CHECKPOINT_KEY);
+        if (isCurrentCheckpoint(previousStored)) {
+          record = previousStored;
+          checkpointSource = 'preserved previous-dataset checkpoint';
+        } else {
+          const previousBest = await readNeuralCheckpointRecord(NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY);
+          if (isCurrentCheckpoint(previousBest)) {
+            record = previousBest;
+            checkpointSource = 'preserved previous best-checkpoint fallback';
+          }
+        }
+      }
       if (!record && stored && stored.modelBuffer instanceof ArrayBuffer) {
         incompatibleStoredCheckpoint = stored;
         $('neuralCheckpointStatus').textContent = 'A saved checkpoint exists, but it belongs to a different model or dataset revision. It has been preserved and was not loaded.';
@@ -2669,6 +2685,8 @@ async function restoreSavedNeuralCheckpoint() {
     if (!record && freshResetState !== '2') {
       const checkpointKeys = [
         NEURAL_CHECKPOINT_KEY,
+        NEURAL_PREVIOUS_CHECKPOINT_KEY,
+        NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY,
         NEURAL_ARCHIVE_CHECKPOINT_KEY,
         NEURAL_ARCHIVE_CHECKPOINT_KEY + '-backup'
       ];
