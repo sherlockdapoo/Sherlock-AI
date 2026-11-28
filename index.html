@@ -1297,7 +1297,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.88, Generation Intelligence v3, knowledge curriculum v0.20.0">v0.21.88</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.89, Generation Intelligence v3, knowledge curriculum v0.20.0">v0.21.89</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1509,7 +1509,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
               <option value="0.003">0.003 · Balanced</option>
               <option value="0.005">0.005 · Faster updates</option>
             </select>
-            <p>AdamW optimizer · weight decay 0.001. Choose before starting a training run.</p>
+            <p>AdamW optimizer · weight decay 0.0001. Batch size 32 tokens per update.</p>
           </div>
           <div class="optimizer-picker neural-config-picker">
             <label for="neuralTrainingTargetPasses">Training target</label>
@@ -3161,7 +3161,7 @@ function selectedNeuralLearningRate() {
   return [0.001, 0.003, 0.005].includes(value) ? value : 0.001;
 }
 function selectedNeuralBatchSize() {
-  return 64;
+  return 32;
 }
 function selectedNeuralMaxSteps() {
   const passes = Math.max(0, Number($('neuralTrainingTargetPasses').value) || 0);
@@ -3172,7 +3172,7 @@ function selectedNeuralMaxSteps() {
 }
 function updateNeuralOptimizerSummary() {
   const summary = $('neuralOptimizerSummary');
-  if (summary) summary.textContent = 'AdamW · learning rate ' + selectedNeuralLearningRate().toFixed(3) + ' · weight decay 0.001';
+  if (summary) summary.textContent = 'AdamW · learning rate ' + selectedNeuralLearningRate().toFixed(3) + ' · weight decay 0.0001';
 }
 function updateNeuralTrainingConfigSummary() {
   const summary = $('neuralTrainingConfigSummary');
@@ -3204,7 +3204,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.83-example-loss-audit-v2', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.89-batch32-decay0001', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
