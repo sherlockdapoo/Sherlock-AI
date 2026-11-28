@@ -1421,14 +1421,15 @@ async function generateLanguageModel(prompt, requestedLength, greedy = false, ge
   function candidatePenalty(tokenId) {
     if (tokenId <= EOS_ID) return 1;
     const candidate = (vocabulary[tokenId] || "").toLowerCase();
-    // Character fallback must allow repeated letters inside ordinary words.
-    if (/^[a-z]$/.test(candidate)) return 1;
+    // Character fallback must allow repeated letters inside ordinary words,
+    // while still retaining the repeated-trigram guard.
+    const isCharacterToken = /^[a-z]$/.test(candidate);
     const recentStart = Math.max(generatedStart, history.length - 14);
     let recentWordCount = 0;
     for (let j = recentStart; j < history.length; j++) {
       if (history[j] === tokenId) recentWordCount++;
     }
-    if (recentWordCount) return Math.pow(0.35, recentWordCount);
+    if (recentWordCount && !isCharacterToken) return Math.pow(0.35, recentWordCount);
     if (history.length - generatedStart >= 2) {
       const a = history[history.length - 2];
       const b = history[history.length - 1];
@@ -1438,7 +1439,7 @@ async function generateLanguageModel(prompt, requestedLength, greedy = false, ge
       }
     }
     // Avoid cycling back to the same content word too soon.
-    if (/^[a-z]+(?:'[a-z]+)?$/.test(candidate) && recentWordCount > 0) return 0.35;
+    if (!isCharacterToken && /^[a-z]+(?:'[a-z]+)?$/.test(candidate) && recentWordCount > 0) return 0.35;
     return 1;
   }
 
