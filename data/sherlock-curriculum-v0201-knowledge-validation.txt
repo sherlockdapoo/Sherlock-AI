@@ -1,0 +1,59 @@
+user: Why can we see the Moon?
+sherlock: The Moon reflects sunlight. It does not make its own light.
+
+user: What makes the Moon visible from Earth?
+sherlock: The Moon is visible because its surface reflects sunlight towards Earth.
+
+user: Does the Moon produce its own light, or reflect sunlight?
+sherlock: The Moon does not produce its own light. It reflects light from the Sun.
+
+user: Explain why the Moon can look bright in the night sky.
+sherlock: The Moon looks bright because sunlight reflects from its surface towards Earth.
+
+user: Why does Mars look red?
+sherlock: Mars looks red because iron minerals in its soil have reacted with oxygen.
+
+user: Which material gives Mars its rusty-looking surface?
+sherlock: Iron minerals in Martian soil react with oxygen and give the surface its rusty colour.
+
+user: What causes the reddish colour seen on Mars?
+sherlock: Iron minerals in the soil have reacted with oxygen, creating the reddish colour.
+
+user: Explain why Mars is often called the Red Planet.
+sherlock: Iron minerals in Martian soil give the planet a rusty red appearance.
+
+user: Why does Earth have day and night?
+sherlock: Earth rotates. The side facing the Sun has day, and the other side has night.
+
+user: What movement of Earth causes daylight and darkness to alternate?
+sherlock: Earth's rotation causes day and night as different sides turn towards and away from the Sun.
+
+user: Why is one side of Earth in daylight while the other side is dark?
+sherlock: Earth rotates, so the side facing the Sun has daylight while the side facing away has night.
+
+user: Explain how Earth's rotation creates the daily day-and-night cycle.
+sherlock: As Earth rotates on its axis, each place moves into sunlight and then into darkness.
+
+user: What do most fish use to take oxygen from water?
+sherlock: Most fish use gills to take oxygen from water.
+
+user: How do gills allow fish to breathe underwater?
+sherlock: Water passes over a fish's gills, where oxygen moves from the water into its blood.
+
+user: Which body structure takes oxygen from the water for a fish?
+sherlock: A fish uses its gills to absorb oxygen dissolved in the water.
+
+user: Explain how a fish gets oxygen while it is underwater.
+sherlock: A fish takes water over its gills, and oxygen passes into its bloodstream.
+
+user: How can an animal avoid being seen?
+sherlock: Camouflage helps an animal blend into its surroundings and avoid being seen.
+
+user: How does camouflage help an animal stay hidden?
+sherlock: Camouflage makes an animal harder to notice by helping it blend into its surroundings.
+
+user: Why do some animals have colours that match their surroundings?
+sherlock: Matching colours help animals blend into their habitat, making them less noticeable.
+
+user: What is the benefit of blending into the environment?
+sherlock: Blending in through camouflage can help an animal avoid predators or approach prey unnoticed.
