@@ -1297,7 +1297,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.89, Generation Intelligence v3, knowledge curriculum v0.20.0">v0.21.89</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.90, Generation Intelligence v3, knowledge curriculum v0.20.1">v0.21.90</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1625,6 +1625,10 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
               <thead><tr><th>Task family</th><th>Training loss</th><th>Validation loss</th><th>Complete examples each</th></tr></thead>
               <tbody id="neuralDiagnosticRows"></tbody>
             </table></div>
+            <div class="neural-diagnostic-table-wrap"><table class="neural-diagnostic-table">
+              <thead><tr><th>Family / subtask</th><th>Training loss</th><th>Validation loss</th><th>Training examples</th><th>Validation examples</th></tr></thead>
+              <tbody id="neuralDiagnosticSubtaskRows"></tbody>
+            </table></div>
           </div>
         </section>
         <div class="neural-monitor-grid">
@@ -1814,7 +1818,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
   </div>
 </main>
 
-<script src="task-family-classifier-v1.js?v=0.21.82"></script>
+<script src="task-family-classifier-v1.js?v=0.21.90-subtasks"></script>
 <script>
 /* v0.19.1: start diagnostics before the main application initialises. */
 (function sherlockEarlyDiagnostics(){
@@ -1878,7 +1882,7 @@ const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-v1';
 const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-best-v1';
 const NEURAL_FRESH_RESET_MARKER = 'sherlock-neural-fresh-reset-v0191-v1';
 const NEURAL_ARCHIVE_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-archive-v1';
-const NEURAL_DATASET_REVISION = 'sherlock-knowledge-curriculum-v0200-2026-11';
+const NEURAL_DATASET_REVISION = 'sherlock-knowledge-curriculum-v0201-2026-11';
 const NEURAL_MODEL_COMPATIBILITY = 'sherlock-word-token-v0191-stable-vocab-v0186';
 const STANDALONE_CURRICULUM_ONLY = true;
 const STANDALONE_TRAIN_URL = 'data/sherlock-curriculum-v0182-train.txt';
@@ -1891,12 +1895,12 @@ const STANDALONE_TRAIN_V0185_URL = 'data/sherlock-curriculum-v0185-supplement-tr
 const STANDALONE_VALIDATION_V0185_URL = 'data/sherlock-curriculum-v0191-supplement-c-validation.txt';
 const STANDALONE_TRAIN_V0187_URL = 'data/sherlock-curriculum-v0187-conversation-train.txt';
 const STANDALONE_VALIDATION_V0187_URL = 'data/sherlock-curriculum-v0191-conversation-validation.txt';
-const STANDALONE_TRAIN_V0190_URL = 'data/sherlock-curriculum-v0190-knowledge-train.txt';
+const STANDALONE_TRAIN_V0201_KNOWLEDGE_URL = 'data/sherlock-curriculum-v0201-knowledge-train.txt';
 const STANDALONE_TRAIN_V0191_URL = 'data/sherlock-curriculum-v0191-conversation-generalisation-train.txt';
-const STANDALONE_TRAIN_V0199_CONVERSATION_URL = 'data/sherlock-curriculum-v0199-conversation-factual-generalisation-train.txt';
+const STANDALONE_TRAIN_V0201_FACTUAL_URL = 'data/sherlock-curriculum-v0201-factual-generalisation-train.txt';
 const STANDALONE_TRAIN_V0199_LETTER_URL = 'data/sherlock-curriculum-v0199-letter-generalisation-train.txt';
-const STANDALONE_TRAIN_V0200_CONVERSATION_URL = 'data/sherlock-curriculum-v0200-conversation-generalisation-train.txt';
-const STANDALONE_VALIDATION_V0190_URL = 'data/sherlock-curriculum-v0191-knowledge-validation.txt';
+const STANDALONE_VALIDATION_V0201_KNOWLEDGE_URL = 'data/sherlock-curriculum-v0201-knowledge-validation.txt';
+
 const PAGE_SIZE = 100;
 const TRAIN_STEP_SIZE = 65536;
 const MIN_TRAIN_STEP_SIZE = 16384;
@@ -3204,7 +3208,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.89-batch32-decay0001', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.90-examplebalanced-macro', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3291,7 +3295,7 @@ updateNeuralControls();
           ' · ' + Number(data.completed).toLocaleString() + ' / ' + Number(data.total).toLocaleString() +
           ' held-out answer tokens checked.';
         $('neuralMessage').textContent = data.stopRequested || neuralStopPending
-          ? 'Stop requested. ' + progressText + ' Sherlock will stop after this validation slice and restore its best checkpoint.'
+          ? 'Stop requested. ' + progressText + ' Sherlock will stop after this validation slice and restore its best family-balanced checkpoint.'
           : progressText + ' Training resumes when the check finishes.';
       }
     } else if (data.type === 'diagnostic-evaluation') {
@@ -3303,7 +3307,7 @@ updateNeuralControls();
       const status = $('neuralDiagnosticStatus');
       const results = $('neuralDiagnosticResults');
       if (status) status.textContent = 'Latest comparable evaluation completed at update ' + Number(diagnostic.steps).toLocaleString() +
-        '. Both datasets were evaluated with dropout disabled, using the same number of evenly spaced complete answers per task family.';
+        '. Dropout was disabled; up to 32 complete answers were compared per shared subtask, with equal subtask weighting inside each family and equal weighting across families. Checkpoint selection uses this seven-family macro validation loss.';
       if (results) results.hidden = false;
       if ($('neuralDiagnosticTrain')) $('neuralDiagnosticTrain').textContent = Number(diagnostic.trainingMacroLoss).toFixed(4);
       if ($('neuralDiagnosticValidation')) $('neuralDiagnosticValidation').textContent = Number(diagnostic.validationMacroLoss).toFixed(4);
@@ -3314,9 +3318,15 @@ updateNeuralControls();
         '<tr><td>' + item.family + '</td><td>' + (item.samples ? Number(item.trainingLoss).toFixed(4) : '—') +
         '</td><td>' + (item.samples ? Number(item.validationLoss).toFixed(4) : '—') +
         '</td><td>' + Number(item.samples).toLocaleString() + '</td></tr>').join('');
-      $('neuralMessage').textContent = 'Comparable diagnostic completed at update ' + Number(diagnostic.steps).toLocaleString() +
+      if ($('neuralDiagnosticSubtaskRows')) $('neuralDiagnosticSubtaskRows').innerHTML = (diagnostic.families || []).flatMap(item =>
+        (item.subtasks || []).map(subtask => '<tr><td>' + item.family + ' / ' + subtask.subtask + '</td><td>' +
+          Number(subtask.trainingLoss).toFixed(4) + '</td><td>' + Number(subtask.validationLoss).toFixed(4) +
+          '</td><td>' + Number(subtask.trainingExamples).toLocaleString() + '</td><td>' +
+          Number(subtask.validationExamples).toLocaleString() + '</td></tr>')).join('');
+      $('neuralMessage').textContent = 'Subtask-matched diagnostic completed at update ' + Number(diagnostic.steps).toLocaleString() +
         ' · training macro loss ' + Number(diagnostic.trainingMacroLoss).toFixed(3) +
-        ' / validation macro loss ' + Number(diagnostic.validationMacroLoss).toFixed(3) + '. ' + familySummary;
+        ' / validation macro loss ' + Number(diagnostic.validationMacroLoss).toFixed(3) +
+        ' · ' + (diagnostic.checkpointImproved ? 'New family-balanced best checkpoint saved.' : 'No new family-balanced best checkpoint.') + '. ' + familySummary;
     } else if (data.type === 'individual-example-loss-audit') {
       $('neuralExampleAuditBtn').disabled = false;
       const root = $('neuralExampleAuditResults');
@@ -3368,8 +3378,7 @@ updateNeuralControls();
       updateNeuralMetrics(data, true);
       if (neuralTraining) setNeuralState('Training on this device', 'running');
       $('neuralMessage').textContent = 'Validation check ' + Number(data.evaluations).toLocaleString() +
-        ' complete on ' + Number(data.validationSamples).toLocaleString() + ' held-out answer tokens. ' +
-        (data.improved ? 'New best validation loss saved.' : 'No new best validation loss yet. Training continues until you press Stop.');
+        ' complete on ' + Number(data.validationSamples).toLocaleString() + ' held-out answer tokens. Family-balanced checkpoint selection runs every 500 updates.';
     } else if (data.type === 'checkpoint') {
       neuralActiveOptimizer = data.optimizer === 'adamw' ? 'adamw' : 'adam';
       updateNeuralOptimizerSummary();
@@ -3901,22 +3910,25 @@ async function copySherlockTrainingReport() {
 async function copyNeuralDiagnosticTable() {
   const button = $('neuralDiagnosticCopyBtn');
   const status = $('neuralDiagnosticCopyStatus');
-  const table = document.querySelector('.neural-diagnostic-table');
-  if (!table || !table.querySelector('tbody tr')) {
+  const tables = Array.from(document.querySelectorAll('.neural-diagnostic-table')).filter(table => table.querySelector('tbody tr'));
+  if (!tables.length) {
     if (status) status.textContent = 'No diagnostic table is available to copy yet.';
     return;
   }
   const summary = [
     'Comparable training diagnostics',
-    'Dropout-disabled evaluation on matched task families.',
+    'Dropout-disabled, subtask-matched evaluation; equal subtask weighting within families and equal family weighting.',
     'Training macro loss: ' + ($('neuralDiagnosticTrain')?.textContent || '—'),
     'Validation macro loss: ' + ($('neuralDiagnosticValidation')?.textContent || '—'),
     'Comparable families: ' + ($('neuralDiagnosticFamilies')?.textContent || '—'),
     'Training update: ' + ($('neuralDiagnosticStep')?.textContent || '—'),
     '',
-    Array.from(table.querySelectorAll('thead th')).map(cell => cell.textContent.trim()).join('\t'),
-    ...Array.from(table.querySelectorAll('tbody tr')).map(row =>
-      Array.from(row.querySelectorAll('td')).map(cell => cell.textContent.trim()).join('\t'))
+    ...tables.flatMap((table, index) => [
+      '', 'DIAGNOSTIC TABLE ' + (index + 1),
+      Array.from(table.querySelectorAll('thead th')).map(cell => cell.textContent.trim()).join('\t'),
+      ...Array.from(table.querySelectorAll('tbody tr')).map(row =>
+        Array.from(row.querySelectorAll('td')).map(cell => cell.textContent.trim()).join('\t'))
+    ])
   ];
   const report = summary.join('\n');
   let copied = false;
@@ -3948,8 +3960,8 @@ async function copyNeuralDiagnosticTable() {
 async function copyBothNeuralAudits() {
   const status = $('neuralDiagnosticCopyStatus');
   const auditRoot = $('neuralExampleAuditResults');
-  const table = document.querySelector('.neural-diagnostic-table');
-  if (!auditRoot || auditRoot.hidden || !auditRoot.querySelector('section') || !table || !table.querySelector('tbody tr')) {
+  const tables = Array.from(document.querySelectorAll('.neural-diagnostic-table')).filter(table => table.querySelector('tbody tr'));
+  if (!auditRoot || auditRoot.hidden || !auditRoot.querySelector('section') || !tables.length) {
     if (status) status.textContent = 'Run the example audit and wait for comparable training diagnostics before copying both.';
     return;
   }
@@ -3958,15 +3970,18 @@ async function copyBothNeuralAudits() {
   const auditText = auditClone.innerText || auditClone.textContent || '';
   const diagnosticLines = [
     'COMPARABLE TRAINING DIAGNOSTICS',
-    'Dropout-disabled evaluation on matched task families.',
+    'Dropout-disabled, subtask-matched evaluation; equal subtask weighting within families and equal family weighting.',
     'Training macro loss: ' + ($('neuralDiagnosticTrain')?.textContent || '—'),
     'Validation macro loss: ' + ($('neuralDiagnosticValidation')?.textContent || '—'),
     'Comparable families: ' + ($('neuralDiagnosticFamilies')?.textContent || '—'),
     'Training update: ' + ($('neuralDiagnosticStep')?.textContent || '—'),
     '',
-    Array.from(table.querySelectorAll('thead th')).map(cell => cell.textContent.trim()).join('\t'),
-    ...Array.from(table.querySelectorAll('tbody tr')).map(row =>
-      Array.from(row.querySelectorAll('td')).map(cell => cell.textContent.trim()).join('\t'))
+    ...tables.flatMap((table, index) => [
+      '', 'DIAGNOSTIC TABLE ' + (index + 1),
+      Array.from(table.querySelectorAll('thead th')).map(cell => cell.textContent.trim()).join('\t'),
+      ...Array.from(table.querySelectorAll('tbody tr')).map(row =>
+        Array.from(row.querySelectorAll('td')).map(cell => cell.textContent.trim()).join('\t'))
+    ])
   ];
   const report = auditText.trim() + '\n\n' + diagnosticLines.join('\n');
   let copied = false;
@@ -4921,8 +4936,8 @@ async function validateStandaloneCurriculumText(trainingText, validationText, si
       }
     }
   };
-  await validateConversationBlocks(trainingBlocks, 'Training library', 25151);
-  await validateConversationBlocks(validationBlocks, 'Validation library', 1795);
+  await validateConversationBlocks(trainingBlocks, 'Training library', 25086);
+  await validateConversationBlocks(validationBlocks, 'Validation library', 1800);
   const normalise = block => block.replace(/\s+/g, ' ').trim().toLowerCase();
   const trainingSet = new Set();
   for (let index = 0; index < trainingBlocks.length; index++) {
@@ -4961,14 +4976,14 @@ async function validateStandaloneCurriculumText(trainingText, validationText, si
   };
   // The v0.18.2 base corpus is not perfectly even: it contains 2,600 arithmetic
   // and 2,400 percentage training examples (260 and 240 in validation).
-  // v0.18.3 and v0.18.4 add 500/10 examples per family; v0.18.5 adds 1,500 letter tasks and 300/6 examples in each other family; v0.18.7 replaces repeated conversation prompts with unique prompts; v0.19.0 adds 51 factual training examples and 15 separate held-out knowledge examples; v0.19.8 adds 100 conversation generalisation examples; v0.19.9 adds 60 paraphrased factual examples and 120 varied letter/instruction examples; v0.20.0 adds 120 further factual conversation examples and replaces 40 already-sorted letter tasks with shuffled letter sets.
+  // v0.18.3 and v0.18.4 add 500/10 examples per family; v0.18.5 adds 1,500 letter tasks and 300/6 examples in each other family; v0.18.7 replaces repeated conversation prompts with unique prompts; v0.19.0 adds 51 factual training examples; v0.19.8 adds 100 conversation generalisation examples; v0.19.9 adds 60 paraphrased factual examples and 120 varied letter/instruction examples; v0.20.0 adds 120 further factual conversation examples and replaces 40 already-sorted letter tasks with shuffled letter sets; v0.20.1 reserves five complete factual concepts for a separate 20-example validation set.
   await validateFamilyDistribution(trainingBlocks, 'Training library', {
     'arithmetic': 3900, 'percentages': 3700, 'unit conversions': 3800,
-    'word problems': 3800, 'number sequences': 3800, 'letter/instruction tasks': 5120, 'conversation': 1031
+    'word problems': 3800, 'number sequences': 3800, 'letter/instruction tasks': 5120, 'conversation': 966
   });
   await validateFamilyDistribution(validationBlocks, 'Validation library', {
     'arithmetic': 286, 'percentages': 266, 'unit conversions': 276,
-    'word problems': 276, 'number sequences': 276, 'letter/instruction tasks': 300, 'conversation': 115
+    'word problems': 276, 'number sequences': 276, 'letter/instruction tasks': 300, 'conversation': 120
   });
   const promptKey = block => normalise(block.split('\n', 1)[0].replace(/^user:[ \t]*/i, ''));
   const trainingPrompts = new Set();
@@ -5011,17 +5026,17 @@ async function validateStandaloneCurriculumText(trainingText, validationText, si
 }
 async function loadStandaloneCurriculum(signal) {
   $('neuralMessage').textContent = 'Loading Sherlock’s expanded knowledge curriculum…';
-  showDataProgress(0, 16, 'Loading the training library');
+  showDataProgress(0, 15, 'Loading the training library');
   const loadText = async (path, label, progress) => {
     if (signal && signal.aborted) throw signal.reason || new Error('Dataset loading was cancelled.');
     const response = await fetch(new URL(path, window.location.href), {signal, cache: 'no-store'});
     if (!response.ok) throw new Error(label + ' could not be loaded (HTTP ' + response.status + ').');
     const value = await response.text();
     if (!value.trim()) throw new Error(label + ' was empty.');
-    showDataProgress(progress, 16, label + ' loaded');
+    showDataProgress(progress, 15, label + ' loaded');
     return value;
   };
-  // Load one file at a time. This avoids sixteen simultaneous requests
+  // Load one file at a time. This avoids fifteen simultaneous requests
   // competing for connections on mobile browsers and makes progress reliable.
   const baseTrainingText = await loadText(STANDALONE_TRAIN_URL, 'Base training examples', 1);
   const v0183TrainingText = await loadText(STANDALONE_TRAIN_SUPPLEMENT_URL, 'v0.18.3 training supplement', 2);
@@ -5033,14 +5048,13 @@ async function loadStandaloneCurriculum(signal) {
   const v0184ValidationText = await loadText(STANDALONE_VALIDATION_V0184_URL, 'v0.19.7 held-out supplement B', 8);
   const v0185ValidationText = await loadText(STANDALONE_VALIDATION_V0185_URL, 'v0.19.7 held-out supplement C', 9);
   const v0187ValidationText = await loadText(STANDALONE_VALIDATION_V0187_URL, 'v0.19.7 held-out conversation validation', 10);
-  const v0190TrainingText = await loadText(STANDALONE_TRAIN_V0190_URL, 'v0.19.0 factual knowledge training', 11);
+  const v0201KnowledgeTrainingText = await loadText(STANDALONE_TRAIN_V0201_KNOWLEDGE_URL, 'v0.20.1 knowledge training with five held-out concepts removed', 11);
   const v0191TrainingText = await loadText(STANDALONE_TRAIN_V0191_URL, 'v0.19.8 conversation generalisation supplement', 12);
-  const v0190ValidationText = await loadText(STANDALONE_VALIDATION_V0190_URL, 'v0.19.7 held-out knowledge validation', 13);
-  const v0199ConversationTrainingText = await loadText(STANDALONE_TRAIN_V0199_CONVERSATION_URL, 'v0.19.9 factual conversation generalisation', 14);
+  const v0201KnowledgeValidationText = await loadText(STANDALONE_VALIDATION_V0201_KNOWLEDGE_URL, 'v0.20.1 concept-held-out knowledge validation', 13);
+  const v0201FactualTrainingText = await loadText(STANDALONE_TRAIN_V0201_FACTUAL_URL, 'v0.20.1 factual generalisation with held-out concepts removed', 14);
   const v0199LetterTrainingText = await loadText(STANDALONE_TRAIN_V0199_LETTER_URL, 'v0.19.9 letter/instruction generalisation', 15);
-  const v0200ConversationTrainingText = await loadText(STANDALONE_TRAIN_V0200_CONVERSATION_URL, 'v0.20.0 factual conversation generalisation', 16);
-  const trainingText = baseTrainingText + '\n\n' + v0183TrainingText + '\n\n' + v0184TrainingText + '\n\n' + v0185TrainingText + '\n\n' + v0187TrainingText + '\n\n' + v0190TrainingText + '\n\n' + v0191TrainingText + '\n\n' + v0199ConversationTrainingText + '\n\n' + v0199LetterTrainingText + '\n\n' + v0200ConversationTrainingText;
-  const validationText = baseValidationText + '\n\n' + v0183ValidationText + '\n\n' + v0184ValidationText + '\n\n' + v0185ValidationText + '\n\n' + v0187ValidationText + '\n\n' + v0190ValidationText;
+  const trainingText = baseTrainingText + '\n\n' + v0183TrainingText + '\n\n' + v0184TrainingText + '\n\n' + v0185TrainingText + '\n\n' + v0187TrainingText + '\n\n' + v0201KnowledgeTrainingText + '\n\n' + v0191TrainingText + '\n\n' + v0201FactualTrainingText + '\n\n' + v0199LetterTrainingText;
+  const validationText = baseValidationText + '\n\n' + v0183ValidationText + '\n\n' + v0184ValidationText + '\n\n' + v0185ValidationText + '\n\n' + v0187ValidationText + '\n\n' + v0201KnowledgeValidationText;
   const {trainingBlocks, validationBlocks} = await validateStandaloneCurriculumText(trainingText, validationText, signal);
   const trainBytes = new TextEncoder().encode(trainingText);
   const validationBytes = new TextEncoder().encode(validationText);
@@ -5060,7 +5074,7 @@ async function loadStandaloneCurriculum(signal) {
     mathAvailable: false,
     mathValidationBytes: null,
     mathValidationConversations: 0,
-    datasetName: 'Sherlock knowledge curriculum v0.20.0',
+    datasetName: 'Sherlock knowledge curriculum v0.20.1',
     ultraError: '', noRobotsError: '', mathError: ''
   };
   datasetCache = data;
