@@ -1766,7 +1766,7 @@ self.addEventListener("message", async event => {
         stopRequested = false;
         stopRequestReason = "manual";
         lastStopRestoreInfo = null;
-        evaluateComparableAsync().then(() => {
+        evaluateAsync().then(() => evaluateComparableAsync()).then(() => {
           if (stopRequested) {
             finishStop(stopRequestReason);
             return;
