@@ -1,8 +1,8 @@
 # Sherlock AI training data notice
 
-## Active Neural Lab dataset: Sherlock knowledge curriculum v0.19.9
+## Active Neural Lab dataset: Sherlock knowledge curriculum v0.20.0
 
-The active curriculum contains **25,031 training conversations** and **1,795 held-out validation conversations** across seven task families:
+The active curriculum contains **25,151 training conversations** and **1,795 held-out validation conversations** across seven task families:
 
 - Arithmetic: 3,900 training / 286 validation
 - Percentages: 3,700 / 266
@@ -10,7 +10,7 @@ The active curriculum contains **25,031 training conversations** and **1,795 hel
 - Word problems: 3,800 / 276
 - Number sequences: 3,800 / 276
 - Letter/instruction tasks: 5,120 / 300
-- Conversation and factual knowledge: 911 / 115
+- Conversation and factual knowledge: 1,031 / 115
 
 ## Data-quality corrections
 
@@ -42,3 +42,12 @@ The conversation validation examples now better match the training response-leng
 This update adds **60 factual-conversation paraphrases** covering the 15 held-out knowledge concepts and **120 letter/instruction examples** across alphabetic letter ordering, word ordering, reversal and sentence construction. The new prompts and answers were checked against the active training and validation sources for exact collisions; prompts were also checked against the held-out prompt-template normalisation used by the website loader. All 180 new examples passed those checks.
 
 The training split now contains 111 factual-knowledge examples within the conversation family and 5,120 letter/instruction examples. The held-out validation split remains unchanged at 1,795 examples. The model architecture, tokenizer IDs, optimizer, learning rate, weight decay, batch size, dropout and training algorithm are unchanged. A new dataset revision forces the browser to load the expanded corpus; the previous saved checkpoint is retained but is not treated as trained on this new dataset revision.
+
+
+## Targeted generalisation correction (v0.20.0)
+
+This update adds **120 factual conversation examples**, providing eight additional question-and-answer variations for each of the 15 held-out knowledge concepts. The answers include both concise and explanatory forms to broaden answer-length and wording coverage.
+
+It also replaces **40 letter-ordering examples that previously presented letters already in alphabetical order** with 40 shuffled five-letter sets. The replacement keeps the letter/instruction family total unchanged at 5,120 while improving coverage of the actual ordering operation.
+
+The active training split is now 25,151 examples: 3,900 arithmetic, 3,700 percentages, 3,800 unit conversions, 3,800 word problems, 3,800 number sequences, 5,120 letter/instruction tasks and 1,031 conversation/factual examples. The 1,795-example held-out validation split is unchanged. All 120 new conversation prompts and the 40 replacement letter prompts were checked for task-family classification and collisions against the existing training and validation prompts. The model architecture, tokenizer IDs, optimizer, learning rate, weight decay, batch size, dropout and training algorithm remain unchanged.
