@@ -493,6 +493,13 @@ function buildTokenizer(trainingText) {
     vocabulary[vocabularySize] = token;
     vocabularySize++;
   }
+  // Reserve the apostrophe as a standalone token for character-fallback words
+  // such as "Earth's" and "fish's"; all legacy stable IDs remain unchanged.
+  if (!tokenToId.has("'") && vocabularySize < VOCAB) {
+    tokenToId.set("'", vocabularySize);
+    vocabulary[vocabularySize] = "'";
+    vocabularySize++;
+  }
   for (const [token] of rankedAdditions) {
     if (tokenToId.has(token) || vocabularySize >= VOCAB) continue;
     tokenToId.set(token, vocabularySize);
