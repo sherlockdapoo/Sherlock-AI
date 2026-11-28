@@ -1297,7 +1297,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.91, Generation Intelligence v3, knowledge curriculum v0.20.2">v0.21.91</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.92, Generation Intelligence v3, knowledge curriculum v0.20.2">v0.21.92</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2653,26 +2653,26 @@ async function restoreSavedNeuralCheckpoint() {
 
     try {
       const stored = await readNeuralCheckpointRecord();
-      if (isCurrentCheckpoint(stored)) {
+      const bestStored = await readNeuralCheckpointRecord(NEURAL_BEST_CHECKPOINT_KEY);
+      // The best family-balanced checkpoint is the primary resume point.
+      // Keep the latest checkpoint separate as a recovery point, but do not
+      // resume from it when a validated best checkpoint is available.
+      if (isCurrentCheckpoint(bestStored)) {
+        record = bestStored;
+        checkpointSource = 'best family-balanced checkpoint';
+      } else if (isCurrentCheckpoint(stored)) {
         record = stored;
-      } else {
-        const bestStored = await readNeuralCheckpointRecord(NEURAL_BEST_CHECKPOINT_KEY);
-        if (isCurrentCheckpoint(bestStored)) {
-          record = bestStored;
-          checkpointSource = 'best-checkpoint fallback';
-        }
+        checkpointSource = 'latest recovery checkpoint (no best checkpoint available)';
       }
       if (!record) {
+        const previousBest = await readNeuralCheckpointRecord(NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY);
         const previousStored = await readNeuralCheckpointRecord(NEURAL_PREVIOUS_CHECKPOINT_KEY);
-        if (isCurrentCheckpoint(previousStored)) {
+        if (isCurrentCheckpoint(previousBest)) {
+          record = previousBest;
+          checkpointSource = 'preserved previous best checkpoint';
+        } else if (isCurrentCheckpoint(previousStored)) {
           record = previousStored;
-          checkpointSource = 'preserved previous-dataset checkpoint';
-        } else {
-          const previousBest = await readNeuralCheckpointRecord(NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY);
-          if (isCurrentCheckpoint(previousBest)) {
-            record = previousBest;
-            checkpointSource = 'preserved previous best-checkpoint fallback';
-          }
+          checkpointSource = 'preserved previous latest checkpoint';
         }
       }
       if (!record && stored && stored.modelBuffer instanceof ArrayBuffer) {
@@ -3227,7 +3227,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.90-examplebalanced-macro', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.92-bestcheckpoint-restore', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
