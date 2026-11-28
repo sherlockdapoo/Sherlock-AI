@@ -268,7 +268,7 @@ sherlock: A continent is a major land area, while a country is a territory with 
 user: What does the word continent describe?
 sherlock: It describes one of Earth's large land areas, such as Africa, Asia or South America.
 
-user: Why do world maps divide land into continents?
+user: Why do world maps separate land into continents?
 sherlock: The divisions help describe and organise Earth's major land areas.
 
 user: How many continents are usually taught in the seven-continent model?
