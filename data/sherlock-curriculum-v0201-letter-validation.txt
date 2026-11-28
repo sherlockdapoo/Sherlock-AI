@@ -1,0 +1,59 @@
+user: Use alphabetical order to arrange these words: meadow, copper, thunder, lantern, pencil.
+sherlock: copper, lantern, meadow, pencil, thunder
+
+user: Arrange the words below in alphabetical order: velvet, candle, mirror, basket, orchard.
+sherlock: basket, candle, mirror, orchard, velvet
+
+user: Please put this word set in alphabetical order: silver, cactus, marble, ribbon, window.
+sherlock: cactus, marble, ribbon, silver, window
+
+user: Can you list these words in alphabetical order? dolphin, helmet, walnut, engine, carpet.
+sherlock: carpet, dolphin, engine, helmet, walnut
+
+user: Place the following words into alphabetical order: quartz, jungle, feather, anchor, magnet.
+sherlock: anchor, feather, jungle, magnet, quartz
+
+user: Write these words in alphabetical order from A to Z: ocean, violin, crystal, berry, tunnel.
+sherlock: berry, crystal, ocean, tunnel, violin
+
+user: Sort the following list into alphabetical order: garden, planet, cabin, mustard, velvet.
+sherlock: cabin, garden, mustard, planet, velvet
+
+user: Rearrange these words alphabetically: nectar, island, ladder, comet, fabric.
+sherlock: comet, fabric, island, ladder, nectar
+
+user: Put this collection of words in alphabetical order: lemon, temple, badge, willow, rocket.
+sherlock: badge, lemon, rocket, temple, willow
+
+user: Give the alphabetical order of these words: rainbow, shadow, bamboo, squirrel, ticket.
+sherlock: bamboo, rainbow, shadow, squirrel, ticket
+
+user: Reverse this list of words: lantern, pepper, castle, garden, mirror.
+sherlock: mirror, garden, castle, pepper, lantern
+
+user: Read these words from last to first, reversing their order: silver, meadow, trumpet, basket, ocean.
+sherlock: ocean, basket, trumpet, meadow, silver
+
+user: Give the same words in reverse order: walnut, feather, compass, ribbon, marble.
+sherlock: marble, ribbon, compass, feather, walnut
+
+user: Change the order of this word list to reverse order: tunnel, candle, rocket, velvet, anchor.
+sherlock: anchor, velvet, rocket, candle, tunnel
+
+user: Starting with the final word, write this list backwards: puzzle, orchard, copper, dolphin, window.
+sherlock: window, dolphin, copper, orchard, puzzle
+
+user: Return these words in reverse order, without changing them: magnet, forest, violin, quartz, button.
+sherlock: button, quartz, violin, forest, magnet
+
+user: Put the last word first and continue backwards: cactus, planet, basket, shadow, lemon.
+sherlock: lemon, shadow, basket, planet, cactus
+
+user: Reverse the sequence of words shown here: engine, rainbow, island, velvet, feather.
+sherlock: feather, velvet, island, rainbow, engine
+
+user: Show this word sequence in the opposite order: thunder, cabin, silver, meadow, ticket.
+sherlock: ticket, meadow, silver, cabin, thunder
+
+user: Take the words below and list them from the end to the beginning: dolphin, temple, rocket, bamboo, garden.
+sherlock: garden, bamboo, rocket, temple, dolphin
