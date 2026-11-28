@@ -1,0 +1,359 @@
+user: What produces the light that comes from a star?
+sherlock: A star gives off light because its extremely hot material releases energy from its interior.
+
+user: How is a star different from a planet when it comes to light?
+sherlock: A star produces its own light, while a planet is usually visible because it reflects light from a star.
+
+user: Why do stars shine in the night sky?
+sherlock: Stars are hot balls of gas that release energy, including visible light, into space.
+
+user: What is happening inside a star that allows it to shine?
+sherlock: Deep inside a star, nuclear fusion releases energy that eventually escapes as light and heat.
+
+user: How can a telescope make a distant object easier to observe?
+sherlock: A telescope gathers light from a distant object and focuses it so the object can be seen more clearly.
+
+user: Why might an astronomer use a telescope instead of looking with just their eyes?
+sherlock: A telescope collects more light and can reveal details that are too faint or far away for our eyes.
+
+user: What does the main lens or mirror of a telescope do?
+sherlock: It gathers incoming light and brings it to a focus to form an image.
+
+user: How does a telescope help us study objects beyond Earth?
+sherlock: It collects and focuses light from distant objects, allowing astronomers to observe them in greater detail.
+
+user: How do plants use energy from sunlight?
+sherlock: Plants use light energy during photosynthesis to help make sugar from water and carbon dioxide.
+
+user: What process lets green plants make sugar using light?
+sherlock: Photosynthesis uses light energy to turn water and carbon dioxide into sugars, releasing oxygen.
+
+user: Why are leaves important for photosynthesis?
+sherlock: Leaves contain chlorophyll, which absorbs light energy that the plant uses in photosynthesis.
+
+user: What do plants make during photosynthesis that they can use for energy?
+sherlock: Photosynthesis produces sugars that plants can use in respiration and to build new materials.
+
+user: What does an arrow in a food chain represent?
+sherlock: An arrow shows the direction that energy is transferred when one organism is eaten by another.
+
+user: How does a food chain show feeding relationships?
+sherlock: It links organisms in feeding order, showing which organism is eaten by the next.
+
+user: Where does the energy in most food chains originally come from?
+sherlock: Most food-chain energy begins with sunlight, which plants capture during photosynthesis.
+
+user: What is the role of a producer in a food chain?
+sherlock: A producer, such as a green plant, makes its own food and provides energy for other organisms.
+
+user: Why do bicycle brakes slow a moving wheel?
+sherlock: The brake pads create friction against the wheel or disc, which slows its movement.
+
+user: What happens when two surfaces rub against each other?
+sherlock: Friction acts between the surfaces and resists their movement.
+
+user: Why is it harder to slide a rough object across a rough floor?
+sherlock: The surfaces create more friction, so a larger force is needed to keep the object moving.
+
+user: How can friction help someone walk without slipping?
+sherlock: Friction between shoes and the ground provides grip and helps prevent the feet from sliding.
+
+user: What is an electric current in a wire?
+sherlock: An electric current is the flow of electric charge through the wire.
+
+user: What happens to electric charges in a working circuit?
+sherlock: Charges move around the complete circuit, transferring energy to components such as lamps.
+
+user: Why must a circuit form a complete loop for current to flow?
+sherlock: A complete loop gives electric charge a continuous path through the circuit.
+
+user: What is moving through a metal wire when it carries current?
+sherlock: Electric charge is moving through the metal, mainly because electrons drift through it.
+
+user: Why do computers need programs?
+sherlock: A program provides instructions that tell a computer how to process information and perform tasks.
+
+user: What does a computer do when it runs a program?
+sherlock: It follows the program's instructions, carrying out operations on data in the required order.
+
+user: How is an algorithm related to a computer program?
+sherlock: An algorithm is a planned set of steps; a program expresses instructions that a computer can carry out.
+
+user: What is one job that a computer program can perform?
+sherlock: A program can organise information, calculate results, display content or control another device.
+
+user: How can a temperature sensor help a machine?
+sherlock: It measures temperature and sends a reading so the machine can respond if something gets too hot or cold.
+
+user: What kind of information can a light sensor provide?
+sherlock: A light sensor measures how bright its surroundings are and sends that information to a system.
+
+user: Why might a phone contain several different sensors?
+sherlock: Different sensors detect things such as movement, direction, light and distance so the phone can respond appropriately.
+
+user: What does a sensor do after detecting a change?
+sherlock: It converts the detected change into a signal or reading that another part of a system can use.
+
+user: How is a continent different from a country?
+sherlock: A continent is a very large land area, while a country is a territory with its own government and borders.
+
+user: What do geographers mean when they use the word continent?
+sherlock: They mean one of Earth's major land areas, such as Africa, Asia or Europe.
+
+user: Why are continents shown as separate areas on many world maps?
+sherlock: Maps show the major land areas separately to help describe Earth's geography.
+
+user: How many major land areas are usually counted as continents?
+sherlock: The common school model recognises seven continents, although some systems group them differently.
+
+user: What makes seawater taste salty?
+sherlock: Rivers carry dissolved minerals from rocks into the sea, and these salts build up in ocean water.
+
+user: Why is ocean water not usually fresh water?
+sherlock: Ocean water contains dissolved salts and minerals, making it salty.
+
+user: Where do many of the salts in the ocean come from?
+sherlock: Weathering of rocks releases minerals, and rivers carry dissolved substances into the ocean.
+
+user: How does seawater compare with most river water?
+sherlock: Seawater contains much more dissolved salt, while river water is usually fresh.
+
+user: What kind of object gives off its own light in space?
+sherlock: A star produces its own light and releases energy from its hot interior.
+
+user: Why can we see stars without sunlight shining on them?
+sherlock: Stars generate and emit their own light, so they do not rely on reflected sunlight.
+
+user: What makes a star shine?
+sherlock: Energy produced inside a star eventually escapes as heat and visible light.
+
+user: How does a star differ from a planet as a source of light?
+sherlock: A star emits its own light, whereas a planet is usually seen by reflected starlight.
+
+user: What process releases energy inside many stars?
+sherlock: Nuclear fusion in a star's core releases energy that can later leave as light and heat.
+
+user: Why are stars described as luminous objects?
+sherlock: They are luminous because they give out light rather than only reflecting it.
+
+user: Where does the energy that powers a star come from?
+sherlock: For stars like the Sun, nuclear fusion in the core releases the energy.
+
+user: What reaches Earth from a star that makes it visible?
+sherlock: Light emitted by the star travels through space and can reach our eyes.
+
+user: What does a telescope collect to help us see faraway objects?
+sherlock: A telescope gathers light from distant objects and focuses it into an image.
+
+user: How can a telescope reveal a faint object in space?
+sherlock: Its lens or mirror collects light over an area and brings that light into focus.
+
+user: Why do astronomers use telescopes?
+sherlock: Telescopes collect and focus light so distant objects can be studied in more detail.
+
+user: What is the job of a telescope's main mirror or lens?
+sherlock: It gathers incoming light and focuses it to form an image.
+
+user: How does a telescope improve what an observer can see?
+sherlock: It collects more light than an unaided eye and helps reveal faint details.
+
+user: What happens to light inside a basic telescope?
+sherlock: The telescope gathers incoming light and directs it to a focus where an image forms.
+
+user: Why are large telescopes useful for studying distant galaxies?
+sherlock: A large telescope can collect more light, making very faint distant objects easier to observe.
+
+user: What does a telescope do before an image reaches the viewer or detector?
+sherlock: It collects light from the object and focuses that light onto an image plane or detector.
+
+user: What do green plants make using light energy?
+sherlock: During photosynthesis, plants use light energy to make sugars from water and carbon dioxide.
+
+user: What is the name of the process that uses sunlight to make plant food?
+sherlock: The process is photosynthesis, which stores light energy in sugars.
+
+user: Why do leaves contain chlorophyll?
+sherlock: Chlorophyll absorbs light energy that the plant can use for photosynthesis.
+
+user: Which energy source powers photosynthesis?
+sherlock: Light energy, usually from the Sun, powers photosynthesis.
+
+user: What raw materials do plants use during photosynthesis?
+sherlock: Plants use water and carbon dioxide, with light energy, to produce sugars.
+
+user: What useful substance is made when a plant photosynthesises?
+sherlock: The plant makes glucose and other sugars that can be used or stored.
+
+user: How does sunlight help a plant grow?
+sherlock: Light supplies the energy for photosynthesis, allowing the plant to make sugars for growth.
+
+user: What gas is released by many green plants during photosynthesis?
+sherlock: Oxygen is released as a product of photosynthesis.
+
+user: What does a food-chain arrow tell us?
+sherlock: It points in the direction that food energy is transferred from one organism to another.
+
+user: How can a food chain show who eats whom?
+sherlock: It places organisms in feeding order and uses arrows to show the transfer of energy.
+
+user: Where does most energy in a simple food chain begin?
+sherlock: Most food chains begin with sunlight, which producers such as plants capture.
+
+user: What is a producer's job in a food chain?
+sherlock: A producer makes its own food, usually by photosynthesis, and supplies energy to consumers.
+
+user: Why are plants often placed at the start of food chains?
+sherlock: Plants are producers that capture light energy and make food for other organisms.
+
+user: What happens to energy when one animal eats another?
+sherlock: Some of the energy stored in the food is transferred to the animal that eats it.
+
+user: What does the direction of an arrow in a food web represent?
+sherlock: The arrow shows the direction of energy flow, from the organism eaten to the eater.
+
+user: How does a herbivore obtain energy in a food chain?
+sherlock: A herbivore obtains energy by eating plants or other producers.
+
+user: What force makes a bicycle slow when its brakes are applied?
+sherlock: Friction between the brake pads and the moving wheel or disc slows the bicycle.
+
+user: What force acts when two surfaces rub together?
+sherlock: Friction acts between the surfaces and opposes their relative movement.
+
+user: Why can a rough floor make a sliding object harder to move?
+sherlock: The contact between the surfaces creates friction that resists sliding.
+
+user: How does friction help shoes grip the ground?
+sherlock: Friction between the soles and the ground helps stop the feet from slipping.
+
+user: What happens to motion when a strong friction force acts against it?
+sherlock: The opposing friction force can slow the object down or stop it.
+
+user: Why do tyres need grip on a road?
+sherlock: Friction between the tyres and road helps a vehicle move, turn and stop safely.
+
+user: Which force acts against a book sliding across a desk?
+sherlock: Friction between the book and desk acts against the sliding motion.
+
+user: Can friction be useful as well as slowing things down?
+sherlock: Yes. Friction provides grip for walking, braking and holding objects.
+
+user: What is flowing when an electric circuit carries current?
+sherlock: Electric current is the movement of electric charge through a circuit.
+
+user: What moves through a metal wire in a working circuit?
+sherlock: Electrons drift through the metal, producing an electric current.
+
+user: Why must an electrical circuit be a complete loop?
+sherlock: A complete loop provides a continuous path for charge to flow around the circuit.
+
+user: What does the term electric current mean?
+sherlock: It describes the rate at which electric charge flows past a point.
+
+user: How is current related to electric charge?
+sherlock: Current is the flow of electric charge through a conductor or circuit.
+
+user: What happens to the charge path when a switch opens?
+sherlock: The circuit path is broken, so a steady current cannot flow around the loop.
+
+user: Which particles move through a metal conductor when current flows?
+sherlock: Electrons are the mobile charged particles that drift through a metal conductor.
+
+user: What transfers energy around a simple electrical circuit?
+sherlock: Moving electric charge transfers energy from the source to components in the circuit.
+
+user: What tells a computer which steps to carry out?
+sherlock: A computer program gives the computer instructions to follow when processing information.
+
+user: Why does a computer need software instructions?
+sherlock: The instructions specify the operations the computer should perform and the order to perform them.
+
+user: What is a program in computing?
+sherlock: A program is an organised set of instructions that a computer can execute.
+
+user: How does an algorithm relate to software?
+sherlock: An algorithm describes steps for solving a problem, and a program implements those steps as instructions.
+
+user: What happens when a computer executes a program?
+sherlock: It carries out the program's instructions using data and the computer's hardware.
+
+user: Can a program make a computer perform calculations?
+sherlock: Yes. A program can instruct the processor to calculate results from supplied data.
+
+user: What is the purpose of instructions written in a programming language?
+sherlock: They describe tasks and operations that the computer can carry out when the program runs.
+
+user: How does software help a computer complete a task?
+sherlock: Software provides the instructions that coordinate the computer's operations to complete the task.
+
+user: What information can a temperature sensor provide?
+sherlock: It measures how hot or cold something is and provides a temperature reading.
+
+user: How does a light sensor help an electronic device?
+sherlock: It detects the brightness of its surroundings and sends that information to the device.
+
+user: Why might a phone use movement sensors?
+sherlock: Movement sensors detect changes in motion or orientation so the phone can respond.
+
+user: What is the purpose of a sensor in a control system?
+sherlock: A sensor detects a physical condition and converts it into information the system can use.
+
+user: What can happen after a sensor detects a change?
+sherlock: It sends a signal or measurement to a controller, which can decide how to respond.
+
+user: How can a sensor help a machine avoid overheating?
+sherlock: A temperature sensor monitors heat and can alert the controller when the reading is too high.
+
+user: What does a distance sensor measure?
+sherlock: It estimates how far away an object or surface is.
+
+user: Why are different sensors used in the same device?
+sherlock: Different sensors measure different conditions, such as light, temperature, movement or distance.
+
+user: How large is a continent compared with a country?
+sherlock: A continent is a major land area, while a country is a territory with its own government and borders.
+
+user: What does the word continent describe?
+sherlock: It describes one of Earth's large land areas, such as Africa, Asia or South America.
+
+user: Why do world maps separate land into continents?
+sherlock: The divisions help describe and organise Earth's major land areas.
+
+user: How many continents are usually taught in the seven-continent model?
+sherlock: The seven-continent model counts Africa, Antarctica, Asia, Europe, North America, South America and Australia.
+
+user: Is a continent the same thing as a country?
+sherlock: No. A continent can contain many countries, while a country is a political territory.
+
+user: What is one example of a continent?
+sherlock: Africa is one example of a continent and contains many different countries.
+
+user: Why can different sources sometimes count continents differently?
+sherlock: Some models join land areas such as Europe and Asia or North and South America, so the total can vary.
+
+user: What kind of feature separates continents on a world map?
+sherlock: They are shown as Earth's major land areas, often separated by oceans or recognised geographic boundaries.
+
+user: Why does ocean water contain salt?
+sherlock: Dissolved minerals from rocks are carried by rivers into the sea and contribute to its salt content.
+
+user: What makes seawater different from most river water?
+sherlock: Seawater has a much higher concentration of dissolved salts than most river water.
+
+user: How do dissolved minerals reach the sea?
+sherlock: Rain and rivers carry dissolved substances from weathered rocks towards the oceans.
+
+user: Why is it not usually safe to describe ocean water as fresh water?
+sherlock: Ocean water contains substantial dissolved salt, unlike most fresh river water.
+
+user: What is dissolved in seawater that gives it its salty taste?
+sherlock: Seawater contains dissolved salts, especially compounds of sodium and chloride.
+
+user: Where do many ocean salts originate?
+sherlock: Many originate from minerals released as rocks weather on land and on the ocean floor.
+
+user: Why can rivers carry minerals without tasting as salty as the sea?
+sherlock: River water is continually moving and usually contains far less dissolved salt than ocean water.
+
+user: What happens to dissolved salts when river water reaches the ocean?
+sherlock: The water joins the sea and the dissolved salts remain in the ocean water.
