@@ -1,7 +1,7 @@
 /* Sherlock AI v0.19.1: expanded-capacity neural model; v0.18.6 conversation curriculum. */
 "use strict";
 
-importScripts("task-family-classifier-v1.js?v=0.21.82");
+importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier");
 
 const VOCAB = 1024;
 const CONTEXT = 48;
