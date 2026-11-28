@@ -61,8 +61,6 @@ let trainContextStartByPosition = new Uint32Array(0);
 let validationContextStartByPosition = new Uint32Array(0);
 let trainTargetPositions = new Uint32Array(0);
 let trainTargetPositionsByFamily = [];
-let familySamplingCumulative = new Float64Array(0);
-let familySamplingTotal = 0;
 let validationTargetPositions = new Uint32Array(0);
 let validationTargetPositionsByFamily = [];
 let trainExamplesByFamily = [];
@@ -112,6 +110,7 @@ let latestLoss = 0;
 let latestValidationLoss = null;
 let latestPerplexity = null;
 let bestValidationLoss = Infinity;
+let bestMacroValidationLoss = Infinity;
 let evaluationCount = 0;
 let validationSamples = 0;
 let running = false;
@@ -192,6 +191,26 @@ function taskFamilyIndex(prompt) {
   return self.sherlockTaskFamilyIndex(prompt);
 }
 
+function taskSubtaskName(prompt, familyIndex) {
+  const value = String(prompt || "").toLowerCase().replace(/^user:\s*/, "");
+  if (familyIndex === 5) {
+    if (/\breverse\b/.test(value)) return "reverse-word-order";
+    if (/\balphabetical\b/.test(value) && /\bwords?\b/.test(value)) return "alphabetical-word-order";
+    if (/\balphabet\b|\bletters?\b/.test(value)) return "alphabetical-letter-order";
+    if (/\bsentence\b|\bwrite\b/.test(value)) return "sentence-writing";
+    return "other-instruction";
+  }
+  if (familyIndex === 6) {
+    if (/\b(?:practis|practice|learn|study|revision|investigat|exercise|routine|improve|starting point|beginner-friendly|find gaps|check what i know)\b/.test(value))
+      return "learning-guidance";
+    if (/^(?:why|what|how|where|when|which|who|does|do|is|are|can|could)\b/.test(value))
+      return "factual-question";
+    if (/\b(?:talk|help me|tell me|explain)\b/.test(value)) return "open-conversation";
+    return "general-conversation";
+  }
+  return "core-task";
+}
+
 function collectAssistantTrainingTargets(text, tokenCount) {
   const ranges = [];
   const rolePattern = /(?:^|\n)(user|sherlock):[ \t]*/g;
@@ -219,8 +238,10 @@ function collectAssistantTrainingTargets(text, tokenCount) {
       if (!startResolved && offset >= range[2]) {
         exampleStartTokenIndex = tokenIndex; startResolved = true;
         if (range[3] >= 0 && range[3] < examplesByFamily.length) {
+          const prompt = text.slice(range[4], range[0]).trim().slice(0, 500);
           activeExample = {positions: [], contextStart: exampleStartTokenIndex,
-            prompt: text.slice(range[4], range[0]).trim().slice(0, 500),
+            prompt,
+            subtask: taskSubtaskName(prompt, range[3]),
             answer: text.slice(range[0], range[1]).replace(/\uE000/g, "").trim().slice(0, 700)};
           examplesByFamily[range[3]].push(activeExample);
         }
@@ -249,6 +270,15 @@ function evaluateComparableAsync() {
   let aggregateValidationLoss = 0;
   let aggregateFamilies = 0;
   let familyIndex = 0;
+  const groupBySubtask = examples => {
+    const grouped = new Map();
+    for (const example of examples) {
+      const key = example.subtask || "unclassified";
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(example);
+    }
+    return grouped;
+  };
   const scoreExamples = (data, examples, sampleCount) => {
     const scored = [];
     for (let sample = 0; sample < sampleCount; sample++) {
@@ -270,24 +300,47 @@ function evaluateComparableAsync() {
       try {
         const endFamily = Math.min(TASK_FAMILY_NAMES.length, familyIndex + 2);
         for (; familyIndex < endFamily; familyIndex++) {
-          const trainExamples = trainExamplesByFamily[familyIndex] || [];
-          const validationExamples = validationExamplesByFamily[familyIndex] || [];
-          const samples = Math.min(32, trainExamples.length, validationExamples.length);
-          if (!samples) {
-            groups.push({family: TASK_FAMILY_NAMES[familyIndex], samples: 0, trainingLoss: null, validationLoss: null,
-              trainingTargetTokens: 0, validationTargetTokens: 0});
+          const trainGroups = groupBySubtask(trainExamplesByFamily[familyIndex] || []);
+          const validationGroups = groupBySubtask(validationExamplesByFamily[familyIndex] || []);
+          const sharedSubtasks = Array.from(trainGroups.keys()).filter(key => validationGroups.has(key)).sort();
+          const subtaskResults = [];
+          for (const subtask of sharedSubtasks) {
+            const trainExamples = trainGroups.get(subtask);
+            const validationExamples = validationGroups.get(subtask);
+            const samples = Math.min(32, trainExamples.length, validationExamples.length);
+            if (!samples) continue;
+            const trainingScores = scoreExamples(trainData, trainExamples, samples);
+            const validationScores = scoreExamples(validationData, validationExamples, samples);
+            if (!trainingScores.length || !validationScores.length)
+              throw new Error("Subtask-matched evaluation found an empty answer in " + TASK_FAMILY_NAMES[familyIndex] + " / " + subtask + ".");
+            const trainingLoss = trainingScores.reduce((sum, item) => sum + item.loss, 0) / trainingScores.length;
+            const validationLoss = validationScores.reduce((sum, item) => sum + item.loss, 0) / validationScores.length;
+            const trainingTargetTokens = trainingScores.reduce((sum, item) => sum + item.targetTokens, 0);
+            const validationTargetTokens = validationScores.reduce((sum, item) => sum + item.targetTokens, 0);
+            subtaskResults.push({
+              subtask, samples,
+              trainingExamples: trainExamples.length,
+              validationExamples: validationExamples.length,
+              trainingLoss, validationLoss,
+              trainingTargetTokens, validationTargetTokens
+            });
+          }
+          if (!subtaskResults.length) {
+            groups.push({family: TASK_FAMILY_NAMES[familyIndex], samples: 0, subtaskCount: 0,
+              trainingLoss: null, validationLoss: null, trainingTargetTokens: 0,
+              validationTargetTokens: 0, subtasks: []});
             continue;
           }
-          const trainingScores = scoreExamples(trainData, trainExamples, samples);
-          const validationScores = scoreExamples(validationData, validationExamples, samples);
-          if (!trainingScores.length || !validationScores.length)
-            throw new Error("Complete-example evaluation found an empty answer in " + TASK_FAMILY_NAMES[familyIndex] + ".");
-          const trainingLoss = trainingScores.reduce((sum, item) => sum + item.loss, 0) / trainingScores.length;
-          const validationLoss = validationScores.reduce((sum, item) => sum + item.loss, 0) / validationScores.length;
-          const trainingTargetTokens = trainingScores.reduce((sum, item) => sum + item.targetTokens, 0);
-          const validationTargetTokens = validationScores.reduce((sum, item) => sum + item.targetTokens, 0);
-          groups.push({family: TASK_FAMILY_NAMES[familyIndex], samples: Math.min(trainingScores.length, validationScores.length),
-            trainingLoss, validationLoss, trainingTargetTokens, validationTargetTokens});
+          const trainingLoss = subtaskResults.reduce((sum, item) => sum + item.trainingLoss, 0) / subtaskResults.length;
+          const validationLoss = subtaskResults.reduce((sum, item) => sum + item.validationLoss, 0) / subtaskResults.length;
+          const trainingTargetTokens = subtaskResults.reduce((sum, item) => sum + item.trainingTargetTokens, 0);
+          const validationTargetTokens = subtaskResults.reduce((sum, item) => sum + item.validationTargetTokens, 0);
+          const samples = subtaskResults.reduce((sum, item) => sum + item.samples, 0);
+          groups.push({
+            family: TASK_FAMILY_NAMES[familyIndex], samples, subtaskCount: subtaskResults.length,
+            trainingLoss, validationLoss, trainingTargetTokens, validationTargetTokens,
+            subtasks: subtaskResults
+          });
           aggregateTrainingLoss += trainingLoss;
           aggregateValidationLoss += validationLoss;
           aggregateFamilies++;
@@ -296,15 +349,35 @@ function evaluateComparableAsync() {
           setTimeout(processFamilies, 0);
           return;
         }
-        if (!aggregateFamilies) throw new Error("Comparable diagnostics could not find any task families represented in both datasets.");
+        if (!aggregateFamilies) throw new Error("Subtask-matched diagnostics could not find any shared task families and subtasks.");
+        const trainingMacroLoss = aggregateTrainingLoss / aggregateFamilies;
+        const validationMacroLoss = aggregateValidationLoss / aggregateFamilies;
+        const macroImproved = validationMacroLoss < bestMacroValidationLoss - MIN_VALIDATION_IMPROVEMENT;
+        if (macroImproved) {
+          bestMacroValidationLoss = validationMacroLoss;
+          if (Number.isFinite(latestValidationLoss)) bestValidationLoss = latestValidationLoss;
+          if (Number.isFinite(latestAccuracy)) bestAccuracy = latestAccuracy;
+          bestParameters = new Float32Array(parameters);
+          bestFirstMoment.set(firstMoment);
+          bestSecondMoment.set(secondMoment);
+          bestOptimizerStep = optimizerStep;
+          bestRandomState = randomState >>> 0;
+          bestSteps = steps;
+          bestExamples = examplesSeen;
+          bestMovingLoss = movingLoss;
+          postBestCheckpoint();
+        }
         latestComparableDiagnostics = {
           steps,
           evaluatedAt: new Date().toISOString(),
-          sampling: "32 evenly spaced complete answers per shared task family; per-example mean token cross-entropy; dropout disabled; equal family weighting",
+          sampling: "Up to 32 complete answers per shared subtask; per-example mean token cross-entropy; dropout disabled; equal subtask weighting within each family and equal family weighting",
           evaluationUnit: "complete-answer",
+          checkpointMetric: "seven-family macro validation loss",
+          checkpointImproved: macroImproved,
+          bestMacroValidationLoss,
           families: groups,
-          trainingMacroLoss: aggregateTrainingLoss / aggregateFamilies,
-          validationMacroLoss: aggregateValidationLoss / aggregateFamilies,
+          trainingMacroLoss,
+          validationMacroLoss,
           comparableFamilies: aggregateFamilies
         };
         self.postMessage({type: "diagnostic-evaluation", ...latestComparableDiagnostics});
@@ -340,16 +413,16 @@ function evaluateIndividualExampleLossAudit() {
 }
 
 function sampleBalancedTrainingPosition() {
-  if (!familySamplingTotal || familySamplingCumulative.length !== TASK_FAMILY_NAMES.length)
-    throw new Error("Balanced Learning sampling weights are not initialised.");
-  const draw = randomUnit() * familySamplingTotal;
-  let familyIndex = 0;
-  while (familyIndex < familySamplingCumulative.length - 1 && draw >= familySamplingCumulative[familyIndex])
-    familyIndex++;
-  const familyPositions = trainTargetPositionsByFamily[familyIndex];
-  if (!familyPositions || !familyPositions.length)
-    throw new Error("Balanced Learning has no training targets for " + TASK_FAMILY_NAMES[familyIndex] + ".");
-  return familyPositions[randomInt(familyPositions.length)];
+  if (trainExamplesByFamily.length !== TASK_FAMILY_NAMES.length)
+    throw new Error("Example-first Balanced Learning is not initialised.");
+  const familyIndex = randomInt(TASK_FAMILY_NAMES.length);
+  const examples = trainExamplesByFamily[familyIndex] || [];
+  if (!examples.length)
+    throw new Error("Balanced Learning has no complete training examples for " + TASK_FAMILY_NAMES[familyIndex] + ".");
+  const example = examples[randomInt(examples.length)];
+  if (!example || !example.positions || !example.positions.length)
+    throw new Error("Balanced Learning selected an empty answer in " + TASK_FAMILY_NAMES[familyIndex] + ".");
+  return example.positions[randomInt(example.positions.length)];
 }
 function refreshOptimizerRanges() {
   activeOptimizerRanges = [
@@ -480,6 +553,7 @@ function initialiseParameters() {
   latestValidationLoss = null;
   latestPerplexity = null;
   bestValidationLoss = Infinity;
+  bestMacroValidationLoss = Infinity;
   evaluationCount = 0;
   validationSamples = 0;
   steps = 0;
@@ -808,22 +882,9 @@ function evaluateAsync() {
         evaluationCount++;
         validationSamples = total;
 
-        const improved = validationLoss < bestValidationLoss - MIN_VALIDATION_IMPROVEMENT;
-        if (improved) {
-          bestValidationLoss = validationLoss;
-          bestAccuracy = score;
-          bestParameters = new Float32Array(parameters);
-          bestFirstMoment.set(firstMoment);
-          bestSecondMoment.set(secondMoment);
-          bestOptimizerStep = optimizerStep;
-          bestRandomState = randomState >>> 0;
-          bestSteps = steps;
-          bestExamples = examplesSeen;
-          bestMovingLoss = movingLoss;
-        }
-
-        // Preserve the best model separately and always persist the newest state.
-        if (improved) postBestCheckpoint();
+        // The ordinary token-weighted validation pass is diagnostic only.
+        // Best-checkpoint selection is performed by the seven-family macro
+        // evaluation after each 500-step checkpoint comparison.
         postLatestCheckpoint();
         // Always report the completed check, including when a new best checkpoint was saved.
         self.postMessage({
@@ -836,7 +897,8 @@ function evaluateAsync() {
           bestValidationLoss,
           perplexity,
           evaluations: evaluationCount,
-          improved,
+          improved: false,
+          checkpointSelection: "seven-family macro validation loss every 500 updates",
           validationSamples: total,
           steps,
           examples: examplesSeen,
@@ -1540,11 +1602,7 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
   const validationTargets = collectAssistantTrainingTargets(validationText, validationData.length);
   trainTargetPositions = trainingTargets.positions;
   trainTargetPositionsByFamily = trainingTargets.positionsByFamily;
-  trainExamplesByFamily = trainingTargets.examplesByFamily.map(group => {
-    const sampleCount = Math.min(32, group.length);
-    return Array.from({length: sampleCount}, (_, index) =>
-      group[Math.min(group.length - 1, Math.floor((index + 0.5) * group.length / sampleCount))]);
-  });
+  trainExamplesByFamily = trainingTargets.examplesByFamily;
   trainContextStartByPosition = trainingTargets.contextStartByPosition;
   validationTargetPositions = validationTargets.positions;
   validationTargetPositionsByFamily = validationTargets.positionsByFamily;
@@ -1561,14 +1619,6 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
   const missingFamilies = TASK_FAMILY_NAMES.filter((name, index) => !trainTargetPositionsByFamily[index] || !trainTargetPositionsByFamily[index].length);
   if (missingFamilies.length)
     throw new Error("Balanced Learning is missing training targets for: " + missingFamilies.join(", ") + ".");
-  // Square-root weighting moderates the equal-family sampler: larger families
-  // receive more draws, while smaller families retain additional representation.
-  familySamplingCumulative = new Float64Array(TASK_FAMILY_NAMES.length);
-  familySamplingTotal = 0;
-  for (let i = 0; i < TASK_FAMILY_NAMES.length; i++) {
-    familySamplingTotal += Math.sqrt(trainTargetPositionsByFamily[i].length);
-    familySamplingCumulative[i] = familySamplingTotal;
-  }
   return {
     trainTokens: trainData.length,
     validationTokens: validationData.length,
@@ -1611,7 +1661,8 @@ self.addEventListener("message", async event => {
       bestOptimizerStep = Math.max(0, Math.floor(Number(message.optimizerStep) || 0));
       bestRandomState = (Number(message.randomState) >>> 0) || 0x5A17C0DE;
       bestSteps = Math.max(0, Number(message.steps) || 0);
-      bestCheckpointStepsSent = bestSteps;
+      bestCheckpointStepsSent = -1;
+      bestMacroValidationLoss = Infinity;
       bestExamples = Math.max(0, Number(message.examples) || 0);
       bestMovingLoss = Math.max(0, Number(message.loss) || 0);
       bestAccuracy = Number.isFinite(Number(message.bestAccuracy)) ? Number(message.bestAccuracy) :
@@ -1715,7 +1766,16 @@ self.addEventListener("message", async event => {
         stopRequested = false;
         stopRequestReason = "manual";
         lastStopRestoreInfo = null;
-        setTimeout(runBatch, 0);
+        evaluateComparableAsync().then(() => {
+          if (stopRequested) {
+            finishStop(stopRequestReason);
+            return;
+          }
+          if (running) setTimeout(runBatch, 0);
+        }).catch(error => {
+          running = false;
+          self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
+        });
       }
     } else if (message.type === "stop") {
       stopTraining();
