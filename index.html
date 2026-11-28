@@ -1297,7 +1297,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.92, Generation Intelligence v3, knowledge curriculum v0.20.2">v0.21.92</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.93, Generation Intelligence v3, knowledge curriculum v0.20.3">v0.21.93</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1878,15 +1878,15 @@ const MAX_TRAIN_CORPUS_BYTES = 9 * 1024 * 1024; // Use the existing 9 MiB traini
 const MAX_VALIDATION_CORPUS_BYTES = 192 * 1024; // v0.18.5 adds a separate 60-example held-out supplement.
 const VALIDATION_SOURCE_BUDGET = 30000;
 const LEGACY_NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0170-legacy-v1';
-const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0201-v1';
-const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0201-best-v1';
+const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0203-v1';
+const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0203-best-v1';
 // Keep the previous dataset's saved model and best checkpoint untouched.
-const NEURAL_PREVIOUS_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-v1';
-const NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-best-v1';
+const NEURAL_PREVIOUS_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0201-v1';
+const NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0201-best-v1';
 const NEURAL_FRESH_RESET_MARKER = 'sherlock-neural-fresh-reset-v0191-v1';
 const NEURAL_ARCHIVE_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-archive-v1';
-const NEURAL_DATASET_REVISION = 'sherlock-knowledge-curriculum-v0202-2026-11';
-const NEURAL_MODEL_COMPATIBILITY = 'sherlock-word-token-v0191-stable-vocab-v0186';
+const NEURAL_DATASET_REVISION = 'sherlock-knowledge-curriculum-v0203-2026-11';
+const NEURAL_MODEL_COMPATIBILITY = 'sherlock-word-char-fallback-v0203-stable-vocab-v0186';
 const STANDALONE_CURRICULUM_ONLY = true;
 const STANDALONE_TRAIN_URL = 'data/sherlock-curriculum-v0182-train.txt';
 const STANDALONE_VALIDATION_URL = 'data/sherlock-curriculum-v0191-validation.txt';
@@ -3227,7 +3227,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.92-bestcheckpoint-restore', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.93-oov-char-fallback', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3509,6 +3509,7 @@ updateNeuralControls();
         'Vocabulary: ' + Number(data.vocabularySize || 0).toLocaleString() +
         ' · Validation unknowns: ' + unknown.toLocaleString() + ' / ' + total.toLocaleString() +
         ' (' + rate.toFixed(1) + '%) · Distinct missing tokens: ' + unique.toLocaleString() +
+        ' · Character-fallback words: ' + Math.max(0, Number(data.fallbackWords) || 0).toLocaleString() +
         ' · Most frequent: ' + examples;
       updateNeuralControls();
     } else if (data.type === 'unknown-token-diagnosis-error' && data.id === neuralUnknownDiagnosisId) {
@@ -4995,7 +4996,7 @@ async function validateStandaloneCurriculumText(trainingText, validationText, si
   };
   // The v0.18.2 base corpus is not perfectly even: it contains 2,600 arithmetic
   // and 2,400 percentage training examples (260 and 240 in validation).
-  // v0.18.3 and v0.18.4 add 500/10 examples per family; v0.18.5 adds 1,500 letter tasks and 300/6 examples in each other family; v0.18.7 replaces repeated conversation prompts with unique prompts; v0.19.0 adds 51 factual training examples; v0.19.8 adds 100 conversation generalisation examples; v0.19.9 adds 60 paraphrased factual examples and 120 varied letter/instruction examples; v0.20.0 adds 120 further factual conversation examples and replaces 40 already-sorted letter tasks with shuffled letter sets; v0.20.1 reserves five complete factual concepts for a separate 20-example validation set; v0.20.2 adds 20 held-out word-sorting and reverse-order examples.
+  // v0.18.3 and v0.18.4 add 500/10 examples per family; v0.18.5 adds 1,500 letter tasks and 300/6 examples in each other family; v0.18.7 replaces repeated conversation prompts with unique prompts; v0.19.0 adds 51 factual training examples; v0.19.8 adds 100 conversation generalisation examples; v0.19.9 adds 60 paraphrased factual examples and 120 varied letter/instruction examples; v0.20.0 adds 120 further factual conversation examples and replaces 40 already-sorted letter tasks with shuffled letter sets; v0.20.1 reserves five complete factual concepts for a separate 20-example validation set; v0.20.2 adds 20 held-out word-sorting and reverse-order examples. v0.20.3 adds character-token fallback for out-of-vocabulary words while preserving the 1,024-token model size and all legacy stable token IDs.
   await validateFamilyDistribution(trainingBlocks, 'Training library', {
     'arithmetic': 3900, 'percentages': 3700, 'unit conversions': 3800,
     'word problems': 3800, 'number sequences': 3800, 'letter/instruction tasks': 5120, 'conversation': 966
