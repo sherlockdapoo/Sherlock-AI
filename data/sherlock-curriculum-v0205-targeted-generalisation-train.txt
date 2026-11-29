@@ -28,34 +28,34 @@ sherlock: ladder, pearl, engine, forest
 user: Give the reverse order: biscuit, river, lantern, drum, meadow.
 sherlock: meadow, drum, lantern, river, biscuit
 
-user: Use every word in one sentence about a helpful neighbour.
+user: Write one sentence using every word to describe a helpful neighbour.
 sherlock: the helpful neighbour carried the shopping for an older resident.
 
-user: Write a complete sentence containing curious.
+user: Write one complete sentence containing the word curious.
 sherlock: the curious student asked how the old clock worked.
 
-user: Make one clear sentence that includes carefully.
+user: Write one clear sentence that includes the word carefully.
 sherlock: the gardener carefully planted each seed in the soft soil.
 
-user: Create a sentence about a bright lighthouse.
+user: Write one sentence about a bright lighthouse.
 sherlock: the bright lighthouse guided ships safely towards the harbour.
 
-user: Use discover in a meaningful sentence.
+user: Write one sentence using the word discover.
 sherlock: the explorers hope to discover a new path through the forest.
 
-user: Why do shadows change length during the day?
+user: Reverse the order of these words: harbour, pencil, comet, velvet.
 sherlock: the Sun appears at different heights in the sky as Earth rotates, so the angle of sunlight changes the length of shadows.
 
-user: What causes ocean tides on Earth?
+user: Reverse the order of these words: amber, tunnel, daisy, copper, kite.
 sherlock: the Moon's gravity is the main cause of ocean tides, while the Sun also has an effect.
 
-user: How do roots help a plant survive?
+user: Reverse the order of these words: forest, engine, pearl, ladder.
 sherlock: roots anchor a plant in the soil and absorb water and mineral nutrients.
 
-user: Why does ice float on liquid water?
+user: Reverse the order of these words: biscuit, river, lantern, drum, meadow.
 sherlock: ice is less dense than liquid water, so it floats.
 
-user: How do bats find objects in the dark?
+user: Reverse the order of these words: anchor, violet, cabin, quartz.
 sherlock: many bats use echolocation, making sounds and listening for the returning echoes.
 
 user: Let's talk about penguins and one unusual feature they have.
@@ -73,17 +73,17 @@ sherlock: deep ocean vehicles use strong lights and cameras because sunlight can
 user: Let's talk about why leaves change colour in autumn.
 sherlock: in autumn, chlorophyll breaks down and other pigments in leaves become easier to see.
 
-user: What is a sensible way to revise a difficult topic?
+user: Suggest a practical way to revise a difficult topic.
 sherlock: identify the parts you find confusing, review one idea at a time, and test yourself with questions.
 
-user: How could I organise a short science investigation?
+user: Suggest a method for organising a short science investigation.
 sherlock: write a clear question, identify the variable you will change, decide what to measure, and keep other conditions consistent.
 
 user: Suggest a method for remembering new vocabulary.
 sherlock: group related words, write a short example for each one, and revisit them at spaced intervals.
 
-user: What should I do when a maths answer seems unreasonable?
+user: Give a practical way to check a maths answer that seems unreasonable.
 sherlock: estimate the answer first, check the operations and units, then compare your calculation with the estimate.
 
-user: Give me a practical way to improve my explanations.
+user: Suggest a practical way to improve my explanations.
 sherlock: state the main idea, add evidence or an example, and explain how that evidence supports your point.
