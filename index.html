@@ -3317,7 +3317,7 @@ updateNeuralControls();
           ' · ' + Number(data.completed).toLocaleString() + ' / ' + Number(data.total).toLocaleString() +
           ' held-out answer tokens checked.';
         $('neuralMessage').textContent = data.stopRequested || neuralStopPending
-          ? 'Stop requested. ' + progressText + ' Sherlock will stop after this validation slice and restore its best family-balanced checkpoint.'
+          ? 'Stop requested. ' + progressText + ' Sherlock will stop after this validation slice and save the latest model; the best checkpoint remains separate.'
           : progressText + ' Training resumes when the check finishes.';
       }
     } else if (data.type === 'diagnostic-evaluation') {
