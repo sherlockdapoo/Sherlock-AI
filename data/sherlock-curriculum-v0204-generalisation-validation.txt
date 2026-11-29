@@ -1,61 +1,61 @@
-user: Use alphabetical order to complete this task: A–Z order these words: pearl, cabin, winter, apple, lantern.
+user: Use alphabetical order to arrange these words: A–Z order these words: pearl, cabin, winter, apple, lantern.
 sherlock: apple, cabin, lantern, pearl, winter
 
-user: Use alphabetical order to complete this task: dictionary order for this group: velvet, anchor, meadow, biscuit, coral.
+user: Use alphabetical order to arrange these words: dictionary order for this group: velvet, anchor, meadow, biscuit, coral.
 sherlock: anchor, biscuit, coral, meadow, velvet
 
-user: Use alphabetical order to complete this task: alphabetic sequence: rocket, feather, island, candle, trumpet.
+user: Use alphabetical order to arrange these words: alphabetic sequence: rocket, feather, island, candle, trumpet.
 sherlock: candle, feather, island, rocket, trumpet
 
-user: Use alphabetical order to complete this task: words arranged from A to Z: shadow, lemon, parcel, willow, bronze.
+user: Use alphabetical order to arrange these words: words arranged from A to Z: shadow, lemon, parcel, willow, bronze.
 sherlock: bronze, lemon, parcel, shadow, willow
 
-user: Use alphabetical order to complete this task: correct alphabetical arrangement: market, acorn, puzzle, dolphin, ribbon.
+user: Use alphabetical order to arrange these words: correct alphabetical arrangement: market, acorn, puzzle, dolphin, ribbon.
 sherlock: acorn, dolphin, market, puzzle, ribbon
 
-user: Use alphabetical order to complete this task: sort this collection alphabetically: temple, orange, basket, quartz, garden.
+user: Use alphabetical order to arrange these words: sort this collection alphabetically: temple, orange, basket, quartz, garden.
 sherlock: basket, garden, orange, quartz, temple
 
-user: Use alphabetical order to complete this task: alphabetise the following list: notebook, cherry, fabric, walnut, arrow.
+user: Use alphabetical order to arrange these words: alphabetise the following list: notebook, cherry, fabric, walnut, arrow.
 sherlock: arrow, cherry, fabric, notebook, walnut
 
-user: Use alphabetical order to complete this task: word list in dictionary order: squirrel, magnet, cabin, ocean, velvet.
+user: Use alphabetical order to arrange these words: word list in dictionary order: squirrel, magnet, cabin, ocean, velvet.
 sherlock: cabin, magnet, ocean, squirrel, velvet
 
-user: Use alphabetical order to complete this task: alphabetical order, earliest first: bamboo, ladder, winter, coral, engine.
+user: Use alphabetical order to arrange these words: alphabetical order, earliest first: bamboo, ladder, winter, coral, engine.
 sherlock: bamboo, coral, engine, ladder, winter
 
-user: Use alphabetical order to complete this task: put these terms into A-to-Z order: hazel, trumpet, village, biscuit, nickel.
+user: Use alphabetical order to arrange these words: put these terms into A-to-Z order: hazel, trumpet, village, biscuit, nickel.
 sherlock: biscuit, hazel, nickel, trumpet, village
 
-user: Use alphabetical order to complete this task: ascending alphabetical order: marble, rocket, anchor, willow, melon.
+user: Use alphabetical order to arrange these words: ascending alphabetical order: marble, rocket, anchor, willow, melon.
 sherlock: anchor, marble, melon, rocket, willow
 
-user: Use alphabetical order to complete this task: arrange this vocabulary list by alphabet: oyster, feather, market, arch, puzzle.
+user: Use alphabetical order to arrange these words: arrange this vocabulary list by alphabet: oyster, feather, market, arch, puzzle.
 sherlock: arch, feather, market, oyster, puzzle
 
-user: Use alphabetical order to complete this task: the A-before-Z ordering for: ribbon, desert, candle, quartz, island.
+user: Use alphabetical order to arrange these words: the A-before-Z ordering for: ribbon, desert, candle, quartz, island.
 sherlock: candle, desert, island, quartz, ribbon
 
-user: Use alphabetical order to complete this task: sort the entries by dictionary position: notebook, orange, meadow, coral, arrow.
+user: Use alphabetical order to arrange these words: sort the entries by dictionary position: notebook, orange, meadow, coral, arrow.
 sherlock: arrow, coral, meadow, notebook, orange
 
-user: Use alphabetical order to complete this task: alphabetical order should be used for: velvet, temple, basket, lemon, dolphin.
+user: Use alphabetical order to arrange these words: alphabetical order should be used for: velvet, temple, basket, lemon, dolphin.
 sherlock: basket, dolphin, lemon, temple, velvet
 
-user: Use alphabetical order to complete this task: reorder this group alphabetically: winter, acorn, trumpet, garden, biscuit.
+user: Use alphabetical order to arrange these words: reorder this group alphabetically: winter, acorn, trumpet, garden, biscuit.
 sherlock: acorn, biscuit, garden, trumpet, winter
 
-user: Use alphabetical order to complete this task: place the words in A-to-Z sequence: island, nickel, willow, cherry, anchor.
+user: Use alphabetical order to arrange these words: place the words in A-to-Z sequence: island, nickel, willow, cherry, anchor.
 sherlock: anchor, cherry, island, nickel, willow
 
-user: Use alphabetical order to complete this task: list the words in dictionary sequence: puzzle, fabric, ocean, hazel, market.
+user: Use alphabetical order to arrange these words: list the words in dictionary sequence: puzzle, fabric, ocean, hazel, market.
 sherlock: fabric, hazel, market, ocean, puzzle
 
-user: Use alphabetical order to complete this task: alphabetise this five-word set: quartz, arrow, village, candle, feather.
+user: Use alphabetical order to arrange these words: alphabetise this five-word set: quartz, arrow, village, candle, feather.
 sherlock: arrow, candle, feather, quartz, village
 
-user: Use alphabetical order to complete this task: which arrangement is alphabetical for: bronze, melon, rocket, arch, walnut.
+user: Use alphabetical order to arrange these words: which arrangement is alphabetical for: bronze, melon, rocket, arch, walnut.
 sherlock: arch, bronze, melon, rocket, walnut
 
 user: Reverse this word list as requested: read the list from its final entry backwards: cabin, trumpet, apple, willow, nickel.
@@ -118,64 +118,64 @@ sherlock: trumpet, acorn, quartz, village, lemon
 user: Reverse this word list as requested: begin with item five and finish with item one: copper, feather, lantern, basket, willow.
 sherlock: willow, basket, lantern, feather, copper
 
-user: Produce a sentence that includes the word curious.
+user: Follow this sentence-writing instruction: Produce a sentence that includes the word curious.
 sherlock: The curious student asked a thoughtful question.
 
-user: Use carefully in one complete sentence.
+user: Follow this sentence-writing instruction: Use carefully in one complete sentence.
 sherlock: She carefully checked each answer before handing in her work.
 
-user: Create a clear sentence containing journey.
+user: Follow this sentence-writing instruction: Create a clear sentence containing journey.
 sherlock: The journey through the mountains took several hours.
 
-user: Write one grammatical sentence about a rainy afternoon.
+user: Follow this sentence-writing instruction: Write one grammatical sentence about a rainy afternoon.
 sherlock: The children played indoors during the rainy afternoon.
 
-user: Make a sentence that uses the word ancient.
+user: Follow this sentence-writing instruction: Make a sentence that uses the word ancient.
 sherlock: The ancient castle stood on the hill above the village.
 
-user: Include discover in a meaningful sentence.
+user: Follow this sentence-writing instruction: Include discover in a meaningful sentence.
 sherlock: Scientists hope to discover new information about the ocean.
 
-user: Give one sentence describing a busy market.
+user: Follow this sentence-writing instruction: Give one sentence describing a busy market.
 sherlock: The busy market was filled with people buying fresh food.
 
-user: Form a sentence that contains the word gentle.
+user: Follow this sentence-writing instruction: Form a sentence that contains the word gentle.
 sherlock: A gentle breeze moved the leaves on the trees.
 
-user: Write a complete sentence about a frozen lake.
+user: Follow this sentence-writing instruction: Write a complete sentence about a frozen lake.
 sherlock: A thin layer of ice covered the frozen lake.
 
-user: Use enormous in a sentence about an animal.
+user: Follow this sentence-writing instruction: Use enormous in a sentence about an animal.
 sherlock: An enormous whale swam beneath the research boat.
 
-user: Construct a sentence about a helpful neighbour.
+user: Follow this sentence-writing instruction: Construct a sentence about a helpful neighbour.
 sherlock: Our helpful neighbour carried the heavy boxes inside.
 
-user: Give a sentence containing the word prepare.
+user: Follow this sentence-writing instruction: Give a sentence containing the word prepare.
 sherlock: We prepare our equipment before beginning the experiment.
 
-user: Write one sentence about a determined runner.
+user: Follow this sentence-writing instruction: Write one sentence about a determined runner.
 sherlock: The determined runner continued practising for the race.
 
-user: Use valuable in a sentence about an old object.
+user: Follow this sentence-writing instruction: Use valuable in a sentence about an old object.
 sherlock: The old map contained valuable information about the area.
 
-user: Create a sentence describing a peaceful garden.
+user: Follow this sentence-writing instruction: Create a sentence describing a peaceful garden.
 sherlock: Colourful flowers grew beside the peaceful garden path.
 
-user: Make one sentence using the word explain.
+user: Follow this sentence-writing instruction: Make one sentence using the word explain.
 sherlock: The diagram helped explain how the machine worked.
 
-user: Write a sentence about a careful scientist.
+user: Follow this sentence-writing instruction: Write a sentence about a careful scientist.
 sherlock: The careful scientist recorded every result in a notebook.
 
-user: Include celebrate in a sentence about a school event.
+user: Follow this sentence-writing instruction: Include celebrate in a sentence about a school event.
 sherlock: The class will celebrate the end of the project on Friday.
 
-user: Give one clear sentence about a bright lighthouse.
+user: Follow this sentence-writing instruction: Give one clear sentence about a bright lighthouse.
 sherlock: A bright lighthouse guided ships safely towards the harbour.
 
-user: Form a sentence using the word improve.
+user: Follow this sentence-writing instruction: Form a sentence using the word improve.
 sherlock: Regular practice can improve a person's ability to solve problems.
 
 user: Why do shadows change length during the day?
