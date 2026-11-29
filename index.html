@@ -1297,7 +1297,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.98, Generation Intelligence v3, knowledge curriculum v0.20.4">v0.21.98</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.99, Generation Intelligence v3, knowledge curriculum v0.20.4">v0.21.99</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -3242,7 +3242,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.98-validation-adaptive-lr', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.99-validation-adaptive-lr', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -4926,9 +4926,9 @@ async function writeNeuralDatasetCache(data) {
 
 function displayLoadedNeuralDataset(data, fromCache) {
   // The standalone curriculum is the only active source; never trust a stale cached display label.
-  if (STANDALONE_CURRICULUM_ONLY) data.datasetName = 'Sherlock knowledge curriculum v0.20.3';
-  const isBalanced = STANDALONE_CURRICULUM_ONLY || data.datasetName === 'Sherlock knowledge curriculum v0.20.3';
-  const sources = isBalanced ? ['Sherlock knowledge curriculum v0.20.3'] : ['DailyDialog'];
+  if (STANDALONE_CURRICULUM_ONLY) data.datasetName = 'Sherlock knowledge curriculum v0.20.4';
+  const isBalanced = STANDALONE_CURRICULUM_ONLY || data.datasetName === 'Sherlock knowledge curriculum v0.20.4';
+  const sources = isBalanced ? ['Sherlock knowledge curriculum v0.20.4'] : ['DailyDialog'];
   if (!isBalanced && data.ultraAvailable) sources.push('UltraChat');
   if (!isBalanced && data.noRobotsAvailable) sources.push('No Robots');
   if (!isBalanced && data.mathAvailable) sources.push('GSM8K maths');
@@ -4940,7 +4940,7 @@ function displayLoadedNeuralDataset(data, fromCache) {
   showDataProgress(1, 1, fromCache ? 'Using saved ' + (isBalanced ? 'balanced curriculum' : 'browser dataset') : sources.join(' + ') + ' ready');
   if (fromCache) {
     $('neuralMessage').textContent = isBalanced
-      ? 'Restored Sherlock knowledge curriculum v0.20.3 from this browser. Seven task families are balanced, with unique held-out prompts.'
+      ? 'Restored Sherlock knowledge curriculum v0.20.4 from this browser. Seven task families are balanced, with unique held-out prompts.'
       : 'Restored the expanded training datasets from this browser. No dataset download is needed.';
   } else {
     $('neuralMessage').textContent = 'Loaded ' + data.trainConversations.toLocaleString() + ' training conversations from ' + sources.join(', ') + ', with ' + data.validationConversations.toLocaleString() + ' separate held-out validation conversations.';
