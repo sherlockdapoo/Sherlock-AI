@@ -1,121 +1,121 @@
-user: A–Z order these words: pearl, cabin, winter, apple, lantern.
+user: Use alphabetical order to complete this task: A–Z order these words: pearl, cabin, winter, apple, lantern.
 sherlock: apple, cabin, lantern, pearl, winter
 
-user: dictionary order for this group: velvet, anchor, meadow, biscuit, coral.
+user: Use alphabetical order to complete this task: dictionary order for this group: velvet, anchor, meadow, biscuit, coral.
 sherlock: anchor, biscuit, coral, meadow, velvet
 
-user: alphabetic sequence: rocket, feather, island, candle, trumpet.
+user: Use alphabetical order to complete this task: alphabetic sequence: rocket, feather, island, candle, trumpet.
 sherlock: candle, feather, island, rocket, trumpet
 
-user: words arranged from A to Z: shadow, lemon, parcel, willow, bronze.
+user: Use alphabetical order to complete this task: words arranged from A to Z: shadow, lemon, parcel, willow, bronze.
 sherlock: bronze, lemon, parcel, shadow, willow
 
-user: correct alphabetical arrangement: market, acorn, puzzle, dolphin, ribbon.
+user: Use alphabetical order to complete this task: correct alphabetical arrangement: market, acorn, puzzle, dolphin, ribbon.
 sherlock: acorn, dolphin, market, puzzle, ribbon
 
-user: sort this collection alphabetically: temple, orange, basket, quartz, garden.
+user: Use alphabetical order to complete this task: sort this collection alphabetically: temple, orange, basket, quartz, garden.
 sherlock: basket, garden, orange, quartz, temple
 
-user: alphabetise the following list: notebook, cherry, fabric, walnut, arrow.
+user: Use alphabetical order to complete this task: alphabetise the following list: notebook, cherry, fabric, walnut, arrow.
 sherlock: arrow, cherry, fabric, notebook, walnut
 
-user: word list in dictionary order: squirrel, magnet, cabin, ocean, velvet.
+user: Use alphabetical order to complete this task: word list in dictionary order: squirrel, magnet, cabin, ocean, velvet.
 sherlock: cabin, magnet, ocean, squirrel, velvet
 
-user: alphabetical order, earliest first: bamboo, ladder, winter, coral, engine.
+user: Use alphabetical order to complete this task: alphabetical order, earliest first: bamboo, ladder, winter, coral, engine.
 sherlock: bamboo, coral, engine, ladder, winter
 
-user: put these terms into A-to-Z order: hazel, trumpet, village, biscuit, nickel.
+user: Use alphabetical order to complete this task: put these terms into A-to-Z order: hazel, trumpet, village, biscuit, nickel.
 sherlock: biscuit, hazel, nickel, trumpet, village
 
-user: ascending alphabetical order: marble, rocket, anchor, willow, melon.
+user: Use alphabetical order to complete this task: ascending alphabetical order: marble, rocket, anchor, willow, melon.
 sherlock: anchor, marble, melon, rocket, willow
 
-user: arrange this vocabulary list by alphabet: oyster, feather, market, arch, puzzle.
+user: Use alphabetical order to complete this task: arrange this vocabulary list by alphabet: oyster, feather, market, arch, puzzle.
 sherlock: arch, feather, market, oyster, puzzle
 
-user: the A-before-Z ordering for: ribbon, desert, candle, quartz, island.
+user: Use alphabetical order to complete this task: the A-before-Z ordering for: ribbon, desert, candle, quartz, island.
 sherlock: candle, desert, island, quartz, ribbon
 
-user: sort the entries by dictionary position: notebook, orange, meadow, coral, arrow.
+user: Use alphabetical order to complete this task: sort the entries by dictionary position: notebook, orange, meadow, coral, arrow.
 sherlock: arrow, coral, meadow, notebook, orange
 
-user: alphabetical order should be used for: velvet, temple, basket, lemon, dolphin.
+user: Use alphabetical order to complete this task: alphabetical order should be used for: velvet, temple, basket, lemon, dolphin.
 sherlock: basket, dolphin, lemon, temple, velvet
 
-user: reorder this group alphabetically: winter, acorn, trumpet, garden, biscuit.
+user: Use alphabetical order to complete this task: reorder this group alphabetically: winter, acorn, trumpet, garden, biscuit.
 sherlock: acorn, biscuit, garden, trumpet, winter
 
-user: place the words in A-to-Z sequence: island, nickel, willow, cherry, anchor.
+user: Use alphabetical order to complete this task: place the words in A-to-Z sequence: island, nickel, willow, cherry, anchor.
 sherlock: anchor, cherry, island, nickel, willow
 
-user: list the words in dictionary sequence: puzzle, fabric, ocean, hazel, market.
+user: Use alphabetical order to complete this task: list the words in dictionary sequence: puzzle, fabric, ocean, hazel, market.
 sherlock: fabric, hazel, market, ocean, puzzle
 
-user: alphabetise this five-word set: quartz, arrow, village, candle, feather.
+user: Use alphabetical order to complete this task: alphabetise this five-word set: quartz, arrow, village, candle, feather.
 sherlock: arrow, candle, feather, quartz, village
 
-user: which arrangement is alphabetical for: bronze, melon, rocket, arch, walnut.
+user: Use alphabetical order to complete this task: which arrangement is alphabetical for: bronze, melon, rocket, arch, walnut.
 sherlock: arch, bronze, melon, rocket, walnut
 
-user: read the list from its final entry backwards: cabin, trumpet, apple, willow, nickel.
+user: Reverse this word list as requested: read the list from its final entry backwards: cabin, trumpet, apple, willow, nickel.
 sherlock: nickel, willow, apple, trumpet, cabin
 
-user: return the words in end-to-start order: feather, market, ocean, basket, hazel.
+user: Reverse this word list as requested: return the words in end-to-start order: feather, market, ocean, basket, hazel.
 sherlock: hazel, basket, ocean, market, feather
 
-user: reverse the direction of this word list: puzzle, anchor, velvet, meadow, coral.
+user: Reverse this word list as requested: reverse the direction of this word list: puzzle, anchor, velvet, meadow, coral.
 sherlock: coral, meadow, velvet, anchor, puzzle
 
-user: give the sequence beginning with the last item: ribbon, candle, quartz, island, arrow.
+user: Reverse this word list as requested: give the sequence beginning with the last item: ribbon, candle, quartz, island, arrow.
 sherlock: arrow, island, quartz, candle, ribbon
 
-user: turn the list around so its final word comes first: winter, notebook, lemon, dolphin, arch.
+user: Reverse this word list as requested: turn the list around so its final word comes first: winter, notebook, lemon, dolphin, arch.
 sherlock: arch, dolphin, lemon, notebook, winter
 
-user: write the entries in backward order: garden, oyster, temple, biscuit, rocket.
+user: Reverse this word list as requested: write the entries in backward order: garden, oyster, temple, biscuit, rocket.
 sherlock: rocket, biscuit, temple, oyster, garden
 
-user: show the items in last-to-first order: magnet, willow, bronze, cabin, orange.
+user: Reverse this word list as requested: show the items in last-to-first order: magnet, willow, bronze, cabin, orange.
 sherlock: orange, cabin, bronze, willow, magnet
 
-user: start at the right-hand end and work left: parcel, feather, market, acorn, trumpet.
+user: Reverse this word list as requested: start at the right-hand end and work left: parcel, feather, market, acorn, trumpet.
 sherlock: trumpet, acorn, market, feather, parcel
 
-user: produce the opposite reading order: coral, nickel, puzzle, desert, candle.
+user: Reverse this word list as requested: produce the opposite reading order: coral, nickel, puzzle, desert, candle.
 sherlock: candle, desert, puzzle, nickel, coral
 
-user: put the final word at the beginning and continue backwards: hazel, ocean, ribbon, velvet, island.
+user: Reverse this word list as requested: put the final word at the beginning and continue backwards: hazel, ocean, ribbon, velvet, island.
 sherlock: island, velvet, ribbon, ocean, hazel
 
-user: list the words in descending position order: arrow, melon, quartz, basket, winter.
+user: Reverse this word list as requested: list the words in descending position order: arrow, melon, quartz, basket, winter.
 sherlock: winter, basket, quartz, melon, arrow
 
-user: return a back-to-front version of this sequence: temple, garden, notebook, anchor, lemon.
+user: Reverse this word list as requested: return a back-to-front version of this sequence: temple, garden, notebook, anchor, lemon.
 sherlock: lemon, anchor, notebook, garden, temple
 
-user: move through the group from the end to the start: dolphin, willow, fabric, rocket, pearl.
+user: Reverse this word list as requested: move through the group from the end to the start: dolphin, willow, fabric, rocket, pearl.
 sherlock: pearl, rocket, fabric, willow, dolphin
 
-user: give the words in the reverse reading direction: biscuit, shadow, trumpet, cabin, marble.
+user: Reverse this word list as requested: give the words in the reverse reading direction: biscuit, shadow, trumpet, cabin, marble.
 sherlock: marble, cabin, trumpet, shadow, biscuit
 
-user: flip the sequence horizontally in word order: orange, arch, feather, market, puzzle.
+user: Reverse this word list as requested: flip the sequence horizontally in word order: orange, arch, feather, market, puzzle.
 sherlock: puzzle, market, feather, arch, orange
 
-user: take the last entry first, then the previous one: island, candle, velvet, nickel, garden.
+user: Reverse this word list as requested: take the last entry first, then the previous one: island, candle, velvet, nickel, garden.
 sherlock: garden, nickel, velvet, candle, island
 
-user: show this group in the opposite sequence: walnut, coral, arrow, meadow, ribbon.
+user: Reverse this word list as requested: show this group in the opposite sequence: walnut, coral, arrow, meadow, ribbon.
 sherlock: ribbon, meadow, arrow, coral, walnut
 
-user: reverse all five positions in this list: rocket, hazel, biscuit, ocean, temple.
+user: Reverse this word list as requested: reverse all five positions in this list: rocket, hazel, biscuit, ocean, temple.
 sherlock: temple, ocean, biscuit, hazel, rocket
 
-user: write the list in descending index order: lemon, village, quartz, acorn, trumpet.
+user: Reverse this word list as requested: write the list in descending index order: lemon, village, quartz, acorn, trumpet.
 sherlock: trumpet, acorn, quartz, village, lemon
 
-user: begin with item five and finish with item one: copper, feather, lantern, basket, willow.
+user: Reverse this word list as requested: begin with item five and finish with item one: copper, feather, lantern, basket, willow.
 sherlock: willow, basket, lantern, feather, copper
 
 user: Produce a sentence that includes the word curious.
@@ -238,62 +238,62 @@ sherlock: Insulation slows the transfer of thermal energy from the warm inside t
 user: What is the role of chlorophyll in a leaf?
 sherlock: Chlorophyll absorbs light energy that plants use during photosynthesis.
 
-user: Can we talk about how people explore deep oceans?
+user: Let's talk about this topic: Can we talk about how people explore deep oceans?
 sherlock: Deep-ocean exploration uses submarines, remotely operated vehicles and instruments to study places that are difficult for people to reach.
 
-user: Tell me something interesting about how birds navigate.
+user: Let's talk about this topic: Tell me something interesting about how birds navigate.
 sherlock: Some birds use the Sun, stars, landmarks and Earth's magnetic field to help them navigate.
 
-user: I'd like to chat about why languages change over time.
+user: Let's talk about this topic: I'd like to chat about why languages change over time.
 sherlock: Languages change as people create new expressions, borrow words and adapt how they communicate.
 
-user: Can you tell me about the history of maps?
+user: Let's talk about this topic: Can you tell me about the history of maps?
 sherlock: Maps have developed from hand-drawn records into detailed digital systems using measurements, satellites and computer data.
 
-user: Let's talk about what makes bridges strong.
+user: Let's talk about this topic: Let's talk about what makes bridges strong.
 sherlock: Bridges are designed to spread forces through structures such as beams, arches, cables and supports.
 
-user: Tell me a surprising fact concerning the deep sea.
+user: Let's talk about this topic: Tell me a surprising fact concerning the deep sea.
 sherlock: Some deep-sea animals produce their own light through a process called bioluminescence.
 
-user: Could we discuss how museums preserve old objects?
+user: Let's talk about this topic: Could we discuss how museums preserve old objects?
 sherlock: Museums control conditions such as light, temperature and humidity to help protect objects from damage.
 
-user: Can we have a conversation about how video games are made?
+user: Let's talk about this topic: Can we have a conversation about how video games are made?
 sherlock: Video games are built by teams who combine programming, artwork, sound, design and testing.
 
-user: Tell me about a way volcanoes are monitored.
+user: Let's talk about this topic: Tell me about a way volcanoes are monitored.
 sherlock: Scientists monitor volcanoes by measuring earthquakes, gas emissions, ground movement and temperature changes.
 
-user: I'd like to talk about why the sky changes colour at sunset.
+user: Let's talk about this topic: I'd like to talk about why the sky changes colour at sunset.
 sherlock: At sunset, sunlight travels through more atmosphere, which scatters shorter blue wavelengths and leaves more red and orange light visible.
 
-user: Can you share a fact about how spiders make webs?
+user: Let's talk about this topic: Can you share a fact about how spiders make webs?
 sherlock: Spiders produce silk from glands and use different types of silk to build webs for catching prey or shelter.
 
-user: Let's discuss how trains are powered.
+user: Let's talk about this topic: Let's discuss how trains are powered.
 sherlock: Trains can use diesel engines, electricity from overhead wires or power supplied through an electrified rail.
 
-user: Tell me about the way penguins keep warm.
+user: Let's talk about this topic: Tell me about the way penguins keep warm.
 sherlock: Penguins use dense feathers and a layer of body fat to reduce heat loss in cold environments.
 
-user: Can we talk about how archaeologists study ancient buildings?
+user: Let's talk about this topic: Can we talk about how archaeologists study ancient buildings?
 sherlock: Archaeologists examine structures, materials and objects found at a site to learn how people lived in the past.
 
-user: I'd like to hear about how satellites stay in orbit.
+user: Let's talk about this topic: I'd like to hear about how satellites stay in orbit.
 sherlock: A satellite stays in orbit because its forward motion and Earth's gravity combine to keep it moving around the planet.
 
-user: Could you tell me something about coral reefs?
+user: Let's talk about this topic: Could you tell me something about coral reefs?
 sherlock: Coral reefs are built by tiny animals called coral polyps and provide habitats for many marine species.
 
-user: Let's have a chat about how weather forecasts are made.
+user: Let's talk about this topic: Let's have a chat about how weather forecasts are made.
 sherlock: Weather forecasts use observations and computer models to estimate how the atmosphere will change.
 
-user: Can we discuss the purpose of a space telescope?
+user: Let's talk about this topic: Can we discuss the purpose of a space telescope?
 sherlock: A space telescope observes the universe above much of Earth's atmosphere, avoiding some distortion and absorption that affect ground-based observations.
 
-user: Tell me about how a printing press changed communication.
+user: Let's talk about this topic: Tell me about how a printing press changed communication.
 sherlock: The printing press made it possible to produce many copies of texts more quickly, helping ideas and information spread.
 
-user: I'd enjoy a conversation about how glaciers shape landscapes.
+user: Let's talk about this topic: I'd enjoy a conversation about how glaciers shape landscapes.
 sherlock: Glaciers slowly move across land and can carve valleys, transport rocks and reshape the landscape.
