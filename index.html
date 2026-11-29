@@ -4981,7 +4981,7 @@ async function validateStandaloneCurriculumText(trainingText, validationText, si
     }
   };
   await validateConversationBlocks(trainingBlocks, 'Training library', 25086);
-  await validateConversationBlocks(validationBlocks, 'Validation library', 1820);
+  await validateConversationBlocks(validationBlocks, 'Validation library', 1920);
   const normalise = block => block.replace(/\s+/g, ' ').trim().toLowerCase();
   const trainingSet = new Set();
   for (let index = 0; index < trainingBlocks.length; index++) {
