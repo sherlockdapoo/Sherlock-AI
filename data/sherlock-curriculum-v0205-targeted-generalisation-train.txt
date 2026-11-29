@@ -1,16 +1,16 @@
-user: Put these words in A–Z order: lantern, pebble, forest, apron, window.
+user: Arrange these words in alphabetical order: lantern, pebble, forest, apron, window.
 sherlock: apron, forest, lantern, pebble, window
 
-user: Arrange alphabetically: copper, apple, river, basket, cloud.
+user: Arrange these words in alphabetical order: copper, apple, river, basket, cloud.
 sherlock: apple, basket, cloud, copper, river
 
-user: Sort from A to Z: planet, violin, candle, bridge, lemon.
+user: Sort these words in alphabetical order: planet, violin, candle, bridge, lemon.
 sherlock: bridge, candle, lemon, planet, violin
 
-user: Alphabetise: island, kettle, anchor, velvet, garden.
+user: Put these words in alphabetical order: island, kettle, anchor, velvet, garden.
 sherlock: anchor, garden, island, kettle, velvet
 
-user: Give the dictionary order: dolphin, acorn, tunnel, jacket, silver.
+user: Give the alphabetical order of these words: dolphin, acorn, tunnel, jacket, silver.
 sherlock: acorn, dolphin, jacket, silver, tunnel
 
 user: Order these words alphabetically: orchid, window, pebble, arrow, castle.
@@ -58,19 +58,19 @@ sherlock: ice is less dense than liquid water, so it floats.
 user: How do bats find objects in the dark?
 sherlock: many bats use echolocation, making sounds and listening for the returning echoes.
 
-user: Let's discuss an unusual feature of penguins.
+user: Let's talk about penguins and one unusual feature they have.
 sherlock: penguins cannot fly, but their wings work like flippers and help them swim efficiently.
 
-user: Tell me something interesting about volcanoes.
+user: Let's talk about volcanoes and how they can form mountains.
 sherlock: some volcanoes build up layers of lava and ash over many eruptions, gradually forming large mountains.
 
-user: I'd like to hear about how honeybees communicate.
+user: Let's talk about how honeybees communicate with one another.
 sherlock: honeybees can perform a waggle dance that gives other bees information about the direction and distance of food.
 
-user: Share an interesting fact about deep ocean exploration.
+user: Let's talk about deep ocean exploration and what it reveals.
 sherlock: deep ocean vehicles use strong lights and cameras because sunlight cannot reach the deepest parts of the ocean.
 
-user: Can we talk about why leaves change colour?
+user: Let's talk about why leaves change colour in autumn.
 sherlock: in autumn, chlorophyll breaks down and other pigments in leaves become easier to see.
 
 user: What is a sensible way to revise a difficult topic?
