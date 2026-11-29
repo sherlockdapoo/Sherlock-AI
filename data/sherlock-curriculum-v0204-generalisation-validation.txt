@@ -277,7 +277,7 @@ sherlock: Trains can use diesel engines, electricity from overhead wires or powe
 user: Let's talk about this topic: Tell me about the way penguins keep warm.
 sherlock: Penguins use dense feathers and a layer of body fat to reduce heat loss in cold environments.
 
-user: Let's talk about this topic: Can we talk about how archaeologists study ancient buildings?
+user: Let's talk about this topic: Can we talk about how archaeologists examine ancient buildings?
 sherlock: Archaeologists examine structures, materials and objects found at a site to learn how people lived in the past.
 
 user: Let's talk about this topic: I'd like to hear about how satellites stay in orbit.
