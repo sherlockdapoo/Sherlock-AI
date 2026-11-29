@@ -43,19 +43,19 @@ sherlock: the bright lighthouse guided ships safely towards the harbour.
 user: Follow this sentence-writing instruction: write one sentence using the word discover
 sherlock: the explorers hope to discover a new path through the forest.
 
-user: Reverse the order of these words: harbour, pencil, comet, velvet.
+user: Why do shadows change length during the day?
 sherlock: the Sun appears at different heights in the sky as Earth rotates, so the angle of sunlight changes the length of shadows.
 
-user: Reverse the order of these words: amber, tunnel, daisy, copper, kite.
+user: What causes ocean tides on Earth?
 sherlock: the Moon's gravity is the main cause of ocean tides, while the Sun also has an effect.
 
-user: Reverse the order of these words: forest, engine, pearl, ladder.
+user: How do roots help a plant survive?
 sherlock: roots anchor a plant in the soil and absorb water and mineral nutrients.
 
-user: Reverse the order of these words: biscuit, river, lantern, drum, meadow.
+user: Why does ice float on liquid water?
 sherlock: ice is less dense than liquid water, so it floats.
 
-user: Reverse the order of these words: anchor, violet, cabin, quartz.
+user: How do bats find objects in the dark?
 sherlock: many bats use echolocation, making sounds and listening for the returning echoes.
 
 user: Let's talk about penguins and one unusual feature they have.
