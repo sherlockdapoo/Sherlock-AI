@@ -13,7 +13,7 @@ sherlock: anchor, garden, island, kettle, velvet
 user: Give the alphabetical order of these words: dolphin, acorn, tunnel, jacket, silver.
 sherlock: acorn, dolphin, jacket, silver, tunnel
 
-user: Order these words alphabetically: orchid, window, pebble, arrow, castle.
+user: Put these words in alphabetical order: orchid, window, pebble, arrow, castle.
 sherlock: arrow, castle, orchid, pebble, window
 
 user: Reverse this list: harbour, pencil, comet, velvet.
@@ -28,19 +28,19 @@ sherlock: ladder, pearl, engine, forest
 user: Give the reverse order: biscuit, river, lantern, drum, meadow.
 sherlock: meadow, drum, lantern, river, biscuit
 
-user: Write one sentence using every word to describe a helpful neighbour.
+user: Follow this sentence-writing instruction: write one sentence using every word to describe a helpful neighbour
 sherlock: the helpful neighbour carried the shopping for an older resident.
 
-user: Write one complete sentence containing the word curious.
+user: Follow this sentence-writing instruction: write one complete sentence containing the word curious
 sherlock: the curious student asked how the old clock worked.
 
-user: Write one clear sentence that includes the word carefully.
+user: Follow this sentence-writing instruction: write one clear sentence that includes the word carefully
 sherlock: the gardener carefully planted each seed in the soft soil.
 
-user: Write one sentence about a bright lighthouse.
+user: Follow this sentence-writing instruction: write one sentence about a bright lighthouse
 sherlock: the bright lighthouse guided ships safely towards the harbour.
 
-user: Write one sentence using the word discover.
+user: Follow this sentence-writing instruction: write one sentence using the word discover
 sherlock: the explorers hope to discover a new path through the forest.
 
 user: Reverse the order of these words: harbour, pencil, comet, velvet.
