@@ -19,10 +19,10 @@ sherlock: arrow, castle, orchid, pebble, window
 user: Reverse this list: harbour, pencil, comet, velvet.
 sherlock: velvet, comet, pencil, harbour
 
-user: Read from last to first: amber, tunnel, daisy, copper, kite.
+user: Reverse this list by reading from last to first: amber, tunnel, daisy, copper, kite.
 sherlock: kite, copper, daisy, tunnel, amber
 
-user: Turn this word list around: forest, engine, pearl, ladder.
+user: Reverse this word list: forest, engine, pearl, ladder.
 sherlock: ladder, pearl, engine, forest
 
 user: Give the reverse order: biscuit, river, lantern, drum, meadow.
