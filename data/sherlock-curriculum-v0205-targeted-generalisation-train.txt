@@ -1,4 +1,4 @@
-user: Arrange these words in alphabetical order: lantern, pebble, forest, apron, window.
+user: Put these words in alphabetical order: lantern, pebble, forest, apron, window.
 sherlock: apron, forest, lantern, pebble, window
 
 user: Arrange these words in alphabetical order: copper, apple, river, basket, cloud.
