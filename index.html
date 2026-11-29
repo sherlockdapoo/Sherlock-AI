@@ -5024,7 +5024,7 @@ async function validateStandaloneCurriculumText(trainingText, validationText, si
   // v0.18.3 and v0.18.4 add 500/10 examples per family; v0.18.5 adds 1,500 letter tasks and 300/6 examples in each other family; v0.18.7 replaces repeated conversation prompts with unique prompts; v0.19.0 adds 51 factual training examples; v0.19.8 adds 100 conversation generalisation examples; v0.19.9 adds 60 paraphrased factual examples and 120 varied letter/instruction examples; v0.20.0 adds 120 further factual conversation examples and replaces 40 already-sorted letter tasks with shuffled letter sets; v0.20.1 reserves five complete factual concepts for a separate 20-example validation set; v0.20.2 adds 20 held-out word-sorting and reverse-order examples. v0.20.3 adds character-token fallback for out-of-vocabulary words while preserving the 1,024-token model size and all legacy stable token IDs.
   await validateFamilyDistribution(trainingBlocks, 'Training library', {
     'arithmetic': 3900, 'percentages': 3700, 'unit conversions': 3800,
-    'word problems': 3800, 'number sequences': 3800, 'letter/instruction tasks': 5135, 'conversation': 981
+    'word problems': 3800, 'number sequences': 3800, 'letter/instruction tasks': 5140, 'conversation': 976
   });
   await validateFamilyDistribution(validationBlocks, 'Validation library', {
     'arithmetic': 286, 'percentages': 266, 'unit conversions': 276,
