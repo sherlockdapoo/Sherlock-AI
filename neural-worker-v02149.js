@@ -64,6 +64,7 @@ let trainTargetPositionsByFamily = [];
 let validationTargetPositions = new Uint32Array(0);
 let validationTargetPositionsByFamily = [];
 let trainExamplesByFamily = [];
+let trainExamplesByFamilyAndSubtask = [];
 let validationExamplesByFamily = [];
 let latestComparableDiagnostics = null;
 let lastStopRestoreInfo = null;
@@ -443,12 +444,16 @@ function evaluateIndividualExampleLossAudit() {
 }
 
 function sampleBalancedTrainingPosition() {
-  if (trainExamplesByFamily.length !== TASK_FAMILY_NAMES.length)
-    throw new Error("Example-first Balanced Learning is not initialised.");
+  if (trainExamplesByFamilyAndSubtask.length !== TASK_FAMILY_NAMES.length)
+    throw new Error("Family-and-subtask Balanced Learning is not initialised.");
+  // Match the validation objective: sample family, then subtask, then example.
   const familyIndex = randomInt(TASK_FAMILY_NAMES.length);
-  const examples = trainExamplesByFamily[familyIndex] || [];
+  const subtasks = trainExamplesByFamilyAndSubtask[familyIndex] || [];
+  if (!subtasks.length)
+    throw new Error("Balanced Learning has no complete training subtasks for " + TASK_FAMILY_NAMES[familyIndex] + ".");
+  const examples = subtasks[randomInt(subtasks.length)].examples;
   if (!examples.length)
-    throw new Error("Balanced Learning has no complete training examples for " + TASK_FAMILY_NAMES[familyIndex] + ".");
+    throw new Error("Balanced Learning selected an empty subtask in " + TASK_FAMILY_NAMES[familyIndex] + ".");
   const example = examples[randomInt(examples.length)];
   if (!example || !example.positions || !example.positions.length)
     throw new Error("Balanced Learning selected an empty answer in " + TASK_FAMILY_NAMES[familyIndex] + ".");
@@ -1167,9 +1172,9 @@ function finishStop(reason = "manual") {
   self.postMessage({
     type: "stopped",
     ...progressPayload(),
-    restoredBest,
+    restoredBest: false,
     stopReason: reason,
-    bestSteps: restoredBest ? bestSteps : steps
+    bestSteps
   });
 }
 function stopTraining(reason = "manual") {
@@ -1632,6 +1637,16 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
   trainTargetPositions = trainingTargets.positions;
   trainTargetPositionsByFamily = trainingTargets.positionsByFamily;
   trainExamplesByFamily = trainingTargets.examplesByFamily;
+  trainExamplesByFamilyAndSubtask = trainExamplesByFamily.map(examples => {
+    const grouped = new Map();
+    for (const example of examples) {
+      const key = example.subtask || "unclassified";
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(example);
+    }
+    return Array.from(grouped, ([subtask, groupedExamples]) => ({subtask, examples: groupedExamples}))
+      .sort((a, b) => a.subtask.localeCompare(b.subtask));
+  });
   trainContextStartByPosition = trainingTargets.contextStartByPosition;
   validationTargetPositions = validationTargets.positions;
   validationTargetPositionsByFamily = validationTargets.positionsByFamily;
@@ -1656,6 +1671,9 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
     validationTargetTokensByFamily: validationTargetPositionsByFamily.map(group => group.length),
     balancedTaskFamilies: TASK_FAMILY_NAMES.length,
     balancedTargetTokensByFamily: trainTargetPositionsByFamily.map(group => group.length),
+    balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
+      groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
+    trainingSamplingPolicy: "uniform-family-uniform-subtask-uniform-example",
     vocabularySize,
     trainingUnknownRate,
     validationUnknownRate
