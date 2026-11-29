@@ -73,12 +73,12 @@ The previous v0.20.3 checkpoint is retained under its previous checkpoint key; v
 Added 30 distinct training conversations for the weak task families identified by the update 9,500 validation audit:
 
 - 5 alphabetical word-order instructions
-- 7 reverse-word-order instructions
+- 4 reverse-word-order instructions
 - 5 sentence-writing instructions
 - 5 open-conversation prompts
 - 5 learning-guidance prompts
 - 3 factual-conversation questions
 
-The new examples use varied prompt wording and answer content. They are checked for duplicate prompts and overlap with the existing training corpus. The held-out validation corpus remains unchanged at 1,920 examples. Training totals increase from 25,086 to 25,116; letter/instruction tasks increase from 5,120 to 5,140 and conversation increases from 966 to 976. The other five family totals are unchanged.
+The new examples use varied prompt wording and answer content. They are checked for duplicate prompts and overlap with the existing training corpus. The held-out validation corpus remains unchanged at 1,920 examples. Training totals increase from 25,086 to 25,116; letter/instruction tasks increase from 5,120 to 5,135 and conversation increases from 966 to 981. The other five family totals are unchanged.
 
 The model architecture, tokenizer IDs, optimizer, base learning rate, weight decay, batch size, and adaptive validation learning-rate scheduler are unchanged. The v0.20.4 checkpoint remains preserved under its previous checkpoint key; v0.20.5 uses a new dataset revision and checkpoint key.
