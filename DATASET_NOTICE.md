@@ -1,16 +1,16 @@
 # Sherlock AI training data notice
 
-## Active Neural Lab dataset: Sherlock knowledge curriculum v0.20.0
+## Active Neural Lab dataset: Sherlock knowledge curriculum v0.20.4
 
-The active curriculum contains **25,151 training conversations** and **1,795 held-out validation conversations** across seven task families:
+The active curriculum contains **25,086 training conversations** and **1,920 held-out validation conversations** across seven task families:
 
 - Arithmetic: 3,900 training / 286 validation
 - Percentages: 3,700 / 266
 - Unit conversions: 3,800 / 276
 - Word problems: 3,800 / 276
 - Number sequences: 3,800 / 276
-- Letter/instruction tasks: 5,120 / 300
-- Conversation and factual knowledge: 1,031 / 115
+- Letter/instruction tasks: 5,120 / 380
+- Conversation and factual knowledge: 966 / 160
 
 ## Data-quality corrections
 
@@ -51,3 +51,18 @@ This update adds **120 factual conversation examples**, providing eight addition
 It also replaces **40 letter-ordering examples that previously presented letters already in alphabetical order** with 40 shuffled five-letter sets. The replacement keeps the letter/instruction family total unchanged at 5,120 while improving coverage of the actual ordering operation.
 
 The active training split is now 25,151 examples: 3,900 arithmetic, 3,700 percentages, 3,800 unit conversions, 3,800 word problems, 3,800 number sequences, 5,120 letter/instruction tasks and 1,031 conversation/factual examples. The 1,795-example held-out validation split is unchanged. All 120 new conversation prompts and the 40 replacement letter prompts were checked for task-family classification and collisions against the existing training and validation prompts. The model architecture, tokenizer IDs, optimizer, learning rate, weight decay, batch size, dropout and training algorithm remain unchanged.
+
+
+## Held-out generalisation expansion (v0.20.4)
+
+The validation split adds 100 distinct held-out examples without adding training examples or changing the seven task-family training totals:
+
+- 20 alphabetical word-order examples
+- 20 reverse-word-order examples
+- 20 sentence-writing examples
+- 20 factual-conversation questions
+- 20 open-conversation prompts
+
+This increases the held-out letter/instruction family from 320 to 380 examples and the conversation family from 120 to 160 examples. The other five validation-family counts remain unchanged. The loader checks prompt uniqueness and train/validation prompt and prompt-template separation before accepting the dataset.
+
+The previous v0.20.3 checkpoint is retained under its previous checkpoint key; v0.20.4 uses a new checkpoint key because its validation fingerprint has changed. Model architecture, tokenizer compatibility, and training-example counts are unchanged.
