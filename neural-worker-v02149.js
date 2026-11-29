@@ -35,6 +35,12 @@ const EVAL_EVERY = 50;
 const EVAL_SAMPLES = 640;
 const EVAL_CHUNK_SIZE = 40; // Yield between validation slices so Stop can be handled.
 const MIN_VALIDATION_IMPROVEMENT = 0.001;
+// Validation-driven LR reduction; never stops training or rolls back latest weights.
+const VALIDATION_PLATEAU_PATIENCE = 3;
+const VALIDATION_LR_REDUCTION_FACTOR = 0.5;
+const MIN_ADAPTIVE_LEARNING_RATE = 0.0000625;
+let validationChecksWithoutImprovement = 0;
+let adaptiveLearningRateReductions = 0;
 const BATCHES_PER_SLICE = 4; // Four larger batches per worker task; keep yields for responsive Stop.
 const PROGRESS_INTERVAL_MS = 500;
 const NETWORK_SNAPSHOT_INTERVAL_MS = 1000;
@@ -383,8 +389,7 @@ function evaluateComparableAsync() {
         if (!aggregateFamilies) throw new Error("Subtask-matched diagnostics could not find any shared task families and subtasks.");
         const trainingMacroLoss = aggregateTrainingLoss / aggregateFamilies;
         const validationMacroLoss = aggregateValidationLoss / aggregateFamilies;
-        const macroImproved = validationMacroLoss < bestMacroValidationLoss - MIN_VALIDATION_IMPROVEMENT;
-        if (macroImproved) {
+ 
           bestMacroValidationLoss = validationMacroLoss;
           if (Number.isFinite(latestValidationLoss)) bestValidationLoss = latestValidationLoss;
           if (Number.isFinite(latestAccuracy)) bestAccuracy = latestAccuracy;
@@ -406,6 +411,10 @@ function evaluateComparableAsync() {
           checkpointMetric: "seven-family macro validation loss",
           checkpointImproved: macroImproved,
           bestMacroValidationLoss,
+          learningRate: activeLearningRate,
+          learningRateReductions: adaptiveLearningRateReductions,
+          validationChecksWithoutImprovement,
+          learningRateAdjustment,
           families: groups,
           trainingMacroLoss,
           validationMacroLoss,
@@ -599,6 +608,8 @@ function initialiseParameters() {
   latestPerplexity = null;
   bestValidationLoss = Infinity;
   bestMacroValidationLoss = Infinity;
+  validationChecksWithoutImprovement = 0;
+  adaptiveLearningRateReductions = 0;
   evaluationCount = 0;
   validationSamples = 0;
   steps = 0;
@@ -1691,7 +1702,7 @@ self.addEventListener("message", async event => {
       self.postMessage({type: "ready", parameters: PARAMS, ...dataInfo});
     } else if (message.type === "load-model") {
       activeOptimizer = message.optimizer === "adamw" ? "adamw" : "adam";
-      activeLearningRate = [0.001, 0.003, 0.005].includes(Number(message.learningRate))
+      activeLearningRate = [0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(Number(message.learningRate))
         ? Number(message.learningRate) : DEFAULT_LEARNING_RATE;
       activeBatchSize = DEFAULT_BATCH_SIZE;
       activeMaxSteps = PERMANENT_MAX_STEPS;
@@ -1776,7 +1787,7 @@ self.addEventListener("message", async event => {
     } else if (message.type === "start") {
       if (!initialized) throw new Error("Load or restore the neural model first.");
       const requestedOptimizer = message.optimizer === "adamw" || (message.optimizer == null && activeOptimizer === "adamw") ? "adamw" : "adam";
-      const requestedLearningRate = [0.001, 0.003, 0.005].includes(Number(message.learningRate))
+      const requestedLearningRate = [0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(Number(message.learningRate))
         ? Number(message.learningRate) : DEFAULT_LEARNING_RATE;
       activeLearningRate = requestedLearningRate;
       detailedProfiling = message.detailedProfiling === true;
