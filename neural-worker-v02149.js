@@ -1160,30 +1160,10 @@ function finishStop(reason = "manual") {
   running = false;
   stopRequested = false;
 
-  // Capture the exact latest state before optionally restoring the best validation state.
-  const latestTrainingStepBeforeRestore = steps;
+  // Preserve and save the exact latest training state. The best family-balanced
+  // checkpoint remains separately stored, but never replaces the latest model.
+  lastStopRestoreInfo = null;
   postLatestCheckpoint();
-  const restoredBest = bestParameters instanceof Float32Array;
-  lastStopRestoreInfo = restoredBest ? {
-    latestTrainingStepBeforeRestore,
-    checkpointStep: bestSteps,
-    restored: bestSteps < latestTrainingStepBeforeRestore
-  } : null;
-  if (restoredBest) {
-    parameters.set(bestParameters);
-    firstMoment.set(bestFirstMoment);
-    secondMoment.set(bestSecondMoment);
-    optimizerStep = bestOptimizerStep;
-    randomState = bestRandomState >>> 0;
-    steps = bestSteps;
-    examplesSeen = bestExamples;
-    movingLoss = bestMovingLoss;
-    lossInitialized = true;
-    latestAccuracy = bestAccuracy;
-    latestValidationLoss = bestValidationLoss;
-    latestPerplexity = Math.exp(bestValidationLoss);
-    postBestCheckpoint();
-  }
   self.postMessage({
     type: "stopped",
     ...progressPayload(),
