@@ -1726,7 +1726,7 @@ self.addEventListener("message", async event => {
       self.postMessage({type: "ready", parameters: PARAMS, ...dataInfo});
     } else if (message.type === "load-model") {
       activeOptimizer = message.optimizer === "adamw" ? "adamw" : "adam";
-      activeLearningRate = [0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(Number(message.learningRate))
+      activeLearningRate = [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(message.learningRate))
         ? Number(message.learningRate) : DEFAULT_LEARNING_RATE;
       activeBatchSize = DEFAULT_BATCH_SIZE;
       activeMaxSteps = PERMANENT_MAX_STEPS;
@@ -1811,7 +1811,7 @@ self.addEventListener("message", async event => {
     } else if (message.type === "start") {
       if (!initialized) throw new Error("Load or restore the neural model first.");
       const requestedOptimizer = message.optimizer === "adamw" || (message.optimizer == null && activeOptimizer === "adamw") ? "adamw" : "adam";
-      const requestedLearningRate = [0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(Number(message.learningRate))
+      const requestedLearningRate = [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(message.learningRate))
         ? Number(message.learningRate) : DEFAULT_LEARNING_RATE;
       activeLearningRate = requestedLearningRate;
       detailedProfiling = message.detailedProfiling === true;
