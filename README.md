@@ -1,4 +1,13 @@
-# Sherlock AI website v0.21.48
+# Sherlock AI website v0.21.97
+
+## v0.21.97 — Validation-driven learning-rate control
+- Monitors the seven-family macro validation loss every 500 updates.
+- After three consecutive non-improving evaluations, halves the AdamW learning rate down to a floor of 0.0000625.
+- Reports each automatic adjustment and updates the Learning rate selector.
+- Training remains unlimited; this controller does not automatically stop training or roll back the latest checkpoint.
+- Latest and best checkpoints remain separate. The latest model is still saved on Stop.
+
+
 
 Sherlock AI is a browser-based neural-network experiment. Chat and Neural Lab run in the browser; the neural model trains in a dedicated Web Worker on the user's device.
 
