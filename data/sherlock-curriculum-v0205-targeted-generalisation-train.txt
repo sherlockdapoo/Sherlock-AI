@@ -1,0 +1,89 @@
+user: Put these words in A–Z order: lantern, pebble, forest, apron, window.
+sherlock: apron, forest, lantern, pebble, window
+
+user: Arrange alphabetically: copper, apple, river, basket, cloud.
+sherlock: apple, basket, cloud, copper, river
+
+user: Sort from A to Z: planet, violin, candle, bridge, lemon.
+sherlock: bridge, candle, lemon, planet, violin
+
+user: Alphabetise: island, kettle, anchor, velvet, garden.
+sherlock: anchor, garden, island, kettle, velvet
+
+user: Give the dictionary order: dolphin, acorn, tunnel, jacket, silver.
+sherlock: acorn, dolphin, jacket, silver, tunnel
+
+user: Order these words alphabetically: orchid, window, pebble, arrow, castle.
+sherlock: arrow, castle, orchid, pebble, window
+
+user: Reverse this list: harbour, pencil, comet, velvet.
+sherlock: velvet, comet, pencil, harbour
+
+user: Read from last to first: amber, tunnel, daisy, copper, kite.
+sherlock: kite, copper, daisy, tunnel, amber
+
+user: Turn this word list around: forest, engine, pearl, ladder.
+sherlock: ladder, pearl, engine, forest
+
+user: Give the reverse order: biscuit, river, lantern, drum, meadow.
+sherlock: meadow, drum, lantern, river, biscuit
+
+user: Use every word in one sentence about a helpful neighbour.
+sherlock: the helpful neighbour carried the shopping for an older resident.
+
+user: Write a complete sentence containing curious.
+sherlock: the curious student asked how the old clock worked.
+
+user: Make one clear sentence that includes carefully.
+sherlock: the gardener carefully planted each seed in the soft soil.
+
+user: Create a sentence about a bright lighthouse.
+sherlock: the bright lighthouse guided ships safely towards the harbour.
+
+user: Use discover in a meaningful sentence.
+sherlock: the explorers hope to discover a new path through the forest.
+
+user: Why do shadows change length during the day?
+sherlock: the Sun appears at different heights in the sky as Earth rotates, so the angle of sunlight changes the length of shadows.
+
+user: What causes ocean tides on Earth?
+sherlock: the Moon's gravity is the main cause of ocean tides, while the Sun also has an effect.
+
+user: How do roots help a plant survive?
+sherlock: roots anchor a plant in the soil and absorb water and mineral nutrients.
+
+user: Why does ice float on liquid water?
+sherlock: ice is less dense than liquid water, so it floats.
+
+user: How do bats find objects in the dark?
+sherlock: many bats use echolocation, making sounds and listening for the returning echoes.
+
+user: Let's discuss an unusual feature of penguins.
+sherlock: penguins cannot fly, but their wings work like flippers and help them swim efficiently.
+
+user: Tell me something interesting about volcanoes.
+sherlock: some volcanoes build up layers of lava and ash over many eruptions, gradually forming large mountains.
+
+user: I'd like to hear about how honeybees communicate.
+sherlock: honeybees can perform a waggle dance that gives other bees information about the direction and distance of food.
+
+user: Share an interesting fact about deep ocean exploration.
+sherlock: deep ocean vehicles use strong lights and cameras because sunlight cannot reach the deepest parts of the ocean.
+
+user: Can we talk about why leaves change colour?
+sherlock: in autumn, chlorophyll breaks down and other pigments in leaves become easier to see.
+
+user: What is a sensible way to revise a difficult topic?
+sherlock: identify the parts you find confusing, review one idea at a time, and test yourself with questions.
+
+user: How could I organise a short science investigation?
+sherlock: write a clear question, identify the variable you will change, decide what to measure, and keep other conditions consistent.
+
+user: Suggest a method for remembering new vocabulary.
+sherlock: group related words, write a short example for each one, and revisit them at spaced intervals.
+
+user: What should I do when a maths answer seems unreasonable?
+sherlock: estimate the answer first, check the operations and units, then compare your calculation with the estimate.
+
+user: Give me a practical way to improve my explanations.
+sherlock: state the main idea, add evidence or an example, and explain how that evidence supports your point.
