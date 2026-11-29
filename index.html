@@ -1297,7 +1297,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.96, Generation Intelligence v3, knowledge curriculum v0.20.3">v0.21.96</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.21.97, Generation Intelligence v3, knowledge curriculum v0.20.3">v0.21.97</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1505,7 +1505,11 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
           <div class="optimizer-picker">
             <label for="neuralLearningRate">Learning rate</label>
             <select id="neuralLearningRate" aria-label="Neural training learning rate">
-              <option value="0.001" selected>0.001 · Careful (default)</option>
+              <option value="0.0000625">0.0000625 · Adaptive minimum</option>
+               <option value="0.000125">0.000125 · Adaptive</option>
+               <option value="0.00025">0.00025 · Adaptive</option>
+               <option value="0.0005">0.0005 · Adaptive</option>
+               <option value="0.001" selected>0.001 · Careful (default)</option>
               <option value="0.003">0.003 · Balanced</option>
               <option value="0.005">0.005 · Faster updates</option>
             </select>
@@ -2529,7 +2533,7 @@ async function saveNeuralCheckpoint(data, key = NEURAL_CHECKPOINT_KEY) {
     examples: Number(data.examples) || 0,
     totalExamples: Math.max(Number(data.examples) || 0, Number(data.totalExamples) || Number(data.examples) || 0),
     loss: Number(data.loss) || 0,
-    learningRate: [0.001, 0.003, 0.005].includes(Number(data.learningRate)) ? Number(data.learningRate) : selectedNeuralLearningRate(),
+    learningRate: [0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(Number(data.learningRate)) ? Number(data.learningRate) : selectedNeuralLearningRate(),
     batchSize: [8, 16, 24, 32, 64].includes(Number(data.batchSize)) ? Number(data.batchSize) : selectedNeuralBatchSize(),
     maxSteps: [0, 5000, 10000, 25000, 50000, 100000].includes(Number(data.maxSteps)) ? Number(data.maxSteps) : selectedNeuralMaxSteps(),
     runSteps: Math.max(0, Number(data.runSteps) || 0),
@@ -3180,7 +3184,7 @@ function selectedNeuralOptimizer() {
 }
 function selectedNeuralLearningRate() {
   const value = Number($('neuralLearningRate').value);
-  return [0.001, 0.003, 0.005].includes(value) ? value : 0.001;
+  return [0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(value) ? value : 0.001;
 }
 function selectedNeuralBatchSize() {
   return 32;
@@ -3226,7 +3230,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.96-subtask-balanced-sampler', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.21.97-validation-adaptive-lr', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3270,7 +3274,7 @@ function ensureNeuralWorker() {
       renderNeuralLiveView();
     } else if (data.type === 'model-loaded') {
       neuralActiveOptimizer = data.optimizer === 'adamw' ? 'adamw' : 'adam';
-      if ([0.001, 0.003, 0.005].includes(Number(data.learningRate))) $('neuralLearningRate').value = String(Number(data.learningRate));
+      if ([0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(Number(data.learningRate))) $('neuralLearningRate').value = String(Number(data.learningRate));
       updateNeuralOptimizerSummary();
       updateNeuralTrainingConfigSummary();
       neuralWorkerInitialized = true;
@@ -3318,6 +3322,10 @@ updateNeuralControls();
       }
     } else if (data.type === 'diagnostic-evaluation') {
       const diagnostic = data;
+      if (Number.isFinite(Number(diagnostic.learningRate)) &&
+          $('neuralLearningRate').querySelector('option[value="' + Number(diagnostic.learningRate) + '"]')) {
+        $('neuralLearningRate').value = String(Number(diagnostic.learningRate));
+      }
       const familySummary = (diagnostic.families || []).filter(item => item.samples > 0)
         .map(item => item.family + ': train ' + Number(item.trainingLoss).toFixed(3) +
           ' / validation ' + Number(item.validationLoss).toFixed(3) + ' (n=' + item.samples + ')')
@@ -3327,6 +3335,11 @@ updateNeuralControls();
       if (status) status.textContent = 'Latest comparable evaluation completed at update ' + Number(diagnostic.steps).toLocaleString() +
         '. Dropout was disabled; up to 32 complete answers were compared per shared subtask, with equal subtask weighting inside each family and equal weighting across families. Checkpoint selection uses this seven-family macro validation loss.';
       if (results) results.hidden = false;
+      if ($('neuralDiagnosticStatus') && diagnostic.learningRateAdjustment) {
+        $('neuralDiagnosticStatus').textContent += ' Validation plateau detected: learning rate reduced from ' +
+          diagnostic.learningRateAdjustment.previousLearningRate + ' to ' + diagnostic.learningRateAdjustment.learningRate +
+          '. Training continues without rollback.';
+      }
       if ($('neuralDiagnosticTrain')) $('neuralDiagnosticTrain').textContent = Number(diagnostic.trainingMacroLoss).toFixed(4);
       if ($('neuralDiagnosticValidation')) $('neuralDiagnosticValidation').textContent = Number(diagnostic.validationMacroLoss).toFixed(4);
       if ($('neuralDiagnosticFamilies')) $('neuralDiagnosticFamilies').textContent = Number(diagnostic.comparableFamilies).toLocaleString();
