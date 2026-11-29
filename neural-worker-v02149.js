@@ -389,7 +389,31 @@ function evaluateComparableAsync() {
         if (!aggregateFamilies) throw new Error("Subtask-matched diagnostics could not find any shared task families and subtasks.");
         const trainingMacroLoss = aggregateTrainingLoss / aggregateFamilies;
         const validationMacroLoss = aggregateValidationLoss / aggregateFamilies;
- 
+        const macroImproved = validationMacroLoss < bestMacroValidationLoss - MIN_VALIDATION_IMPROVEMENT;
+        let learningRateAdjustment = null;
+        if (macroImproved) {
+          validationChecksWithoutImprovement = 0;
+        } else {
+          validationChecksWithoutImprovement++;
+          if (validationChecksWithoutImprovement >= VALIDATION_PLATEAU_PATIENCE &&
+              activeLearningRate > MIN_ADAPTIVE_LEARNING_RATE) {
+            const previousLearningRate = activeLearningRate;
+            activeLearningRate = Math.max(MIN_ADAPTIVE_LEARNING_RATE,
+              activeLearningRate * VALIDATION_LR_REDUCTION_FACTOR);
+            adaptiveLearningRateReductions++;
+            validationChecksWithoutImprovement = 0;
+            learningRateAdjustment = {
+              previousLearningRate, learningRate: activeLearningRate,
+              reductions: adaptiveLearningRateReductions,
+              afterNonImprovingChecks: VALIDATION_PLATEAU_PATIENCE
+            };
+            self.postMessage({
+              type: "learning-rate-adjusted", ...learningRateAdjustment, steps,
+              reason: "Seven-family macro validation loss failed to improve for three consecutive 500-update evaluations."
+            });
+          }
+        }
+        if (macroImproved) {
           bestMacroValidationLoss = validationMacroLoss;
           if (Number.isFinite(latestValidationLoss)) bestValidationLoss = latestValidationLoss;
           if (Number.isFinite(latestAccuracy)) bestAccuracy = latestAccuracy;
