@@ -43,7 +43,7 @@ sherlock: the bright lighthouse guided ships safely towards the harbour.
 user: Follow this sentence-writing instruction: write one sentence using the word discover
 sherlock: the explorers hope to discover a new path through the forest.
 
-user: Why do shadows change length during the day?
+user: What explains the changing length of a shadow from morning to afternoon?
 sherlock: the Sun appears at different heights in the sky as Earth rotates, so the angle of sunlight changes the length of shadows.
 
 user: What causes ocean tides on Earth?
