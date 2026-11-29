@@ -1506,9 +1506,20 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
             <label for="neuralLearningRate">Learning rate</label>
             <select id="neuralLearningRate" aria-label="Neural training learning rate">
               <option value="0.0000625">0.0000625 · Adaptive minimum</option>
+               <option value="0.000078125">0.000078125 · Adaptive</option>
+               <option value="0.00009375">0.00009375 · Adaptive</option>
                <option value="0.000125">0.000125 · Adaptive</option>
+               <option value="0.00015625">0.00015625 · Adaptive</option>
+               <option value="0.0001875">0.0001875 · Adaptive</option>
                <option value="0.00025">0.00025 · Adaptive</option>
+               <option value="0.0003125">0.0003125 · Adaptive</option>
+               <option value="0.000375">0.000375 · Adaptive</option>
                <option value="0.0005">0.0005 · Adaptive</option>
+               <option value="0.000625">0.000625 · Adaptive</option>
+               <option value="0.00075">0.00075 · Adaptive</option>
+               <option value="0.00125">0.00125 · Adaptive</option>
+               <option value="0.0015">0.0015 · Adaptive</option>
+               <option value="0.0025">0.0025 · Adaptive</option>
                <option value="0.001" selected>0.001 · Careful (default)</option>
               <option value="0.003">0.003 · Balanced</option>
               <option value="0.005">0.005 · Faster updates</option>
@@ -2533,7 +2544,7 @@ async function saveNeuralCheckpoint(data, key = NEURAL_CHECKPOINT_KEY) {
     examples: Number(data.examples) || 0,
     totalExamples: Math.max(Number(data.examples) || 0, Number(data.totalExamples) || Number(data.examples) || 0),
     loss: Number(data.loss) || 0,
-    learningRate: [0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(Number(data.learningRate)) ? Number(data.learningRate) : selectedNeuralLearningRate(),
+    learningRate: [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(data.learningRate)) ? Number(data.learningRate) : selectedNeuralLearningRate(),
     batchSize: [8, 16, 24, 32, 64].includes(Number(data.batchSize)) ? Number(data.batchSize) : selectedNeuralBatchSize(),
     maxSteps: [0, 5000, 10000, 25000, 50000, 100000].includes(Number(data.maxSteps)) ? Number(data.maxSteps) : selectedNeuralMaxSteps(),
     runSteps: Math.max(0, Number(data.runSteps) || 0),
@@ -3184,7 +3195,7 @@ function selectedNeuralOptimizer() {
 }
 function selectedNeuralLearningRate() {
   const value = Number($('neuralLearningRate').value);
-  return [0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(value) ? value : 0.001;
+  return [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(value) ? value : 0.001;
 }
 function selectedNeuralBatchSize() {
   return 32;
@@ -3274,7 +3285,7 @@ function ensureNeuralWorker() {
       renderNeuralLiveView();
     } else if (data.type === 'model-loaded') {
       neuralActiveOptimizer = data.optimizer === 'adamw' ? 'adamw' : 'adam';
-      if ([0.0000625, 0.000125, 0.00025, 0.0005, 0.001, 0.003, 0.005].includes(Number(data.learningRate))) $('neuralLearningRate').value = String(Number(data.learningRate));
+      if ([0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(data.learningRate))) $('neuralLearningRate').value = String(Number(data.learningRate));
       updateNeuralOptimizerSummary();
       updateNeuralTrainingConfigSummary();
       neuralWorkerInitialized = true;
