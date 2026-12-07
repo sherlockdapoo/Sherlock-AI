@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.08, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.08</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.09, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.09</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1737,7 +1737,7 @@ hr,.divider{border-color:#293e58!important}
     <div class="stat"><span class="stat-label">Training tokens</span><strong class="stat-value" id="neuralExamples">0</strong><span class="stat-unit">next-token examples seen</span></div>
     <div class="stat"><span class="stat-label">Validation accuracy</span><strong class="stat-value" id="neuralAccuracy">Not measured</strong><span class="stat-unit">separate held-out sample</span></div>
     <div class="stat"><span class="stat-label">Neural training speed</span><strong class="stat-value" id="neuralSpeed">0</strong><span class="stat-unit">tokens per second</span></div>
-    <div class="stat"><span class="stat-label">Worker bottleneck profile</span><strong class="stat-value" id="neuralRuntimeProfile">Awaiting data</strong><span class="stat-unit" id="neuralRuntimeProfileDetail">Selection / compute / optimiser shares appear during training</span><label class="small-control" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="neuralDetailedProfileToggle" type="checkbox"> Detailed profiling (slower)</label></div>
+    <div class="stat"><span class="stat-label">Runtime profile summary</span><strong class="stat-value" id="neuralRuntimeProfile">Awaiting data</strong><span class="stat-unit" id="neuralRuntimeProfileDetail">Detailed stage breakdown appears in the command centre</span><label class="small-control" style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="neuralDetailedProfileToggle" type="checkbox"> Detailed profiling (slower)</label></div>
   </section>
 
   <section class="panel" id="trainingPanel" role="tabpanel" aria-labelledby="trainingTab" hidden>
@@ -1889,7 +1889,7 @@ hr,.divider{border-color:#293e58!important}
       <div class="visual-section-title">
         <div><h3>01 · Neural training control</h3><p>Start the network, watch the loss and validation score, and stop whenever you are ready.</p></div>
 
-      <span class="visual-section-tag">BACKPROPAGATION + ADAMW</span>
+      <span class="visual-section-tag">NEURAL TRAINING / LIVE TELEMETRY</span>
       </div>
 
       <section class="neural-command-deck" aria-label="Neural system overview">
@@ -1897,7 +1897,7 @@ hr,.divider{border-color:#293e58!important}
           <div class="neural-command-kicker"><span class="neural-live-pulse"></span> SHERLOCK / NEURAL CORE <span class="neural-command-separator">/</span> SYSTEM TELEMETRY</div>
           <h2>Training command centre</h2>
           <p>Live model performance, optimisation signals and held-out evaluation — measured directly from the browser worker.</p>
-          <div class="neural-command-tags"><span>LOCAL EXECUTION</span><span>ADAMW OPTIMISER</span><span>HELD-OUT VALIDATION</span><span>CHECKPOINT PROTECTION</span></div>
+          <div class="neural-command-tags"><span>LOCAL EXECUTION</span><span>ADAPTIVE OPTIMISATION</span><span>HELD-OUT VALIDATION</span><span>CHECKPOINT PROTECTION</span></div>
         </div>
         <div class="neural-command-state">
           <span class="neural-state-label">WORKER STATUS</span>
@@ -1913,7 +1913,7 @@ hr,.divider{border-color:#293e58!important}
         <article class="neural-telemetry-card telemetry-teal"><div class="neural-telemetry-top"><span>VALIDATION LOSS</span><span class="neural-telemetry-icon">◎</span></div><strong id="neuralTelemetryValidationLoss">—</strong><small>Held-out cross-entropy · lower is better</small><div class="neural-telemetry-foot"><span>EVALUATIONS</span><span id="neuralTelemetryEvaluations">0 checks</span></div></article>
       </section>
       <section class="neural-runtime-panel" aria-label="Worker runtime profile">
-        <div class="neural-runtime-heading"><div><span class="neural-panel-index">01 / RUNTIME</span><h3>Worker bottleneck profile</h3><p>Measured time distribution across the training worker. Percentages update when the worker reports a profile.</p></div><span class="neural-runtime-live" id="neuralRuntimeProfileState">AWAITING SAMPLE</span></div>
+        <div class="neural-runtime-heading"><div><span class="neural-panel-index">01 / RUNTIME</span><h3>Worker bottleneck profile</h3><p>Measured share of total batch time across selection, example compute and optimisation. Values appear when the worker reports a profiling sample.</p></div><span class="neural-runtime-live" id="neuralRuntimeProfileState">AWAITING SAMPLE</span></div>
         <div class="neural-runtime-grid">
           <div class="neural-runtime-metric"><span class="neural-runtime-symbol">01</span><div><small>SELECTION</small><strong id="neuralTelemetrySelection">—</strong><em id="neuralTelemetrySelectionMs">No timing sample</em></div><div class="neural-runtime-track"><i id="neuralTelemetrySelectionBar"></i></div></div>
           <div class="neural-runtime-metric"><span class="neural-runtime-symbol">02</span><div><small>EXAMPLE COMPUTE</small><strong id="neuralTelemetryCompute">—</strong><em id="neuralTelemetryComputeMs">No timing sample</em></div><div class="neural-runtime-track"><i id="neuralTelemetryComputeBar"></i></div></div>
@@ -3942,6 +3942,9 @@ updateNeuralControls();
       if (data.reset) resetNeuralExperimentMetrics(neuralActiveOptimizer);
       neuralWorkerStarted = true;
       neuralTraining = true;
+      $('neuralConsoleWorkerState').textContent = 'RUNNING';
+      $('neuralConsoleWorkerDetail').textContent = 'Worker started · awaiting first progress sample';
+      $('neuralConsoleWorkerBar').style.width = '100%';
       const diagnosticResults = $('neuralDiagnosticResults');
       if (diagnosticResults) diagnosticResults.hidden = true;
       const diagnosticStatus = $('neuralDiagnosticStatus');
