@@ -1621,6 +1621,77 @@ hr,.divider{border-color:#293e58!important}
 #neuralPanel .optimizer-picker label,#neuralPanel .optimizer-picker p{color:#a9bdd8!important}
 #neuralPanel .neural-control-row .btn-primary,#neuralPanel .actions .btn-primary{color:#f5fbff!important}
 
+
+/* v0.22.06 · technical command-centre information architecture */
+#neuralPanel>.visual-page{max-width:1500px;margin:0 auto;gap:18px}
+#neuralPanel .visual-section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:4px 0 0;padding:0 2px}
+#neuralPanel .visual-section-title h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#9eb9d9}
+#neuralPanel .visual-section-title p{font-size:13px;color:#8da4c1}
+.neural-command-deck{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:22px;align-items:center;position:relative;overflow:hidden;padding:26px 28px;border:1px solid #2b4d70;border-radius:18px;background:linear-gradient(112deg,rgba(18,43,70,.98),rgba(13,29,49,.98) 65%,rgba(11,38,54,.98));box-shadow:0 18px 42px rgba(0,0,0,.2)}
+.neural-command-deck:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.9%,rgba(110,180,220,.07) 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.9%,rgba(110,180,220,.055) 50%,transparent 50.2%);background-size:42px 42px;mask-image:linear-gradient(90deg,transparent,#000 75%);pointer-events:none}
+.neural-command-main,.neural-command-state{position:relative;z-index:1}
+.neural-command-kicker{display:flex;align-items:center;gap:9px;color:#74dce8;font-size:10px;font-weight:850;letter-spacing:.16em}
+.neural-live-pulse{width:7px;height:7px;border-radius:50%;background:#54dfbd;box-shadow:0 0 0 5px rgba(84,223,189,.12),0 0 16px rgba(84,223,189,.7)}
+.neural-command-separator{color:#5d7796}
+.neural-command-main h2{margin:12px 0 6px;font-size:clamp(23px,3vw,34px);letter-spacing:-.035em;color:#f0f7ff}
+.neural-command-main p{max-width:720px;margin:0;color:#a4bad4;font-size:13px;line-height:1.6}
+.neural-command-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+.neural-command-tags span{padding:6px 9px;border:1px solid rgba(116,190,230,.23);border-radius:5px;background:rgba(58,124,171,.13);color:#b9d8ed;font-size:9px;font-weight:800;letter-spacing:.09em}
+.neural-command-state{padding:15px 16px;border:1px solid #345372;border-radius:12px;background:rgba(7,20,35,.48)}
+.neural-state-label{display:block;color:#86a6c7;font-size:9px;font-weight:850;letter-spacing:.14em}
+.neural-command-state strong{display:block;margin:8px 0 4px;color:#6de3c1;font-size:22px;letter-spacing:.08em}
+.neural-command-state small{display:block;color:#91a9c5;font-size:11px;line-height:1.4}
+.neural-state-track{height:4px;margin-top:14px;overflow:hidden;border-radius:9px;background:#263d57}
+.neural-state-track span{display:block;width:8%;height:100%;border-radius:9px;background:linear-gradient(90deg,#48a9ff,#56e1d2);transition:width .25s ease}
+.neural-telemetry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.neural-telemetry-card{position:relative;min-width:0;padding:16px 17px 13px;border:1px solid #2a405d;border-radius:13px;background:linear-gradient(150deg,#14243a,#0e1b2d);box-shadow:0 9px 22px rgba(0,0,0,.13)}
+.neural-telemetry-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#8fa8c7;font-size:9px;font-weight:850;letter-spacing:.13em}
+.neural-telemetry-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid #385777;border-radius:8px;background:#172e49;color:#8edbf0;font-size:16px}
+.neural-telemetry-card>strong{display:block;overflow:hidden;margin:12px 0 4px;color:#edf6ff;font-size:clamp(22px,2.4vw,29px);font-weight:780;letter-spacing:-.035em;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.neural-telemetry-card>small{display:block;min-height:17px;color:#8ea4bf;font-size:10px}
+.neural-telemetry-foot{display:flex;justify-content:space-between;gap:6px;margin-top:13px;padding-top:10px;border-top:1px solid rgba(119,151,184,.16);color:#7893b1;font-size:9px;font-weight:750;letter-spacing:.06em}
+.neural-telemetry-foot span:last-child{overflow:hidden;color:#b6c9df;text-overflow:ellipsis;white-space:nowrap}
+.telemetry-cyan{border-top:2px solid #4ecbd8}.telemetry-blue{border-top:2px solid #579aff}.telemetry-violet{border-top:2px solid #9a8cff}.telemetry-teal{border-top:2px solid #4ed6b7}
+.neural-runtime-panel{padding:19px 21px;border:1px solid #2a405d;border-radius:15px;background:linear-gradient(150deg,#111f32,#0d1929)}
+.neural-runtime-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.neural-panel-index{color:#64d0df;font-size:9px;font-weight:850;letter-spacing:.16em}
+.neural-runtime-heading h3{margin:5px 0;color:#e8f2ff;font-size:16px}
+.neural-runtime-heading p{margin:0;color:#8fa5c0;font-size:11px;line-height:1.5}
+.neural-runtime-live{flex-shrink:0;padding:6px 9px;border:1px solid #35516d;border-radius:5px;background:#14263c;color:#9fc4e8;font-size:9px;font-weight:800;letter-spacing:.08em}
+.neural-runtime-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.neural-runtime-metric{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:12px;border:1px solid #263b55;border-radius:10px;background:#101e30}
+.neural-runtime-symbol{display:grid;place-items:center;width:27px;height:27px;border-radius:7px;background:#18304a;color:#81c9eb;font-size:10px;font-weight:850}
+.neural-runtime-metric small{display:block;color:#829bb8;font-size:9px;font-weight:800;letter-spacing:.1em}
+.neural-runtime-metric strong{display:block;margin-top:3px;color:#e5f1ff;font-size:20px;font-variant-numeric:tabular-nums}
+.neural-runtime-metric em{display:block;margin-top:2px;color:#8198b5;font-size:9px;font-style:normal}
+.neural-runtime-track{grid-column:1/-1;height:4px;overflow:hidden;border-radius:8px;background:#253950}
+.neural-runtime-track i{display:block;width:0;height:100%;border-radius:8px;background:linear-gradient(90deg,#3f91f0,#53d9dc);transition:width .25s ease}
+#neuralPanel .learning-performance-row{display:block}
+#neuralPanel .learning-performance-row>.visual-card{width:100%;max-width:none}
+#neuralPanel .learning-performance-row .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:17px}
+#neuralPanel .learning-performance-row .metric{min-width:0;padding:12px 13px;border:1px solid #293f5b;border-radius:9px;background:linear-gradient(145deg,#14243a,#101c2e)}
+#neuralPanel .learning-performance-row .metric span{display:block;color:#8fa7c5;font-size:10px}
+#neuralPanel .learning-performance-row .metric strong{display:block;overflow-wrap:anywhere;margin-top:5px;color:#e5f0ff;font-size:13px;font-variant-numeric:tabular-nums}
+#neuralPanel .neural-monitor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+#neuralPanel .neural-live-card{min-width:0;padding:17px;border-radius:14px}
+#neuralPanel .neural-diagnostic-panel{grid-column:1/-1}
+#neuralPanel .neural-checkpoint-card{grid-column:1/-1}
+#neuralPanel .neural-chart-card{padding:18px;border-radius:14px}
+#neuralPanel .neural-chart-card .visual-chart-wrap{max-width:none}
+#neuralPanel .neural-log-panel{border-radius:12px}
+#neuralPanel .dataset-quality-source{margin-top:14px;padding:13px 15px;border:1px solid #31506c;border-radius:10px;background:#102238;color:#a9bfd8;font-size:11px;line-height:1.6}
+#neuralPanel .dataset-quality-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#neuralPanel .dataset-quality-actions p{color:#8299b6;font-size:10px}
+#neuralPanel .neural-diagnostic-table-wrap{overflow-x:auto;border:1px solid #293f5b;border-radius:10px}
+#neuralPanel .neural-diagnostic-table{min-width:640px}
+#neuralPanel .neural-diagnostic-table tbody tr:nth-child(even){background:rgba(83,128,176,.055)}
+#neuralPanel .neural-diagnostic-table td,#neuralPanel .neural-diagnostic-table th{padding:10px 12px}
+#neuralPanel .visual-caution{border-radius:11px}
+@media(max-width:980px){.neural-telemetry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.neural-command-deck{grid-template-columns:minmax(0,1fr) 205px}}
+@media(max-width:760px){.neural-command-deck{grid-template-columns:1fr;padding:20px}.neural-command-state{max-width:none}.neural-runtime-grid{grid-template-columns:1fr}.neural-runtime-heading{flex-direction:column}.neural-runtime-live{align-self:flex-start}}
+@media(max-width:560px){.neural-telemetry-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.neural-telemetry-card{padding:12px}.neural-telemetry-card>strong{font-size:21px}.neural-telemetry-foot{font-size:8px}.neural-runtime-panel{padding:14px}.neural-command-main h2{font-size:25px}#neuralPanel .learning-performance-row .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#neuralPanel .neural-monitor-grid{grid-template-columns:1fr}#neuralPanel .neural-diagnostic-panel,#neuralPanel .neural-checkpoint-card{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.neural-state-track span,.neural-runtime-track i{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1629,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.05, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.05</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.06, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.06</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1817,6 +1888,36 @@ hr,.divider{border-color:#293e58!important}
 
       <div class="visual-section-title">
         <div><h3>01 · Neural training control</h3><p>Start the network, watch the loss and validation score, and stop whenever you are ready.</p></div>
+
+      <section class="neural-command-deck" aria-label="Neural system overview">
+        <div class="neural-command-main">
+          <div class="neural-command-kicker"><span class="neural-live-pulse"></span> SHERLOCK / NEURAL CORE <span class="neural-command-separator">/</span> SYSTEM TELEMETRY</div>
+          <h2>Training command centre</h2>
+          <p>Live model performance, optimisation signals and held-out evaluation — measured directly from the browser worker.</p>
+          <div class="neural-command-tags"><span>LOCAL EXECUTION</span><span>ADAMW OPTIMISER</span><span>HELD-OUT VALIDATION</span><span>CHECKPOINT PROTECTION</span></div>
+        </div>
+        <div class="neural-command-state">
+          <span class="neural-state-label">WORKER STATUS</span>
+          <strong id="neuralConsoleWorkerState">IDLE</strong>
+          <small id="neuralConsoleWorkerDetail">Waiting for training telemetry</small>
+          <div class="neural-state-track"><span id="neuralConsoleWorkerBar"></span></div>
+        </div>
+      </section>
+      <section class="neural-telemetry-grid" aria-label="Live neural telemetry">
+        <article class="neural-telemetry-card telemetry-cyan"><div class="neural-telemetry-top"><span>PROCESSED EXAMPLES</span><span class="neural-telemetry-icon">∑</span></div><strong id="neuralTelemetryExamples">0</strong><small>Examples observed by worker</small><div class="neural-telemetry-foot"><span>TRAINING STREAM</span><span id="neuralTelemetrySteps">0 updates</span></div></article>
+        <article class="neural-telemetry-card telemetry-blue"><div class="neural-telemetry-top"><span>THROUGHPUT</span><span class="neural-telemetry-icon">↗</span></div><strong id="neuralTelemetryRate">0</strong><small>Examples per second</small><div class="neural-telemetry-foot"><span>WORKER SPEED</span><span id="neuralTelemetryBatch">Batch —</span></div></article>
+        <article class="neural-telemetry-card telemetry-violet"><div class="neural-telemetry-top"><span>TRAINING LOSS</span><span class="neural-telemetry-icon">⌁</span></div><strong id="neuralTelemetryTrainLoss">—</strong><small>Worker moving average · lower is better</small><div class="neural-telemetry-foot"><span>OPTIMISATION</span><span id="neuralTelemetryOptimizer">AdamW</span></div></article>
+        <article class="neural-telemetry-card telemetry-teal"><div class="neural-telemetry-top"><span>VALIDATION LOSS</span><span class="neural-telemetry-icon">◎</span></div><strong id="neuralTelemetryValidationLoss">—</strong><small>Held-out cross-entropy · lower is better</small><div class="neural-telemetry-foot"><span>EVALUATIONS</span><span id="neuralTelemetryEvaluations">0 checks</span></div></article>
+      </section>
+      <section class="neural-runtime-panel" aria-label="Worker runtime profile">
+        <div class="neural-runtime-heading"><div><span class="neural-panel-index">01 / RUNTIME</span><h3>Worker bottleneck profile</h3><p>Measured time distribution across the training worker. Percentages update when the worker reports a profile.</p></div><span class="neural-runtime-live" id="neuralRuntimeProfileState">AWAITING SAMPLE</span></div>
+        <div class="neural-runtime-grid">
+          <div class="neural-runtime-metric"><span class="neural-runtime-symbol">01</span><div><small>SELECTION</small><strong id="neuralTelemetrySelection">—</strong><em id="neuralTelemetrySelectionMs">No timing sample</em></div><div class="neural-runtime-track"><i id="neuralTelemetrySelectionBar"></i></div></div>
+          <div class="neural-runtime-metric"><span class="neural-runtime-symbol">02</span><div><small>EXAMPLE COMPUTE</small><strong id="neuralTelemetryCompute">—</strong><em id="neuralTelemetryComputeMs">No timing sample</em></div><div class="neural-runtime-track"><i id="neuralTelemetryComputeBar"></i></div></div>
+          <div class="neural-runtime-metric"><span class="neural-runtime-symbol">03</span><div><small>OPTIMISER</small><strong id="neuralTelemetryOptimizerShare">—</strong><em id="neuralTelemetryOptimizerMs">No timing sample</em></div><div class="neural-runtime-track"><i id="neuralTelemetryOptimizerBar"></i></div></div>
+        </div>
+      </section>
+
         <span class="visual-section-tag">BACKPROPAGATION + ADAMW</span>
       </div>
 
@@ -3306,6 +3407,39 @@ window.addEventListener('resize', () => renderNetworkVisualiser());
 
 let speedBenchmarkActive=false;let speedBenchmarkWarmupTimer=null;let speedBenchmarkMeasureTimer=null;let speedBenchmarkStartExamples=0;let speedBenchmarkStartTime=0;let speedBenchmarkReportText='';
 function updateNeuralMetrics(data, forceEvaluation = false) {
+  // v0.22.06 dashboard telemetry: display only values supplied by the live worker.
+  const telemetryText = (id, value) => { const node = $(id); if (node) node.textContent = value; };
+  const telemetryBar = (id, value) => { const node = $(id); if (node) node.style.width = Math.max(0, Math.min(100, Number(value) || 0)) + '%'; };
+  telemetryText('neuralTelemetryExamples', examples.toLocaleString());
+  telemetryText('neuralTelemetrySteps', steps.toLocaleString() + ' updates');
+  telemetryText('neuralTelemetryRate', data.examplesPerSecond == null ? '—' : Math.round(Number(data.examplesPerSecond)).toLocaleString());
+  telemetryText('neuralTelemetryBatch', 'Batch ' + (Number(data.batchSize) > 0 ? Number(data.batchSize).toLocaleString() : '—'));
+  telemetryText('neuralTelemetryTrainLoss', Number.isFinite(Number(data.loss)) && examples > 0 ? Number(data.loss).toFixed(4) : '—');
+  telemetryText('neuralTelemetryValidationLoss', data.validationLoss == null || !Number.isFinite(Number(data.validationLoss)) ? '—' : Number(data.validationLoss).toFixed(4));
+  telemetryText('neuralTelemetryEvaluations', (Number(data.evaluations) || 0).toLocaleString() + ' checks');
+  telemetryText('neuralConsoleWorkerState', data.type === 'stopped' ? 'STOPPED' : (training ? 'RUNNING' : (modelReady ? 'READY' : 'IDLE')));
+  telemetryText('neuralConsoleWorkerDetail', steps.toLocaleString() + ' updates · ' + examples.toLocaleString() + ' examples observed');
+  const workerBar = $('neuralConsoleWorkerBar');
+  if (workerBar) workerBar.style.width = training ? '100%' : (modelReady ? '65%' : '8%');
+  const runtime = data.runtimeProfile;
+  if (runtime && Number(runtime.batches) > 0) {
+    const totalMs = Math.max(0, Number(runtime.totalBatchMs) || 0);
+    const parts = [
+      ['Selection', runtime.selectionMs, 'neuralTelemetrySelection', 'neuralTelemetrySelectionMs', 'neuralTelemetrySelectionBar'],
+      ['Compute', runtime.exampleComputeMs, 'neuralTelemetryCompute', 'neuralTelemetryComputeMs', 'neuralTelemetryComputeBar'],
+      ['Optimiser', runtime.optimizerMs, 'neuralTelemetryOptimizerShare', 'neuralTelemetryOptimizerMs', 'neuralTelemetryOptimizerBar']
+    ];
+    parts.forEach(([label, raw, valueId, msId, barId]) => {
+      const ms = Math.max(0, Number(raw) || 0);
+      const pct = totalMs > 0 ? Math.round(ms * 100 / totalMs) : 0;
+      telemetryText(valueId, totalMs > 0 ? pct + '%' : '—');
+      telemetryText(msId, totalMs > 0 ? ms.toFixed(1) + ' ms / batch' : 'No timing sample');
+      telemetryBar(barId, pct);
+    });
+    telemetryText('neuralRuntimeProfileState', Number(runtime.batches).toLocaleString() + ' BATCHES SAMPLED');
+  }
+  telemetryText('neuralTelemetryOptimizer', 'AdamW · lr ' + ($('neuralLearningRate') ? $('neuralLearningRate').value : '—'));
+
   if (!data) return;
   if (data.network) renderNetworkVisualiser(data.network);
   const examples = Number(data.examples) || 0;
