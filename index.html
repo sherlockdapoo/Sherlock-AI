@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.07, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.07</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.08, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.08</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1908,8 +1908,8 @@ hr,.divider{border-color:#293e58!important}
       </section>
       <section class="neural-telemetry-grid" aria-label="Live neural telemetry">
         <article class="neural-telemetry-card telemetry-cyan"><div class="neural-telemetry-top"><span>PROCESSED EXAMPLES</span><span class="neural-telemetry-icon">∑</span></div><strong id="neuralTelemetryExamples">0</strong><small>Examples observed by worker</small><div class="neural-telemetry-foot"><span>TRAINING STREAM</span><span id="neuralTelemetrySteps">0 updates</span></div></article>
-        <article class="neural-telemetry-card telemetry-blue"><div class="neural-telemetry-top"><span>THROUGHPUT</span><span class="neural-telemetry-icon">↗</span></div><strong id="neuralTelemetryRate">0</strong><small>Examples per second</small><div class="neural-telemetry-foot"><span>WORKER SPEED</span><span id="neuralTelemetryBatch">Batch —</span></div></article>
-        <article class="neural-telemetry-card telemetry-violet"><div class="neural-telemetry-top"><span>TRAINING LOSS</span><span class="neural-telemetry-icon">⌁</span></div><strong id="neuralTelemetryTrainLoss">—</strong><small>Worker moving average · lower is better</small><div class="neural-telemetry-foot"><span>OPTIMISATION</span><span id="neuralTelemetryOptimizer">AdamW</span></div></article>
+        <article class="neural-telemetry-card telemetry-blue"><div class="neural-telemetry-top"><span>THROUGHPUT</span><span class="neural-telemetry-icon">↗</span></div><strong id="neuralTelemetryRate">—</strong><small>Examples per second</small><div class="neural-telemetry-foot"><span>WORKER SPEED</span><span id="neuralTelemetryBatch">Batch —</span></div></article>
+        <article class="neural-telemetry-card telemetry-violet"><div class="neural-telemetry-top"><span>TRAINING LOSS</span><span class="neural-telemetry-icon">⌁</span></div><strong id="neuralTelemetryTrainLoss">—</strong><small>Worker moving average · lower is better</small><div class="neural-telemetry-foot"><span>OPTIMISATION</span><span id="neuralTelemetryOptimizer">Awaiting worker data</span></div></article>
         <article class="neural-telemetry-card telemetry-teal"><div class="neural-telemetry-top"><span>VALIDATION LOSS</span><span class="neural-telemetry-icon">◎</span></div><strong id="neuralTelemetryValidationLoss">—</strong><small>Held-out cross-entropy · lower is better</small><div class="neural-telemetry-foot"><span>EVALUATIONS</span><span id="neuralTelemetryEvaluations">0 checks</span></div></article>
       </section>
       <section class="neural-runtime-panel" aria-label="Worker runtime profile">
@@ -3419,15 +3419,18 @@ function updateNeuralMetrics(data, forceEvaluation = false) {
   const telemetryBar = (id, value) => { const node = $(id); if (node) node.style.width = Math.max(0, Math.min(100, Number(value) || 0)) + '%'; };
   telemetryText('neuralTelemetryExamples', examples.toLocaleString());
   telemetryText('neuralTelemetrySteps', steps.toLocaleString() + ' updates');
-  telemetryText('neuralTelemetryRate', data.examplesPerSecond == null ? '—' : Math.round(Number(data.examplesPerSecond)).toLocaleString());
+  const reportedRate = Number(data.examplesPerSecond);
+  telemetryText('neuralTelemetryRate', Number.isFinite(reportedRate) && reportedRate > 0 ? Math.round(reportedRate).toLocaleString() : '—');
   telemetryText('neuralTelemetryBatch', 'Batch ' + (Number(data.batchSize) > 0 ? Number(data.batchSize).toLocaleString() : '—'));
-  telemetryText('neuralTelemetryTrainLoss', Number.isFinite(Number(data.loss)) && examples > 0 ? Number(data.loss).toFixed(4) : '—');
+  telemetryText('neuralTelemetryTrainLoss', data.loss != null && Number.isFinite(Number(data.loss)) && examples > 0 ? Number(data.loss).toFixed(4) : '—');
   telemetryText('neuralTelemetryValidationLoss', data.validationLoss == null || !Number.isFinite(Number(data.validationLoss)) ? '—' : Number(data.validationLoss).toFixed(4));
   telemetryText('neuralTelemetryEvaluations', (Number(data.evaluations) || 0).toLocaleString() + ' checks');
-  telemetryText('neuralConsoleWorkerState', data.type === 'stopped' ? 'STOPPED' : (training ? 'RUNNING' : (modelReady ? 'READY' : 'IDLE')));
+  const workerIsRunning = neuralTraining || ['progress', 'evaluation', 'validation-progress'].includes(data.type);
+  const workerIsStopped = data.type === 'stopped';
+  telemetryText('neuralConsoleWorkerState', workerIsStopped ? 'STOPPED' : (workerIsRunning ? 'RUNNING' : (neuralModelReady ? 'READY' : 'IDLE')));
   telemetryText('neuralConsoleWorkerDetail', steps.toLocaleString() + ' updates · ' + examples.toLocaleString() + ' examples observed');
   const workerBar = $('neuralConsoleWorkerBar');
-  if (workerBar) workerBar.style.width = training ? '100%' : (modelReady ? '65%' : '8%');
+  if (workerBar) workerBar.style.width = workerIsStopped ? '0%' : (workerIsRunning ? '100%' : (neuralModelReady ? '65%' : '8%'));
   const runtime = data.runtimeProfile;
   if (runtime && Number(runtime.batches) > 0) {
     const totalMs = Math.max(0, Number(runtime.totalBatchMs) || 0);
@@ -3445,7 +3448,13 @@ function updateNeuralMetrics(data, forceEvaluation = false) {
     });
     telemetryText('neuralRuntimeProfileState', Number(runtime.batches).toLocaleString() + ' BATCHES SAMPLED');
   }
-  telemetryText('neuralTelemetryOptimizer', 'AdamW · lr ' + ($('neuralLearningRate') ? $('neuralLearningRate').value : '—'));
+  const reportedOptimizer = String(data.optimizer || neuralActiveOptimizer || 'adamw').toLowerCase();
+  const optimizerLabel = reportedOptimizer === 'adam' ? 'Adam' : 'AdamW';
+  const reportedLearningRate = Number(data.learningRate);
+  const displayedLearningRate = Number.isFinite(reportedLearningRate) && reportedLearningRate > 0
+    ? reportedLearningRate
+    : selectedNeuralLearningRate();
+  telemetryText('neuralTelemetryOptimizer', optimizerLabel + ' · lr ' + displayedLearningRate.toPrecision(4));
 
   let lossHistoryChanged = false;
   let accuracyHistoryChanged = false;
@@ -3597,6 +3606,20 @@ function resetNeuralExperimentMetrics(optimizer) {
   neuralExamplesValue = 0;
   neuralStepsValue = 0;
   neuralSpeedValue = 0;
+  $('neuralTelemetryExamples').textContent = '0';
+  $('neuralTelemetrySteps').textContent = '0 updates';
+  $('neuralTelemetryRate').textContent = '—';
+  $('neuralTelemetryBatch').textContent = 'Batch —';
+  $('neuralTelemetryTrainLoss').textContent = '—';
+  $('neuralTelemetryValidationLoss').textContent = '—';
+  $('neuralTelemetryEvaluations').textContent = '0 checks';
+  $('neuralConsoleWorkerState').textContent = 'READY';
+  $('neuralConsoleWorkerDetail').textContent = 'New training run initialising';
+  $('neuralConsoleWorkerBar').style.width = '65%';
+  $('neuralRuntimeProfileState').textContent = 'AWAITING SAMPLE';
+  for (const id of ['neuralTelemetrySelection','neuralTelemetryCompute','neuralTelemetryOptimizerShare']) $(id).textContent = '—';
+  for (const id of ['neuralTelemetrySelectionMs','neuralTelemetryComputeMs','neuralTelemetryOptimizerMs']) $(id).textContent = 'No timing sample';
+  for (const id of ['neuralTelemetrySelectionBar','neuralTelemetryComputeBar','neuralTelemetryOptimizerBar']) $(id).style.width = '0%';
   neuralCheckpointWasSaved = false;
   neuralCheckpointSavedAt = null;
   neuralCheckpointStepsValue = 0;
@@ -3777,7 +3800,9 @@ function ensureNeuralWorker() {
         validationLoss: data.validationLoss, bestValidationLoss: data.bestValidationLoss,
         perplexity: data.perplexity, evaluations: data.evaluations,
         validationSamples: data.validationSamples,
-        loss: data.loss, examplesPerSecond: 0
+        loss: data.loss, examplesPerSecond: data.examplesPerSecond,
+        optimizer: data.optimizer, learningRate: data.learningRate,
+        batchSize: data.batchSize, runtimeProfile: data.runtimeProfile
       }, true);
       setChatReady(false);
 
