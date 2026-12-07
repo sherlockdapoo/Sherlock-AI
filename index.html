@@ -1593,6 +1593,34 @@ hr,.divider{border-color:#293e58!important}
  html,body{color-scheme:dark!important;background-color:#080e19!important;color:#e6eefb!important}
 }
 
+
+/* v0.22.05 · final palette consistency fixes found during cascade audit. */
+.workspace-intro{
+ border-color:#2e4b6c!important;
+ background:radial-gradient(ellipse at 90% 10%,rgba(44,178,210,.17),transparent 38%),linear-gradient(112deg,#142a45 0%,#14243b 58%,#10283b 100%)!important;
+ box-shadow:0 22px 48px rgba(0,0,0,.24)!important;color:#eaf4ff!important
+}
+.workspace-intro h2,.workspace-intro h2 em{color:#eaf4ff!important}
+.workspace-intro-copy p{color:#a9bfd9!important}
+.studio-kicker{color:#8edbf0!important}
+.studio-kicker-dot{background:#53d9e8!important;box-shadow:0 0 0 5px rgba(83,217,232,.13)!important}
+.studio-kicker-divider{color:#678ba9!important}
+.studio-tags span{border-color:rgba(116,190,230,.25)!important;background:rgba(54,125,174,.14)!important;color:#c5e6f7!important}
+.studio-art-orbit,.orbit-two{border-color:rgba(103,190,232,.38)!important}
+.studio-art-core{background:linear-gradient(145deg,#a2f1f0,#438ee8)!important;box-shadow:0 0 55px rgba(69,169,231,.3),inset 0 2px 5px rgba(255,255,255,.3)!important}
+.studio-art-core:after{border-color:rgba(19,58,91,.6)!important}
+.studio-art-node{background:#79dce9!important;border-color:#214e75!important;box-shadow:0 0 0 5px rgba(103,190,232,.12)!important}
+.studio-art-label{color:#0d2843!important}
+#trainMessage,#neuralMessage{color:#a9bdd8!important}
+#dataLoadLabel,#neuralDataLoadLabel{color:#dceaff!important}
+#dataLoadPercent,#neuralDataLoadPercent{color:#eaf4ff!important}
+.data-load-top,.data-load-top span{color:#b9cbe2!important}
+#speedBenchmarkCard .speed-benchmark-description{color:#9db1cc!important}
+#speedBenchmarkCard .speed-benchmark-status{color:#a9bdd8!important}
+#speedBenchmarkCard .speed-benchmark-history{color:#9db1cc!important}
+#neuralPanel .optimizer-picker label,#neuralPanel .optimizer-picker p{color:#a9bdd8!important}
+#neuralPanel .neural-control-row .btn-primary,#neuralPanel .actions .btn-primary{color:#f5fbff!important}
+
 </style>
 </head>
 <body>
@@ -1601,7 +1629,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.04, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.04</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.05, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.05</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
