@@ -1225,22 +1225,6 @@ body.nav-open{overflow:hidden}
 #benchmarkPanel .benchmark-results textarea::placeholder{color:#8095b3}
 @media(max-width:680px){#benchmarkPanel .benchmark-intro{flex-direction:column;gap:12px}#benchmarkPanel #benchBreakdown{grid-template-columns:repeat(2,minmax(0,1fr))}#benchmarkPanel .benchmark-controls{display:grid;grid-template-columns:1fr}#benchmarkPanel .benchmark-controls button{width:100%}}
 
-/* v0.21.9 · benchmark-only light theme correction */
-#benchmarkPanel .benchmark-intro,#benchmarkPanel .benchmark-card,#benchmarkPanel .benchmark-results{background:#fff!important;color:#172033!important;border:1px solid #dce3ec!important;box-shadow:0 8px 24px rgba(15,23,42,.06)!important}
-#benchmarkPanel .benchmark-intro h2,#benchmarkPanel .benchmark-results h3,#benchmarkPanel .benchmark-head strong,#benchmarkPanel .benchmark-live-item strong{color:#172033!important}
-#benchmarkPanel .benchmark-intro p,#benchmarkPanel #benchStatus,#benchmarkPanel .benchmark-note,#benchmarkPanel .benchmark-head,#benchmarkPanel .benchmark-live-item{color:#526176!important}
-#benchmarkPanel .benchmark-version{background:#f1f5fb!important;color:#47688e!important;border-color:#d7e1ed!important}
-#benchmarkPanel .benchmark-progress{background:#eef2f7!important;border-color:#d8e1ec!important}
-#benchmarkPanel .benchmark-progress div{background:linear-gradient(90deg,#477de0,#60c99c)!important}
-#benchmarkPanel .benchmark-controls .btn-secondary,#benchmarkPanel .benchmark-results .btn-secondary{background:#f3f6fa!important;border:1px solid #d7e1ed!important;color:#26364b!important}
-#benchmarkPanel .benchmark-controls .btn-primary{background:#3976d5!important;color:#fff!important;border:1px solid #3976d5!important}
-#benchmarkPanel .benchmark-live-item{background:#f8fafc!important;border:1px solid #dce3ec!important;color:#26364b!important}
-#benchmarkPanel .benchmark-live-item.correct{background:#f0faf5!important;border-color:#b9e4ce!important}
-#benchmarkPanel .benchmark-live-item.incorrect{background:#fff5f5!important;border-color:#e7c5c5!important}
-#benchmarkPanel #benchBreakdown p{background:#f8fafc!important;border:1px solid #dce3ec!important;color:#26364b!important}
-#benchmarkPanel .benchmark-results textarea{background:#f8fafc!important;color:#26364b!important;border:1px solid #dce3ec!important}
-#benchmarkPanel .benchmark-results textarea::placeholder{color:#728096!important}
-
 /* v0.21.53 visual refinement — preserve the established midnight/blue/green palette. */
 /* v0.21.57 — preserve legacy tokenizer IDs across dataset additions. */
 html{scroll-behavior:smooth;scroll-padding-top:16px}
@@ -1290,59 +1274,16 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 
 
 
-/* v0.22.02 · observatory layout repair and unified workspace refresh.
-   Presentation-only: preserve chart SVGs, IDs, data history, axes, worker and model state. */
-:root{--bg:#f3f6fc;--panel:#fff;--panel2:#f8faff;--line:#e1e8f3;--text:#1d2b43;--muted:#64748b;--blue:#4268d6;--blue2:#3153b8;--green:#26805e;--amber:#9a6b1e;--shadow:0 10px 30px rgba(37,57,94,.065)}
-html{background:var(--bg);scroll-behavior:smooth}
-body{background:radial-gradient(ellipse at 88% 0,rgba(157,181,246,.17),transparent 34%),radial-gradient(ellipse at 3% 18%,rgba(172,211,221,.14),transparent 32%),var(--bg);color:var(--text)}
-.app{width:min(1480px,100%);padding:22px clamp(14px,2.4vw,34px) 52px}
-.topbar{gap:14px;padding:5px 2px 17px;margin-bottom:17px;border-bottom:1px solid #e1e8f2}
-.logo{border:0;border-radius:15px;background:linear-gradient(145deg,#6688ee,#405fc5);box-shadow:0 8px 20px rgba(67,99,197,.2)}
-.brand-title{color:#1c2b45;letter-spacing:-.55px}.brand-sub{color:#6d7c94}.brand-version{border-color:#d9e2f5;background:#edf2ff;color:#4866b7}
-.status{border-color:#dce5f2;background:rgba(255,255,255,.88);color:#53647e;box-shadow:0 3px 10px rgba(38,58,93,.035)}
-.workspace-shell{gap:18px}.sidebar{border:1px solid #e0e7f1;background:rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(37,57,94,.045);backdrop-filter:blur(12px)}
-.sidebar-heading strong{color:#263650}.sidebar-heading small,.sidebar-kicker{color:#7a89a1}.tabs{gap:6px}
-.tab{border-color:transparent;color:#596a84;border-radius:11px;transition:background .16s,border-color .16s,transform .16s}
-.tab:hover{background:#f1f5ff;color:#3558b4}
-.tab[aria-selected="true"],.tab.active{border-color:#dce5fb;background:linear-gradient(135deg,#edf2ff,#e8eeff);color:#3156b7;box-shadow:inset 3px 0 #5276db,0 3px 10px rgba(54,84,163,.05)}
-.nav-toggle{border-color:#dce4f1;background:#fff;color:#3d5fbd;box-shadow:0 3px 10px rgba(37,57,94,.04)}.nav-toggle:hover{background:#f1f5ff;border-color:#cbd8f4}
-.card,.visual-card,.network-visual-card,.visual-accuracy,.visual-telemetry,.neural-observatory,.chat-card,.benchmark-card,.benchmark-results{border-color:#e0e7f1;box-shadow:var(--shadow)}
-.card{border-radius:19px}.workspace-intro{border-radius:22px;box-shadow:0 12px 30px rgba(38,60,105,.09)}
-.stats .stat{border-color:#e1e8f3;border-radius:15px;background:linear-gradient(145deg,#fff,#f8faff);box-shadow:0 5px 16px rgba(37,57,94,.045)}
-.stats .stat-label{color:#71809a}.stats .stat-value{color:#263752}
-.visual-page{gap:18px}.visual-hero{border:1px solid #dce5f7;border-radius:20px;box-shadow:0 10px 26px rgba(48,75,137,.07)}
-.visual-section-title h3{color:#263650}.visual-kpi{border-color:rgba(255,255,255,.22);border-radius:14px}
-.neural-observatory{padding:18px;border-radius:19px;background:rgba(255,255,255,.96)}
-.neural-observatory-head{align-items:center;margin-bottom:15px}.neural-observatory-head h3{color:#243550;font-size:19px;letter-spacing:-.45px}.neural-observatory-head p{color:#71809a;font-size:12px}
-.neural-stage{border-color:#e0e7f1;border-radius:13px;background:linear-gradient(145deg,#f9fbff,#f0f4fb);box-shadow:0 3px 10px rgba(37,57,94,.025)}
-.neural-stage strong{color:#2d405e}.neural-stage small{color:#7888a0}.neural-stage.is-active{border-color:#e6c985;background:#fff9eb}.neural-stage.is-done{border-color:#b9dfce;background:#f1faf5}
+/* v0.22.02 · observatory layout repair (layout-only; colour theme is centralised below). */
 .neural-monitor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:16px;margin:0 0 14px}
-.neural-live-card{display:flex;flex-direction:column;min-width:0;width:100%;max-width:none;margin:0;padding:18px;border:1px solid #dfe7f2;border-radius:17px;background:linear-gradient(160deg,#fff,#f9fbff);box-shadow:0 7px 20px rgba(37,57,94,.055)}
-.neural-live-card>.visual-card-head{gap:12px;margin-bottom:10px}.neural-live-card>.visual-card-head h3{color:#253651;font-size:16px;letter-spacing:-.25px}.neural-live-card>.visual-card-head p{color:#71809a;font-size:11px;line-height:1.45}
-.neural-live-value{min-height:35px;margin:0 0 10px}.neural-live-value strong{color:#263d68;font-size:26px;letter-spacing:-.6px}.neural-live-value span{color:#8290a7;font-size:10px}
-.neural-live-card .visual-chart-wrap{width:100%;max-width:none;margin:0;padding:9px 9px 5px;border:1px solid #e1e8f2;border-radius:13px;background:linear-gradient(180deg,#fbfcff,#f5f8fd)}
+.neural-live-card{display:flex;flex-direction:column;min-width:0;width:100%;max-width:none;margin:0;padding:18px}
+.neural-live-card .visual-chart-wrap{width:100%;max-width:none;margin:0;padding:9px 9px 5px}
 .neural-live-card .neural-loss-chart,.neural-live-card .neural-validation-loss-chart{display:block;width:100%;max-width:none;height:auto;margin:0;aspect-ratio:560 / 260}
-.neural-live-card .chart-grid{stroke:#e3eaf4}.neural-live-card .chart-axis{stroke:#93a3bd}.neural-live-card .chart-axis-label{fill:#8190a8}.neural-live-card .chart-axis-title{fill:#647691}
-.neural-live-card .visual-chart-legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;color:#7888a1;font-size:9px}
-.neural-checkpoint-card{grid-column:1/-1;width:100%;max-width:none;margin:0;padding:18px;border-radius:17px;box-shadow:0 7px 20px rgba(37,57,94,.045)}
-.neural-checkpoint-top h3{color:#263b55}.neural-checkpoint-score{color:#347b58}
-.neural-diagnostic-panel{padding:18px}.neural-diagnostic-panel .visual-card-head{align-items:center;flex-wrap:wrap}
-.neural-diagnostic-status{border-color:#e1e9f2;border-radius:13px;background:#f5f8fd;color:#60728d}
-.neural-diagnostic-summary>div{border-color:#e1e8f2;border-radius:13px;background:#fbfcff}.neural-diagnostic-summary span{color:#71809a}.neural-diagnostic-summary strong{color:#2b3e5b}
-.neural-diagnostic-table th,.neural-diagnostic-table td{border-bottom-color:#e7edf5}.neural-diagnostic-table th{color:#70809a}.neural-diagnostic-table td{color:#344862}
-.visual-chart-wrap{border-color:#e1e8f2;background:#f8faff}.visual-chart .chart-grid{stroke:#e3eaf4}.visual-chart .chart-line{stroke:#5278d5}.visual-chart .chart-area{fill:rgba(82,120,213,.11)}.visual-chart-legend{color:#7787a0}
-.neural-checkpoint-card{border-color:#d7e8df;background:linear-gradient(145deg,#f8fcf9,#f0f8f3)}
-.chat-card{border-radius:18px}.chat-head{background:#f8faff;border-bottom-color:#e6ecf5}.chat-log{background:linear-gradient(180deg,#f8faff,#f2f6fc)}.message{box-shadow:0 4px 12px rgba(37,57,94,.045)}
-.field,select,textarea{border-color:#d7e1ef;border-radius:11px}.field:focus,select:focus,textarea:focus{border-color:#8ca6e8;box-shadow:0 0 0 3px rgba(75,111,211,.12)}
-.btn{border-radius:11px;transition:transform .16s,box-shadow .16s,background .16s}.btn-primary{background:linear-gradient(135deg,#6688ed,#4265cb);color:#fff;box-shadow:0 6px 16px rgba(65,99,201,.19)}
-.btn-primary:not(:disabled):hover{filter:brightness(1.04);box-shadow:0 8px 19px rgba(65,99,201,.24)}
-.btn-secondary{border-color:#d8e2f0;background:#f5f8fd;color:#405675}.btn-secondary:not(:disabled):hover{border-color:#c6d5ed;background:#edf3ff}
-#backToTop{box-shadow:0 8px 22px rgba(35,57,101,.2)}.footer{color:#8290a5}
+.neural-checkpoint-card{grid-column:1/-1;width:100%;max-width:none;margin:0;padding:18px}
 @media(max-width:860px){.neural-monitor-grid{grid-template-columns:1fr;gap:13px}.neural-checkpoint-card{grid-column:auto}.neural-live-card{padding:16px}}
-@media(max-width:760px){.app{padding:14px 13px 34px}.neural-observatory{padding:13px}.neural-observatory-head{align-items:flex-start}.neural-monitor-grid{grid-template-columns:1fr}.neural-checkpoint-card{grid-column:auto}}
-@media(max-width:520px){.app{padding:11px 10px 30px}.topbar{gap:9px}.neural-observatory{padding:10px}.neural-live-card{padding:13px}.neural-live-card>.visual-card-head{align-items:flex-start;flex-direction:column}.neural-live-card .visual-chart-wrap{padding:6px 5px 4px}.neural-live-value strong{font-size:23px}.neural-checkpoint-card{padding:14px}.neural-diagnostic-panel{padding:13px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.tab,.card{transition:none!important}}
-
+@media(max-width:760px){.neural-monitor-grid{grid-template-columns:1fr}.neural-checkpoint-card{grid-column:auto}}
+@media(max-width:520px){.neural-live-card{padding:12px}.neural-live-card .visual-chart-wrap{padding:6px 5px 4px}.neural-live-value strong{font-size:23px}.neural-checkpoint-card{padding:14px}}
+ 
 /* v0.22.03 · unified technical workstation visual system.
    CSS-only presentation layer. No DOM, worker, training, dataset, storage or chart logic changes. */
 :root{
@@ -1538,6 +1479,120 @@ hr,.divider{border-color:#293e58}
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* v0.22.04 · authoritative dark colour system.
+   Fixes legacy light-theme cascade conflicts. Presentation only. */
+:root{
+ color-scheme:dark!important;
+ --bg:#080e19!important;--panel:#101a2a!important;--panel2:#142136!important;
+ --line:#263750!important;--text:#e6eefb!important;--muted:#91a4c0!important;
+ --blue:#70aaff!important;--blue2:#3675f2!important;--green:#49d6a1!important;
+ --amber:#f0bd65!important;--shadow:0 16px 42px rgba(0,0,0,.22)!important
+}
+html,body{color-scheme:dark!important;background-color:#080e19!important;color:#e6eefb!important}
+body{background-image:radial-gradient(ellipse at 12% -8%,rgba(45,105,190,.22),transparent 34%),radial-gradient(ellipse at 94% 4%,rgba(25,181,194,.11),transparent 28%),linear-gradient(180deg,#080e19 0%,#0b1321 48%,#0a1220 100%)!important}
+.app,.workspace-shell,.workspace-content,.panel{color:#e6eefb}
+.sidebar{background:linear-gradient(180deg,#101b2c,#0c1625)!important;border-color:#263a55!important;color:#e6eefb!important}
+.sidebar-heading strong,.brand-title,.card h1,.card h2,.card h3,.card h4,.card label{color:#e6eefb}
+.brand-sub,.sidebar-heading small,.sidebar-kicker,.sub,.detail-intro,.card p:not(.visual-hero p){color:#91a4c0}
+.brand-version{background:#142b46!important;border-color:#31577d!important;color:#a9d5ff!important}
+.status{background:#101d2f!important;border-color:#2a405d!important;color:#b9cbe2!important}
+.status.ready,.visual-state.is-ready{background:rgba(35,128,91,.15)!important;border-color:#28664f!important;color:#8de4bc!important}
+.status.running,.visual-state.is-running{background:rgba(155,112,38,.16)!important;border-color:#745b2e!important;color:#f0d18d!important}
+.tab{background:transparent!important;color:#9aadc8!important;border-color:transparent!important}
+.tab:hover{background:#172b44!important;color:#d9edff!important;border-color:#315477!important}
+.tab.active,.tab[aria-selected="true"]{background:linear-gradient(100deg,rgba(49,111,197,.28),rgba(25,72,120,.15))!important;border-color:#31577f!important;color:#c3e2ff!important}
+.nav-toggle{background:#14243a!important;border-color:#2b4668!important;color:#a9d4ff!important}
+.card,.visual-card,.network-visual-card,.visual-accuracy,.visual-telemetry,.neural-observatory,.chat-card,.benchmark-card,.benchmark-results,.details-card,.training-main{
+ background:linear-gradient(155deg,#132238,#0d1829)!important;border-color:#293f5b!important;color:#e4edf9!important;box-shadow:0 14px 36px rgba(0,0,0,.2)!important
+}
+.stats .stat,.stat,.telemetry-cell,.performance-kpi,.metric,.network-readout,.lookup-row,.lookup-facts,.visual-kpi,.visual-formula,.visual-sample-meta,.visual-progress-head,.visual-caution,.pass-progress,.data-load,.accuracy-box,.neural-diagnostic-summary>div{
+ background:linear-gradient(145deg,#14243a,#101c2e)!important;border-color:#2a405d!important;color:#dce9fb!important
+}
+.stat-label,.stat-unit,.metric span,.telemetry-cell span,.performance-kpi span,.accuracy-title,.accuracy-caption,.visual-footnote,.network-footnote,.detail-intro,.lookup-row p,.lookup-facts span{color:#91a4c0!important}
+.stat-value,.metric strong,.telemetry-cell strong,.performance-kpi strong,.accuracy-number,.visual-kpi strong,.visual-kpi .value{color:#eaf4ff!important}
+.accuracy-track,.pass-track,.data-track,.visual-corpus-track,.benchmark-progress{background:#263750!important}
+.accuracy-fill,.pass-fill,.data-fill,.visual-corpus-fill,.benchmark-progress div{background:linear-gradient(90deg,#3678ed,#4fc8e5)!important}
+.train-message,.note,.benchmark-note,.performance-note,.visual-footnote,.network-footnote,.chat-hint{background:rgba(24,43,66,.68)!important;border-color:#2b435f!important;color:#a9bdd8!important}
+.visual-hero{background:radial-gradient(ellipse at 100% 0,rgba(49,134,211,.18),transparent 42%),linear-gradient(125deg,#152a45,#101d31 62%,#10243a)!important;border-color:#2e4b6c!important;color:#eaf4ff!important}
+.visual-hero h2,.visual-hero h3,.workspace-intro h2{color:#f0f7ff!important}
+.visual-hero p,.workspace-intro p{color:#a1b7d2!important}
+.visual-section-title h3,.visual-card-head h3,.visual-accuracy-top h3,.neural-observatory-head h3{color:#eaf3ff!important}
+.visual-section-title p,.visual-card-head p,.visual-accuracy-top p,.neural-observatory-head p{color:#91a7c5!important}
+.flow-node,.neural-stage,.neural-diagnostic-status,.neural-diagnostic-summary>div,.neural-log-panel,.neural-chart-card,.neural-accuracy-box{
+ background:linear-gradient(145deg,#14243a,#101c2e)!important;border-color:#2a405d!important;color:#dce9fb!important
+}
+.flow-node h4,.neural-stage strong,.neural-stage h4{color:#e6f0ff!important}
+.flow-node p,.neural-stage small,.flow-state{color:#9aadc8!important}
+.flow-node.is-active,.neural-stage.is-active{background:linear-gradient(145deg,#352b1a,#18253a)!important;border-color:#8b713c!important}
+.flow-node.is-done,.neural-stage.is-done{background:linear-gradient(145deg,#102b27,#112338)!important;border-color:#28664f!important}
+.visual-token,.lookup-badge,.detail-icon,.playground-chip{background:#142a43!important;border-color:#2e4a6a!important;color:#9bd3ff!important}
+.visual-token strong{color:#edf5ff!important}.visual-token.target,.target{background:rgba(25,137,147,.17)!important;border-color:#2c8b93!important;color:#91f1e7!important}
+.visual-chart-wrap,.network-canvas-wrap,.trace-box,.trace-candidates,.trace-token-list,.generation-inspector,.neural-live-card .visual-chart-wrap{
+ background:linear-gradient(180deg,#0d1a2c,#0a1524)!important;border-color:#2a405d!important;color:#cbdcf1!important
+}
+.visual-chart .chart-grid,.neural-live-card .chart-grid{stroke:#263b55!important}
+.visual-chart .chart-axis,.neural-live-card .chart-axis{stroke:#607b9c!important}
+.visual-chart .chart-axis-label,.neural-live-card .chart-axis-label{fill:#819ab9!important}
+.visual-chart .chart-axis-title,.neural-live-card .chart-axis-title{fill:#a0b8d5!important}
+.visual-chart .chart-line{stroke:#62a3ff!important}.visual-chart .chart-area{fill:rgba(69,144,255,.13)!important}
+.visual-chart .chart-dot{fill:#76e4ee!important;stroke:#0e2036!important}
+.neural-live-card{background:linear-gradient(155deg,#152740,#101d30)!important;border-color:#2b4563!important;color:#e6eefb!important}
+.neural-live-card h3,.neural-live-card strong{color:#eaf3ff!important}
+.neural-live-card p,.neural-live-value span{color:#8fa6c3!important}
+.neural-live-value strong{color:#8ec4ff!important}
+.neural-live-card .neural-loss-chart .chart-line{stroke:#62a4ff!important}
+.neural-live-card .neural-validation-loss-chart .chart-line{stroke:#52d2d6!important}
+.neural-checkpoint-card{background:linear-gradient(145deg,#102b2a,#10221f)!important;border-color:#28604f!important}
+.neural-checkpoint-top h3,.neural-checkpoint-score{color:#86e5bd!important}
+.neural-checkpoint-kicker,.neural-checkpoint-caption,.neural-checkpoint-meta{color:#9ab9b3!important}
+.neural-diagnostic-table{color:#d5e4f6!important}.neural-diagnostic-table th{color:#8ea7c7!important;background:#14243a!important}
+.neural-diagnostic-table td{color:#c7d8ed!important;border-color:#263b55!important}
+.chat-card,.playground-card{background:linear-gradient(160deg,#14243a,#0e1a2b)!important;border-color:#2b425e!important;color:#e6eefb!important}
+.chat-head,.chat-compose{background:#101e31!important;border-color:#2b415d!important}
+.chat-head h3,.chat-head p{color:#eaf4ff!important}
+.chat-log{background:radial-gradient(ellipse at 50% 0,rgba(46,94,151,.1),transparent 65%),#0b1727!important}
+.message{background:#14243a!important;border-color:#2a405c!important;color:#dce9f8!important}
+.message.bot{background:#12253a!important;border-color:#294968!important;color:#d7eaff!important}
+.message.user{background:#17365a!important;border-color:#315a91!important;color:#e2f1ff!important}
+.chat-hint{background:#101e31!important;color:#829bb9!important}
+.field,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]){
+ color-scheme:dark!important;background:#0c1727!important;color:#e6f1ff!important;border-color:#304764!important
+}
+.field::placeholder,input::placeholder,textarea::placeholder{color:#8195b1!important;opacity:1}
+.field:focus,select:focus,textarea:focus,input:focus{border-color:#4b9fe9!important;box-shadow:0 0 0 3px rgba(67,155,232,.14)!important}
+.field:disabled,input:disabled,select:disabled,textarea:disabled{background:#111d2e!important;color:#7186a3!important}
+select option{background:#101b2c!important;color:#e6f1ff!important}
+input[type=checkbox],input[type=radio]{accent-color:#4b9fff!important}input[type=range]{accent-color:#53b9ff!important}
+.optimizer-picker{background:#14243a!important;border-color:#304764!important;color:#e6f1ff!important}
+.optimizer-picker select{background:#0c1727!important;color:#e6f1ff!important;border-color:#304764!important;color-scheme:dark!important}
+.neural-log-output,#checkpointDiagnosticResult{background:#091522!important;color:#c8d8ef!important;border-color:#293e58!important;color-scheme:dark!important}
+#benchmarkPanel .benchmark-intro,#benchmarkPanel .benchmark-card,#benchmarkPanel .benchmark-results{
+ background:linear-gradient(155deg,#132239,#0d1829)!important;color:#e6eefb!important;border:1px solid #293d59!important;box-shadow:0 14px 36px rgba(0,0,0,.18)!important
+}
+#benchmarkPanel .benchmark-intro h2,#benchmarkPanel .benchmark-results h3,#benchmarkPanel .benchmark-head strong,#benchmarkPanel .benchmark-live-item strong{color:#edf5ff!important}
+#benchmarkPanel .benchmark-intro p,#benchmarkPanel #benchStatus,#benchmarkPanel .benchmark-note,#benchmarkPanel .benchmark-head{color:#9db1cc!important}
+#benchmarkPanel .benchmark-version{background:#14243b!important;color:#b9d3ff!important;border-color:#3b5274!important}
+#benchmarkPanel .benchmark-progress{background:#07111f!important;border-color:#293d59!important}
+#benchmarkPanel .benchmark-controls .btn-secondary,#benchmarkPanel .benchmark-results .btn-secondary{background:#172740!important;border:1px solid #354d6d!important;color:#d5e4fb!important}
+#benchmarkPanel .benchmark-controls .btn-primary{background:linear-gradient(135deg,#477de0,#3564bc)!important;border:1px solid #5d8be0!important;color:#fff!important}
+#benchmarkPanel .benchmark-live-item,#benchmarkPanel #benchBreakdown p{background:#0b1728!important;border:1px solid #314761!important;color:#dce8f8!important}
+#benchmarkPanel .benchmark-live-item.correct{background:#102b28!important;border-color:#285c4d!important}
+#benchmarkPanel .benchmark-live-item.incorrect{background:#2a1c27!important;border-color:#69434a!important}
+#benchmarkPanel .benchmark-results textarea{background:#07111f!important;color:#dce8f8!important;border:1px solid #314761!important;color-scheme:dark!important}
+#speedBenchmarkCard{background:linear-gradient(155deg,#132239,#0d1829)!important;border:1px solid #293d59!important;color:#e6eefb!important}
+#speedBenchmarkCard h3{color:#edf5ff!important}
+#speedBenchmarkCard p,#speedBenchmarkHistory{color:#9db1cc!important}
+#speedBenchmarkReport{background:#07111f!important;color:#dce8f8!important;border:1px solid #314761!important;color-scheme:dark!important}
+#speedBenchmarkStatus{color:#a9bdd8!important}
+#backToTop{background:linear-gradient(145deg,#1b5a91,#173d69)!important;color:#e5f5ff!important;border-color:#4387c4!important}
+.footer{color:#8290a5!important}.footer a{color:#78baff!important}
+hr,.divider{border-color:#293e58!important}
+::selection{background:rgba(72,151,235,.35)!important;color:#fff!important}
+@media(prefers-color-scheme:light){
+ html,body{color-scheme:dark!important;background-color:#080e19!important;color:#e6eefb!important}
+}
+
 </style>
 </head>
 <body>
@@ -1546,7 +1601,7 @@ hr,.divider{border-color:#293e58}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.03, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.03</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.04, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.04</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1808,7 +1863,7 @@ hr,.divider{border-color:#293e58}
             <div class="data-track"><div class="data-fill" id="neuralDataFill"></div></div>
           </div>
           <p class="train-message" id="neuralMessage" aria-live="polite">Press Start neural training. DailyDialog and a bounded UltraChat sample will be loaded once.</p>
-          <section class="card" id="speedBenchmarkCard" style="margin-top:14px;padding:15px;border:1px solid #d9e4d8;border-radius:14px;background:#f7faf5"><h3>⚡ Training speed test</h3><p style="font-size:12px;color:#637568">Measures live training throughput without changing training settings or checkpoints. Training must be running.</p><button class="btn btn-secondary" id="speedBenchmarkStart" type="button">Run 30-second test</button><button class="btn btn-secondary" id="speedBenchmarkAuto" type="button">Run 5 tests automatically</button><p id="speedBenchmarkStatus" role="status" style="font-size:12px;color:#53665a">Ready · 5-second warm-up + 25-second measurement.</p><textarea id="speedBenchmarkReport" readonly rows="5" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ccd9cd;background:#fff;color:#24372a" placeholder="Your speed-test report will appear here." hidden></textarea><button class="btn btn-secondary" id="speedBenchmarkCopy" type="button" disabled>Copy report</button><button class="btn btn-secondary" id="speedBenchmarkCompare" type="button">Compare runs</button><button class="btn btn-secondary" id="speedBenchmarkClear" type="button">Clear history</button><div id="speedBenchmarkHistory" style="margin-top:10px;font-size:12px;color:#53665a"></div></section>
+          <section class="card speed-benchmark-card" id="speedBenchmarkCard" style="margin-top:14px;padding:15px"><h3>⚡ Training speed test</h3><p class="speed-benchmark-description">Measures live training throughput without changing training settings or checkpoints. Training must be running.</p><button class="btn btn-secondary" id="speedBenchmarkStart" type="button">Run 30-second test</button><button class="btn btn-secondary" id="speedBenchmarkAuto" type="button">Run 5 tests automatically</button><p id="speedBenchmarkStatus" class="speed-benchmark-status" role="status">Ready · 5-second warm-up + 25-second measurement.</p><textarea id="speedBenchmarkReport" class="field" readonly rows="5" placeholder="Your speed-test report will appear here." hidden></textarea><button class="btn btn-secondary" id="speedBenchmarkCopy" type="button" disabled>Copy report</button><button class="btn btn-secondary" id="speedBenchmarkCompare" type="button">Compare runs</button><button class="btn btn-secondary" id="speedBenchmarkClear" type="button">Clear history</button><div id="speedBenchmarkHistory" class="speed-benchmark-history" style="margin-top:10px;font-size:12px"></div></section>
 
           <div class="metrics">
             <div class="metric"><span>Training updates</span><strong id="neuralSteps">0</strong></div>
