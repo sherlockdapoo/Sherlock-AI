@@ -1289,6 +1289,12 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 @media(max-width:620px){.generation-inspector{padding:13px}.generation-inspector-grid{grid-template-columns:1fr}.trace-input{grid-row:auto}.trace-draft-box{grid-column:auto}.generation-inspector-head{flex-direction:column}}
 
 
+
+/* v0.22.01: compact loss charts without changing their SVG viewBox, history, or axes. */
+.neural-live-card .visual-chart-wrap{max-width:440px;margin-left:auto;margin-right:auto}
+.neural-live-card .neural-loss-chart,
+.neural-live-card .neural-validation-loss-chart{width:100%;max-width:440px;margin-left:auto;margin-right:auto}
+
 </style>
 </head>
 <body>
@@ -1297,7 +1303,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.00, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.00</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.01, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.01</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
