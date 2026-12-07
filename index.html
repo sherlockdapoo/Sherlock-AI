@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.06, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.06</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.07, Generation Intelligence v3, knowledge curriculum v0.20.5">v0.22.07</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1889,6 +1889,9 @@ hr,.divider{border-color:#293e58!important}
       <div class="visual-section-title">
         <div><h3>01 · Neural training control</h3><p>Start the network, watch the loss and validation score, and stop whenever you are ready.</p></div>
 
+      <span class="visual-section-tag">BACKPROPAGATION + ADAMW</span>
+      </div>
+
       <section class="neural-command-deck" aria-label="Neural system overview">
         <div class="neural-command-main">
           <div class="neural-command-kicker"><span class="neural-live-pulse"></span> SHERLOCK / NEURAL CORE <span class="neural-command-separator">/</span> SYSTEM TELEMETRY</div>
@@ -1918,8 +1921,8 @@ hr,.divider{border-color:#293e58!important}
         </div>
       </section>
 
-        <span class="visual-section-tag">BACKPROPAGATION + ADAMW</span>
-      </div>
+        
+      
 
       <div class="visual-two-col learning-performance-row">
         <section class="card visual-card">
@@ -3407,6 +3410,10 @@ window.addEventListener('resize', () => renderNetworkVisualiser());
 
 let speedBenchmarkActive=false;let speedBenchmarkWarmupTimer=null;let speedBenchmarkMeasureTimer=null;let speedBenchmarkStartExamples=0;let speedBenchmarkStartTime=0;let speedBenchmarkReportText='';
 function updateNeuralMetrics(data, forceEvaluation = false) {
+  if (!data) return;
+  if (data.network) renderNetworkVisualiser(data.network);
+  const examples = Number(data.examples) || 0;
+  const steps = Number(data.steps) || 0;
   // v0.22.06 dashboard telemetry: display only values supplied by the live worker.
   const telemetryText = (id, value) => { const node = $(id); if (node) node.textContent = value; };
   const telemetryBar = (id, value) => { const node = $(id); if (node) node.style.width = Math.max(0, Math.min(100, Number(value) || 0)) + '%'; };
@@ -3440,10 +3447,6 @@ function updateNeuralMetrics(data, forceEvaluation = false) {
   }
   telemetryText('neuralTelemetryOptimizer', 'AdamW · lr ' + ($('neuralLearningRate') ? $('neuralLearningRate').value : '—'));
 
-  if (!data) return;
-  if (data.network) renderNetworkVisualiser(data.network);
-  const examples = Number(data.examples) || 0;
-  const steps = Number(data.steps) || 0;
   let lossHistoryChanged = false;
   let accuracyHistoryChanged = false;
   neuralExamplesValue = examples;
