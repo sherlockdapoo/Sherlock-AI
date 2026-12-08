@@ -71,6 +71,7 @@ let validationTargetPositions = new Uint32Array(0);
 let validationTargetPositionsByFamily = [];
 let trainExamplesByFamily = [];
 let trainExamplesByFamilyAndSubtask = [];
+let activeTrainingFamilyIndices = [];
 let validationExamplesByFamily = [];
 let latestComparableDiagnostics = null;
 let lastStopRestoreInfo = null;
@@ -477,12 +478,9 @@ function evaluateIndividualExampleLossAudit() {
 }
 
 function sampleBalancedTrainingPosition() {
-  const activeFamilies = trainExamplesByFamilyAndSubtask
-    .map((subtasks, index) => subtasks && subtasks.length ? index : -1)
-    .filter(index => index >= 0);
-  if (!activeFamilies.length)
+  if (!activeTrainingFamilyIndices.length)
     throw new Error("Balanced Learning has no available conversation categories.");
-  const familyIndex = activeFamilies[randomInt(activeFamilies.length)];
+  const familyIndex = activeTrainingFamilyIndices[randomInt(activeTrainingFamilyIndices.length)];
   const subtasks = trainExamplesByFamilyAndSubtask[familyIndex] || [];
   const examples = subtasks[randomInt(subtasks.length)].examples;
   const example = examples[randomInt(examples.length)];
@@ -1693,7 +1691,7 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
     throw new Error("The tokenized training or validation text is too short.");
   if (!trainTargetPositions.length || !validationTargetPositions.length)
     throw new Error("Assistant-response targets were not found. Expected user: and sherlock: turns.");
-  const activeTrainingFamilyIndices = trainTargetPositionsByFamily
+  activeTrainingFamilyIndices = trainTargetPositionsByFamily
     .map((group, index) => group && group.length ? index : -1).filter(index => index >= 0);
   if (!activeTrainingFamilyIndices.length)
     throw new Error("No conversation categories contain assistant-response training targets.");
