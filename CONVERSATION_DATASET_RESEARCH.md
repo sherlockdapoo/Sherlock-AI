@@ -7,7 +7,7 @@ This document records candidate sources, their published licences, the kind of d
 
 ## Important status
 
-**The public datasets have been researched but have not yet been merged into Sherlock's training files.** The current repository still contains the older mixed curriculum. This research branch does not change the active loader, website, tokenizer, model, or browser checkpoints.
+A filtered corpus has now been built: 12,565 training rows and 1,193 validation rows. See data/public-conversation-v1/ for merged data, provenance, audit and licence register. The active loader and checkpoints remain unchanged. The current repository still contains the older mixed curriculum. This research branch does not change the active loader, website, tokenizer, model, or browser checkpoints.
 
 A public download link is not the same as public-domain content. Each source has its own licence and attribution requirements. A combined corpus must preserve source-level provenance; it must not be labelled with one blanket licence unless a proper compatibility review supports that.
 

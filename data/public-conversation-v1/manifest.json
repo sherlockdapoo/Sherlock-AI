@@ -1,0 +1,118 @@
+{
+  "corpus": "Sherlock AI public conversation corpus v1",
+  "generated_utc": "2026-12-08T18:12:38Z",
+  "scope": "English everyday conversation and instruction following only; maths content excluded",
+  "train_examples": 12565,
+  "validation_examples": 1193,
+  "total_examples": 13758,
+  "train_bytes": 17100112,
+  "validation_bytes": 1044985,
+  "scan_seconds": 97.28,
+  "candidate_examples": 36462,
+  "kept_before_caps": 32188,
+  "dropped_by_caps": 18430,
+  "train_validation_prompt_overlap": 0,
+  "sources": {
+    "oasst1": {
+      "dataset": "OpenAssistant/oasst1",
+      "license": "Apache-2.0",
+      "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+      "train_rows": 0,
+      "validation_rows": 0,
+      "audit": {
+        "rows_scanned": 88838,
+        "flagged_by_source_labels": 40418,
+        "non_english": 47533,
+        "deleted_or_synthetic": 869,
+        "orphan_or_bad_role_order": 14,
+        "candidate_examples": 0
+      },
+      "error": null
+    },
+    "oasst2": {
+      "dataset": "OpenAssistant/oasst2",
+      "license": "Apache-2.0",
+      "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+      "train_rows": 0,
+      "validation_rows": 0,
+      "audit": {
+        "rows_scanned": 135174,
+        "non_english": 70661,
+        "flagged_by_source_labels": 61850,
+        "deleted_or_synthetic": 2644,
+        "orphan_or_bad_role_order": 15,
+        "candidate_examples": 0
+      },
+      "error": null
+    },
+    "prosocial": {
+      "dataset": "allenai/prosocial-dialog",
+      "license": "CC-BY-4.0",
+      "revision": "d77d7ad3c624c51030f2f32c83e892b3d620b3d4",
+      "train_rows": 4500,
+      "validation_rows": 700,
+      "audit": {
+        "rows_scanned": 140652,
+        "non_casual_safety_label": 116749,
+        "unsuitable_content": 168,
+        "math_content": 56,
+        "possible_personal_data_or_link": 1,
+        "candidate_examples": 23678,
+        "duplicate_prompt_across_sources_or_splits": 114,
+        "near_duplicate_prompt": 9
+      },
+      "error": null
+    },
+    "helpsteer2": {
+      "dataset": "nvidia/HelpSteer2",
+      "license": "CC-BY-4.0",
+      "revision": "990b2711a36180dd19d9c94b8627844866f8982a",
+      "train_rows": 7424,
+      "validation_rows": 393,
+      "audit": {
+        "rows_scanned": 21362,
+        "math_content": 1796,
+        "low_quality_ratings": 6553,
+        "too_long": 129,
+        "possible_personal_data_or_link": 598,
+        "unsuitable_content": 403,
+        "repeated_character_noise": 77,
+        "empty_or_too_short": 4,
+        "unsupported_markup": 3,
+        "candidate_examples": 11799,
+        "duplicate_prompt_across_sources_or_splits": 3853,
+        "near_duplicate_prompt": 108,
+        "exact_duplicate_pair": 14,
+        "normalised_empty": 7
+      },
+      "error": null
+    },
+    "soc2508": {
+      "dataset": "marcodsn/SOC-2508",
+      "license": "CC-BY-4.0",
+      "revision": "8a95510c3a404edd428734cf9dbcb1671e609425",
+      "train_rows": 641,
+      "validation_rows": 100,
+      "audit": {
+        "rows_scanned": 1181,
+        "unsupported_markup": 16683,
+        "math_content": 722,
+        "unsuitable_content": 267,
+        "possible_personal_data_or_link": 470,
+        "empty_or_too_short": 35,
+        "candidate_examples": 985,
+        "near_duplicate_prompt": 162,
+        "normalised_empty": 7
+      },
+      "error": null
+    }
+  },
+  "licensing": "Mixed-source compilation; per-row provenance records each source licence. No single blanket licence is asserted.",
+  "notes": [
+    "All selected source splits were scanned before caps.",
+    "OASST train and validation splits are kept separate. HelpSteer2 and ProsocialDialog use their official validation split. SOC uses a deterministic chat-ID split.",
+    "Only ProsocialDialog rows labelled __casual__ are considered.",
+    "No maths content is intentionally retained; automated filtering is not a guarantee of factual correctness.",
+    "The active website loader and existing checkpoints were not changed."
+  ]
+}

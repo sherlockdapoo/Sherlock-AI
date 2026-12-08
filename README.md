@@ -227,5 +227,9 @@ See [CONVERSATION_DATASET_RESEARCH.md](CONVERSATION_DATASET_RESEARCH.md) for the
 ## Public conversation corpus build status
 
 <!-- PUBLIC_CONVERSATION_CORPUS_STATUS_START -->
-The full source scan and merge have not completed yet. The active curriculum and saved checkpoints are unchanged.
+**Full scan and merge completed:** 12,565 training rows and 1,193 validation rows (13,758 total), from 3 contributing sources.
+
+The source splits were scanned, filtered, deduplicated and combined in data/public-conversation-v1/. Every retained row has source/licence provenance. Maths content was excluded. The corpus has mixed licences; see the attribution register. The active website loader and saved checkpoints were not changed.
+
+See the corpus README, full audit report, and licence register under data/public-conversation-v1/.
 <!-- PUBLIC_CONVERSATION_CORPUS_STATUS_END -->
