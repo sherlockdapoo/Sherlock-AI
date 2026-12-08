@@ -3718,7 +3718,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.13-parallel-shards-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.14-streamed-shard-cache-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -5291,17 +5291,19 @@ function joinCorpusBytes(streams) {
 
 const NEURAL_DATA_CACHE_DB = 'sherlock-gpt-v0170-experiment-cache';
 const NEURAL_DATA_CACHE_STORE = 'datasets';
+const NEURAL_SHARD_CACHE_STORE = 'conversation-shards-v1';
 const NEURAL_CHECKPOINT_STORE = 'checkpoints';
 const NEURAL_MODEL_PARAMETER_COUNT = 167008;
 
 function openNeuralDatasetDB() {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) return reject(new Error('Browser storage is unavailable.'));
-    const request = indexedDB.open(NEURAL_DATA_CACHE_DB, 2);
+    const request = indexedDB.open(NEURAL_DATA_CACHE_DB, 3);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(NEURAL_DATA_CACHE_STORE)) db.createObjectStore(NEURAL_DATA_CACHE_STORE);
       if (!db.objectStoreNames.contains(NEURAL_CHECKPOINT_STORE)) db.createObjectStore(NEURAL_CHECKPOINT_STORE);
+      if (!db.objectStoreNames.contains(NEURAL_SHARD_CACHE_STORE)) db.createObjectStore(NEURAL_SHARD_CACHE_STORE);
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error('Could not open browser dataset storage.'));
@@ -5432,125 +5434,147 @@ function displayLoadedNeuralDataset(data, fromCache) {
     if (warnings.length) $('neuralMessage').textContent += ' ' + warnings.join(' ');
   }
 }
+async function readConversationShardCache(path) {
+  const db = await openNeuralDatasetDB();
+  try { return await new Promise((resolve, reject) => {
+    const request = db.transaction(NEURAL_SHARD_CACHE_STORE, 'readonly').objectStore(NEURAL_SHARD_CACHE_STORE).get(NEURAL_DATASET_REVISION + ':' + path);
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error || new Error('Could not read cached shard.'));
+  }); } finally { db.close(); }
+}
+async function writeConversationShardCache(shard, bytes) {
+  const db = await openNeuralDatasetDB();
+  try { await new Promise((resolve, reject) => {
+    const tx = db.transaction(NEURAL_SHARD_CACHE_STORE, 'readwrite');
+    tx.objectStore(NEURAL_SHARD_CACHE_STORE).put({revision:NEURAL_DATASET_REVISION,path:shard.path,bytes:bytes.slice().buffer,sha256:shard.sha256,examples:shard.examples}, NEURAL_DATASET_REVISION + ':' + shard.path);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error('Could not cache verified shard.'));
+    tx.onabort = () => reject(tx.error || new Error('Shard cache write cancelled.'));
+  }); } finally { db.close(); }
+}
 async function loadStandaloneCurriculum(signal) {
-  const checkAbort = () => {
-    if (signal && signal.aborted) throw signal.reason || new Error('Dataset loading was cancelled.');
-  };
+  const checkAbort = () => { if (signal && signal.aborted) throw signal.reason || new Error('Dataset loading was cancelled.'); };
   const base = new URL('data/public-conversation-v1/', window.location.href);
-  $('neuralMessage').textContent = 'Loading Sherlock conversation corpus v1 in verified chunks…';
+  $('neuralMessage').textContent = 'Streaming conversation shards into local browser storage…';
   showDataProgress(0, 37, 'Reading corpus manifest');
-  const manifestResponse = await fetch(new URL('manifest.json', base), {signal, cache: 'no-store'});
-  if (!manifestResponse.ok) throw new Error('The public conversation corpus manifest could not be loaded (HTTP ' + manifestResponse.status + ').');
+  const manifestResponse = await fetch(new URL('manifest.json', base), {signal, cache:'no-store'});
+  if (!manifestResponse.ok) throw new Error('Could not load corpus manifest (HTTP ' + manifestResponse.status + ').');
   const manifest = await manifestResponse.json();
-  if (manifest.corpus !== 'Sherlock AI public conversation corpus v1' ||
-      manifest.train_examples !== 19150 || manifest.validation_examples !== 1783 ||
-      manifest.total_examples !== 20933 || !Array.isArray(manifest.train_shards) ||
-      !Array.isArray(manifest.validation_shards) || manifest.train_shards.length !== 34 ||
-      manifest.validation_shards.length !== 3)
+  if (manifest.corpus !== 'Sherlock AI public conversation corpus v1' || manifest.train_examples !== 19150 ||
+      manifest.validation_examples !== 1783 || manifest.total_examples !== 20933 ||
+      !Array.isArray(manifest.train_shards) || !Array.isArray(manifest.validation_shards) ||
+      manifest.train_shards.length !== 34 || manifest.validation_shards.length !== 3)
     throw new Error('The conversation corpus manifest does not match the expected v1 dataset.');
-  const trainBytesExpected = manifest.train_shards.reduce((sum, shard) => sum + Number(shard.bytes || 0), 0);
-  const validationBytesExpected = manifest.validation_shards.reduce((sum, shard) => sum + Number(shard.bytes || 0), 0);
-  if (trainBytesExpected !== manifest.train_bytes || validationBytesExpected !== manifest.validation_bytes ||
-      trainBytesExpected > MAX_TRAIN_CORPUS_BYTES || validationBytesExpected > MAX_VALIDATION_CORPUS_BYTES)
-    throw new Error('The corpus shard sizes do not match the manifest or exceed the browser memory budget.');
-  const trainBytes = new Uint8Array(trainBytesExpected + Math.max(0, manifest.train_shards.length - 1) * 2);
-  const validationBytes = new Uint8Array(validationBytesExpected + Math.max(0, manifest.validation_shards.length - 1) * 2);
-  const decoder = new TextDecoder('utf-8', {fatal: true});
+  const trainExpected = manifest.train_shards.reduce((n, x) => n + Number(x.bytes || 0), 0);
+  const validationExpected = manifest.validation_shards.reduce((n, x) => n + Number(x.bytes || 0), 0);
+  if (trainExpected !== manifest.train_bytes || validationExpected !== manifest.validation_bytes ||
+      trainExpected > MAX_TRAIN_CORPUS_BYTES || validationExpected > MAX_VALIDATION_CORPUS_BYTES)
+    throw new Error('Manifest shard sizes exceed the supported browser memory budget.');
+  const trainBytes = new Uint8Array(trainExpected + (manifest.train_shards.length - 1) * 2);
+  const validationBytes = new Uint8Array(validationExpected + (manifest.validation_shards.length - 1) * 2);
+  const decoder = new TextDecoder('utf-8', {fatal:true});
   const validateShard = (text, expected, label) => {
     const blocks = text.replace(/\r\n?/g, '\n').trim().split(/\n{2,}/).filter(Boolean);
-    if (blocks.length !== expected)
-      throw new Error(label + ' contains ' + blocks.length.toLocaleString() + ' conversations; expected ' + expected.toLocaleString() + '.');
+    if (blocks.length !== expected) throw new Error(label + ' has an unexpected conversation count.');
     for (let i = 0; i < blocks.length; i++) {
       const turns = blocks[i].split('\n');
-      if (turns.length !== 2 && turns.length !== 4)
-        throw new Error(label + ' conversation ' + (i + 1) + ' is not a complete one- or two-exchange conversation.');
-      for (let turn = 0; turn < turns.length; turn++) {
-        const match = turns[turn].match(/^(user|sherlock):[ \t]+(.+)$/);
-        const role = turn % 2 === 0 ? 'user' : 'sherlock';
-        if (!match || match[1] !== role || !match[2].trim())
-          throw new Error(label + ' conversation ' + (i + 1) + ' has an invalid role order or empty turn.');
+      if (turns.length !== 2 && turns.length !== 4) throw new Error(label + ' contains an incomplete conversation.');
+      for (let j = 0; j < turns.length; j++) {
+        const match = turns[j].match(/^(user|sherlock):[ \t]+(.+)$/);
+        if (!match || match[1] !== (j % 2 === 0 ? 'user' : 'sherlock') || !match[2].trim())
+          throw new Error(label + ' contains an invalid conversation role sequence.');
       }
     }
-    return blocks.length;
   };
-  const loadShards = async (shards, destination, label, progressOffset, progressTotal) => {
-    let byteOffset = 0, examples = 0, completed = 0;
-    const concurrency = 4;
-    const verifyShard = async (shard) => {
-      checkAbort();
-      if (!shard || typeof shard.path !== 'string' || !/^(train|validation)-\\d{4}\\.txt$/.test(shard.path) ||
-          !Number.isInteger(shard.bytes) || shard.bytes < 1 || !Number.isInteger(shard.examples) ||
-          shard.examples < 1 || !/^[a-f0-9]{64}$/i.test(shard.sha256 || ''))
-        throw new Error(label + ' has an invalid shard manifest entry.');
-      const response = await fetch(new URL(shard.path, base), {signal, cache: 'no-store'});
-      if (!response.ok) throw new Error(label + ' shard ' + shard.path + ' failed to load (HTTP ' + response.status + ').');
-      const chunk = new Uint8Array(await response.arrayBuffer());
-      if (chunk.byteLength !== shard.bytes) throw new Error(label + ' shard ' + shard.path + ' has an unexpected byte size.');
-      const digest = await crypto.subtle.digest('SHA-256', chunk);
-      const actualHash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
-      if (actualHash !== shard.sha256.toLowerCase()) throw new Error(label + ' shard ' + shard.path + ' failed its SHA-256 integrity check.');
-      validateShard(decoder.decode(chunk), shard.examples, label + ' ' + shard.path);
-      return {chunk, examples: shard.examples};
-    };
-    for (let batchStart = 0; batchStart < shards.length; batchStart += concurrency) {
-      checkAbort();
-      const batch = shards.slice(batchStart, batchStart + concurrency);
-      const results = await Promise.all(batch.map(shard => verifyShard(shard)));
-      for (let offset = 0; offset < results.length; offset++) {
-        const result = results[offset];
-        destination.set(result.chunk, byteOffset);
-        byteOffset += result.chunk.byteLength;
-        examples += result.examples;
-        completed++;
-        if (batchStart + offset < shards.length - 1) {
-          destination[byteOffset++] = 10;
-          destination[byteOffset++] = 10;
-        }
+  const getVerifiedShard = async (shard, label) => {
+    checkAbort();
+    if (!shard || !/^(train|validation)-\d{4}\.txt$/.test(shard.path || '') ||
+        !Number.isInteger(shard.bytes) || shard.bytes < 1 || !Number.isInteger(shard.examples) ||
+        shard.examples < 1 || !/^[a-f0-9]{64}$/i.test(shard.sha256 || ''))
+      throw new Error(label + ' has an invalid manifest entry.');
+    let bytes = null;
+    try {
+      const cached = await readConversationShardCache(shard.path);
+      if (cached && cached.revision === NEURAL_DATASET_REVISION && cached.sha256 === shard.sha256 &&
+          cached.examples === shard.examples && cached.bytes && cached.bytes.byteLength === shard.bytes) {
+        const candidate = new Uint8Array(cached.bytes);
+        const digest = await crypto.subtle.digest('SHA-256', candidate);
+        const hash = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('');
+        if (hash === shard.sha256.toLowerCase()) bytes = candidate;
       }
-      showDataProgress(progressOffset + completed, progressTotal,
-        label + ' ' + completed + ' of ' + shards.length + ' shards verified (' + concurrency + ' concurrent)');
+    } catch (error) { console.warn('Shard cache read failed; refetching:', shard.path, error); }
+    if (!bytes) {
+      const response = await fetch(new URL(shard.path, base), {signal, cache:'no-store'});
+      if (!response.ok) throw new Error('Could not fetch ' + shard.path + ' (HTTP ' + response.status + ').');
+      const parts = [];
+      let size = 0;
+      if (response.body && response.body.getReader) {
+        const reader = response.body.getReader();
+        try {
+          while (true) {
+            checkAbort();
+            const result = await reader.read();
+            if (result.done) break;
+            size += result.value.byteLength;
+            if (size > shard.bytes) throw new Error(shard.path + ' exceeded its declared size.');
+            parts.push(result.value);
+          }
+        } finally { reader.releaseLock(); }
+      } else {
+        const part = new Uint8Array(await response.arrayBuffer());
+        size = part.byteLength;
+        parts.push(part);
+      }
+      if (size !== shard.bytes) throw new Error(shard.path + ' byte count does not match its manifest.');
+      bytes = new Uint8Array(size);
+      let cursor = 0;
+      for (const part of parts) { bytes.set(part, cursor); cursor += part.byteLength; }
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const hash = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('');
+      if (hash !== shard.sha256.toLowerCase()) throw new Error(shard.path + ' failed SHA-256 verification.');
+      try { await writeConversationShardCache(shard, bytes); }
+      catch (error) { console.warn('Verified shard could not be cached:', shard.path, error); }
+    }
+    validateShard(decoder.decode(bytes), shard.examples, label + ' ' + shard.path);
+    return {bytes, examples:shard.examples};
+  };
+  const loadSplit = async (shards, output, label, progressOffset) => {
+    let offset = 0, examples = 0, completed = 0;
+    const concurrency = 4;
+    for (let first = 0; first < shards.length; first += concurrency) {
+      checkAbort();
+      const batch = await Promise.all(shards.slice(first, first + concurrency).map(x => getVerifiedShard(x, label)));
+      for (let i = 0; i < batch.length; i++) {
+        output.set(batch[i].bytes, offset);
+        offset += batch[i].bytes.byteLength;
+        examples += batch[i].examples;
+        completed++;
+        if (first + i < shards.length - 1) { output[offset++] = 10; output[offset++] = 10; }
+      }
+      showDataProgress(progressOffset + completed, 37, label + ': ' + completed + '/' + shards.length + ' verified shards');
       await new Promise(resolve => setTimeout(resolve, 0));
     }
-    return {bytes: byteOffset, examples};
+    return {bytes:offset, examples};
   };
-  };
-  const training = await loadShards(manifest.train_shards, trainBytes, 'Training', 0, 37);
-  const validation = await loadShards(manifest.validation_shards, validationBytes, 'Held-out validation', 34, 37);
+  const train = await loadSplit(manifest.train_shards, trainBytes, 'Training', 0);
+  const validation = await loadSplit(manifest.validation_shards, validationBytes, 'Held-out validation', 34);
   checkAbort();
-  if (training.examples !== manifest.train_examples || validation.examples !== manifest.validation_examples ||
-      training.bytes !== trainBytes.length || validation.bytes !== validationBytes.length)
-    throw new Error('The assembled conversation corpus does not match its manifest totals.');
-  const data = {
-    trainBytes, validationBytes,
-    trainConversations: training.examples,
-    validationConversations: validation.examples,
-    trainRows: training.examples,
-    dailyTrainConversations: 0,
-    ultraTrainConversations: 0,
-    ultraAvailable: false,
-    noRobotsTrainConversations: 0,
-    noRobotsAvailable: false,
-    mathTrainConversations: 0,
-    mathAvailable: false,
-    mathValidationBytes: null,
-    mathValidationConversations: 0,
-    datasetName: 'Sherlock conversation corpus v1',
-    ultraError: '', noRobotsError: '', mathError: ''
-  };
+  if (train.examples !== manifest.train_examples || validation.examples !== manifest.validation_examples ||
+      train.bytes !== trainBytes.length || validation.bytes !== validationBytes.length)
+    throw new Error('Assembled dataset totals do not match the manifest.');
+  const data = {trainBytes, validationBytes, trainConversations:train.examples, validationConversations:validation.examples,
+    trainRows:train.examples, dailyTrainConversations:0, ultraTrainConversations:0, ultraAvailable:false,
+    noRobotsTrainConversations:0, noRobotsAvailable:false, mathTrainConversations:0, mathAvailable:false,
+    mathValidationBytes:null, mathValidationConversations:0, datasetName:'Sherlock conversation corpus v1',
+    ultraError:'', noRobotsError:'', mathError:''};
   datasetCache = data;
-  displayLoadedNeuralDataset(data, false);
-  $('neuralMessage').textContent = 'Loaded and verified ' + training.examples.toLocaleString() +
-    ' training conversations and ' + validation.examples.toLocaleString() +
-    ' separate held-out conversations from 37 sequential chunks.';
-  try {
-    await writeNeuralDatasetCache(data);
-    $('neuralMessage').textContent += ' Saved in this browser for future visits.';
-  } catch (error) {
-    console.warn('Could not persist the verified conversation corpus:', error);
-  }
+  displayLoadedNeuralDataset(data, true);
+  $('neuralMessage').textContent = 'Verified ' + train.examples.toLocaleString() + ' training and ' +
+    validation.examples.toLocaleString() + ' held-out conversations. Individual shards are cached locally.';
   return data;
 }
 async function loadTrainingDatasets(signal) {
+  if (STANDALONE_CURRICULUM_ONLY) return loadStandaloneCurriculum(signal);
   updateStatus('Loading public conversation corpus v1', 'running');
   // Dataset reads during restore/audits must not permanently disable the training button.
   // startNeuralTraining() owns the busy/disabled state while a user-started run is preparing.
