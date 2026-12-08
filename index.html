@@ -5406,7 +5406,7 @@ async function writeNeuralDatasetCache(data) {
 }
 
 function displayLoadedNeuralDataset(data, fromCache) {
-  // The standalone curriculum is the only active source; never trust a stale cached display label.
+  // The public conversation corpus is the only active main-app source; never trust a stale cached display label.
   if (STANDALONE_CURRICULUM_ONLY) data.datasetName = 'Sherlock conversation corpus v1';
   const isBalanced = STANDALONE_CURRICULUM_ONLY || data.datasetName === 'Sherlock conversation corpus v1';
   const sources = isBalanced ? ['Sherlock conversation corpus v1'] : ['DailyDialog'];
