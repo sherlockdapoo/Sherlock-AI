@@ -96,7 +96,7 @@ def main() -> None:
         "crypto.subtle.digest('SHA-256', chunk)",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.11-conversation-corpus-v1",
+        "neural-worker-v02149.js?v=0.22.12-conversation-corpus-v1",
     ]
     for needle in required_html:
         if needle not in html:
