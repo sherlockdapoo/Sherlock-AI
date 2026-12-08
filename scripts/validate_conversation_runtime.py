@@ -48,6 +48,33 @@ def validate_split(split_name: str, shards: list[dict], expected_total: int) -> 
     return prompts
 
 
+class InlineScriptParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.scripts: list[str] = []
+        self._capture = False
+        self._parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() != "script":
+            return
+        attributes = dict(attrs)
+        script_type = (attributes.get("type") or "text/javascript").lower()
+        self._capture = "src" not in attributes and script_type in ("text/javascript", "application/javascript", "module")
+        self._parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self._capture:
+            self._parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "script":
+            if self._capture and "".join(self._parts).strip():
+                self.scripts.append("".join(self._parts))
+            self._capture = False
+            self._parts = []
+
+
 def main() -> None:
     if MANIFEST.get("train_examples") != 19150 or MANIFEST.get("validation_examples") != 1783:
         raise AssertionError("Manifest example totals do not match corpus v1")
@@ -81,14 +108,22 @@ def main() -> None:
     if "activeTrainingFamilyIndices" not in worker:
         raise AssertionError("Worker does not support sparse conversation categories")
 
-    scripts = (ROOT / "index.html").read_text(encoding="utf-8")
     worker_check = subprocess.run(["node", "--check", str(ROOT / "neural-worker-v02149.js")],
                                   text=True, capture_output=True)
     if worker_check.returncode:
         raise AssertionError("Worker JavaScript syntax check failed:\n" + worker_check.stderr)
+    parser = InlineScriptParser()
+    parser.feed(html)
+    with tempfile.TemporaryDirectory() as temporary_directory:
+        for index, source in enumerate(parser.scripts):
+            script_path = Path(temporary_directory) / f"inline-{index}.js"
+            script_path.write_text(source, encoding="utf-8")
+            checked = subprocess.run(["node", "--check", str(script_path)], text=True, capture_output=True)
+            if checked.returncode:
+                raise AssertionError(f"Inline page script {index} failed syntax check:\n{checked.stderr}")
     print("PASS: 37 shard checksums, sizes, UTF-8, conversation structure and split separation")
     print("PASS: active loader, dataset revision, checkpoint namespace and worker wiring")
-    print("PASS: neural worker JavaScript syntax")
+    print(f"PASS: worker and {len(parser.scripts)} inline page script(s) pass JavaScript syntax checks")
 
 
 if __name__ == "__main__":
