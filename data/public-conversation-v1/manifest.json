@@ -1,6 +1,6 @@
 {
   "corpus": "Sherlock AI public conversation corpus v1",
-  "generated_utc": "2026-12-08T19:09:31Z",
+  "generated_utc": "2026-12-08T19:20:08Z",
   "scope": "English everyday conversation and instruction following only; maths content excluded",
   "train_examples": 19150,
   "validation_examples": 1783,
@@ -234,7 +234,7 @@
       "sha256": "4eb92e99cd7aa3130e9ee8af9d202d7df6ca38445211e4160b93cb57212c0e48"
     }
   ],
-  "scan_seconds": 162.25,
+  "scan_seconds": 211.99,
   "candidate_examples": 60500,
   "kept_before_caps": 39363,
   "dropped_by_caps": 18430,

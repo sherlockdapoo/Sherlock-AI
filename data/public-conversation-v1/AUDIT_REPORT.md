@@ -1,6 +1,6 @@
 # Public conversation corpus v1 — full row audit
 
-Generated: 2026-12-08T19:09:31Z
+Generated: 2026-12-08T19:20:08Z
 Training examples: **19,150**
 Validation examples: **1,783**
 Total selected: **20,933**
