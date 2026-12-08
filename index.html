@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.12, Generation Intelligence v3, public conversation corpus v1">v0.22.12</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.13, Generation Intelligence v3, public conversation corpus v1">v0.22.13</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -3718,7 +3718,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.12-conversation-corpus-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.13-conversation-corpus-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -5474,35 +5474,42 @@ async function loadStandaloneCurriculum(signal) {
     return blocks.length;
   };
   const loadShards = async (shards, destination, label, progressOffset, progressTotal) => {
-    let byteOffset = 0, examples = 0;
-    for (let i = 0; i < shards.length; i++) {
+    let byteOffset = 0, examples = 0, verifiedCount = 0;
+    const concurrency = 3;
+    for (let batchStart = 0; batchStart < shards.length; batchStart += concurrency) {
       checkAbort();
-      const shard = shards[i];
-      if (!shard || typeof shard.path !== 'string' || !/^(train|validation)-\d{4}\.txt$/.test(shard.path) ||
-          !Number.isInteger(shard.bytes) || shard.bytes < 1 || !Number.isInteger(shard.examples) ||
-          shard.examples < 1 || !/^[a-f0-9]{64}$/i.test(shard.sha256 || ''))
-        throw new Error(label + ' has an invalid shard manifest entry.');
-      const response = await fetch(new URL(shard.path, base), {signal, cache: 'no-store'});
-      if (!response.ok) throw new Error(label + ' shard ' + shard.path + ' failed to load (HTTP ' + response.status + ').');
-      const chunk = new Uint8Array(await response.arrayBuffer());
-      if (chunk.byteLength !== shard.bytes)
-        throw new Error(label + ' shard ' + shard.path + ' has an unexpected byte size.');
-      const digest = await crypto.subtle.digest('SHA-256', chunk);
-      const actualHash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
-      if (actualHash !== shard.sha256.toLowerCase())
-        throw new Error(label + ' shard ' + shard.path + ' failed its SHA-256 integrity check.');
-      const text = decoder.decode(chunk);
-      validateShard(text, shard.examples, label + ' ' + shard.path);
-      destination.set(chunk, byteOffset);
-      byteOffset += chunk.byteLength;
-      examples += shard.examples;
-      if (i < shards.length - 1) {
-        destination[byteOffset++] = 10;
-        destination[byteOffset++] = 10;
+      const batch = shards.slice(batchStart, batchStart + concurrency);
+      const chunks = await Promise.all(batch.map(async (shard) => {
+        checkAbort();
+        if (!shard || typeof shard.path !== 'string' || !/^(train|validation)-\d{4}\.txt$/.test(shard.path) ||
+            !Number.isInteger(shard.bytes) || shard.bytes < 1 || !Number.isInteger(shard.examples) ||
+            shard.examples < 1 || !/^[a-f0-9]{64}$/i.test(shard.sha256 || ''))
+          throw new Error(label + ' has an invalid shard manifest entry.');
+        const response = await fetch(new URL(shard.path, base), {signal, cache: 'no-store'});
+        if (!response.ok) throw new Error(label + ' shard ' + shard.path + ' failed to load (HTTP ' + response.status + ').');
+        const chunk = new Uint8Array(await response.arrayBuffer());
+        if (chunk.byteLength !== shard.bytes)
+          throw new Error(label + ' shard ' + shard.path + ' has an unexpected byte size.');
+        const digest = await crypto.subtle.digest('SHA-256', chunk);
+        const actualHash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
+        if (actualHash !== shard.sha256.toLowerCase())
+          throw new Error(label + ' shard ' + shard.path + ' failed its SHA-256 integrity check.');
+        validateShard(decoder.decode(chunk), shard.examples, label + ' ' + shard.path);
+        verifiedCount++;
+        showDataProgress(progressOffset + verifiedCount, progressTotal,
+          label + ' shard ' + verifiedCount + ' of ' + shards.length + ' verified');
+        return {chunk, examples: shard.examples};
+      }));
+      for (let i = 0; i < chunks.length; i++) {
+        const item = chunks[i];
+        destination.set(item.chunk, byteOffset);
+        byteOffset += item.chunk.byteLength;
+        examples += item.examples;
+        if (batchStart + i < shards.length - 1) {
+          destination[byteOffset++] = 10;
+          destination[byteOffset++] = 10;
+        }
       }
-      showDataProgress(progressOffset + i + 1, progressTotal,
-        label + ' shard ' + (i + 1) + ' of ' + shards.length + ' verified');
-      await new Promise(resolve => setTimeout(resolve, 0));
     }
     return {bytes: byteOffset, examples};
   };
