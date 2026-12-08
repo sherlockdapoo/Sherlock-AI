@@ -192,7 +192,7 @@ const LEGACY_CHECKPOINT_KEYS=[
 const DATASET_REVISION='sherlock-public-conversation-v1-2026-12';
 const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v1-model-2026-12';
 const PARAMETER_COUNT=167008;
-const WORKER_URL='../neural-worker-v02149.js?v=0.22.12-conversation-corpus-v1';
+const WORKER_URL='../neural-worker-v02149.js?v=0.22.13-parallel-shards-v1';
 const MAX_HISTORY=8;
 const $=id=>document.getElementById(id);
 let worker=null;
@@ -317,44 +317,49 @@ async function loadDatasets(){
  const validationManifestBytes=manifest.validation_shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
  if(trainManifestBytes!==manifest.train_bytes||validationManifestBytes!==manifest.validation_bytes||trainManifestBytes>28*1024*1024||validationManifestBytes>2*1024*1024)
   throw new Error('The corpus manifest declares invalid shard sizes.');
- const loadShards=async(shards,label)=>{
-  const expectedBytes=shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
-  const output=new Uint8Array(expectedBytes+Math.max(0,shards.length-1)*2);
-  let offset=0,examples=0;
-  for(let i=0;i<shards.length;i++){
-   const shard=shards[i];
-   if(!shard||!/^(train|validation)-\d{4}\.txt$/.test(shard.path||'')||
-      !Number.isInteger(shard.bytes)||!Number.isInteger(shard.examples)||
-      !/^[a-f0-9]{64}$/i.test(shard.sha256||''))
-    throw new Error(label+' contains an invalid shard manifest entry.');
-   setHint('Verifying '+label.toLowerCase()+' shard '+(i+1)+' of '+shards.length+'…');
-   const response=await fetch(new URL(shard.path,base),{cache:'no-store'});
-   if(!response.ok)throw new Error('Could not load '+shard.path+' ('+response.status+').');
-   const chunk=new Uint8Array(await response.arrayBuffer());
-   if(chunk.byteLength!==shard.bytes)throw new Error(shard.path+' has an unexpected byte size.');
-   const digest=await crypto.subtle.digest('SHA-256',chunk);
-   const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
-   if(hash!==shard.sha256.toLowerCase())throw new Error(shard.path+' failed its SHA-256 check.');
-   const text=decoder.decode(chunk).replace(/\r\n?/g,'\n');
-   const blocks=text.trim().split(/\n{2,}/).filter(Boolean);
-   if(blocks.length!==shard.examples)throw new Error(shard.path+' has an unexpected conversation count.');
-   for(let n=0;n<blocks.length;n++){
-    const turns=blocks[n].split('\n');
-    if(turns.length!==2&&turns.length!==4)throw new Error(shard.path+' contains an incomplete conversation.');
-    for(let t=0;t<turns.length;t++){
-     const match=turns[t].match(/^(user|sherlock):[ \t]+(.+)$/);
-     if(!match||match[1]!== (t%2===0?'user':'sherlock')||!match[2].trim())
-      throw new Error(shard.path+' contains an invalid conversation role sequence.');
+  const loadShards=async(shards,label)=>{
+   const expectedBytes=shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
+   const output=new Uint8Array(expectedBytes+Math.max(0,shards.length-1)*2);
+   let offset=0,examples=0,completed=0;
+   const concurrency=4;
+   const verifyShard=async(shard)=>{
+    if(!shard||!/^(train|validation)-\\d{4}\\.txt$/.test(shard.path||'')||
+       !Number.isInteger(shard.bytes)||shard.bytes<1||!Number.isInteger(shard.examples)||shard.examples<1||
+       !/^[a-f0-9]{64}$/i.test(shard.sha256||''))throw new Error(label+' contains an invalid shard manifest entry.');
+    const response=await fetch(new URL(shard.path,base),{cache:'no-store'});
+    if(!response.ok)throw new Error('Could not load '+shard.path+' ('+response.status+').');
+    const chunk=new Uint8Array(await response.arrayBuffer());
+    if(chunk.byteLength!==shard.bytes)throw new Error(shard.path+' has an unexpected byte size.');
+    const digest=await crypto.subtle.digest('SHA-256',chunk);
+    const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+    if(hash!==shard.sha256.toLowerCase())throw new Error(shard.path+' failed its SHA-256 check.');
+    const text=decoder.decode(chunk).replace(/\\r\\n?/g,'\\n');
+    const blocks=text.trim().split(/\\n{2,}/).filter(Boolean);
+    if(blocks.length!==shard.examples)throw new Error(shard.path+' has an unexpected conversation count.');
+    for(let n=0;n<blocks.length;n++){
+     const turns=blocks[n].split('\\n');
+     if(turns.length!==2&&turns.length!==4)throw new Error(shard.path+' contains an incomplete conversation.');
+     for(let t=0;t<turns.length;t++){
+      const match=turns[t].match(/^(user|sherlock):[ \\t]+(.+)$/);
+      if(!match||match[1]!== (t%2===0?'user':'sherlock')||!match[2].trim())throw new Error(shard.path+' contains an invalid conversation role sequence.');
+     }
     }
+    return {chunk,examples:shard.examples};
+   };
+   for(let batchStart=0;batchStart<shards.length;batchStart+=concurrency){
+    const batch=shards.slice(batchStart,batchStart+concurrency);
+    const results=await Promise.all(batch.map(shard=>verifyShard(shard)));
+    for(let i=0;i<results.length;i++){
+     const result=results[i];
+     output.set(result.chunk,offset);offset+=result.chunk.byteLength;examples+=result.examples;completed++;
+     if(batchStart+i<shards.length-1){output[offset++]=10;output[offset++]=10;}
+    }
+    setHint('Verified '+completed+' of '+shards.length+' '+label.toLowerCase()+' shards ('+concurrency+' concurrent)…');
+    await new Promise(resolve=>setTimeout(resolve,0));
    }
-   output.set(chunk,offset);offset+=chunk.byteLength;examples+=shard.examples;
-   if(i<shards.length-1){output[offset++]=10;output[offset++]=10;}
-   await new Promise(resolve=>setTimeout(resolve,0));
-  }
-  if(examples!==shards.reduce((sum,shard)=>sum+shard.examples,0)||offset!==output.length)
-   throw new Error(label+' shard assembly did not match its manifest.');
-  return output.buffer;
- };
+   if(examples!==shards.reduce((sum,shard)=>sum+shard.examples,0)||offset!==output.length)throw new Error(label+' shard assembly did not match its manifest.');
+   return output.buffer;
+  };
  const train=await loadShards(manifest.train_shards,'Training');
  const validation=await loadShards(manifest.validation_shards,'Validation');
  setHint('Verified 19,150 training and 1,783 separate validation conversations.');
