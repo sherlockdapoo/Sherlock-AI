@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Integrity and runtime-wiring checks for the active public conversation corpus."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "public-conversation-v1"
+MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+
+
+def validate_split(split_name: str, shards: list[dict], expected_total: int) -> set[str]:
+    total = 0
+    prompts: set[str] = set()
+    for shard in shards:
+        name = shard.get("path", "")
+        if Path(name).name != name or not re.fullmatch(rf"{split_name}-\d{{4}}\.txt", name):
+            raise AssertionError(f"Unsafe or invalid shard path: {name!r}")
+        raw = (DATA / name).read_bytes()
+        if len(raw) != shard["bytes"]:
+            raise AssertionError(f"{name}: byte count mismatch")
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != shard["sha256"]:
+            raise AssertionError(f"{name}: SHA-256 mismatch")
+        text = raw.decode("utf-8")
+        blocks = [part.strip() for part in re.split(r"\n{2,}", text.replace("\r\n", "\n").replace("\r", "\n")) if part.strip()]
+        if len(blocks) != shard["examples"]:
+            raise AssertionError(f"{name}: expected {shard['examples']} examples, found {len(blocks)}")
+        for index, block in enumerate(blocks, 1):
+            turns = block.split("\n")
+            if len(turns) not in (2, 4):
+                raise AssertionError(f"{name} example {index}: expected 2 or 4 turns")
+            for turn_index, line in enumerate(turns):
+                expected_role = "user" if turn_index % 2 == 0 else "sherlock"
+                match = re.fullmatch(r"(user|sherlock):[ \t]+(.+)", line)
+                if not match or match.group(1) != expected_role or not match.group(2).strip():
+                    raise AssertionError(f"{name} example {index}: invalid {expected_role} turn")
+            prompts.add(" ".join(turns[0].split()).casefold())
+        total += len(blocks)
+    if total != expected_total:
+        raise AssertionError(f"{split_name}: expected {expected_total} examples, found {total}")
+    return prompts
+
+
+def main() -> None:
+    if MANIFEST.get("train_examples") != 19150 or MANIFEST.get("validation_examples") != 1783:
+        raise AssertionError("Manifest example totals do not match corpus v1")
+    if MANIFEST.get("total_examples") != 20933:
+        raise AssertionError("Manifest combined total does not match corpus v1")
+    if len(MANIFEST.get("train_shards", [])) != 34 or len(MANIFEST.get("validation_shards", [])) != 3:
+        raise AssertionError("Manifest shard counts do not match corpus v1")
+    train_prompts = validate_split("train", MANIFEST["train_shards"], 19150)
+    validation_prompts = validate_split("validation", MANIFEST["validation_shards"], 1783)
+    overlap = train_prompts & validation_prompts
+    if overlap:
+        raise AssertionError(f"Found {len(overlap)} prompt(s) shared by training and validation")
+
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    worker = (ROOT / "neural-worker-v02149.js").read_text(encoding="utf-8")
+    required_html = [
+        "data/public-conversation-v1/",
+        "response.arrayBuffer()",
+        "crypto.subtle.digest('SHA-256', chunk)",
+        "sherlock-public-conversation-v1-2026-12",
+        "sherlock-conversation-corpus-v1-model-2026-12",
+        "neural-worker-v02149.js?v=0.22.11-conversation-corpus-v1",
+    ]
+    for needle in required_html:
+        if needle not in html:
+            raise AssertionError(f"Main page is missing runtime wiring: {needle}")
+    if "async function validateStandaloneCurriculumText(" in html:
+        raise AssertionError("The obsolete fixed-count curriculum validator is still present")
+    if "STANDALONE_TRAIN_URL = 'data/sherlock-curriculum" in html:
+        raise AssertionError("The main page still declares the retired curriculum as its active source")
+    if "activeTrainingFamilyIndices" not in worker:
+        raise AssertionError("Worker does not support sparse conversation categories")
+
+    scripts = (ROOT / "index.html").read_text(encoding="utf-8")
+    worker_check = subprocess.run(["node", "--check", str(ROOT / "neural-worker-v02149.js")],
+                                  text=True, capture_output=True)
+    if worker_check.returncode:
+        raise AssertionError("Worker JavaScript syntax check failed:\n" + worker_check.stderr)
+    print("PASS: 37 shard checksums, sizes, UTF-8, conversation structure and split separation")
+    print("PASS: active loader, dataset revision, checkpoint namespace and worker wiring")
+    print("PASS: neural worker JavaScript syntax")
+
+
+if __name__ == "__main__":
+    main()
