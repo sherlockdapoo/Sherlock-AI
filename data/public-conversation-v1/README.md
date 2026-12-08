@@ -1,7 +1,5 @@
 # Sherlock AI public conversation corpus v1
 
-<badge>Not applicable</badge>
-
 - Training: 19,150 examples across 34 independently fetchable shards.
 - Validation: 1,783 examples across 3 separate held-out shards.
 - Total: 20,933 conversations.
