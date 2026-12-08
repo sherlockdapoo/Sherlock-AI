@@ -2339,24 +2339,7 @@ const NEURAL_ARCHIVE_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-arch
 const NEURAL_DATASET_REVISION = 'sherlock-public-conversation-v1-2026-12';
 const NEURAL_MODEL_COMPATIBILITY = 'sherlock-conversation-corpus-v1-model-2026-12';
 const STANDALONE_CURRICULUM_ONLY = true;
-const STANDALONE_TRAIN_URL = 'data/sherlock-curriculum-v0182-train.txt';
-const STANDALONE_VALIDATION_URL = 'data/sherlock-curriculum-v0191-validation.txt';
-const STANDALONE_TRAIN_SUPPLEMENT_URL = 'data/sherlock-curriculum-v0183-supplement-train.txt';
-const STANDALONE_TRAIN_V0184_URL = 'data/sherlock-curriculum-v0184-supplement-train.txt';
-const STANDALONE_VALIDATION_SUPPLEMENT_URL = 'data/sherlock-curriculum-v0191-supplement-a-validation.txt';
-const STANDALONE_VALIDATION_V0184_URL = 'data/sherlock-curriculum-v0191-supplement-b-validation.txt';
-const STANDALONE_TRAIN_V0185_URL = 'data/sherlock-curriculum-v0185-supplement-train.txt';
-const STANDALONE_VALIDATION_V0185_URL = 'data/sherlock-curriculum-v0191-supplement-c-validation.txt';
-const STANDALONE_TRAIN_V0187_URL = 'data/sherlock-curriculum-v0187-conversation-train.txt';
-const STANDALONE_VALIDATION_V0187_URL = 'data/sherlock-curriculum-v0191-conversation-validation.txt';
-const STANDALONE_TRAIN_V0201_KNOWLEDGE_URL = 'data/sherlock-curriculum-v0201-knowledge-train.txt';
-const STANDALONE_TRAIN_V0191_URL = 'data/sherlock-curriculum-v0191-conversation-generalisation-train.txt';
-const STANDALONE_TRAIN_V0201_FACTUAL_URL = 'data/sherlock-curriculum-v0201-factual-generalisation-train.txt';
-const STANDALONE_TRAIN_V0199_LETTER_URL = 'data/sherlock-curriculum-v0199-letter-generalisation-train.txt';
-const STANDALONE_VALIDATION_V0201_KNOWLEDGE_URL = 'data/sherlock-curriculum-v0201-knowledge-validation.txt';
-const STANDALONE_VALIDATION_V0201_LETTER_URL = 'data/sherlock-curriculum-v0201-letter-validation.txt';
-const STANDALONE_VALIDATION_V0204_GENERALISATION_URL = 'data/sherlock-curriculum-v0204-generalisation-validation.txt';
-const STANDALONE_TRAIN_V0205_TARGETED_URL = 'data/sherlock-curriculum-v0205-targeted-generalisation-train.txt';
+// Legacy curriculum files remain available for archived experiments; the main app loads public-conversation-v1 shards only.
 
 const PAGE_SIZE = 100;
 const TRAIN_STEP_SIZE = 65536;
@@ -3735,7 +3718,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.00-validation-adaptive-lr', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.11-conversation-corpus-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
