@@ -119,11 +119,40 @@ def simhash(s):
   h=int(hashlib.blake2b(t.encode(),digest_size=8).hexdigest(),16)
   for i in range(64):w[i]+=1 if h>>i&1 else -1
  return sum((1<<i) for i,v in enumerate(w) if v>=0)
+SHARD_MAX_BYTES=768*1024
+
 def write(name,items):
- with (OUT/f'{name}.txt').open('w',encoding='utf-8') as f, (OUT/f'{name}.provenance.jsonl').open('w',encoding='utf-8') as pf:
-  for i,x in enumerate(items):
-   k,repo,lic,sp,sid,p,r,q=x; f.write(f'user: {p}\nsherlock: {r}\n\n')
-   pf.write(json.dumps({'row':i,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\n')
+ # Write complete conversations only; a shard boundary can never split a turn.
+ for stale in OUT.glob(f'{name}-[0-9][0-9][0-9][0-9].txt'): stale.unlink()
+ legacy=OUT/f'{name}.txt'
+ if legacy.exists(): legacy.unlink()
+ provenance=OUT/f'{name}.provenance.jsonl'
+ shards=[]; current=[]; current_bytes=0; row=0
+ pf=provenance.open('w',encoding='utf-8')
+ def flush():
+  nonlocal current,current_bytes
+  if not current: return
+  index=len(shards)+1; filename=f'{name}-{index:04d}.txt'
+  payload=''.join(current).encode('utf-8')
+  (OUT/filename).write_bytes(payload)
+  shards.append({'path':filename,'examples':len(current),'bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest()})
+  current=[]; current_bytes=0
+ try:
+  for x in items:
+   k,repo,lic,sp,sid,p,r,q=x
+   block=f'user: {p}\\nsherlock: {r}\\n\\n'
+   encoded=block.encode('utf-8')
+   if current and current_bytes+len(encoded)>SHARD_MAX_BYTES: flush()
+   current.append(block); current_bytes+=len(encoded)
+   pf.write(json.dumps({'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\\n')
+   row+=1
+  flush()
+ finally: pf.close()
+ if sum(x['examples'] for x in shards)!=len(items):
+  raise RuntimeError(f'{name} shard example count does not match the source rows')
+ if any(x['bytes']>SHARD_MAX_BYTES and x['examples']>1 for x in shards):
+  raise RuntimeError(f'{name} contains an oversized multi-example shard')
+ return shards
 
 def main():
  start=time.time(); api=HfApi(); revs={k:api.dataset_info(v[0]).sha for k,v in SOURCES.items()}
@@ -171,7 +200,7 @@ def main():
  source_report={}
  for k,cfg in SOURCES.items():
   source_report[k]={'dataset':cfg[0],'license':cfg[1],'revision':revs.get(k),'train_rows':sum(x[0]==k for x in train),'validation_rows':sum(x[0]==k for x in val),'audit':dict(audits[k]),'error':errors.get(k)}
- manifest={'corpus':'Sherlock AI public conversation corpus v1','generated_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'scope':'English everyday conversation and instruction following only; maths content excluded','train_examples':len(train),'validation_examples':len(val),'total_examples':len(train)+len(val),'train_bytes':(OUT/'train.txt').stat().st_size,'validation_bytes':(OUT/'validation.txt').stat().st_size,'scan_seconds':round(time.time()-start,2),'candidate_examples':len(candidates),'kept_before_caps':len(kept),'dropped_by_caps':cap_drops,'train_validation_prompt_overlap':0,'sources':source_report,'licensing':'Mixed-source compilation; per-row provenance records each source licence. No single blanket licence is asserted.','notes':['All selected source splits were scanned before caps.','OASST train and validation splits are kept separate. HelpSteer2 and ProsocialDialog use their official validation split. SOC uses a deterministic chat-ID split.','Only ProsocialDialog rows labelled __casual__ are considered.','No maths content is intentionally retained; automated filtering is not a guarantee of factual correctness.','The active website loader and existing checkpoints were not changed.']}
+ manifest={'corpus':'Sherlock AI public conversation corpus v1','generated_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'scope':'English everyday conversation and instruction following only; maths content excluded','train_examples':len(train),'validation_examples':len(val),'total_examples':len(train)+len(val),'train_bytes':sum(x['bytes'] for x in train_shards),'validation_bytes':sum(x['bytes'] for x in validation_shards),'shard_max_bytes':SHARD_MAX_BYTES,'train_shards':train_shards,'validation_shards':validation_shards,'scan_seconds':round(time.time()-start,2),'candidate_examples':len(candidates),'kept_before_caps':len(kept),'dropped_by_caps':cap_drops,'train_validation_prompt_overlap':0,'sources':source_report,'licensing':'Mixed-source compilation; per-row provenance records each source licence. No single blanket licence is asserted.','notes':['All selected source splits were scanned before caps.','OASST train and validation splits are kept separate. HelpSteer2 and ProsocialDialog use their official validation split. SOC uses a deterministic chat-ID split.','Only ProsocialDialog rows labelled __casual__ are considered.','No maths content is intentionally retained; automated filtering is not a guarantee of factual correctness.','The active website loader and existing checkpoints were not changed.','Training and validation are written as independently fetchable UTF-8 shards, with complete conversation boundaries and SHA-256 checksums.']}
  (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
  report=['# Public conversation corpus v1 — full row audit','',f"Generated: {manifest['generated_utc']}",f"Training examples: **{len(train):,}**",f"Validation examples: **{len(val):,}**",f"Total selected: **{len(train)+len(val):,}**",'','## Source results','','| Source | Licence | Train | Validation | Rows scanned | Candidates |','|---|---|---:|---:|---:|---:|']
  for k,v in source_report.items():
