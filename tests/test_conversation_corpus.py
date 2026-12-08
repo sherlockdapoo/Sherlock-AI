@@ -46,9 +46,9 @@ class CorpusTests(unittest.TestCase):
     self.assertEqual(len(payload),shard['bytes'])
     self.assertEqual(hashlib.sha256(payload).hexdigest(),shard['sha256'])
     self.assertLessEqual(len(payload),80)
-    self.assertTrue(payload.endswith(b'\\n\\n'))
+    self.assertTrue(payload.endswith(b'\n\n'))
     rebuilt+=payload
-   self.assertEqual(rebuilt.decode('utf-8'),''.join(f'user: {x[5]}\\nsherlock: {x[6]}\\n\\n' for x in sample))
+   self.assertEqual(rebuilt.decode('utf-8'),''.join(f'user: {x[5]}\nsherlock: {x[6]}\n\n' for x in sample))
    provenance=(Path(tmp)/'train.provenance.jsonl').read_text(encoding='utf-8').splitlines()
    self.assertEqual(len(provenance),len(sample))
 
