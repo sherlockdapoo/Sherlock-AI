@@ -210,3 +210,15 @@ The v0.18.5 language-focused examples concentrate on exact preservation and alph
 - Spaces after articles are now allowed; punctuation directly after an article remains blocked.
 - Main website: **v0.21.53**. Playground: **1.20**.
 - No training data or model weights were changed.
+
+## Public conversation dataset research — 2026-12-08
+
+Sherlock's next dataset direction is **normal English conversation and instruction-following only**. Maths questions and maths task families are not part of this planned corpus.
+
+We reviewed public conversation sources including OpenAssistant OASST1/OASST2, Dolly 15K, SOC-2508, ProsocialDialog, NVIDIA HelpSteer and the Claire English dialogue collection. Their licences are not all the same: Apache 2.0, CC BY 4.0, CC BY-SA 3.0 and CC BY-SA 4.0 are represented, and some sources have additional upstream conditions.
+
+The combined corpus must be filtered before use. The checks include English-only selection, maths removal, malformed conversation detection, exact and near-duplicate detection, repeated-template detection, response relevance, unsafe-content filtering, privacy filtering, and strict separation of training from validation/test data. Source IDs and licence/attribution information must be retained.
+
+**Status:** the sources have been researched, but their rows have not yet been merged into the active Sherlock training files. The current mixed curriculum and existing browser checkpoints are unchanged. Do not describe this research as a completed import.
+
+See [CONVERSATION_DATASET_RESEARCH.md](CONVERSATION_DATASET_RESEARCH.md) for the source-by-source licence list, selection decisions, rejection checks and planned merge process.
