@@ -1,28 +1,30 @@
-# Sherlock AI website v0.21.97
+# Sherlock AI website v0.22.11
 
-## v0.21.97 — Validation-driven learning-rate control
-- Monitors the seven-family macro validation loss every 500 updates.
-- After three consecutive non-improving evaluations, halves the AdamW learning rate down to a floor of 0.0000625.
-- Reports each automatic adjustment and updates the Learning rate selector.
-- Training remains unlimited; this controller does not automatically stop training or roll back the latest checkpoint.
-- Latest and best checkpoints remain separate. The latest model is still saved on Stop.
+## Current release — public conversation corpus v1
 
+- Website: **v0.22.11**
+- Main Neural Lab dataset: **Sherlock AI public conversation corpus v1**
+- Training: **19,150 conversations** across 34 verified shards.
+- Held-out validation: **1,783 conversations** across 3 separate verified shards.
+- Combined: **20,933 conversations**; source corpus scan: **387,207 rows** across five datasets.
+- Scope: English everyday conversation and instruction-following; maths problems are excluded by the corpus filtering pipeline.
+- Loader: fetches one shard at a time (maximum 768 KiB), checks its declared byte count and SHA-256 digest, validates complete user/Sherlock turn structure, then assembles the verified training and validation byte buffers separately.
+- The worker rebuilds its tokenizer from the active training corpus. Training examples are sampled across whichever conversation categories are present; empty legacy task families are no longer treated as a startup error.
+- Model: 167,008 parameters, 48-token context, 12-dimensional embeddings, 96 hidden units, 1,024-token vocabulary.
+- Optimizer defaults: AdamW, learning rate 0.001, weight decay 0.0001, batch size 32. Training remains unlimited.
+- The v0.20.5 checkpoint namespace is preserved as a backup and is not restored into the new corpus/model revision. A fresh compatible checkpoint is created for conversation corpus v1.
 
+### Loading and memory note
 
-Sherlock AI is a browser-based neural-network experiment. Chat and Neural Lab run in the browser; the neural model trains in a dedicated Web Worker on the user's device.
+Network downloads are chunked and verified individually; the app does not request a single 28 MB corpus file or concatenate all shard strings in the page. After verification, the byte chunks are assembled into the buffers required by the current worker, which then tokenizes the corpus in its own memory space. This is chunked acquisition, not yet a fully out-of-core training engine.
 
-## Current release
-- Website: **v0.21.48**
-- Corpus-equivalent passes use a monotonic cumulative example counter, so restoring the best validation checkpoint cannot make the displayed total run backwards.
-- Exact alphabetic ordering of explicit letter lists is handled by a deterministic operation before neural text generation. This hybrid capability is reliable for character copying/sorting, but is separate from the neural model's learned language-generation accuracy.
-- Text generation uses a inline minimum-output-word checks (removing a fragile helper reference), alongside repetition-aware decoding: a mild recent-token penalty, repeated-trigram blocking, a minimum initial output length before EOS, and a slightly narrower top-p nucleus. These decoding changes do not alter model weights or guarantee better reasoning.
-- Balanced Learning curriculum: **v0.18.6**
-- Training examples: **24,700**
-- Held-out validation examples: **1,780**
-- Families: arithmetic, percentages, unit conversions, word problems, number sequences, letter/instruction tasks, and natural conversation.
-- Architecture: word-level MLP, 48-token context, 12-dimensional embeddings, 96 hidden neurons, 1,024-token output vocabulary.
-- Parameters: **167,008** (about 2.36× the previous model).
-- Optimizer: AdamW, learning rate 0.001, weight decay 0.0001, batch size 64.
+## Training
+
+Open https://sherlockdapoo.github.io/Sherlock-AI/, choose Neural Lab, and press Start neural training. Training runs locally in a background Web Worker until Stop is pressed. Keep the page open during long runs; mobile browsers may pause background tabs or suspend work when the device sleeps.
+
+## Historical releases and experiments
+
+The remaining sections below document earlier curriculum and model versions. Their old data and worker files are retained only where archived experiment pages or historical notes still reference them.
 
 ## Historical model v0.19.0 upgrade
 - The expanded model uses a 48-token context, 12-dimensional embeddings and 96 hidden neurons (167,008 trainable parameters).
