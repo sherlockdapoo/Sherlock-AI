@@ -227,7 +227,7 @@ See [CONVERSATION_DATASET_RESEARCH.md](CONVERSATION_DATASET_RESEARCH.md) for the
 ## Public conversation corpus build status
 
 <!-- PUBLIC_CONVERSATION_CORPUS_STATUS_START -->
-**Full scan and merge completed:** 12,565 training rows and 1,193 validation rows (13,758 total), from 3 contributing sources.
+**Full scan and merge completed:** 19,150 training rows and 1,783 validation rows (20,933 total), from 5 contributing sources.
 
 The source splits were scanned, filtered, deduplicated and combined in data/public-conversation-v1/. Every retained row has source/licence provenance. Maths content was excluded. The corpus has mixed licences; see the attribution register. The active website loader and saved checkpoints were not changed.
 

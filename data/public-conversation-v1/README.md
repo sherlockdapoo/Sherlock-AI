@@ -1,6 +1,6 @@
 # Sherlock AI public conversation corpus v1
 
-Training: 12,565 examples. Validation: 1,193. Maths content excluded.
+Training: 19,150 examples. Validation: 1,783. Maths content excluded.
 
 - train.txt / validation.txt: two-line Sherlock format.
 - *.provenance.jsonl: source, licence, split and original row ID for every example.
