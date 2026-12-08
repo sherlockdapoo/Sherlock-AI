@@ -126,9 +126,7 @@ def write(name,items):
  for stale in OUT.glob(f'{name}-[0-9][0-9][0-9][0-9].txt'): stale.unlink()
  legacy=OUT/f'{name}.txt'
  if legacy.exists(): legacy.unlink()
- provenance=OUT/f'{name}.provenance.jsonl'
- shards=[]; current=[]; current_bytes=0; row=0
- pf=provenance.open('w',encoding='utf-8')
+ shards=[]; current=[]; current_bytes=0
  def flush():
   nonlocal current,current_bytes
   if not current: return
@@ -137,25 +135,26 @@ def write(name,items):
   (OUT/filename).write_bytes(payload)
   shards.append({'path':filename,'examples':len(current),'bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest()})
   current=[]; current_bytes=0
- try:
-  provenance_rows=0
-  for x in items:
-   k,repo,lic,sp,sid,p,r,q=x
-   block=f'user: {p}\nsherlock: {r}\n\n'
-   encoded=block.encode('utf-8')
-   if current and current_bytes+len(encoded)>SHARD_MAX_BYTES: flush()
-   current.append(block); current_bytes+=len(encoded)
-   written=pf.write(json.dumps({'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\n')
-   if written <= 0: raise OSError('Failed to write provenance row')
-   row+=1; provenance_rows+=1
-  flush()
- finally: pf.close()
- if provenance_rows!=len(items):
-  raise RuntimeError(f'{name} provenance row count {provenance_rows} does not match source rows {len(items)}')
+ for x in items:
+  k,repo,lic,sp,sid,p,r,q=x
+  block=f'user: {p}\\nsherlock: {r}\\n\\n'
+  encoded=block.encode('utf-8')
+  if current and current_bytes+len(encoded)>SHARD_MAX_BYTES: flush()
+  current.append(block); current_bytes+=len(encoded)
+ flush()
  if sum(x['examples'] for x in shards)!=len(items):
   raise RuntimeError(f'{name} shard example count does not match the source rows')
  if any(x['bytes']>SHARD_MAX_BYTES and x['examples']>1 for x in shards):
   raise RuntimeError(f'{name} contains an oversized multi-example shard')
+ # Write provenance in a distinct pass so its row count cannot drift from shard output.
+ provenance=OUT/f'{name}.provenance.jsonl'
+ with provenance.open('w',encoding='utf-8') as pf:
+  for row,x in enumerate(items):
+   k,repo,lic,sp,sid,p,r,q=x
+   pf.write(json.dumps({'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\\n')
+ written_rows=sum(1 for _ in provenance.open('r',encoding='utf-8'))
+ if written_rows!=len(items):
+  raise RuntimeError(f'{name} provenance row count {written_rows} does not match source rows {len(items)}')
  return shards
 
 def main():
