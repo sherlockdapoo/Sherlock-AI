@@ -7,7 +7,7 @@ This document records candidate sources, their published licences, the kind of d
 
 ## Important status
 
-A filtered corpus has now been built: **19,150 training rows and 1,783 validation rows (20,933 total)** from five sources. The build scanned 387,207 rows across the selected splits. See data/public-conversation-v1/ for the merged files, per-row provenance, full audit and attribution register. See data/public-conversation-v1/ for merged data, provenance, audit and licence register. The active loader and checkpoints remain unchanged. The current repository still contains the older mixed curriculum. This research branch does not change the active loader, website, tokenizer, model, or browser checkpoints.
+A filtered corpus has been built and is now the active main Neural Lab dataset: **19,150 training rows and 1,783 held-out validation rows (20,933 total)** from five sources. The build scanned 387,207 rows across the selected splits. The main website fetches the 34 training and 3 validation shards sequentially, verifies each size and SHA-256 digest, and keeps validation separate. See `data/public-conversation-v1/` for the merged shards, per-row provenance, audit and attribution register. A new dataset revision and checkpoint namespace keep older model checkpoints preserved without loading them into the incompatible conversation-corpus model.
 
 A public download link is not the same as public-domain content. Each source has its own licence and attribution requirements. A combined corpus must preserve source-level provenance; it must not be labelled with one blanket licence unless a proper compatibility review supports that.
 

@@ -71,6 +71,7 @@ let validationTargetPositions = new Uint32Array(0);
 let validationTargetPositionsByFamily = [];
 let trainExamplesByFamily = [];
 let trainExamplesByFamilyAndSubtask = [];
+let activeTrainingFamilyIndices = [];
 let validationExamplesByFamily = [];
 let latestComparableDiagnostics = null;
 let lastStopRestoreInfo = null;
@@ -477,19 +478,14 @@ function evaluateIndividualExampleLossAudit() {
 }
 
 function sampleBalancedTrainingPosition() {
-  if (trainExamplesByFamilyAndSubtask.length !== TASK_FAMILY_NAMES.length)
-    throw new Error("Family-and-subtask Balanced Learning is not initialised.");
-  // Match the validation objective: sample family, then subtask, then example.
-  const familyIndex = randomInt(TASK_FAMILY_NAMES.length);
+  if (!activeTrainingFamilyIndices.length)
+    throw new Error("Balanced Learning has no available conversation categories.");
+  const familyIndex = activeTrainingFamilyIndices[randomInt(activeTrainingFamilyIndices.length)];
   const subtasks = trainExamplesByFamilyAndSubtask[familyIndex] || [];
-  if (!subtasks.length)
-    throw new Error("Balanced Learning has no complete training subtasks for " + TASK_FAMILY_NAMES[familyIndex] + ".");
   const examples = subtasks[randomInt(subtasks.length)].examples;
-  if (!examples.length)
-    throw new Error("Balanced Learning selected an empty subtask in " + TASK_FAMILY_NAMES[familyIndex] + ".");
   const example = examples[randomInt(examples.length)];
   if (!example || !example.positions || !example.positions.length)
-    throw new Error("Balanced Learning selected an empty answer in " + TASK_FAMILY_NAMES[familyIndex] + ".");
+    throw new Error("Balanced Learning selected an empty conversation response.");
   return example.positions[randomInt(example.positions.length)];
 }
 function refreshOptimizerRanges() {
@@ -1695,16 +1691,17 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
     throw new Error("The tokenized training or validation text is too short.");
   if (!trainTargetPositions.length || !validationTargetPositions.length)
     throw new Error("Assistant-response targets were not found. Expected user: and sherlock: turns.");
-  const missingFamilies = TASK_FAMILY_NAMES.filter((name, index) => !trainTargetPositionsByFamily[index] || !trainTargetPositionsByFamily[index].length);
-  if (missingFamilies.length)
-    throw new Error("Balanced Learning is missing training targets for: " + missingFamilies.join(", ") + ".");
+  activeTrainingFamilyIndices = trainTargetPositionsByFamily
+    .map((group, index) => group && group.length ? index : -1).filter(index => index >= 0);
+  if (!activeTrainingFamilyIndices.length)
+    throw new Error("No conversation categories contain assistant-response training targets.");
   return {
     trainTokens: trainData.length,
     validationTokens: validationData.length,
     trainingTargetTokens: trainTargetPositions.length,
     validationTargetTokens: validationTargetPositions.length,
     validationTargetTokensByFamily: validationTargetPositionsByFamily.map(group => group.length),
-    balancedTaskFamilies: TASK_FAMILY_NAMES.length,
+    balancedTaskFamilies: activeTrainingFamilyIndices.length,
     balancedTargetTokensByFamily: trainTargetPositionsByFamily.map(group => group.length),
     balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
       groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
