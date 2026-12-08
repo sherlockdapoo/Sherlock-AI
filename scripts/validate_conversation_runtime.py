@@ -108,22 +108,37 @@ def main() -> None:
     if "activeTrainingFamilyIndices" not in worker:
         raise AssertionError("Worker does not support sparse conversation categories")
 
+    playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
+    required_playground = [
+        "../data/public-conversation-v1/",
+        "sherlock-public-conversation-v1-2026-12",
+        "sherlock-conversation-corpus-v1-model-2026-12",
+        "../neural-worker-v02149.js?v=0.22.12-conversation-corpus-v1",
+    ]
+    for needle in required_playground:
+        if needle not in playground:
+            raise AssertionError(f"Standalone Playground is missing runtime wiring: {needle}")
+    if "CURRICULUM_FILES" in playground or "sherlock-curriculum-v0182" in playground:
+        raise AssertionError("Standalone Playground still references the retired curriculum")
+
     worker_check = subprocess.run(["node", "--check", str(ROOT / "neural-worker-v02149.js")],
                                   text=True, capture_output=True)
     if worker_check.returncode:
-        raise AssertionError("Worker JavaScript syntax check failed:\n" + worker_check.stderr)
-    parser = InlineScriptParser()
-    parser.feed(html)
+        raise AssertionError("Worker JavaScript syntax check failed:\\n" + worker_check.stderr)
     with tempfile.TemporaryDirectory() as temporary_directory:
-        for index, source in enumerate(parser.scripts):
-            script_path = Path(temporary_directory) / f"inline-{index}.js"
-            script_path.write_text(source, encoding="utf-8")
-            checked = subprocess.run(["node", "--check", str(script_path)], text=True, capture_output=True)
-            if checked.returncode:
-                raise AssertionError(f"Inline page script {index} failed syntax check:\n{checked.stderr}")
+        for page_name, page_source in (("main", html), ("playground", playground)):
+            parser = InlineScriptParser()
+            parser.feed(page_source)
+            for index, source in enumerate(parser.scripts):
+                script_path = Path(temporary_directory) / f"{page_name}-inline-{index}.js"
+                script_path.write_text(source, encoding="utf-8")
+                checked = subprocess.run(["node", "--check", str(script_path)], text=True, capture_output=True)
+                if checked.returncode:
+                    raise AssertionError(f"{page_name} inline script {index} failed syntax check:\\n{checked.stderr}")
     print("PASS: 37 shard checksums, sizes, UTF-8, conversation structure and split separation")
+    print("PASS: main and standalone Playground both use conversation corpus v1")
     print("PASS: active loader, dataset revision, checkpoint namespace and worker wiring")
-    print(f"PASS: worker and {len(parser.scripts)} inline page script(s) pass JavaScript syntax checks")
+    print("PASS: worker and both pages' inline JavaScript syntax checks")
 
 
 if __name__ == "__main__":
