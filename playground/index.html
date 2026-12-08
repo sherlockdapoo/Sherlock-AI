@@ -182,32 +182,17 @@ button:not(:disabled):hover{filter:brightness(1.07)}
 const DB_NAME='sherlock-gpt-v0170-experiment-cache';
 const CHECKPOINT_STORE='checkpoints';
 const DATA_STORE='datasets';
-const CHECKPOINT_KEY='sherlock-gpt-neural-experiment-v0191-v1';
-const BEST_CHECKPOINT_KEY='sherlock-gpt-neural-experiment-v0191-best-v1';
+const CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v1-latest';
+const BEST_CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v1-best';
 const LEGACY_CHECKPOINT_KEYS=[
- 'sherlock-gpt-neural-experiment-v0170-v1',
- 'sherlock-gpt-neural-experiment-v0170-archive-v1',
- 'sherlock-gpt-neural-experiment-v0170-archive-v1-backup',
- 'sherlock-gpt-neural-experiment-v0170-legacy-v1'
+ 'sherlock-gpt-neural-experiment-v0205-v1',
+ 'sherlock-gpt-neural-experiment-v0205-best-v1',
+ 'sherlock-gpt-neural-experiment-v0191-archive-v1'
 ];
-const DATASET_REVISION='sherlock-knowledge-curriculum-v0190-2026-11';
-const MODEL_COMPATIBILITY='sherlock-word-token-v0191-stable-vocab-v0186';
+const DATASET_REVISION='sherlock-public-conversation-v1-2026-12';
+const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v1-model-2026-12';
 const PARAMETER_COUNT=167008;
-const WORKER_URL='../neural-worker-v02149.js?v=0.21.55-stable-tokenizer-v1';
-const CURRICULUM_FILES=[
- ['../data/sherlock-curriculum-v0182-train.txt','base training'],
- ['../data/sherlock-curriculum-v0183-supplement-train.txt','v0.18.3 training supplement'],
- ['../data/sherlock-curriculum-v0184-supplement-train.txt','v0.18.4 training supplement'],
- ['../data/sherlock-curriculum-v0185-supplement-train.txt','v0.18.5 training supplement'],
- ['../data/sherlock-curriculum-v0186-conversation-train.txt','v0.18.6 conversation training'],
- ['../data/sherlock-curriculum-v0190-knowledge-train.txt','v0.19.0 factual knowledge training'],
- ['../data/sherlock-curriculum-v0182-validation.txt','base validation'],
- ['../data/sherlock-curriculum-v0183-supplement-validation.txt','v0.18.3 validation supplement'],
- ['../data/sherlock-curriculum-v0184-supplement-validation.txt','v0.18.4 validation supplement'],
- ['../data/sherlock-curriculum-v0185-supplement-validation.txt','v0.18.5 validation supplement'],
- ['../data/sherlock-curriculum-v0186-conversation-validation.txt','v0.18.6 conversation validation'],
- ['../data/sherlock-curriculum-v0190-knowledge-validation.txt','v0.19.0 held-out knowledge validation']
-];
+const WORKER_URL='../neural-worker-v02149.js?v=0.22.12-conversation-corpus-v1';
 const MAX_HISTORY=8;
 const $=id=>document.getElementById(id);
 let worker=null;
@@ -307,36 +292,69 @@ function asArrayBuffer(value){
  if(ArrayBuffer.isView(value))return value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength);
  throw new Error('The saved training dataset is not in a readable format.');
 }
-async function fetchTextBuffer(url){
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),25000);
- try{
-  const response=await fetch(url,{cache:'no-store',signal:controller.signal});
-  if(!response.ok)throw new Error('Could not load a curriculum file ('+response.status+').');
-  const text=await response.text();
-  if(!text.trim())throw new Error('A curriculum file was empty.');
-  return new TextEncoder().encode(text).buffer;
- }catch(error){
-  if(error.name==='AbortError')throw new Error('Loading the curriculum timed out. Check your connection and retry.');
-  throw error;
- }finally{clearTimeout(timer);}
-}
 async function loadDatasets(){
  let cached=null;
  try{cached=await readRecord(DATA_STORE,DATASET_REVISION);}catch(error){console.warn('Dataset cache unavailable:',error);}
- if(cached&&cached.revision===DATASET_REVISION&&cached.trainBytes&&cached.validationBytes){
+ if(cached&&cached.revision===DATASET_REVISION&&cached.trainBytes&&cached.validationBytes&&
+    cached.datasetName==='Sherlock conversation corpus v1'&&
+    Number(cached.trainConversations)===19150&&Number(cached.validationConversations)===1783){
   const train=asArrayBuffer(cached.trainBytes),validation=asArrayBuffer(cached.validationBytes);
-  if(train.byteLength>1000&&validation.byteLength>500)return {train,validation,source:'current v0.19.0 knowledge curriculum'};
+  if(train.byteLength>1000000&&validation.byteLength>100000)
+   return {train,validation,source:'cached Sherlock conversation corpus v1'};
  }
- const loaded=await Promise.all(CURRICULUM_FILES.map(([url])=>fetchTextBuffer(url)));
- const trainParts=loaded.slice(0,6),validationParts=loaded.slice(6);
- const joinParts=parts=>{
-  const total=parts.reduce((sum,part)=>sum+part.byteLength,0)+2*(parts.length-1);
-  const joined=new Uint8Array(total);let offset=0;
-  parts.forEach((part,index)=>{if(index) {joined[offset++]=10;joined[offset++]=10;}joined.set(new Uint8Array(part),offset);offset+=part.byteLength;});
-  return joined.buffer;
+ const base=new URL('../data/public-conversation-v1/',window.location.href);
+ setHint('Reading the Sherlock conversation corpus v1 manifest…');
+ const manifestResponse=await fetch(new URL('manifest.json',base),{cache:'no-store'});
+ if(!manifestResponse.ok)throw new Error('Could not load the conversation corpus manifest ('+manifestResponse.status+').');
+ const manifest=await manifestResponse.json();
+ if(manifest.corpus!=='Sherlock AI public conversation corpus v1'||
+    manifest.train_examples!==19150||manifest.validation_examples!==1783||
+    manifest.total_examples!==20933||manifest.train_shards?.length!==34||
+    manifest.validation_shards?.length!==3)
+  throw new Error('The conversation corpus manifest does not match the expected v1 dataset.');
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ const loadShards=async(shards,label)=>{
+  const expectedBytes=shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
+  const output=new Uint8Array(expectedBytes+Math.max(0,shards.length-1)*2);
+  let offset=0,examples=0;
+  for(let i=0;i<shards.length;i++){
+   const shard=shards[i];
+   if(!shard||!/^(train|validation)-\d{4}\.txt$/.test(shard.path||'')||
+      !Number.isInteger(shard.bytes)||!Number.isInteger(shard.examples)||
+      !/^[a-f0-9]{64}$/i.test(shard.sha256||''))
+    throw new Error(label+' contains an invalid shard manifest entry.');
+   setHint('Verifying '+label.toLowerCase()+' shard '+(i+1)+' of '+shards.length+'…');
+   const response=await fetch(new URL(shard.path,base),{cache:'no-store'});
+   if(!response.ok)throw new Error('Could not load '+shard.path+' ('+response.status+').');
+   const chunk=new Uint8Array(await response.arrayBuffer());
+   if(chunk.byteLength!==shard.bytes)throw new Error(shard.path+' has an unexpected byte size.');
+   const digest=await crypto.subtle.digest('SHA-256',chunk);
+   const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+   if(hash!==shard.sha256.toLowerCase())throw new Error(shard.path+' failed its SHA-256 check.');
+   const text=decoder.decode(chunk).replace(/\r\n?/g,'\n');
+   const blocks=text.trim().split(/\n{2,}/).filter(Boolean);
+   if(blocks.length!==shard.examples)throw new Error(shard.path+' has an unexpected conversation count.');
+   for(let n=0;n<blocks.length;n++){
+    const turns=blocks[n].split('\n');
+    if(turns.length!==2&&turns.length!==4)throw new Error(shard.path+' contains an incomplete conversation.');
+    for(let t=0;t<turns.length;t++){
+     const match=turns[t].match(/^(user|sherlock):[ \t]+(.+)$/);
+     if(!match||match[1]!== (t%2===0?'user':'sherlock')||!match[2].trim())
+      throw new Error(shard.path+' contains an invalid conversation role sequence.');
+    }
+   }
+   output.set(chunk,offset);offset+=chunk.byteLength;examples+=shard.examples;
+   if(i<shards.length-1){output[offset++]=10;output[offset++]=10;}
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  if(examples!==shards.reduce((sum,shard)=>sum+shard.examples,0)||offset!==output.length)
+   throw new Error(label+' shard assembly did not match its manifest.');
+  return output.buffer;
  };
- return {train:joinParts(trainParts),validation:joinParts(validationParts),source:'published v0.18.6 conversation curriculum'};
+ const train=await loadShards(manifest.train_shards,'Training');
+ const validation=await loadShards(manifest.validation_shards,'Validation');
+ setHint('Verified 19,150 training and 1,783 separate validation conversations.');
+ return {train,validation,source:'Sherlock conversation corpus v1'};
 }
 async function findSavedCheckpoint(){
  let record=null;
@@ -371,7 +389,7 @@ async function findSavedCheckpoint(){
 function validateCheckpoint(record){
  if(!record||Number(record.version)!==12)throw new Error('No compatible saved model was found. Open the training lab, train Sherlock, then press Stop so the best checkpoint is saved.');
  if(Number(record.parameterCount)!==PARAMETER_COUNT)throw new Error('The saved model has a different architecture. It cannot be loaded safely by this Playground.');
- if(record.modelCompatibility!==MODEL_COMPATIBILITY && !(record.datasetRevision==='sherlock-conversation-curriculum-v0189-2026-11'&&!record.modelCompatibility))throw new Error('The saved model uses an incompatible model version. Your saved data has not been changed.');
+ if(record.modelCompatibility!==MODEL_COMPATIBILITY||record.datasetRevision!==DATASET_REVISION)throw new Error('The saved model uses an incompatible model or dataset revision. Your saved data has not been changed.');
  if(!(record.modelBuffer instanceof ArrayBuffer)||record.modelBuffer.byteLength!==PARAMETER_COUNT*3*Float32Array.BYTES_PER_ELEMENT)
   throw new Error('The saved checkpoint is incomplete or has an invalid size. Your saved data has not been changed.');
  if(!(Number(record.examples)>0))throw new Error('The saved checkpoint contains no completed training examples. Train Sherlock first.');
