@@ -313,6 +313,10 @@ async function loadDatasets(){
     manifest.validation_shards?.length!==3)
   throw new Error('The conversation corpus manifest does not match the expected v1 dataset.');
  const decoder=new TextDecoder('utf-8',{fatal:true});
+ const trainManifestBytes=manifest.train_shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
+ const validationManifestBytes=manifest.validation_shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
+ if(trainManifestBytes!==manifest.train_bytes||validationManifestBytes!==manifest.validation_bytes||trainManifestBytes>28*1024*1024||validationManifestBytes>2*1024*1024)
+  throw new Error('The corpus manifest declares invalid shard sizes.');
  const loadShards=async(shards,label)=>{
   const expectedBytes=shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
   const output=new Uint8Array(expectedBytes+Math.max(0,shards.length-1)*2);
