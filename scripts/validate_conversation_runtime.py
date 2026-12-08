@@ -95,6 +95,7 @@ def main() -> None:
         "response.body.getReader()",
         "NEURAL_SHARD_CACHE_STORE",
         "writeConversationShardCache",
+        "writeConversationShardCache",
         "crypto.subtle.digest('SHA-256', chunk)",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
@@ -118,6 +119,7 @@ def main() -> None:
         "../neural-worker-v02149.js?v=0.22.14-streamed-shard-cache-v1",
         "response.body.getReader()",
         "SHARD_STORE",
+        "writeShardRecord",
         "writeShardRecord",
     ]
     for needle in required_playground:
