@@ -138,16 +138,20 @@ def write(name,items):
   shards.append({'path':filename,'examples':len(current),'bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest()})
   current=[]; current_bytes=0
  try:
+  provenance_rows=0
   for x in items:
    k,repo,lic,sp,sid,p,r,q=x
    block=f'user: {p}\nsherlock: {r}\n\n'
    encoded=block.encode('utf-8')
    if current and current_bytes+len(encoded)>SHARD_MAX_BYTES: flush()
    current.append(block); current_bytes+=len(encoded)
-   pf.write(json.dumps({'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\n')
-   row+=1
+   written=pf.write(json.dumps({'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\n')
+   if written <= 0: raise OSError('Failed to write provenance row')
+   row+=1; provenance_rows+=1
   flush()
  finally: pf.close()
+ if provenance_rows!=len(items):
+  raise RuntimeError(f'{name} provenance row count {provenance_rows} does not match source rows {len(items)}')
  if sum(x['examples'] for x in shards)!=len(items):
   raise RuntimeError(f'{name} shard example count does not match the source rows')
  if any(x['bytes']>SHARD_MAX_BYTES and x['examples']>1 for x in shards):
@@ -196,7 +200,8 @@ def main():
    selected+=group[:cap]; cap_drops+=max(0,len(group)-cap)
  train=[x for x in selected if x[3]=='train']; val=[x for x in selected if x[3]=='validation']
  if len(train)<1000 or len(val)<100: raise RuntimeError(f'Not enough clean data: train={len(train)}, validation={len(val)}; refusing to publish.')
- write('train',train); write('validation',val)
+ train_shards=write('train',train)
+ validation_shards=write('validation',val)
  source_report={}
  for k,cfg in SOURCES.items():
   source_report[k]={'dataset':cfg[0],'license':cfg[1],'revision':revs.get(k),'train_rows':sum(x[0]==k for x in train),'validation_rows':sum(x[0]==k for x in val),'audit':dict(audits[k]),'error':errors.get(k)}
