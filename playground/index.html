@@ -113,7 +113,7 @@ button:not(:disabled):hover{filter:brightness(1.07)}
 <main>
 <header>
  <div class="brand"><div class="mark" aria-hidden="true">⌕</div><div><h1>Sherlock AI Playground</h1><div class="sub">Independent testing space · runs locally in your browser</div></div></div>
- <span class="version">PLAYGROUND 1.22</span>
+ <span class="version">PLAYGROUND 1.23</span>
 </header>
 <section class="card" aria-label="Sherlock model playground">
  <div class="statusbar" role="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Checking your saved model…</span><span class="statusdetail" id="statusDetail">LOCAL MODEL</span></div>
@@ -182,6 +182,7 @@ button:not(:disabled):hover{filter:brightness(1.07)}
 const DB_NAME='sherlock-gpt-v0170-experiment-cache';
 const CHECKPOINT_STORE='checkpoints';
 const DATA_STORE='datasets';
+const SHARD_STORE='conversation-shards-v1';
 const CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v1-latest';
 const BEST_CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v1-best';
 const LEGACY_CHECKPOINT_KEYS=[
@@ -192,7 +193,7 @@ const LEGACY_CHECKPOINT_KEYS=[
 const DATASET_REVISION='sherlock-public-conversation-v1-2026-12';
 const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v1-model-2026-12';
 const PARAMETER_COUNT=167008;
-const WORKER_URL='../neural-worker-v02149.js?v=0.22.12-conversation-corpus-v1';
+const WORKER_URL='../neural-worker-v02149.js?v=0.22.14-streamed-shard-cache-v1';
 const MAX_HISTORY=8;
 const $=id=>document.getElementById(id);
 let worker=null;
@@ -266,11 +267,12 @@ function openDB(){
   let settled=false;
   const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Opening browser storage timed out. Close other Sherlock tabs and retry.'));}},12000);
   let req;
-  try{req=indexedDB.open(DB_NAME,2);}catch(error){clearTimeout(timer);reject(error);return;}
+  try{req=indexedDB.open(DB_NAME,3);}catch(error){clearTimeout(timer);reject(error);return;}
   req.onupgradeneeded=()=>{
    const db=req.result;
    if(!db.objectStoreNames.contains(DATA_STORE))db.createObjectStore(DATA_STORE);
    if(!db.objectStoreNames.contains(CHECKPOINT_STORE))db.createObjectStore(CHECKPOINT_STORE);
+   if(!db.objectStoreNames.contains(SHARD_STORE))db.createObjectStore(SHARD_STORE);
   };
   req.onsuccess=()=>{if(settled){req.result.close();return;}settled=true;clearTimeout(timer);resolve(req.result);};
   req.onerror=()=>{if(settled)return;settled=true;clearTimeout(timer);reject(req.error||new Error('Could not open saved model storage.'));};
@@ -287,6 +289,24 @@ async function readRecord(storeName,key){
   tx.onabort=()=>reject(tx.error||new Error('Reading saved browser data was cancelled.'));
  });}finally{db.close();}
 }
+
+async function readShardRecord(path){
+ const db=await openDB();
+ try{return await new Promise((resolve,reject)=>{
+  const req=db.transaction(SHARD_STORE,'readonly').objectStore(SHARD_STORE).get(DATASET_REVISION+':'+path);
+  req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error||new Error('Could not read cached shard.'));
+ });}finally{db.close();}
+}
+async function writeShardRecord(shard,bytes){
+ const db=await openDB();
+ try{await new Promise((resolve,reject)=>{
+  const tx=db.transaction(SHARD_STORE,'readwrite');
+  tx.objectStore(SHARD_STORE).put({revision:DATASET_REVISION,path:shard.path,bytes:bytes.slice().buffer,sha256:shard.sha256,examples:shard.examples},DATASET_REVISION+':'+shard.path);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Could not cache verified shard.'));
+  tx.onabort=()=>reject(tx.error||new Error('Shard cache write cancelled.'));
+ });}finally{db.close();}
+}
+
 function asArrayBuffer(value){
  if(value instanceof ArrayBuffer)return value.slice(0);
  if(ArrayBuffer.isView(value))return value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength);
@@ -317,44 +337,65 @@ async function loadDatasets(){
  const validationManifestBytes=manifest.validation_shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
  if(trainManifestBytes!==manifest.train_bytes||validationManifestBytes!==manifest.validation_bytes||trainManifestBytes>28*1024*1024||validationManifestBytes>2*1024*1024)
   throw new Error('The corpus manifest declares invalid shard sizes.');
- const loadShards=async(shards,label)=>{
-  const expectedBytes=shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
-  const output=new Uint8Array(expectedBytes+Math.max(0,shards.length-1)*2);
-  let offset=0,examples=0;
-  for(let i=0;i<shards.length;i++){
-   const shard=shards[i];
-   if(!shard||!/^(train|validation)-\d{4}\.txt$/.test(shard.path||'')||
-      !Number.isInteger(shard.bytes)||!Number.isInteger(shard.examples)||
-      !/^[a-f0-9]{64}$/i.test(shard.sha256||''))
-    throw new Error(label+' contains an invalid shard manifest entry.');
-   setHint('Verifying '+label.toLowerCase()+' shard '+(i+1)+' of '+shards.length+'…');
-   const response=await fetch(new URL(shard.path,base),{cache:'no-store'});
-   if(!response.ok)throw new Error('Could not load '+shard.path+' ('+response.status+').');
-   const chunk=new Uint8Array(await response.arrayBuffer());
-   if(chunk.byteLength!==shard.bytes)throw new Error(shard.path+' has an unexpected byte size.');
-   const digest=await crypto.subtle.digest('SHA-256',chunk);
-   const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
-   if(hash!==shard.sha256.toLowerCase())throw new Error(shard.path+' failed its SHA-256 check.');
-   const text=decoder.decode(chunk).replace(/\r\n?/g,'\n');
-   const blocks=text.trim().split(/\n{2,}/).filter(Boolean);
-   if(blocks.length!==shard.examples)throw new Error(shard.path+' has an unexpected conversation count.');
-   for(let n=0;n<blocks.length;n++){
-    const turns=blocks[n].split('\n');
-    if(turns.length!==2&&turns.length!==4)throw new Error(shard.path+' contains an incomplete conversation.');
-    for(let t=0;t<turns.length;t++){
-     const match=turns[t].match(/^(user|sherlock):[ \t]+(.+)$/);
-     if(!match||match[1]!== (t%2===0?'user':'sherlock')||!match[2].trim())
-      throw new Error(shard.path+' contains an invalid conversation role sequence.');
+  const loadShards=async(shards,label)=>{
+   const expectedBytes=shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
+   const output=new Uint8Array(expectedBytes+Math.max(0,shards.length-1)*2);
+   let offset=0,examples=0,completed=0;const concurrency=4;
+   const verifyShard=async(shard)=>{
+    if(!shard||!/^(train|validation)-\d{4}\.txt$/.test(shard.path||'')||
+       !Number.isInteger(shard.bytes)||shard.bytes<1||!Number.isInteger(shard.examples)||shard.examples<1||
+       !/^[a-f0-9]{64}$/i.test(shard.sha256||''))throw new Error(label+' contains an invalid manifest entry.');
+    let bytes=null;
+    try{
+     const cached=await readShardRecord(shard.path);
+     if(cached&&cached.revision===DATASET_REVISION&&cached.sha256===shard.sha256&&cached.examples===shard.examples&&cached.bytes&&cached.bytes.byteLength===shard.bytes){
+      const candidate=new Uint8Array(cached.bytes),digest=await crypto.subtle.digest('SHA-256',candidate);
+      const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+      if(hash===shard.sha256.toLowerCase())bytes=candidate;
+     }
+    }catch(error){console.warn('Shard cache read failed; refetching:',shard.path,error);}
+    if(!bytes){
+     const response=await fetch(new URL(shard.path,base),{cache:'no-store'});
+     if(!response.ok)throw new Error('Could not load '+shard.path+' ('+response.status+').');
+     const parts=[];let total=0;
+     if(response.body&&response.body.getReader){
+      const reader=response.body.getReader();
+      try{while(true){const result=await reader.read();if(result.done)break;total+=result.value.byteLength;
+       if(total>shard.bytes)throw new Error(shard.path+' exceeded its declared size.');parts.push(result.value);}}
+      finally{reader.releaseLock();}
+     }else{const part=new Uint8Array(await response.arrayBuffer());total=part.byteLength;parts.push(part);}
+     if(total!==shard.bytes)throw new Error(shard.path+' byte count does not match its manifest.');
+     bytes=new Uint8Array(total);let cursor=0;for(const part of parts){bytes.set(part,cursor);cursor+=part.byteLength;}
+     const digest=await crypto.subtle.digest('SHA-256',bytes);
+     const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+     if(hash!==shard.sha256.toLowerCase())throw new Error(shard.path+' failed SHA-256 verification.');
+     try{await writeShardRecord(shard,bytes);}catch(error){console.warn('Verified shard could not be cached:',shard.path,error);}
     }
+    const text=decoder.decode(bytes).replace(/\r\n?/g,'\n'),blocks=text.trim().split(/\n{2,}/).filter(Boolean);
+    if(blocks.length!==shard.examples)throw new Error(shard.path+' has an unexpected conversation count.');
+    for(let n=0;n<blocks.length;n++){
+     const turns=blocks[n].split('\n');
+     if(turns.length!==2&&turns.length!==4)throw new Error(shard.path+' contains an incomplete conversation.');
+     for(let t=0;t<turns.length;t++){
+      const match=turns[t].match(/^(user|sherlock):[ \t]+(.+)$/);
+      if(!match||match[1]!== (t%2===0?'user':'sherlock')||!match[2].trim())throw new Error(shard.path+' has an invalid role sequence.');
+     }
+    }
+    return {bytes,examples:shard.examples};
+   };
+   for(let first=0;first<shards.length;first+=concurrency){
+    const batch=await Promise.all(shards.slice(first,first+concurrency).map(verifyShard));
+    for(let i=0;i<batch.length;i++){
+     output.set(batch[i].bytes,offset);offset+=batch[i].bytes.byteLength;examples+=batch[i].examples;completed++;
+     if(first+i<shards.length-1){output[offset++]=10;output[offset++]=10;}
+    }
+    setHint('Verified '+completed+' of '+shards.length+' '+label.toLowerCase()+' shards; cached locally');
+    await new Promise(resolve=>setTimeout(resolve,0));
    }
-   output.set(chunk,offset);offset+=chunk.byteLength;examples+=shard.examples;
-   if(i<shards.length-1){output[offset++]=10;output[offset++]=10;}
-   await new Promise(resolve=>setTimeout(resolve,0));
-  }
-  if(examples!==shards.reduce((sum,shard)=>sum+shard.examples,0)||offset!==output.length)
-   throw new Error(label+' shard assembly did not match its manifest.');
-  return output.buffer;
- };
+   if(examples!==shards.reduce((sum,shard)=>sum+shard.examples,0)||offset!==output.length)throw new Error(label+' shard assembly did not match its manifest.');
+   return output.buffer;
+  };
+
  const train=await loadShards(manifest.train_shards,'Training');
  const validation=await loadShards(manifest.validation_shards,'Validation');
  setHint('Verified 19,150 training and 1,783 separate validation conversations.');
