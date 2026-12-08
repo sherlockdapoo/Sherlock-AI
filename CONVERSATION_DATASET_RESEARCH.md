@@ -43,7 +43,7 @@ The result is **one conversation-only training corpus**, assembled from five app
 8. Detect exact duplicates and normalised near-duplicates across every source, not just within each source.
 9. Detect repeated templates and conflicting answers to the same prompt. A large row count must not hide a tiny number of repeated patterns.
 10. Filter spam, deleted content, unsafe material, personal contact details, private identifiers and simulated media/markup that Sherlock cannot interpret.
-11. For HelpSteer, use quality ratings as a filter signal, not as a guarantee that the response is true.
+11. For HelpSteer2, use quality ratings as a filter signal, not as a guarantee that the response is true.
 12. Split by conversation/tree or source group before any augmentation. Keep validation examples independent from training prompts and templates.
 13. Produce a machine-readable audit report with accepted and rejected counts by source and rejection reason.
 14. Keep the corpus compact enough for browser-based training on an iPad. Do not bundle multi-gigabyte source archives into the website.
