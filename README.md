@@ -1,8 +1,8 @@
-# Sherlock AI website v0.22.11
+# Sherlock AI website v0.22.12
 
 ## Current release — public conversation corpus v1
 
-- Website: **v0.22.11**
+- Website: **v0.22.12**
 - Main Neural Lab dataset: **Sherlock AI public conversation corpus v1**
 - Training: **19,150 conversations** across 34 verified shards.
 - Held-out validation: **1,783 conversations** across 3 separate verified shards.
