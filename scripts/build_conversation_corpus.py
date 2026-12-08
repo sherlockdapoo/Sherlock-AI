@@ -119,11 +119,45 @@ def simhash(s):
   h=int(hashlib.blake2b(t.encode(),digest_size=8).hexdigest(),16)
   for i in range(64):w[i]+=1 if h>>i&1 else -1
  return sum((1<<i) for i,v in enumerate(w) if v>=0)
+SHARD_MAX_BYTES=768*1024
+
 def write(name,items):
- with (OUT/f'{name}.txt').open('w',encoding='utf-8') as f, (OUT/f'{name}.provenance.jsonl').open('w',encoding='utf-8') as pf:
-  for i,x in enumerate(items):
-   k,repo,lic,sp,sid,p,r,q=x; f.write(f'user: {p}\nsherlock: {r}\n\n')
-   pf.write(json.dumps({'row':i,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\n')
+ # Write complete conversations only; a shard boundary can never split a turn.
+ for stale in OUT.glob(f'{name}-[0-9][0-9][0-9][0-9].txt'): stale.unlink()
+ legacy=OUT/f'{name}.txt'
+ if legacy.exists(): legacy.unlink()
+ shards=[]; current=[]; current_bytes=0
+ def flush():
+  nonlocal current,current_bytes
+  if not current: return
+  index=len(shards)+1; filename=f'{name}-{index:04d}.txt'
+  payload=''.join(current).encode('utf-8')
+  (OUT/filename).write_bytes(payload)
+  shards.append({'path':filename,'examples':len(current),'bytes':len(payload),'sha256':hashlib.sha256(payload).hexdigest()})
+  current=[]; current_bytes=0
+ for x in items:
+  k,repo,lic,sp,sid,p,r,q=x
+  block=f'user: {p}\nsherlock: {r}\n\n'
+  encoded=block.encode('utf-8')
+  if current and current_bytes+len(encoded)>SHARD_MAX_BYTES: flush()
+  current.append(block); current_bytes+=len(encoded)
+ flush()
+ if sum(x['examples'] for x in shards)!=len(items):
+  raise RuntimeError(f'{name} shard example count does not match the source rows')
+ if any(x['bytes']>SHARD_MAX_BYTES and x['examples']>1 for x in shards):
+  raise RuntimeError(f'{name} contains an oversized multi-example shard')
+ # Write one JSONL provenance record per conversation.
+ provenance=OUT/f'{name}.provenance.jsonl'
+ with provenance.open('w',encoding='utf-8') as pf:
+  for row,x in enumerate(items):
+   k,repo,lic,sp,sid,p,r,q=x
+   record={'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid}
+   pf.write(json.dumps(record,ensure_ascii=False)+'\n')
+ with provenance.open('r',encoding='utf-8') as pf:
+  written_rows=sum(1 for _ in pf)
+ if written_rows!=len(items):
+  raise RuntimeError(f'{name} provenance row count {written_rows} does not match source rows {len(items)}')
+ return shards
 
 def main():
  start=time.time(); api=HfApi(); revs={k:api.dataset_info(v[0]).sha for k,v in SOURCES.items()}
@@ -167,11 +201,12 @@ def main():
    selected+=group[:cap]; cap_drops+=max(0,len(group)-cap)
  train=[x for x in selected if x[3]=='train']; val=[x for x in selected if x[3]=='validation']
  if len(train)<1000 or len(val)<100: raise RuntimeError(f'Not enough clean data: train={len(train)}, validation={len(val)}; refusing to publish.')
- write('train',train); write('validation',val)
+ train_shards=write('train',train)
+ validation_shards=write('validation',val)
  source_report={}
  for k,cfg in SOURCES.items():
   source_report[k]={'dataset':cfg[0],'license':cfg[1],'revision':revs.get(k),'train_rows':sum(x[0]==k for x in train),'validation_rows':sum(x[0]==k for x in val),'audit':dict(audits[k]),'error':errors.get(k)}
- manifest={'corpus':'Sherlock AI public conversation corpus v1','generated_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'scope':'English everyday conversation and instruction following only; maths content excluded','train_examples':len(train),'validation_examples':len(val),'total_examples':len(train)+len(val),'train_bytes':(OUT/'train.txt').stat().st_size,'validation_bytes':(OUT/'validation.txt').stat().st_size,'scan_seconds':round(time.time()-start,2),'candidate_examples':len(candidates),'kept_before_caps':len(kept),'dropped_by_caps':cap_drops,'train_validation_prompt_overlap':0,'sources':source_report,'licensing':'Mixed-source compilation; per-row provenance records each source licence. No single blanket licence is asserted.','notes':['All selected source splits were scanned before caps.','OASST train and validation splits are kept separate. HelpSteer2 and ProsocialDialog use their official validation split. SOC uses a deterministic chat-ID split.','Only ProsocialDialog rows labelled __casual__ are considered.','No maths content is intentionally retained; automated filtering is not a guarantee of factual correctness.','The active website loader and existing checkpoints were not changed.']}
+ manifest={'corpus':'Sherlock AI public conversation corpus v1','generated_utc':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'scope':'English everyday conversation and instruction following only; maths content excluded','train_examples':len(train),'validation_examples':len(val),'total_examples':len(train)+len(val),'train_bytes':sum(x['bytes'] for x in train_shards),'validation_bytes':sum(x['bytes'] for x in validation_shards),'shard_max_bytes':SHARD_MAX_BYTES,'train_shards':train_shards,'validation_shards':validation_shards,'scan_seconds':round(time.time()-start,2),'candidate_examples':len(candidates),'kept_before_caps':len(kept),'dropped_by_caps':cap_drops,'train_validation_prompt_overlap':0,'sources':source_report,'licensing':'Mixed-source compilation; per-row provenance records each source licence. No single blanket licence is asserted.','notes':['All selected source splits were scanned before caps.','OASST train and validation splits are kept separate. HelpSteer2 and ProsocialDialog use their official validation split. SOC uses a deterministic chat-ID split.','Only ProsocialDialog rows labelled __casual__ are considered.','No maths content is intentionally retained; automated filtering is not a guarantee of factual correctness.','The active website loader and existing checkpoints were not changed.','Training and validation are written as independently fetchable UTF-8 shards, with complete conversation boundaries and SHA-256 checksums.']}
  (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
  report=['# Public conversation corpus v1 — full row audit','',f"Generated: {manifest['generated_utc']}",f"Training examples: **{len(train):,}**",f"Validation examples: **{len(val):,}**",f"Total selected: **{len(train)+len(val):,}**",'','## Source results','','| Source | Licence | Train | Validation | Rows scanned | Candidates |','|---|---|---:|---:|---:|---:|']
  for k,v in source_report.items():
@@ -183,7 +218,7 @@ def main():
  (OUT/'AUDIT_REPORT.md').write_text('\n'.join(report),encoding='utf-8')
  attribution=['# Dataset attribution and licences','','This is a mixed-source compilation. Each retained row is tied to its original source and licence in the provenance sidecar. No single blanket licence is asserted.','','| Dataset | Licence | Attribution / conditions |','|---|---|---|','| OpenAssistant OASST1 — https://huggingface.co/datasets/OpenAssistant/oasst1 | Apache-2.0 | Preserve Apache licence and required notices. |','| OpenAssistant OASST2 — https://huggingface.co/datasets/OpenAssistant/oasst2 | Apache-2.0 | Preserve Apache licence and required notices. |','| ProsocialDialog — https://huggingface.co/datasets/allenai/prosocial-dialog | CC BY 4.0 | Credit Ai2 and the dataset authors, link the licence, and identify changes. Only __casual__ rows are considered. |','| NVIDIA HelpSteer2 — https://huggingface.co/datasets/nvidia/HelpSteer2 | CC BY 4.0 | Credit NVIDIA and the dataset authors, link the licence, and identify changes. |','| SOC-2508 — https://huggingface.co/datasets/marcodsn/SOC-2508 | CC BY 4.0 | Credit the dataset author, link the licence, and identify changes. Synthetic conversations. |','','Exact source revisions are recorded in manifest.json; each example has a matching provenance record. Check the source licence before redistribution or commercial use. This register is attribution documentation, not legal advice.','']
  (OUT/'ATTRIBUTION.md').write_text('\n'.join(attribution),encoding='utf-8')
- (OUT/'README.md').write_text(f"# Sherlock AI public conversation corpus v1\n\nTraining: {len(train):,} examples. Validation: {len(val):,}. Maths content excluded.\n\n- train.txt / validation.txt: two-line Sherlock format.\n- *.provenance.jsonl: source, licence, split and original row ID for every example.\n- manifest.json: pinned revisions, counts, sizes and audit totals.\n- AUDIT_REPORT.md: full row-scan and rejection report.\n- ATTRIBUTION.md: source licences and attribution.\n\nThis corpus is not activated by the website loader. Existing curriculum files and checkpoints are unchanged.\n",encoding='utf-8')
+ (OUT/'README.md').write_text(f"# Sherlock AI public conversation corpus v1\n\nTraining: {len(train):,} examples. Validation: {len(val):,}. Maths content excluded.\n\n- train-0001.txt, train-0002.txt, …: sequential training shards (maximum 768 KiB each; conversation boundaries are preserved).\n- validation-0001.txt, …: separate held-out validation shards.\n- *.provenance.jsonl: source, licence, split and original row ID for every example.\n- manifest.json: pinned revisions, counts, per-shard sizes and SHA-256 checksums.\n- AUDIT_REPORT.md: full row-scan and rejection report.\n- ATTRIBUTION.md: source licences and attribution.\n\nNo monolithic train.txt or validation.txt files are generated. The active website loader and existing curriculum checkpoints remain unchanged until the streaming worker is integrated.\n",encoding='utf-8')
  rp=ROOT/'README.md'
  if rp.exists():
   text=rp.read_text(encoding='utf-8'); a='<!-- PUBLIC_CONVERSATION_CORPUS_STATUS_START -->'; b='<!-- PUBLIC_CONVERSATION_CORPUS_STATUS_END -->'

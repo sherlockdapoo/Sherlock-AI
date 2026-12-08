@@ -1,13 +1,240 @@
 {
   "corpus": "Sherlock AI public conversation corpus v1",
-  "generated_utc": "2026-12-08T18:53:52Z",
+  "generated_utc": "2026-12-08T19:09:31Z",
   "scope": "English everyday conversation and instruction following only; maths content excluded",
   "train_examples": 19150,
   "validation_examples": 1783,
   "total_examples": 20933,
   "train_bytes": 26491377,
   "validation_bytes": 1871175,
-  "scan_seconds": 112.18,
+  "shard_max_bytes": 786432,
+  "train_shards": [
+    {
+      "path": "train-0001.txt",
+      "examples": 568,
+      "bytes": 784757,
+      "sha256": "4630b28f5091f2036a7ac9c530372dfa8d81181b0e345b303dd607bd566a8804"
+    },
+    {
+      "path": "train-0002.txt",
+      "examples": 572,
+      "bytes": 785761,
+      "sha256": "d585c27b4028b7ef268d6c257b8cca387c1944f6f034819de0509fe3c8597e6e"
+    },
+    {
+      "path": "train-0003.txt",
+      "examples": 573,
+      "bytes": 784233,
+      "sha256": "a307d2c597b7553f53d26fbc319f5c9d45f2b02febdd4f4cecb0ea4a62e00717"
+    },
+    {
+      "path": "train-0004.txt",
+      "examples": 553,
+      "bytes": 786283,
+      "sha256": "53502fc336f8581c0c6979bd23b22177b9b3a64e6e9788e22a91cdd7537a4cc8"
+    },
+    {
+      "path": "train-0005.txt",
+      "examples": 623,
+      "bytes": 785877,
+      "sha256": "878b75cd464401a2745160f32b03073dfbe7062f2fd5339744461f45f5415244"
+    },
+    {
+      "path": "train-0006.txt",
+      "examples": 588,
+      "bytes": 782876,
+      "sha256": "abcefa0b8f8045623e677a4215974276ed67302369c5de1cb2da4a3719d2dd17"
+    },
+    {
+      "path": "train-0007.txt",
+      "examples": 590,
+      "bytes": 784521,
+      "sha256": "e80dfc612b8770d7b7b3cc64aaa2ac52647a9be6fcc5c627d7fa52fde8d2999d"
+    },
+    {
+      "path": "train-0008.txt",
+      "examples": 601,
+      "bytes": 784809,
+      "sha256": "069f08836032fcf9a0d545bbb473bf93079d966118d6d478cb389b141bc75f7e"
+    },
+    {
+      "path": "train-0009.txt",
+      "examples": 453,
+      "bytes": 784994,
+      "sha256": "1d8a048e797e52c7e62b443a1200c92ba956ec23258ddcb75af95dbf16bc5b4c"
+    },
+    {
+      "path": "train-0010.txt",
+      "examples": 504,
+      "bytes": 785524,
+      "sha256": "034f29586b03b38aa3b69510b2f5c722e5169ca937029d206d286b820dd127a7"
+    },
+    {
+      "path": "train-0011.txt",
+      "examples": 503,
+      "bytes": 783506,
+      "sha256": "52e2bb36d8d60053ec3551cb6079f19ca8b7aa2cdf53015ada3d84918724244f"
+    },
+    {
+      "path": "train-0012.txt",
+      "examples": 509,
+      "bytes": 786337,
+      "sha256": "7fb297b1c0556166ad7a49e7eac947f964233480df809e8ff06a394353fec7c8"
+    },
+    {
+      "path": "train-0013.txt",
+      "examples": 3998,
+      "bytes": 786261,
+      "sha256": "839d0628330a6954b874ad39d3b66ddb3d7c6b9227cb2598cce3fec0a4b0048e"
+    },
+    {
+      "path": "train-0014.txt",
+      "examples": 791,
+      "bytes": 784997,
+      "sha256": "13dce61f00bf9fdc7c10eadc9355f2f097f9793b049ea6d1c495b64b2122bd6c"
+    },
+    {
+      "path": "train-0015.txt",
+      "examples": 369,
+      "bytes": 783308,
+      "sha256": "c32d687cfbc6759e19fcdb4ca509b277c1d30e9db3a3aae45310fd08b0ebb4d4"
+    },
+    {
+      "path": "train-0016.txt",
+      "examples": 362,
+      "bytes": 785203,
+      "sha256": "f8381705a3db64c4b71558216e9c0b546fbf674fec8b5b64d904587318570938"
+    },
+    {
+      "path": "train-0017.txt",
+      "examples": 365,
+      "bytes": 783121,
+      "sha256": "d190103b9b0d25074730030dcc17b459ce22e36df204ceb8a30d85160ac67e53"
+    },
+    {
+      "path": "train-0018.txt",
+      "examples": 355,
+      "bytes": 785125,
+      "sha256": "26bf6d076f93107cacaa0f702141922be4d6ea781d248ac7d95004237ab183c1"
+    },
+    {
+      "path": "train-0019.txt",
+      "examples": 374,
+      "bytes": 784347,
+      "sha256": "df4f38f88d7b10a19ac965cdb5f1e365f77d1caee5db647085aa53ab14f62d34"
+    },
+    {
+      "path": "train-0020.txt",
+      "examples": 368,
+      "bytes": 786272,
+      "sha256": "3a869c2967a2562d858c79d38083bffa11a1ff766752983b316686192ed55df7"
+    },
+    {
+      "path": "train-0021.txt",
+      "examples": 377,
+      "bytes": 784628,
+      "sha256": "263dd537920e8c3ade8a7cec202a44542203670c037871b2f9f36341ca5f5190"
+    },
+    {
+      "path": "train-0022.txt",
+      "examples": 397,
+      "bytes": 785252,
+      "sha256": "dd73b40d4bf487eb4f5adf98338c61cb59498901bffef6c7ae94a660d6123b08"
+    },
+    {
+      "path": "train-0023.txt",
+      "examples": 364,
+      "bytes": 786022,
+      "sha256": "51faabaa7b6c43ddb6d4f57d8777cb7f597eeaed1db278d1abe7a87b4455f867"
+    },
+    {
+      "path": "train-0024.txt",
+      "examples": 385,
+      "bytes": 786009,
+      "sha256": "42a87b6db7b5d746f7fe53d79a1706895cd223a9e834d864ff412df75c331663"
+    },
+    {
+      "path": "train-0025.txt",
+      "examples": 388,
+      "bytes": 780635,
+      "sha256": "f778944e8e6912f219a7a9f1c4dee924f4a3366915af47375351f5668a7bfeeb"
+    },
+    {
+      "path": "train-0026.txt",
+      "examples": 375,
+      "bytes": 784029,
+      "sha256": "fdec258b86150ef0eafa23c3cd09d5b50a726d0dcf27eb06e9419c6327e2ee58"
+    },
+    {
+      "path": "train-0027.txt",
+      "examples": 377,
+      "bytes": 785921,
+      "sha256": "e84ce81d39face4806a7fbc7f6410d588132cb298a03d5fd624063df4d339cfd"
+    },
+    {
+      "path": "train-0028.txt",
+      "examples": 390,
+      "bytes": 783667,
+      "sha256": "51d1779e5c7d81daa9c8c8c661796cbf116ab890803af7971ca4855600a54119"
+    },
+    {
+      "path": "train-0029.txt",
+      "examples": 369,
+      "bytes": 785677,
+      "sha256": "45e9bc2f3ceb02cb31dbf0a78e8728f3a81912fd3e48c2ad3736ec54cc72d784"
+    },
+    {
+      "path": "train-0030.txt",
+      "examples": 375,
+      "bytes": 785685,
+      "sha256": "ddd59fc9389e0f3e6626e906532d123335f4593069ea1665d620562cc32dceb7"
+    },
+    {
+      "path": "train-0031.txt",
+      "examples": 347,
+      "bytes": 786097,
+      "sha256": "902a87487fa1b484fe47c5681b67f7835b4a0bc3050e700e261f8b158b18d0a5"
+    },
+    {
+      "path": "train-0032.txt",
+      "examples": 379,
+      "bytes": 784506,
+      "sha256": "560867770a5d85678bfbab4aeb9a5cc6178ff8b055d99408be474dfb37b3f5d7"
+    },
+    {
+      "path": "train-0033.txt",
+      "examples": 379,
+      "bytes": 785910,
+      "sha256": "0d65a27e98cd025da6c516f06a575df167fdc21b38063de7d04cbe94b1453a6a"
+    },
+    {
+      "path": "train-0034.txt",
+      "examples": 629,
+      "bytes": 589227,
+      "sha256": "dfd15049bd9639a27c37cbe32a56b957ef4d2b34904d5ae9d39b03665ea9e45e"
+    }
+  ],
+  "validation_shards": [
+    {
+      "path": "validation-0001.txt",
+      "examples": 562,
+      "bytes": 785093,
+      "sha256": "35178f42947595860ae9ee9710a3b46adb66e141ea821441c32dde3527689377"
+    },
+    {
+      "path": "validation-0002.txt",
+      "examples": 999,
+      "bytes": 785351,
+      "sha256": "244e173eaaa569fd72a393c6a14282a745ec6cba6f09f291522fa1dc288b87d8"
+    },
+    {
+      "path": "validation-0003.txt",
+      "examples": 222,
+      "bytes": 300731,
+      "sha256": "4eb92e99cd7aa3130e9ee8af9d202d7df6ca38445211e4160b93cb57212c0e48"
+    }
+  ],
+  "scan_seconds": 162.25,
   "candidate_examples": 60500,
   "kept_before_caps": 39363,
   "dropped_by_caps": 18430,
@@ -138,6 +365,7 @@
     "OASST train and validation splits are kept separate. HelpSteer2 and ProsocialDialog use their official validation split. SOC uses a deterministic chat-ID split.",
     "Only ProsocialDialog rows labelled __casual__ are considered.",
     "No maths content is intentionally retained; automated filtering is not a guarantee of factual correctness.",
-    "The active website loader and existing checkpoints were not changed."
+    "The active website loader and existing checkpoints were not changed.",
+    "Training and validation are written as independently fetchable UTF-8 shards, with complete conversation boundaries and SHA-256 checksums."
   ]
 }

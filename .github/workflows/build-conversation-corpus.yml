@@ -2,7 +2,7 @@ name: Build public conversation corpus
 
 on:
   push:
-    branches: [main, conversation-corpus-build-v1]
+    branches: [main, conversation-corpus-build-v1, conversation-corpus-streaming-v1]
     paths:
       - '.github/workflows/build-conversation-corpus.yml'
       - 'scripts/build_conversation_corpus.py'
