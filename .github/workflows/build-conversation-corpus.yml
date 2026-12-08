@@ -58,5 +58,19 @@ jobs:
             echo "No generated changes to commit."
           else
             git commit -m "Build filtered public conversation corpus v1"
-            git push
+            # Main may advance while the corpus is being generated (for example,
+            # a website version bump). Rebase the generated commit onto the
+            # latest main before pushing, retrying briefly for concurrent pushes.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Push failed after 3 attempts; generated corpus remains available as a workflow artifact."
+                exit 1
+              fi
+              sleep 2
+            done
           fi
