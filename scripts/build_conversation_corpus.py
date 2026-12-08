@@ -137,7 +137,7 @@ def write(name,items):
   current=[]; current_bytes=0
  for x in items:
   k,repo,lic,sp,sid,p,r,q=x
-  block=f'user: {p}\\nsherlock: {r}\\n\\n'
+  block=f'user: {p}\nsherlock: {r}\n\n'
   encoded=block.encode('utf-8')
   if current and current_bytes+len(encoded)>SHARD_MAX_BYTES: flush()
   current.append(block); current_bytes+=len(encoded)
@@ -146,13 +146,15 @@ def write(name,items):
   raise RuntimeError(f'{name} shard example count does not match the source rows')
  if any(x['bytes']>SHARD_MAX_BYTES and x['examples']>1 for x in shards):
   raise RuntimeError(f'{name} contains an oversized multi-example shard')
- # Write provenance in a distinct pass so its row count cannot drift from shard output.
+ # Write one JSONL provenance record per conversation.
  provenance=OUT/f'{name}.provenance.jsonl'
  with provenance.open('w',encoding='utf-8') as pf:
   for row,x in enumerate(items):
    k,repo,lic,sp,sid,p,r,q=x
-   pf.write(json.dumps({'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\\n')
- written_rows=sum(1 for _ in provenance.open('r',encoding='utf-8'))
+   record={'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid}
+   pf.write(json.dumps(record,ensure_ascii=False)+'\n')
+ with provenance.open('r',encoding='utf-8') as pf:
+  written_rows=sum(1 for _ in pf)
  if written_rows!=len(items):
   raise RuntimeError(f'{name} provenance row count {written_rows} does not match source rows {len(items)}')
  return shards
