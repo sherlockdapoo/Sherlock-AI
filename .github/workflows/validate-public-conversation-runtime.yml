@@ -13,6 +13,7 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'playground/index.html'
       - 'neural-worker-v02149.js'
       - 'data/public-conversation-v1/**'
       - 'scripts/validate_conversation_runtime.py'
