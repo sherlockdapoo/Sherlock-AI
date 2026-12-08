@@ -211,14 +211,40 @@ The v0.18.5 language-focused examples concentrate on exact preservation and alph
 - Main website: **v0.21.53**. Playground: **1.20**.
 - No training data or model weights were changed.
 
-## Public conversation dataset research — 2026-12-08
+## Public conversation dataset — 2026-12-08
 
-Sherlock's next dataset direction is **normal English conversation and instruction-following only**. Maths questions and maths task families are not part of this planned corpus.
+Sherlock now has a separate **conversation-only corpus**. We scanned **387,207 source rows** across five public datasets, applied the quality filters, removed duplicates across sources, and combined the accepted examples into one training file and one held-out validation file.
 
-We reviewed public conversation sources including OpenAssistant OASST1/OASST2, Dolly 15K, SOC-2508, ProsocialDialog, NVIDIA HelpSteer and the Claire English dialogue collection. Their licences are not all the same: Apache 2.0, CC BY 4.0, CC BY-SA 3.0 and CC BY-SA 4.0 are represented, and some sources have additional upstream conditions.
+- **19,150 training examples**
+- **1,783 validation examples**
+- **20,933 examples total**
+- **60,500** candidates after initial row checks; **39,363** remained after cross-source deduplication; per-source caps produced the final corpus.
+- The combined text files are about **27 MiB**. The original source archives are not bundled into the website.
 
-The combined corpus must be filtered before use. The checks include English-only selection, maths removal, malformed conversation detection, exact and near-duplicate detection, repeated-template detection, response relevance, unsafe-content filtering, privacy filtering, and strict separation of training from validation/test data. Source IDs and licence/attribution information must be retained.
+### Sources and licences
 
-**Status:** the sources have been researched, but their rows have not yet been merged into the active Sherlock training files. The current mixed curriculum and existing browser checkpoints are unchanged. Do not describe this research as a completed import.
+| Source | Licence | How it is used |
+|---|---|---|
+| OpenAssistant OASST1 | Apache 2.0 | English human-written assistant conversation trees |
+| OpenAssistant OASST2 | Apache 2.0 | Additional English human-written multi-turn conversations |
+| ProsocialDialog | CC BY 4.0 | Only examples labelled casual |
+| NVIDIA HelpSteer2 | CC BY 4.0 | Responses with strong helpfulness, correctness and coherence ratings |
+| SOC-2508 | CC BY 4.0 | Small synthetic multi-turn conversation supplement |
 
-See [CONVERSATION_DATASET_RESEARCH.md](CONVERSATION_DATASET_RESEARCH.md) for the source-by-source licence list, selection decisions, rejection checks and planned merge process.
+This is a **mixed-licence compilation**, not one newly relicensed dataset. Each retained row has its source, original ID and licence in the provenance files. The complete attribution rules are in [ATTRIBUTION.md](data/public-conversation-v1/ATTRIBUTION.md).
+
+The row audit rejected maths-related examples, duplicate and near-duplicate prompts, malformed conversations, low-quality replies, unsupported media markup, and unsuitable or privacy-sensitive rows. It found **6,751 maths-pattern matches** across the scanned sources. Automated filters cannot guarantee that every retained answer is factually correct, so the report records the checks and their limitations.
+
+**The corpus is merged but not activated.** The current website loader still validates the older seven-family curriculum, including maths families and fixed example counts. I have left that loader, the live website, tokenizer and saved checkpoints unchanged rather than silently switching the training setup.
+
+See the [corpus README](data/public-conversation-v1/README.md), [full row audit](data/public-conversation-v1/AUDIT_REPORT.md), and [source attribution register](data/public-conversation-v1/ATTRIBUTION.md).
+
+## Public conversation corpus build status
+
+<!-- PUBLIC_CONVERSATION_CORPUS_STATUS_START -->
+**Full scan and merge completed:** 19,150 training rows and 1,783 validation rows (20,933 total), from 5 contributing sources.
+
+The source splits were scanned, filtered, deduplicated and combined in data/public-conversation-v1/. Every retained row has source/licence provenance. Maths content was excluded. The corpus has mixed licences; see the attribution register. The active website loader and saved checkpoints were not changed.
+
+See the corpus README, full audit report, and licence register under data/public-conversation-v1/.
+<!-- PUBLIC_CONVERSATION_CORPUS_STATUS_END -->

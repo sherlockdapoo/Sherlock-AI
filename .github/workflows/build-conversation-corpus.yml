@@ -1,0 +1,62 @@
+name: Build public conversation corpus
+
+on:
+  push:
+    branches: [main, conversation-corpus-build-v1]
+    paths:
+      - '.github/workflows/build-conversation-corpus.yml'
+      - 'scripts/build_conversation_corpus.py'
+      - 'tests/test_conversation_corpus.py'
+      - 'requirements-corpus.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sherlock-public-conversation-corpus
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-corpus.txt
+      - name: Install dataset tooling
+        run: python -m pip install --upgrade pip && pip install -r requirements-corpus.txt
+      - name: Run filter and reconstruction tests
+        run: python -m unittest discover -s tests -v
+      - name: Scan, filter, deduplicate and merge source rows
+        run: python scripts/build_conversation_corpus.py
+      - name: Publish audit summary
+        if: always()
+        run: |
+          if [ -f data/public-conversation-v1/AUDIT_REPORT.md ]; then
+            cat data/public-conversation-v1/AUDIT_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload corpus and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: sherlock-public-conversation-corpus-v1
+          path: data/public-conversation-v1/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit generated corpus and measured README counts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/public-conversation-v1 README.md CONVERSATION_DATASET_RESEARCH.md
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "Build filtered public conversation corpus v1"
+            git push
+          fi
