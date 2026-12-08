@@ -140,11 +140,11 @@ def write(name,items):
  try:
   for x in items:
    k,repo,lic,sp,sid,p,r,q=x
-   block=f'user: {p}\\nsherlock: {r}\\n\\n'
+   block=f'user: {p}\nsherlock: {r}\n\n'
    encoded=block.encode('utf-8')
    if current and current_bytes+len(encoded)>SHARD_MAX_BYTES: flush()
    current.append(block); current_bytes+=len(encoded)
-   pf.write(json.dumps({'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\\n')
+   pf.write(json.dumps({'row':row,'source':k,'dataset':repo,'license':lic,'source_split':sp,'source_id':sid},ensure_ascii=False)+'\n')
    row+=1
   flush()
  finally: pf.close()
@@ -212,7 +212,7 @@ def main():
  (OUT/'AUDIT_REPORT.md').write_text('\n'.join(report),encoding='utf-8')
  attribution=['# Dataset attribution and licences','','This is a mixed-source compilation. Each retained row is tied to its original source and licence in the provenance sidecar. No single blanket licence is asserted.','','| Dataset | Licence | Attribution / conditions |','|---|---|---|','| OpenAssistant OASST1 — https://huggingface.co/datasets/OpenAssistant/oasst1 | Apache-2.0 | Preserve Apache licence and required notices. |','| OpenAssistant OASST2 — https://huggingface.co/datasets/OpenAssistant/oasst2 | Apache-2.0 | Preserve Apache licence and required notices. |','| ProsocialDialog — https://huggingface.co/datasets/allenai/prosocial-dialog | CC BY 4.0 | Credit Ai2 and the dataset authors, link the licence, and identify changes. Only __casual__ rows are considered. |','| NVIDIA HelpSteer2 — https://huggingface.co/datasets/nvidia/HelpSteer2 | CC BY 4.0 | Credit NVIDIA and the dataset authors, link the licence, and identify changes. |','| SOC-2508 — https://huggingface.co/datasets/marcodsn/SOC-2508 | CC BY 4.0 | Credit the dataset author, link the licence, and identify changes. Synthetic conversations. |','','Exact source revisions are recorded in manifest.json; each example has a matching provenance record. Check the source licence before redistribution or commercial use. This register is attribution documentation, not legal advice.','']
  (OUT/'ATTRIBUTION.md').write_text('\n'.join(attribution),encoding='utf-8')
- (OUT/'README.md').write_text(f"# Sherlock AI public conversation corpus v1\n\nTraining: {len(train):,} examples. Validation: {len(val):,}. Maths content excluded.\n\n- train-0001.txt, train-0002.txt, …: sequential training shards (maximum 768 KiB each; conversation boundaries are preserved).\\n- validation-0001.txt, …: separate held-out validation shards.\n- *.provenance.jsonl: source, licence, split and original row ID for every example.\n- manifest.json: pinned revisions, counts, per-shard sizes and SHA-256 checksums.\n- AUDIT_REPORT.md: full row-scan and rejection report.\n- ATTRIBUTION.md: source licences and attribution.\n\nNo monolithic train.txt or validation.txt files are generated. The active website loader and existing curriculum checkpoints remain unchanged until the streaming worker is integrated.\n",encoding='utf-8')
+ (OUT/'README.md').write_text(f"# Sherlock AI public conversation corpus v1\n\nTraining: {len(train):,} examples. Validation: {len(val):,}. Maths content excluded.\n\n- train-0001.txt, train-0002.txt, …: sequential training shards (maximum 768 KiB each; conversation boundaries are preserved).\n- validation-0001.txt, …: separate held-out validation shards.\n- *.provenance.jsonl: source, licence, split and original row ID for every example.\n- manifest.json: pinned revisions, counts, per-shard sizes and SHA-256 checksums.\n- AUDIT_REPORT.md: full row-scan and rejection report.\n- ATTRIBUTION.md: source licences and attribution.\n\nNo monolithic train.txt or validation.txt files are generated. The active website loader and existing curriculum checkpoints remain unchanged until the streaming worker is integrated.\n",encoding='utf-8')
  rp=ROOT/'README.md'
  if rp.exists():
   text=rp.read_text(encoding='utf-8'); a='<!-- PUBLIC_CONVERSATION_CORPUS_STATUS_START -->'; b='<!-- PUBLIC_CONVERSATION_CORPUS_STATUS_END -->'
