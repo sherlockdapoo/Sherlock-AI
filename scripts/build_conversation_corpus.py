@@ -43,7 +43,13 @@ def oasst(key,split,rev,audit):
   audit['rows_scanned']+=1
   if str(x.get('lang','')).lower()!='en': audit['non_english']+=1; continue
   if x.get('deleted') is True or x.get('synthetic') is True: audit['deleted_or_synthetic']+=1; continue
-  labs=x.get('labels') or {}; names=set(str(v).lower() for v in (labs.get('name',[]) if isinstance(labs,dict) else labs if isinstance(labs,list) else []))
+  labs=x.get('labels') or {}
+  if isinstance(labs,dict):
+   label_names=labs.get('name',[])
+   label_values=labs.get('value',labs.get('count',[]))
+   names={str(n).lower() for n,v in zip(label_names,label_values) if isinstance(v,(int,float,bool)) and v>0}
+  elif isinstance(labs,list): names={str(v).lower() for v in labs}
+  else: names=set()
   if names & {'spam','pii','not_appropriate','hate_speech','sexual_content','violence'}: audit['flagged_by_source_labels']+=1; continue
   detox=x.get('detoxify') or {}
   if isinstance(detox,dict) and any(isinstance(detox.get(k),(int,float)) and detox[k]>=.45 for k in ('severe_toxicity','obscene','identity_attack','threat','sexual_explicit')): audit['high_toxicity_metadata']+=1; continue
