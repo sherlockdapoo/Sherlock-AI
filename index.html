@@ -5574,8 +5574,8 @@ async function loadStandaloneCurriculum(signal) {
   return data;
 }
 async function loadTrainingDatasets(signal) {
-  if (STANDALONE_CURRICULUM_ONLY) return loadStandaloneCurriculum(signal);
   updateStatus('Loading public conversation corpus v1', 'running');
+  if (STANDALONE_CURRICULUM_ONLY) return loadStandaloneCurriculum(signal);
   // Dataset reads during restore/audits must not permanently disable the training button.
   // startNeuralTraining() owns the busy/disabled state while a user-started run is preparing.
   $('neuralMessage').textContent = 'Checking this browser for the expanded training datasets…';
