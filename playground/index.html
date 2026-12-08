@@ -320,36 +320,44 @@ async function loadDatasets(){
  const loadShards=async(shards,label)=>{
   const expectedBytes=shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
   const output=new Uint8Array(expectedBytes+Math.max(0,shards.length-1)*2);
-  let offset=0,examples=0;
-  for(let i=0;i<shards.length;i++){
-   const shard=shards[i];
-   if(!shard||!/^(train|validation)-\d{4}\.txt$/.test(shard.path||'')||
-      !Number.isInteger(shard.bytes)||!Number.isInteger(shard.examples)||
-      !/^[a-f0-9]{64}$/i.test(shard.sha256||''))
-    throw new Error(label+' contains an invalid shard manifest entry.');
-   setHint('Verifying '+label.toLowerCase()+' shard '+(i+1)+' of '+shards.length+'…');
-   const response=await fetch(new URL(shard.path,base),{cache:'no-store'});
-   if(!response.ok)throw new Error('Could not load '+shard.path+' ('+response.status+').');
-   const chunk=new Uint8Array(await response.arrayBuffer());
-   if(chunk.byteLength!==shard.bytes)throw new Error(shard.path+' has an unexpected byte size.');
-   const digest=await crypto.subtle.digest('SHA-256',chunk);
-   const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
-   if(hash!==shard.sha256.toLowerCase())throw new Error(shard.path+' failed its SHA-256 check.');
-   const text=decoder.decode(chunk).replace(/\r\n?/g,'\n');
-   const blocks=text.trim().split(/\n{2,}/).filter(Boolean);
-   if(blocks.length!==shard.examples)throw new Error(shard.path+' has an unexpected conversation count.');
-   for(let n=0;n<blocks.length;n++){
-    const turns=blocks[n].split('\n');
-    if(turns.length!==2&&turns.length!==4)throw new Error(shard.path+' contains an incomplete conversation.');
-    for(let t=0;t<turns.length;t++){
-     const match=turns[t].match(/^(user|sherlock):[ \t]+(.+)$/);
-     if(!match||match[1]!== (t%2===0?'user':'sherlock')||!match[2].trim())
-      throw new Error(shard.path+' contains an invalid conversation role sequence.');
+  let offset=0,examples=0,verifiedCount=0;
+  const concurrency=3;
+  for(let batchStart=0;batchStart<shards.length;batchStart+=concurrency){
+   const batch=shards.slice(batchStart,batchStart+concurrency);
+   const chunks=await Promise.all(batch.map(async(shard,batchIndex)=>{
+    if(!shard||!/^(train|validation)-\d{4}\.txt$/.test(shard.path||'')||
+       !Number.isInteger(shard.bytes)||shard.bytes<1||!Number.isInteger(shard.examples)||shard.examples<1||
+       !/^[a-f0-9]{64}$/i.test(shard.sha256||''))
+     throw new Error(label+' contains an invalid shard manifest entry.');
+    const response=await fetch(new URL(shard.path,base),{cache:'no-store'});
+    if(!response.ok)throw new Error('Could not load '+shard.path+' ('+response.status+').');
+    const chunk=new Uint8Array(await response.arrayBuffer());
+    if(chunk.byteLength!==shard.bytes)throw new Error(shard.path+' has an unexpected byte size.');
+    const digest=await crypto.subtle.digest('SHA-256',chunk);
+    const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+    if(hash!==shard.sha256.toLowerCase())throw new Error(shard.path+' failed its SHA-256 check.');
+    const text=decoder.decode(chunk).replace(/\r\n?/g,'\n');
+    const blocks=text.trim().split(/\n{2,}/).filter(Boolean);
+    if(blocks.length!==shard.examples)throw new Error(shard.path+' has an unexpected conversation count.');
+    for(let n=0;n<blocks.length;n++){
+     const turns=blocks[n].split('\n');
+     if(turns.length!==2&&turns.length!==4)throw new Error(shard.path+' contains an incomplete conversation.');
+     for(let t=0;t<turns.length;t++){
+      const match=turns[t].match(/^(user|sherlock):[ \t]+(.+)$/);
+      if(!match||match[1]!== (t%2===0?'user':'sherlock')||!match[2].trim())
+       throw new Error(shard.path+' contains an invalid conversation role sequence.');
+     }
     }
+    verifiedCount++;
+    setHint('Verified '+label.toLowerCase()+' shard '+verifiedCount+' of '+shards.length+'…');
+    return {chunk,examples:shard.examples,index:batchStart+batchIndex};
+   }));
+   chunks.sort((a,b)=>a.index-b.index);
+   for(let i=0;i<chunks.length;i++){
+    const item=chunks[i];
+    output.set(item.chunk,offset);offset+=item.chunk.byteLength;examples+=item.examples;
+    if(batchStart+i<shards.length-1){output[offset++]=10;output[offset++]=10;}
    }
-   output.set(chunk,offset);offset+=chunk.byteLength;examples+=shard.examples;
-   if(i<shards.length-1){output[offset++]=10;output[offset++]=10;}
-   await new Promise(resolve=>setTimeout(resolve,0));
   }
   if(examples!==shards.reduce((sum,shard)=>sum+shard.examples,0)||offset!==output.length)
    throw new Error(label+' shard assembly did not match its manifest.');
