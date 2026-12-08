@@ -96,7 +96,7 @@ def main() -> None:
         "NEURAL_SHARD_CACHE_STORE",
         "writeConversationShardCache",
         "writeConversationShardCache",
-        "crypto.subtle.digest('SHA-256', chunk)",
+        "crypto.subtle.digest('SHA-256', bytes)",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
         "neural-worker-v02149.js?v=0.22.14-streamed-shard-cache-v1",
