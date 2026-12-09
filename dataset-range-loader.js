@@ -51,16 +51,43 @@
     async openDB() {
       if (!("indexedDB" in root)) return null;
       if (!this.dbPromise) this.dbPromise = new Promise((resolve, reject) => {
-        const request = indexedDB.open(this.dbName, 1);
+        const request = indexedDB.open(this.dbName, 2);
         request.onupgradeneeded = () => {
           const db = request.result;
-          if (!db.objectStoreNames.contains(this.storeName)) db.createObjectStore(this.storeName, {keyPath: "key"});
+          const tx = request.transaction;
+          const store = db.objectStoreNames.contains(this.storeName)
+            ? tx.objectStore(this.storeName)
+            : db.createObjectStore(this.storeName, {keyPath: "key"});
+          if (!store.indexNames.contains("lru"))
+            store.createIndex("lru", ["lastUsed", "size"], {unique: false});
+          // Upgrade older cache entries with the metadata needed for key-only LRU
+          // eviction. This cursor processes one record at a time, not getAll().
+          if (request.oldVersion < 2) {
+            let totalBytes = 0;
+            const cursorRequest = store.openCursor();
+            cursorRequest.onsuccess = () => {
+              const cursor = cursorRequest.result;
+              if (!cursor) {
+                store.put({key: "__cache_meta__", totalBytes});
+                return;
+              }
+              const entry = cursor.value;
+              if (entry.key !== "__cache_meta__") {
+                entry.size = Number(entry.size) || (entry.bytes ? entry.bytes.byteLength : 0);
+                entry.lastUsed = Number(entry.lastUsed) || 0;
+                totalBytes += entry.size;
+                cursor.update(entry);
+              }
+              cursor.continue();
+            };
+          }
         };
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error || new Error("Could not open range cache."));
       });
       return this.dbPromise;
     }
+
 
     remember(key, bytes, digest) {
       if (this.memory.has(key)) {
@@ -80,7 +107,7 @@
 
     async readPersistent(key, expectedDigest, expectedLength) {
       const db = await this.openDB();
-      if (!db) return null;
+      if (!db || this.persistentBudget <= 0) return null;
       const entry = await new Promise((resolve, reject) => {
         const request = db.transaction(this.storeName, "readonly").objectStore(this.storeName).get(key);
         request.onsuccess = () => resolve(request.result || null);
@@ -91,32 +118,76 @@
       const bytes = new Uint8Array(entry.bytes);
       if (await sha256(bytes) !== expectedDigest) return null;
       this.remember(key, bytes, expectedDigest);
-      await this.touchAndEvict(db, key);
+      await this.touchPersistent(db, key);
       return bytes;
     }
 
-    async touchAndEvict(db, key) {
-      const entries = await new Promise((resolve, reject) => {
-        const request = db.transaction(this.storeName, "readonly").objectStore(this.storeName).getAll();
-        request.onsuccess = () => resolve(request.result || []);
-        request.onerror = () => reject(request.error || new Error("Could not inspect range cache."));
-      });
-      const current = entries.find(entry => entry.key === key);
-      if (current) current.lastUsed = Date.now();
-      entries.sort((a, b) => (a.lastUsed || 0) - (b.lastUsed || 0));
-      let total = entries.reduce((sum, entry) => sum + (entry.bytes ? entry.bytes.byteLength : 0), 0);
-      const tx = db.transaction(this.storeName, "readwrite");
-      const store = tx.objectStore(this.storeName);
-      if (current) store.put(current);
-      for (const entry of entries) {
-        if (total <= this.persistentBudget) break;
-        store.delete(entry.key);
-        total -= entry.bytes ? entry.bytes.byteLength : 0;
-      }
+    async touchPersistent(db, key) {
       await new Promise((resolve, reject) => {
+        const tx = db.transaction(this.storeName, "readwrite");
+        const store = tx.objectStore(this.storeName);
+        const request = store.get(key);
+        request.onsuccess = () => {
+          const entry = request.result;
+          if (entry) {
+            entry.lastUsed = Date.now();
+            store.put(entry);
+          }
+        };
         tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error || new Error("Could not evict old range blocks."));
-        tx.onabort = () => reject(tx.error || new Error("Range cache eviction was cancelled."));
+        tx.onerror = () => reject(tx.error || new Error("Could not update cached range usage."));
+        tx.onabort = () => reject(tx.error || new Error("Range cache usage update was cancelled."));
+      });
+    }
+
+    async writePersistent(key, bytes, digest) {
+      if (this.persistentBudget <= 0 || bytes.byteLength > this.persistentBudget) return;
+      const db = await this.openDB();
+      if (!db) return;
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(this.storeName, "readwrite");
+        const store = tx.objectStore(this.storeName);
+        const oldRequest = store.get(key);
+        const metaRequest = store.get("__cache_meta__");
+        let oldEntry, meta, ready = 0;
+        const prepare = () => {
+          ready++;
+          if (ready !== 2) return;
+          const oldSize = oldEntry ? (Number(oldEntry.size) || (oldEntry.bytes ? oldEntry.bytes.byteLength : 0)) : 0;
+          let totalBytes = Math.max(0, (Number(meta && meta.totalBytes) || 0) - oldSize + bytes.byteLength);
+          store.put({
+            key, revision: this.revision, sha256: digest,
+            size: bytes.byteLength, bytes: bytes.slice().buffer, lastUsed: Date.now()
+          });
+          if (totalBytes <= this.persistentBudget) {
+            store.put({key: "__cache_meta__", totalBytes});
+            return;
+          }
+          const cursorRequest = store.index("lru").openKeyCursor();
+          cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor || totalBytes <= this.persistentBudget) {
+              store.put({key: "__cache_meta__", totalBytes});
+              return;
+            }
+            // The compound index key carries size, so eviction reads only keys
+            // and metadata; it never materializes every cached ArrayBuffer.
+            if (cursor.primaryKey !== key) {
+              const size = Array.isArray(cursor.key) ? Number(cursor.key[1]) || 0 : 0;
+              store.delete(cursor.primaryKey);
+              totalBytes = Math.max(0, totalBytes - size);
+            }
+            cursor.continue();
+          };
+          cursorRequest.onerror = () => tx.abort();
+        };
+        oldRequest.onsuccess = () => { oldEntry = oldRequest.result || null; prepare(); };
+        metaRequest.onsuccess = () => { meta = metaRequest.result || null; prepare(); };
+        oldRequest.onerror = () => tx.abort();
+        metaRequest.onerror = () => tx.abort();
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error("Could not cache verified range."));
+        tx.onabort = () => reject(tx.error || new Error("Range cache write was cancelled."));
       });
     }
 
@@ -133,7 +204,6 @@
         tx.onerror = () => reject(tx.error || new Error("Could not cache range block."));
         tx.onabort = () => reject(tx.error || new Error("Range cache write was cancelled."));
       });
-      await this.touchAndEvict(db, key);
     }
 
     async getBlock(split, shardPath, blockIndex, signal) {
