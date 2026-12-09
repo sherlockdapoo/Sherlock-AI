@@ -5608,7 +5608,7 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
     const result = await data.rangeLoader.streamSplit(split, async block => {
       checkAbort();
       const buffer = block.bytes.buffer;
-      await request(type, {split, buffer, finalBlock: block.isFinalBlock}, [buffer]);
+      await request(type, {split, buffer, finalBlock: block.isFinalBlock, lastBlockOfShard: block.isLastBlockOfShard}, [buffer]);
       completedBlocks++;
       if ((completedBlocks % 4) === 0 || completedBlocks === totalBlocks * (type === 'stream-count-chunk' ? 1 : 2)) {
         showDataProgress(completedBlocks, totalBlocks * 2, label + ' · ' + completedBlocks.toLocaleString() + ' blocks', 'blocks');
