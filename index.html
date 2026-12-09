@@ -5504,12 +5504,15 @@ async function loadStandaloneCurriculum(signal, options = {}) {
     baseUrl: base,
     indexUrl,
     revision: 'sherlock-public-conversation-v1-2026-12',
+    modelCompatibility: NEURAL_MODEL_COMPATIBILITY,
     memoryBudgetBytes: 1024 * 1024,
     persistentBudgetBytes: 32 * 1024 * 1024
   });
   const index = await loader.loadIndex(signal);
   checkAbort();
-  if (index.train.examples !== 19150 || index.validation.examples !== 1783 ||
+  if (index.corpus !== 'Sherlock AI public conversation corpus v1' ||
+      index.model_compatibility !== NEURAL_MODEL_COMPATIBILITY ||
+      index.train.examples !== 19150 || index.validation.examples !== 1783 ||
       index.train.shards.length !== 34 || index.validation.shards.length !== 3)
     throw new Error('The byte-range index does not match the expected conversation corpus.');
   const trainBytes = index.train.shards.reduce((sum, shard) => sum + shard.bytes, 0);
@@ -5608,7 +5611,11 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
     const result = await data.rangeLoader.streamSplit(split, async block => {
       checkAbort();
       const buffer = block.bytes.buffer;
-      await request(type, {split, buffer, finalBlock: block.isFinalBlock, lastBlockOfShard: block.isLastBlockOfShard}, [buffer]);
+      const acknowledgement = await request(type, {
+        split, buffer, finalBlock: block.isFinalBlock, lastBlockOfShard: block.isLastBlockOfShard
+      }, [buffer]);
+      if (Number(acknowledgement.records) !== block.recordIds.length)
+        throw new Error('The worker decoded a different number of records than the verified range index.');
       completedBlocks++;
       if ((completedBlocks % 4) === 0 || completedBlocks === totalBlocks * (type === 'stream-count-chunk' ? 1 : 2)) {
         showDataProgress(completedBlocks, totalBlocks * 2, label + ' · ' + completedBlocks.toLocaleString() + ' blocks', 'blocks');
@@ -5616,6 +5623,9 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
           ' / ' + (totalBlocks * 2).toLocaleString() + ' block passes';
       }
     }, signal);
+    const expectedBytes = data.rangeIndex[split].shards.reduce((sum, shard) => sum + shard.bytes, 0);
+    if (result.records !== data.rangeIndex[split].examples || result.bytesRead !== expectedBytes)
+      throw new Error('The streamed ' + split + ' corpus totals do not match the verified range index.');
     return result;
   };
   await streamPhase('train', 'stream-count-chunk', 'Counting training vocabulary');
