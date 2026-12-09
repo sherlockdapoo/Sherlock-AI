@@ -77,3 +77,14 @@ test("rejects corrupt range bytes", async () => {
   index.train.shards[0].ranges[0].sha256 = await digest(body);
   await assert.rejects(loader.getBlock("train", "train-0001.txt", 0), /SHA-256/);
 });
+
+test("a zero-byte memory budget disables in-memory retention", async () => {
+  const {loader, body, getRangeCalls} = setup();
+  loader.memoryBudget = 0;
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  await loader.getBlock("train", "train-0001.txt", 0);
+  await loader.getBlock("train", "train-0001.txt", 0);
+  assert.equal(loader.memoryBytes, 0);
+  assert.equal(getRangeCalls(), 2);
+});
