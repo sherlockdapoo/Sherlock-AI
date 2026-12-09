@@ -504,6 +504,9 @@ const STABLE_VOCABULARY_V0186 = [":",",",".","0","1","2","sherlock","user","4","
 function buildTokenizer(trainingText) {
   const counts = new Map();
   walkTokens(trainingText, token => counts.set(token, (counts.get(token) || 0) + 1));
+  buildTokenizerFromCounts(counts);
+}
+function buildTokenizerFromCounts(counts) {
   const rankedAdditions = Array.from(counts.entries())
     .filter(([token]) => token !== " " && token !== "\n\n" && token !== EOS_TOKEN)
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
@@ -559,6 +562,7 @@ function encodeText(text) {
     data: Uint16Array.from(ids),
     unknownRate: walk.totalTokens ? unknown * 100 / walk.totalTokens : 0,
     totalTokens: walk.totalTokens,
+    unknownTokens: unknown,
     fallbackWords: walk.fallbackWords,
     fallbackCharacters: walk.fallbackCharacters
   };
@@ -1712,10 +1716,188 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
   };
 }
 
+
+let streamingDatasetState = null;
+
+function createStreamingSplitState() {
+  return {
+    tokenChunks: [], contextChunks: [], tokenCount: 0, unknownTokens: 0,
+    targetPositions: [], targetPositionsByFamily: TASK_FAMILY_NAMES.map(() => []),
+    examplesByFamily: TASK_FAMILY_NAMES.map(() => [])
+  };
+}
+
+function beginStreamingDataset() {
+  streamingDatasetState = {
+    phase: "count",
+    tokenCounts: new Map(),
+    train: createStreamingSplitState(),
+    validation: createStreamingSplitState()
+  };
+}
+
+function decodeConversationRecords(buffer) {
+  const text = new TextDecoder("utf-8", {fatal: true}).decode(new Uint8Array(buffer)).replace(/\r\n?/g, "\n").trim();
+  if (!text) return [];
+  return text.split(/\n{2,}/).map(record => record.trim()).filter(Boolean);
+}
+
+function countStreamingBlock(split, buffer) {
+  if (!streamingDatasetState || streamingDatasetState.phase !== "count")
+    throw new Error("Streaming tokenizer is not in its counting phase.");
+  const records = decodeConversationRecords(buffer);
+  if (split === "train") {
+    for (const record of records) {
+      const marked = markAssistantEndTokens(record.toLowerCase());
+      walkTokens(marked, token => streamingDatasetState.tokenCounts.set(
+        token, (streamingDatasetState.tokenCounts.get(token) || 0) + 1
+      ));
+    }
+  } else if (split !== "validation") {
+    throw new Error("Unknown streamed dataset split.");
+  }
+  return records.length;
+}
+
+function finishStreamingTokenCount() {
+  if (!streamingDatasetState || streamingDatasetState.phase !== "count")
+    throw new Error("Streaming tokenizer count phase is not active.");
+  buildTokenizerFromCounts(streamingDatasetState.tokenCounts);
+  streamingDatasetState.tokenCounts.clear();
+  streamingDatasetState.phase = "encode";
+  return {vocabularySize};
+}
+
+function appendStreamingBlock(split, buffer) {
+  if (!streamingDatasetState || streamingDatasetState.phase !== "encode")
+    throw new Error("Streaming dataset is not in its encoding phase.");
+  if (split !== "train" && split !== "validation") throw new Error("Unknown streamed dataset split.");
+  const target = streamingDatasetState[split];
+  const records = decodeConversationRecords(buffer);
+  for (const record of records) {
+    const marked = markAssistantEndTokens(record.toLowerCase());
+    const encoded = encodeText(marked);
+    const targets = collectAssistantTrainingTargets(marked, encoded.data.length);
+    const offset = target.tokenCount;
+    target.tokenChunks.push(encoded.data);
+    target.contextChunks.push(targets.contextStartByPosition);
+    target.tokenCount += encoded.data.length;
+    target.unknownTokens += encoded.unknownTokens;
+    for (const position of targets.positions) target.targetPositions.push(offset + position);
+    for (let family = 0; family < TASK_FAMILY_NAMES.length; family++) {
+      for (const position of targets.positionsByFamily[family])
+        target.targetPositionsByFamily[family].push(offset + position);
+      for (const example of targets.examplesByFamily[family]) {
+        target.examplesByFamily[family].push({
+          ...example,
+          contextStart: offset + example.contextStart,
+          positions: Uint32Array.from(example.positions, position => offset + position)
+        });
+      }
+    }
+  }
+  return {records: records.length, tokens: target.tokenCount};
+}
+
+function concatenateTypedChunks(chunks, length, Type) {
+  const output = new Type(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.length;
+  }
+  if (offset !== length) throw new Error("Streamed token chunks did not match their declared length.");
+  return output;
+}
+
+function finishStreamingDataset() {
+  if (!streamingDatasetState || streamingDatasetState.phase !== "encode")
+    throw new Error("Streaming dataset encoding phase is not active.");
+  const state = streamingDatasetState;
+  trainData = concatenateTypedChunks(state.train.tokenChunks, state.train.tokenCount, Uint16Array);
+  validationData = concatenateTypedChunks(state.validation.tokenChunks, state.validation.tokenCount, Uint16Array);
+  trainContextStartByPosition = concatenateTypedChunks(state.train.contextChunks, state.train.tokenCount, Uint32Array);
+  validationContextStartByPosition = concatenateTypedChunks(state.validation.contextChunks, state.validation.tokenCount, Uint32Array);
+  trainTargetPositions = Uint32Array.from(state.train.targetPositions);
+  trainTargetPositionsByFamily = state.train.targetPositionsByFamily.map(group => Uint32Array.from(group));
+  trainExamplesByFamily = state.train.examplesByFamily;
+  validationTargetPositions = Uint32Array.from(state.validation.targetPositions);
+  validationTargetPositionsByFamily = state.validation.targetPositionsByFamily.map(group => Uint32Array.from(group));
+  validationExamplesByFamily = state.validation.examplesByFamily;
+  trainExamplesByFamilyAndSubtask = trainExamplesByFamily.map(examples => {
+    const grouped = new Map();
+    for (const example of examples) {
+      const key = example.subtask || "unclassified";
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(example);
+    }
+    return Array.from(grouped, ([subtask, groupedExamples]) => ({subtask, examples: groupedExamples}))
+      .sort((a, b) => a.subtask.localeCompare(b.subtask));
+  });
+  trainingUnknownRate = state.train.tokenCount ? state.train.unknownTokens * 100 / state.train.tokenCount : 0;
+  validationUnknownRate = state.validation.tokenCount ? state.validation.unknownTokens * 100 / state.validation.tokenCount : 0;
+  latestComparableDiagnostics = null;
+  buildCorpusContextIndex();
+  if (trainData.length <= CONTEXT + 10 || validationData.length <= CONTEXT + 10)
+    throw new Error("The streamed training or validation text is too short.");
+  if (!trainTargetPositions.length || !validationTargetPositions.length)
+    throw new Error("Assistant-response targets were not found in the streamed dataset.");
+  activeTrainingFamilyIndices = trainTargetPositionsByFamily
+    .map((group, index) => group && group.length ? index : -1).filter(index => index >= 0);
+  if (!activeTrainingFamilyIndices.length)
+    throw new Error("No conversation categories contain assistant-response training targets.");
+  const dataInfo = {
+    trainTokens: trainData.length,
+    validationTokens: validationData.length,
+    trainingTargetTokens: trainTargetPositions.length,
+    validationTargetTokens: validationTargetPositions.length,
+    validationTargetTokensByFamily: validationTargetPositionsByFamily.map(group => group.length),
+    balancedTaskFamilies: activeTrainingFamilyIndices.length,
+    balancedTargetTokensByFamily: trainTargetPositionsByFamily.map(group => group.length),
+    balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
+      groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
+    trainingSamplingPolicy: "uniform-family-uniform-subtask-uniform-example",
+    vocabularySize,
+    trainingUnknownRate,
+    validationUnknownRate
+  };
+  streamingDatasetState = null;
+  return dataInfo;
+}
+
 self.addEventListener("message", async event => {
   const message = event.data || {};
   try {
-    if (message.type === "init") {
+    if (message.type === "stream-init-start") {
+      if (running) throw new Error("Stop training before replacing the dataset.");
+      beginStreamingDataset();
+      self.postMessage({type: "stream-started", id: message.id});
+    } else if (message.type === "stream-count-chunk") {
+      const records = countStreamingBlock(message.split, message.buffer);
+      self.postMessage({type: "stream-block-accepted", id: message.id, phase: "count", records});
+    } else if (message.type === "stream-count-finish") {
+      const info = finishStreamingTokenCount();
+      self.postMessage({type: "stream-tokenizer-ready", id: message.id, ...info});
+    } else if (message.type === "stream-encode-chunk") {
+      const info = appendStreamingBlock(message.split, message.buffer);
+      self.postMessage({type: "stream-block-accepted", id: message.id, phase: "encode", ...info});
+    } else if (message.type === "stream-encode-finish") {
+      const dataInfo = finishStreamingDataset();
+      if (message.initializeModel) {
+        randomState = 0x5A17C0DE;
+        initialiseParameters();
+        initialized = true;
+        self.postMessage({type: "ready", parameters: PARAMS, ...dataInfo});
+      } else if (message.resetModel) {
+        activeOptimizer = message.optimizer === "adam" ? "adam" : "adamw";
+        randomState = 0x5A17C0DE;
+        initialiseParameters();
+        initialized = true;
+        self.postMessage({type: "reset-ready", optimizer: activeOptimizer, parameters: PARAMS, ...dataInfo});
+      } else {
+        self.postMessage({type: "data-ready", ...dataInfo});
+      }
+    } else if (message.type === "init") {
       const dataInfo = setDatasetBuffers(message.trainBuffer, message.validationBuffer);
       randomState = 0x5A17C0DE;
       initialiseParameters();
