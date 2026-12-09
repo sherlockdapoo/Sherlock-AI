@@ -91,7 +91,7 @@ def main() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     worker = (ROOT / "neural-worker-v02149.js").read_text(encoding="utf-8")
     required_html = [
-        "data/public-conversation-v1/",
+        "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
         "response.body.getReader()",
         "reportByteProgress",
         "Receiving and verifying corpus data",
@@ -115,7 +115,7 @@ def main() -> None:
 
     playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
     required_playground = [
-        "../data/public-conversation-v1/",
+        "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
         "../neural-worker-v02149.js?v=0.22.15-live-load-progress-v1",
