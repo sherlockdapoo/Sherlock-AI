@@ -87,7 +87,7 @@
         const bytes = new Uint8Array(entry.bytes);
         if (await sha256(bytes) !== expectedDigest) return null;
         this.remember(key, bytes, expectedDigest);
-        this.touchAndEvict(db, key).catch(() => {});
+        await this.touchAndEvict(db, key);
         return bytes;
       } finally {
         db.close();
