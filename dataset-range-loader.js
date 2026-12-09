@@ -248,6 +248,9 @@
           if (signal && signal.aborted) throw signal.reason || new Error("Dataset streaming was cancelled.");
           const range = shard.ranges[blockIndex];
           const payload = await this.getBlock(split, shard.path, blockIndex, signal);
+          // A consumer may transfer payload.buffer to a worker, detaching this view.
+          // Capture the byte count before invoking the callback so summary totals remain valid.
+          const payloadLength = payload.byteLength;
           const isLastBlockOfShard = blockIndex === shard.ranges.length - 1;
           const isFinalBlock = shardIndex === metadata.shards.length - 1 && isLastBlockOfShard;
           await onBlock({
@@ -256,7 +259,7 @@
             recordCount: range.record_count, bytes: payload
           });
           blocks++;
-          bytesRead += payload.byteLength;
+          bytesRead += payloadLength;
           records += range.record_count;
         }
       }
