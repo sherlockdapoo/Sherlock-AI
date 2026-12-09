@@ -22,15 +22,6 @@ DEFAULT_RANGE_BYTES = 64 * 1024
 def split_records(payload: bytes, shard_name: str) -> list[tuple[int, int]]:
     """Return (offset, length) for complete UTF-8 records separated by blank lines."""
     records: list[tuple[int, int]] = []
-    cursor = 0
-    for raw in payload.splitlines(keepends=True):
-        if raw.strip():
-            continue
-        end = cursor + len(raw)
-        # Blank lines terminate the current record; include the delimiter in its range.
-        if records and records[-1][1] < cursor:
-            pass
-        cursor = end
     # Parse by byte-level blank-line delimiters while preserving exact offsets.
     start = 0
     position = 0
