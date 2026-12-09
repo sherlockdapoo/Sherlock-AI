@@ -23,8 +23,7 @@ class ConversationRangeIndexTests(unittest.TestCase):
         blocks = MODULE.make_range_blocks(records, 60, "train-0001.txt")
         self.assertEqual(blocks, [
             {"start": 0, "end": 55, "records": [0, 1]},
-            {"start": 55, "end": 95, "records": [2]},
-            {"start": 95, "end": 110, "records": [3]},
+            {"start": 55, "end": 110, "records": [2, 3]},
         ])
         for block in blocks:
             self.assertLessEqual(block["end"] - block["start"], 60)
