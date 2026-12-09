@@ -1748,7 +1748,7 @@ function countStreamingBlock(split, buffer) {
   const records = decodeConversationRecords(buffer);
   if (split === "train") {
     for (const record of records) {
-      const marked = markAssistantEndTokens(record.toLowerCase());
+      const marked = markAssistantEndTokens(record.toLowerCase() + "\n");
       walkTokens(marked, token => streamingDatasetState.tokenCounts.set(
         token, (streamingDatasetState.tokenCounts.get(token) || 0) + 1
       ));
@@ -1775,7 +1775,7 @@ function appendStreamingBlock(split, buffer) {
   const target = streamingDatasetState[split];
   const records = decodeConversationRecords(buffer);
   for (const record of records) {
-    const marked = markAssistantEndTokens(record.toLowerCase());
+    const marked = markAssistantEndTokens(record.toLowerCase() + "\n");
     const encoded = encodeText(marked);
     const targets = collectAssistantTrainingTargets(marked, encoded.data.length);
     const offset = target.tokenCount;
