@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.19, Generation Intelligence v3, public conversation corpus v1">v0.22.19</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.20, Generation Intelligence v3, public conversation corpus v1">v0.22.20</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2270,24 +2270,32 @@ hr,.divider{border-color:#293e58!important}
 </main>
 
 
-<script src="dataset-range-loader.js?v=0.22.19-streamed-ranges-v1"></script>
+<script src="dataset-range-loader.js?v=0.22.20-streamed-ranges-v1"></script>
 <script>
 /* v0.19.1: start diagnostics before the main application initialises. */
 (function sherlockEarlyDiagnostics(){
   const key = 'sherlock_ai_diagnostic_log_v1';
+  // Keep a memory copy so startup failures remain visible even when localStorage
+  // is blocked, full, or throws before the main logger is initialised.
+  const earlyEntries = window.__sherlockEarlyDiagnosticEntries = [];
   function record(message, level = 'info') {
+    const entry = {time:new Date().toISOString(), level, message:String(message).slice(0,500)};
+    earlyEntries.push(entry);
+    if (earlyEntries.length > 180) earlyEntries.shift();
     try {
       const saved = JSON.parse(localStorage.getItem(key) || '[]');
       const entries = Array.isArray(saved) ? saved : [];
-      entries.push({time:new Date().toISOString(), level, message:String(message).slice(0,500)});
+      entries.push(entry);
       localStorage.setItem(key, JSON.stringify(entries.slice(-180)));
       const output = document.getElementById('neuralLogOutput');
       if (output) output.value = entries.slice(-180).map(item =>
         item.time + ' [' + String(item.level || 'info').toUpperCase() + '] ' + String(item.message || '')
       ).join('\\n');
-    } catch (_) {
+    } catch (error) {
       const output = document.getElementById('neuralLogOutput');
-      if (output) output.value = 'Early diagnostic could not access browser storage: ' + String(message);
+      if (output) output.value = earlyEntries.map(item =>
+        item.time + ' [' + String(item.level || 'info').toUpperCase() + '] ' + String(item.message || '')
+      ).join('\\n') + '\\nEarly log storage unavailable: ' + String(error && error.message || error);
     }
   }
   window.addEventListener('error', event => {
@@ -3726,7 +3734,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.19-streamed-ranges-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.20-streamed-ranges-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -4067,6 +4075,7 @@ updateNeuralControls();
           pending.reject(new Error(data.message || 'Neural generation failed.'));
         }
       } else {
+        logSherlockEvent('Neural worker reported an uncorrelated error: ' + (data.message || 'Unknown worker error'), 'error');
         if (neuralStartupTimer) clearTimeout(neuralStartupTimer);
         neuralStartupTimer = null;
         neuralTraining = false;
@@ -4234,7 +4243,9 @@ async function startNeuralTraining() {
     neuralWorkerStarted = false;
     neuralStartPending = false;
     setNeuralState('Unable to start neural training');
-    $('neuralMessage').textContent = 'Could not start the neural model: ' + (error && error.message ? error.message : String(error));
+    const startupError = error && error.message ? error.message : String(error);
+    logSherlockEvent('Training startup failed: ' + startupError, 'error');
+    $('neuralMessage').textContent = 'Could not start the neural model: ' + startupError;
     setChatReady(modelReady);
   } finally {
     if (startupAttempt === neuralStartupAttempt) {
@@ -4426,7 +4437,26 @@ function loadSherlockDiagnosticLog() {
     if (Array.isArray(saved)) sherlockDiagnosticEntries = saved.filter(item =>
       item && typeof item.time === 'string' && typeof item.message === 'string'
     ).slice(-SHERLOCK_LOG_LIMIT);
-  } catch (_) { sherlockDiagnosticEntries = []; }
+  } catch (error) {
+    sherlockDiagnosticEntries = [];
+    const early = Array.isArray(window.__sherlockEarlyDiagnosticEntries)
+      ? window.__sherlockEarlyDiagnosticEntries : [];
+    sherlockDiagnosticEntries.push(...early);
+    const output = $('neuralLogStatus');
+    if (output) output.textContent = 'Browser storage is unavailable; this log will remain in memory until the page is closed.';
+  }
+  // Merge any early errors that could not be persisted before the main logger loaded.
+  const early = Array.isArray(window.__sherlockEarlyDiagnosticEntries)
+    ? window.__sherlockEarlyDiagnosticEntries : [];
+  const known = new Set(sherlockDiagnosticEntries.map(item => item.time + '|' + item.message));
+  for (const item of early) {
+    const key = item && item.time + '|' + item.message;
+    if (item && typeof item.time === 'string' && typeof item.message === 'string' && !known.has(key)) {
+      sherlockDiagnosticEntries.push(item);
+      known.add(key);
+    }
+  }
+  sherlockDiagnosticEntries = sherlockDiagnosticEntries.slice(-SHERLOCK_LOG_LIMIT);
   renderSherlockDiagnosticLog();
   logSherlockEvent('Diagnostic logger ready; previous browser log restored if available.');
 }
@@ -5527,8 +5557,10 @@ async function loadStandaloneCurriculum(signal, options = {}) {
     memoryBudgetBytes: 1024 * 1024,
     persistentBudgetBytes: 32 * 1024 * 1024
   });
+  logSherlockEvent('Dataset startup: fetching and validating the conversation range index.');
   const index = await loader.loadIndex(signal);
   checkAbort();
+  logSherlockEvent('Dataset startup: range index verified; train=' + index.train.examples + ', validation=' + index.validation.examples + '.');
   if (index.corpus !== 'Sherlock AI public conversation corpus v1' ||
       index.model_compatibility !== NEURAL_MODEL_COMPATIBILITY ||
       index.train.examples !== 19150 || index.validation.examples !== 1783 ||
@@ -5622,6 +5654,7 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
   const checkAbort = () => {
     if (signal && signal.aborted) throw signal.reason || new Error('Dataset streaming was cancelled.');
   };
+  logSherlockEvent('Dataset startup: opening streamed worker dataset session.');
   await request('stream-init-start');
   const totalBlocks = data.rangeIndex.train.shards.reduce((n,s) => n+s.ranges.length,0) +
     data.rangeIndex.validation.shards.reduce((n,s) => n+s.ranges.length,0);
@@ -5647,13 +5680,16 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
       throw new Error('The streamed ' + split + ' corpus totals do not match the verified range index.');
     return result;
   };
+  logSherlockEvent('Dataset startup: counting train and validation tokens from verified blocks.');
   await streamPhase('train', 'stream-count-chunk', 'Counting training vocabulary');
   await streamPhase('validation', 'stream-count-chunk', 'Counting validation tokens');
+  logSherlockEvent('Dataset startup: token counting complete; encoding compact arrays.');
   const tokenizer = await request('stream-count-finish');
   $('neuralMessage').textContent = 'Vocabulary fixed (' + Number(tokenizer.vocabularySize).toLocaleString() +
     ' tokens). Streaming compact token arrays into the worker…';
   await streamPhase('train', 'stream-encode-chunk', 'Encoding training');
   await streamPhase('validation', 'stream-encode-chunk', 'Encoding validation');
+  logSherlockEvent('Dataset startup: compact train and validation arrays encoded.');
   checkAbort();
   const finish = await request('stream-encode-finish', {
     initializeModel: !!options.initializeModel,
