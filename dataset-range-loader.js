@@ -52,7 +52,7 @@
       if (!("indexedDB" in root)) return null;
       if (!this.dbPromise) this.dbPromise = new Promise((resolve, reject) => {
         const request = indexedDB.open(this.dbName, 2);
-        request.onupgradeneeded = () => {
+        request.onupgradeneeded = event => {
           const db = request.result;
           const tx = request.transaction;
           const store = db.objectStoreNames.contains(this.storeName)
@@ -62,7 +62,7 @@
             store.createIndex("lru", ["lastUsed", "size"], {unique: false});
           // Upgrade older cache entries with the metadata needed for key-only LRU
           // eviction. This cursor processes one record at a time, not getAll().
-          if (request.oldVersion < 2) {
+          if (event.oldVersion < 2) {
             let totalBytes = 0;
             const cursorRequest = store.openCursor();
             cursorRequest.onsuccess = () => {
