@@ -89,8 +89,6 @@
         this.remember(key, bytes, expectedDigest);
         await this.touchAndEvict(db, key);
         return bytes;
-      } finally {
-        db.close();
       }
     }
 
@@ -109,7 +107,6 @@
       if (current) store.put(current);
       for (const entry of entries) {
         if (total <= this.persistentBudget) break;
-        if (entry.key === key) continue;
         store.delete(entry.key);
         total -= entry.bytes ? entry.bytes.byteLength : 0;
       }
@@ -135,8 +132,6 @@
           tx.onabort = () => reject(tx.error || new Error("Range cache write was cancelled."));
         });
         await this.touchAndEvict(db, key);
-      } finally {
-        db.close();
       }
     }
 
