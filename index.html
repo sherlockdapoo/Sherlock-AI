@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.15, Generation Intelligence v3, public conversation corpus v1">v0.22.15</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.16, Generation Intelligence v3, public conversation corpus v1">v0.22.16</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -5454,7 +5454,7 @@ async function writeConversationShardCache(shard, bytes) {
 }
 async function loadStandaloneCurriculum(signal) {
   const checkAbort = () => { if (signal && signal.aborted) throw signal.reason || new Error('Dataset loading was cancelled.'); };
-  const base = new URL('data/public-conversation-v1/', window.location.href);
+  const base = new URL('https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/');
   $('neuralMessage').textContent = 'Streaming conversation shards into local browser storage…';
   showDataProgress(0, 37, 'Reading corpus manifest');
   const manifestResponse = await fetch(new URL('manifest.json', base), {signal, cache:'no-store'});
