@@ -1,0 +1,79 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const {webcrypto} = require("node:crypto");
+
+const source = fs.readFileSync(require("node:path").join(__dirname, "..", "dataset-range-loader.js"), "utf8");
+const sandbox = {crypto: webcrypto, URL, Map, Promise, Uint8Array, ArrayBuffer, Date, Error, Number, String, RegExp, Math, fetch: null};
+sandbox.globalThis = sandbox;
+vm.runInNewContext(source, sandbox);
+const DatasetRangeLoader = sandbox.DatasetRangeLoader;
+
+async function digest(bytes) {
+  return Buffer.from(await webcrypto.subtle.digest("SHA-256", bytes)).toString("hex");
+}
+
+function setup(options = {}) {
+  const body = new TextEncoder().encode("user: hi\nsherlock: hello\n\n");
+  const block = {start: 0, end: body.length, records: [0], sha256: options.sha256 || null};
+  const index = {
+    schema: "sherlock-conversation-byte-range-index", schema_version: 1,
+    dataset_revision: "test-v1", train: {shards: [{path: "train-0001.txt", bytes: body.length, ranges: [block]}]},
+    validation: {shards: []}
+  };
+  let rangeCalls = 0;
+  sandbox.fetch = async (url, init = {}) => {
+    if (String(url).endsWith("range-index.json")) {
+      return new Response(JSON.stringify(index), {status: 200});
+    }
+    rangeCalls++;
+    const headers = new Headers({"Content-Range": options.contentRange || ("bytes 0-" + (body.length - 1) + "/" + body.length)});
+    if (options.status === 200) return new Response(body, {status: 200});
+    return new Response(options.corrupt ? new Uint8Array(body.length).fill(65) : body, {status: 206, headers});
+  };
+  const loader = new DatasetRangeLoader({
+    baseUrl: "https://example.test/data/", indexUrl: "range-index.json",
+    revision: "test-v1", memoryBudgetBytes: 1024, persistentBudgetBytes: 0
+  });
+  return {loader, body, block, getRangeCalls: () => rangeCalls};
+}
+
+test("fetches one exact range and verifies its digest", async () => {
+  const {loader, body, getRangeCalls} = setup();
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  const result = await loader.getBlock("train", "train-0001.txt", 0);
+  assert.deepEqual(Buffer.from(result), Buffer.from(body));
+  assert.equal(getRangeCalls(), 1);
+});
+
+test("reuses the bounded in-memory cache", async () => {
+  const {loader, body, getRangeCalls} = setup();
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  await loader.getBlock("train", "train-0001.txt", 0);
+  await loader.getBlock("train", "train-0001.txt", 0);
+  assert.equal(getRangeCalls(), 1);
+});
+
+test("rejects a server that ignores the Range header", async () => {
+  const {loader, body} = setup({status: 200});
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  await assert.rejects(loader.getBlock("train", "train-0001.txt", 0), /expected 206/);
+});
+
+test("rejects an incorrect Content-Range", async () => {
+  const {loader, body} = setup({contentRange: "bytes 0-2/99"});
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  await assert.rejects(loader.getBlock("train", "train-0001.txt", 0), /Content-Range/);
+});
+
+test("rejects corrupt range bytes", async () => {
+  const {loader, body} = setup({corrupt: true});
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  await assert.rejects(loader.getBlock("train", "train-0001.txt", 0), /SHA-256/);
+});
