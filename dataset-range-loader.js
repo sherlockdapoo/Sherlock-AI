@@ -183,10 +183,10 @@
           if (signal && signal.aborted) throw signal.reason || new Error("Dataset streaming was cancelled.");
           const range = shard.ranges[blockIndex];
           const payload = await this.getBlock(split, shard.path, blockIndex, signal);
-          const isFinalBlock = shardIndex === metadata.shards.length - 1 &&
-            blockIndex === shard.ranges.length - 1;
+          const isLastBlockOfShard = blockIndex === shard.ranges.length - 1;
+          const isFinalBlock = shardIndex === metadata.shards.length - 1 && isLastBlockOfShard;
           await onBlock({
-            split, shardPath: shard.path, blockIndex, isFinalBlock,
+            split, shardPath: shard.path, blockIndex, isLastBlockOfShard, isFinalBlock,
             start: range.start, end: range.end,
             recordIds: range.records.slice(), bytes: payload
           });
