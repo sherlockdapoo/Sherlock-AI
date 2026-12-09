@@ -47,7 +47,11 @@ const recordB = [
   "user: What is the difference between a file and a folder? Please explain it in simple words.",
   "sherlock: A file stores information such as text, an image, or a program. A folder organises files and other folders. Think of a folder as a container that helps you find related files. A folder can contain many files and can contain smaller folders too."
 ].join("\n");
-const fullCorpus = recordA + "\n\n" + recordB + "\n\n";
+const recordC = [
+  "user: Why is it useful to keep software updated?",
+  "sherlock: Software updates can repair defects, improve security, and add features. Installing trusted updates helps devices work reliably and protects information. It is sensible to save important work before an update and follow the instructions provided by the software maker."
+].join("\n");
+const fullCorpus = recordA + "\n\n" + recordB + "\n\n\n\n" + recordC + "\n\n";
 
 test("two-pass range streaming preserves the legacy whole-buffer tokenization", async () => {
   const legacy = createWorker();
@@ -62,29 +66,37 @@ test("two-pass range streaming preserves the legacy whole-buffer tokenization", 
   assert.equal((await send(streamed, {type: "stream-init-start", id: 1})).type, "stream-started");
   for (const split of ["train", "validation"]) {
     assert.equal((await send(streamed, {
-      type: "stream-count-chunk", id: split === "train" ? 2 : 4,
-      split, buffer: bytes(recordA + "\n\n"), finalBlock: false
+      type: "stream-count-chunk", id: split === "train" ? 2 : 6,
+      split, buffer: bytes(recordA + "\n\n"), finalBlock: false, lastBlockOfShard: false
     })).records, 1);
     assert.equal((await send(streamed, {
-      type: "stream-count-chunk", id: split === "train" ? 3 : 5,
-      split, buffer: bytes(recordB + "\n\n"), finalBlock: true
+      type: "stream-count-chunk", id: split === "train" ? 3 : 7,
+      split, buffer: bytes(recordB + "\n\n"), finalBlock: false, lastBlockOfShard: true
+    })).records, 1);
+    assert.equal((await send(streamed, {
+      type: "stream-count-chunk", id: split === "train" ? 4 : 8,
+      split, buffer: bytes(recordC + "\n\n"), finalBlock: true, lastBlockOfShard: true
     })).records, 1);
   }
-  const tokenizer = await send(streamed, {type: "stream-count-finish", id: 10});
+  const tokenizer = await send(streamed, {type: "stream-count-finish", id: 9});
   assert.equal(tokenizer.type, "stream-tokenizer-ready");
 
   for (const split of ["train", "validation"]) {
     assert.equal((await send(streamed, {
-      type: "stream-encode-chunk", id: split === "train" ? 6 : 8,
-      split, buffer: bytes(recordA + "\n\n"), finalBlock: false
+      type: "stream-encode-chunk", id: split === "train" ? 10 : 14,
+      split, buffer: bytes(recordA + "\n\n"), finalBlock: false, lastBlockOfShard: false
     })).records, 1);
     assert.equal((await send(streamed, {
-      type: "stream-encode-chunk", id: split === "train" ? 7 : 9,
-      split, buffer: bytes(recordB + "\n\n"), finalBlock: true
+      type: "stream-encode-chunk", id: split === "train" ? 11 : 15,
+      split, buffer: bytes(recordB + "\n\n"), finalBlock: false, lastBlockOfShard: true
+    })).records, 1);
+    assert.equal((await send(streamed, {
+      type: "stream-encode-chunk", id: split === "train" ? 12 : 16,
+      split, buffer: bytes(recordC + "\n\n"), finalBlock: true, lastBlockOfShard: true
     })).records, 1);
   }
   const streamedReady = await send(streamed, {
-    type: "stream-encode-finish", id: 11, initializeModel: true
+    type: "stream-encode-finish", id: 17, initializeModel: true
   });
   assert.equal(streamedReady.type, "ready");
 
