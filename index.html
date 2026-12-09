@@ -4150,7 +4150,7 @@ async function startNeuralTraining() {
     setChatReady(modelReady);
     updateGlobalNeuralStats();
     renderNeuralLiveView();
-  }, 150000);
+  }, 600000);
   neuralRequestBusy = true;
   neuralTraining = true;
   neuralWorkerStarted = false;
@@ -5580,7 +5580,20 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
     throw new Error('A verified streamed dataset is required.');
   const request = (type, extra = {}, transfer = []) => new Promise((resolve, reject) => {
     const id = ++neuralRequestSequence;
-    neuralPendingRequests.set(id, {resolve, reject});
+    let abortHandler = null;
+    const finish = callback => value => {
+      if (signal && abortHandler) signal.removeEventListener('abort', abortHandler);
+      callback(value);
+    };
+    neuralPendingRequests.set(id, {resolve:finish(resolve), reject:finish(reject)});
+    if (signal) {
+      abortHandler = () => {
+        neuralPendingRequests.delete(id);
+        reject(signal.reason || new Error('Dataset streaming was cancelled.'));
+      };
+      if (signal.aborted) { abortHandler(); return; }
+      signal.addEventListener('abort', abortHandler, {once:true});
+    }
     try { worker.postMessage({type, id, ...extra}, transfer); }
     catch (error) { neuralPendingRequests.delete(id); reject(error); }
   });
