@@ -145,6 +145,7 @@
       const block = shard && shard.ranges[blockIndex];
       if (!shard || !block || !Number.isInteger(block.start) || !Number.isInteger(block.end) ||
           block.start < 0 || block.end <= block.start || block.end > shard.bytes ||
+          !Number.isInteger(block.record_count) || block.record_count < 1 ||
           !/^[a-f0-9]{64}$/i.test(block.sha256 || "")) {
         throw new Error("The requested range block is missing or invalid.");
       }
@@ -201,7 +202,7 @@
           });
           blocks++;
           bytesRead += payload.byteLength;
-          records += range.records.length;
+          records += range.record_count;
         }
       }
       return {split, blocks, bytesRead, records};
