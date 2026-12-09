@@ -1737,19 +1737,26 @@ function beginStreamingDataset() {
 }
 
 function decodeConversationRecords(buffer) {
-  const text = new TextDecoder("utf-8", {fatal: true}).decode(new Uint8Array(buffer)).replace(/\r\n?/g, "\n").trim();
+  const text = new TextDecoder("utf-8", {fatal: true}).decode(new Uint8Array(buffer)).replace(/\r\n?/g, "\n");
   if (!text) return [];
-  return text.split(/\n{2,}/).map(record => record.trim()).filter(Boolean);
+  return text.split(/\n{2,}/).map(record => record.replace(/^\n+|\n+$/g, "")).filter(Boolean);
 }
 
-function countStreamingBlock(split, buffer) {
+function markStreamedConversationRecord(record, isFinalRecord) {
+  const text = record.toLowerCase();
+  return isFinalRecord
+    ? markAssistantEndTokens(text + "\n\n")
+    : markAssistantEndTokens(text + "\n") + "\n";
+}
+
+function countStreamingBlock(split, buffer, finalBlock) {
   if (!streamingDatasetState || streamingDatasetState.phase !== "count")
     throw new Error("Streaming tokenizer is not in its counting phase.");
   if (split !== "train" && split !== "validation") throw new Error("Unknown streamed dataset split.");
   const target = streamingDatasetState[split];
   const records = decodeConversationRecords(buffer);
-  for (const record of records) {
-    const marked = markAssistantEndTokens(record.toLowerCase()) + "\\n\\n";
+  for (let index = 0; index < records.length; index++) {
+    const marked = markStreamedConversationRecord(records[index], !!finalBlock && index === records.length - 1);
     walkTokens(marked, token => {
       target.tokenCount++;
       if (split === "train") streamingDatasetState.tokenCounts.set(
@@ -1778,14 +1785,14 @@ function finishStreamingTokenCount() {
   };
 }
 
-function appendStreamingBlock(split, buffer) {
+function appendStreamingBlock(split, buffer, finalBlock) {
   if (!streamingDatasetState || streamingDatasetState.phase !== "encode")
     throw new Error("Streaming dataset is not in its encoding phase.");
   if (split !== "train" && split !== "validation") throw new Error("Unknown streamed dataset split.");
   const target = streamingDatasetState[split];
   const records = decodeConversationRecords(buffer);
-  for (const record of records) {
-    const marked = markAssistantEndTokens(record.toLowerCase()) + "\\n\\n";
+  for (let index = 0; index < records.length; index++) {
+    const marked = markStreamedConversationRecord(records[index], !!finalBlock && index === records.length - 1);
     const encoded = encodeText(marked);
     const targets = collectAssistantTrainingTargets(marked, encoded.data.length);
     const offset = target.tokenOffset;
@@ -1809,17 +1816,6 @@ function appendStreamingBlock(split, buffer) {
     }
   }
   return {records: records.length, tokens: target.tokenOffset};
-}
-
-function concatenateTypedChunks(chunks, length, Type) {
-  const output = new Type(length);
-  let offset = 0;
-  for (const chunk of chunks) {
-    output.set(chunk, offset);
-    offset += chunk.length;
-  }
-  if (offset !== length) throw new Error("Streamed token chunks did not match their declared length.");
-  return output;
 }
 
 function finishStreamingDataset() {
@@ -1889,13 +1885,13 @@ self.addEventListener("message", async event => {
       beginStreamingDataset();
       self.postMessage({type: "stream-started", id: message.id});
     } else if (message.type === "stream-count-chunk") {
-      const records = countStreamingBlock(message.split, message.buffer);
+      const records = countStreamingBlock(message.split, message.buffer, message.finalBlock);
       self.postMessage({type: "stream-block-accepted", id: message.id, phase: "count", records});
     } else if (message.type === "stream-count-finish") {
       const info = finishStreamingTokenCount();
       self.postMessage({type: "stream-tokenizer-ready", id: message.id, ...info});
     } else if (message.type === "stream-encode-chunk") {
-      const info = appendStreamingBlock(message.split, message.buffer);
+      const info = appendStreamingBlock(message.split, message.buffer, message.finalBlock);
       self.postMessage({type: "stream-block-accepted", id: message.id, phase: "encode", ...info});
     } else if (message.type === "stream-encode-finish") {
       const dataInfo = finishStreamingDataset();
