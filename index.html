@@ -4161,9 +4161,6 @@ async function startNeuralTraining() {
   try {
     const data = datasetCache || await loadTrainingDatasets(datasetAbortController.signal);
     if (startupAttempt !== neuralStartupAttempt || !neuralTraining) return;
-    if (neuralStartupTimer) clearTimeout(neuralStartupTimer);
-    neuralStartupTimer = null;
-    if (neuralDatasetAbortController === datasetAbortController) neuralDatasetAbortController = null;
     currentNeuralDatasetFingerprint = fingerprintNeuralDataset(data);
     const worker = ensureNeuralWorker();
     if (data.streamed) {
@@ -4205,6 +4202,9 @@ async function startNeuralTraining() {
         postNeuralTrainingStart(worker);
       }
     }
+    if (neuralStartupTimer) clearTimeout(neuralStartupTimer);
+    neuralStartupTimer = null;
+    if (neuralDatasetAbortController === datasetAbortController) neuralDatasetAbortController = null;
   } catch (error) {
     if (startupAttempt !== neuralStartupAttempt || datasetAbortController.signal.aborted) return;
     if (neuralStartupTimer) clearTimeout(neuralStartupTimer);
