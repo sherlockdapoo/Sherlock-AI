@@ -2431,6 +2431,9 @@ let gsm8kBenchmarkRequestId = 0;
 let gsm8kBenchmarkPendingId = null;
 
 function fingerprintNeuralDataset(data) {
+  if (data && data.streamed) return [
+    data.datasetName, data.datasetRevision, data.trainConversations, data.validationConversations
+  ].join(':');
   const hash = (bytes, seed) => {
     let value = seed >>> 0;
     for (let i = 0; i < bytes.length; i++) {
@@ -3230,12 +3233,16 @@ async function restoreSavedNeuralCheckpoint() {
     const restoreData = datasetCache || await loadTrainingDatasets();
     currentNeuralDatasetFingerprint = fingerprintNeuralDataset(restoreData);
     const worker = ensureNeuralWorker();
-    const restoreTrainBuffer = restoreData.trainBytes.slice().buffer;
-    const restoreValidationBuffer = restoreData.validationBytes.slice().buffer;
     neuralWorkerInitialized = false;
     neuralDatasetInitialized = false;
-    worker.postMessage({type: 'init', trainBuffer: restoreTrainBuffer, validationBuffer: restoreValidationBuffer},
-      [restoreTrainBuffer, restoreValidationBuffer]);
+    if (restoreData.streamed) {
+      await streamDatasetIntoWorker(worker, restoreData, null, {initializeModel:true});
+    } else {
+      const restoreTrainBuffer = restoreData.trainBytes.slice().buffer;
+      const restoreValidationBuffer = restoreData.validationBytes.slice().buffer;
+      worker.postMessage({type: 'init', trainBuffer: restoreTrainBuffer, validationBuffer: restoreValidationBuffer},
+        [restoreTrainBuffer, restoreValidationBuffer]);
+    }
     neuralCheckpointWasSaved = true;
     neuralCheckpointSavedAt = record.savedAt || null;
     neuralCheckpointStepsValue = Number(record.steps) || 0;
@@ -3728,6 +3735,12 @@ function ensureNeuralWorker() {
     } else {
       logSherlockEvent('Worker message received: ' + (data.type || 'unknown') + '.');
     }
+    const streamPending = data.id !== undefined ? neuralPendingRequests.get(data.id) : null;
+    if (streamPending && (data.type.startsWith('stream-') ||
+        data.type === 'ready' || data.type === 'data-ready' || data.type === 'reset-ready')) {
+      neuralPendingRequests.delete(data.id);
+      streamPending.resolve(data);
+    }
     if (data.type === 'ready') {
       neuralWorkerInitialized = true;
       neuralDatasetInitialized = true;
@@ -4153,32 +4166,44 @@ async function startNeuralTraining() {
     if (neuralDatasetAbortController === datasetAbortController) neuralDatasetAbortController = null;
     currentNeuralDatasetFingerprint = fingerprintNeuralDataset(data);
     const worker = ensureNeuralWorker();
-    const trainBuffer = data.trainBytes.slice().buffer;
-    const validationBuffer = data.validationBytes.slice().buffer;
-    if (!neuralWorkerInitialized) {
-      neuralStartPending = true;
-      worker.postMessage(
-        {type: 'init', trainBuffer, validationBuffer},
-        [trainBuffer, validationBuffer]
-      );
-    } else if (!neuralDatasetInitialized) {
-      neuralStartPending = true;
-      const restoredDataMatches = neuralRestoredDatasetFingerprint !== null &&
-        neuralRestoredDatasetFingerprint === currentNeuralDatasetFingerprint;
-      if (neuralRestoredDatasetFingerprint !== null && !restoredDataMatches) {
-        $('neuralMessage').textContent = 'New training data loaded. Existing model weights and optimiser memory are preserved; the next training run will adapt them to this expanded dataset.';
-        worker.postMessage(
-          {type: 'set-data', trainBuffer, validationBuffer},
-          [trainBuffer, validationBuffer]
-        );
+    if (data.streamed) {
+      if (!neuralWorkerInitialized) {
+        neuralStartPending = true;
+        await streamDatasetIntoWorker(worker, data, datasetAbortController.signal, {initializeModel:true});
+      } else if (!neuralDatasetInitialized) {
+        neuralStartPending = true;
+        await streamDatasetIntoWorker(worker, data, datasetAbortController.signal);
       } else {
-        worker.postMessage(
-          {type: 'set-data', trainBuffer, validationBuffer},
-          [trainBuffer, validationBuffer]
-        );
+        postNeuralTrainingStart(worker);
       }
     } else {
-      postNeuralTrainingStart(worker);
+      const trainBuffer = data.trainBytes.slice().buffer;
+      const validationBuffer = data.validationBytes.slice().buffer;
+      if (!neuralWorkerInitialized) {
+        neuralStartPending = true;
+        worker.postMessage(
+          {type: 'init', trainBuffer, validationBuffer},
+          [trainBuffer, validationBuffer]
+        );
+      } else if (!neuralDatasetInitialized) {
+        neuralStartPending = true;
+        const restoredDataMatches = neuralRestoredDatasetFingerprint !== null &&
+          neuralRestoredDatasetFingerprint === currentNeuralDatasetFingerprint;
+        if (neuralRestoredDatasetFingerprint !== null && !restoredDataMatches) {
+          $('neuralMessage').textContent = 'New training data loaded. Existing model weights and optimiser memory are preserved; the next training run will adapt them to this expanded dataset.';
+          worker.postMessage(
+            {type: 'set-data', trainBuffer, validationBuffer},
+            [trainBuffer, validationBuffer]
+          );
+        } else {
+          worker.postMessage(
+            {type: 'set-data', trainBuffer, validationBuffer},
+            [trainBuffer, validationBuffer]
+          );
+        }
+      } else {
+        postNeuralTrainingStart(worker);
+      }
     }
   } catch (error) {
     if (startupAttempt !== neuralStartupAttempt || datasetAbortController.signal.aborted) return;
@@ -5468,7 +5493,7 @@ async function loadStandaloneCurriculum(signal) {
     indexUrl,
     revision: 'sherlock-public-conversation-v1-2026-12',
     memoryBudgetBytes: 1024 * 1024,
-    persistentBudgetBytes: 8 * 1024 * 1024
+    persistentBudgetBytes: 32 * 1024 * 1024
   });
   const index = await loader.loadIndex(signal);
   checkAbort();
@@ -5477,7 +5502,7 @@ async function loadStandaloneCurriculum(signal) {
     throw new Error('The byte-range index does not match the expected conversation corpus.');
   const trainBytes = index.train.shards.reduce((sum, shard) => sum + shard.bytes, 0);
   const validationBytes = index.validation.shards.reduce((sum, shard) => sum + shard.bytes, 0);
-  if (trainBytes !== 26500000 && trainBytes < 1000000)
+  if (trainBytes < 1000000)
     throw new Error('The training shard byte total is invalid.');
   if (validationBytes < 100000)
     throw new Error('The validation shard byte total is invalid.');
