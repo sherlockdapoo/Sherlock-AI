@@ -165,9 +165,13 @@
         headers: {Range: "bytes=" + block.start + "-" + (block.end - 1)}
       });
       if (response.status !== 206) throw new Error("Range request for " + shardPath + " returned HTTP " + response.status + ", expected 206.");
-      const contentRange = response.headers.get("Content-Range") || "";
+      const contentRange = response.headers.get("Content-Range");
       const expectedRange = "bytes " + block.start + "-" + (block.end - 1) + "/" + shard.bytes;
-      if (contentRange !== expectedRange) throw new Error("Range response Content-Range did not match the requested block.");
+      // Content-Range is not a CORS-safelisted response header. If Storage exposes
+      // it, verify it; otherwise the 206 status, exact length and SHA-256 still
+      // prove that this exact indexed block was returned.
+      if (contentRange && contentRange !== expectedRange)
+        throw new Error("Range response Content-Range did not match the requested block.");
       const bytes = new Uint8Array(await response.arrayBuffer());
       if (bytes.byteLength !== expectedLength) throw new Error("Range response length did not match the index.");
       if (await sha256(bytes) !== block.sha256.toLowerCase()) throw new Error("Range block SHA-256 verification failed.");
