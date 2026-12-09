@@ -1903,15 +1903,15 @@ self.addEventListener("message", async event => {
         randomState = 0x5A17C0DE;
         initialiseParameters();
         initialized = true;
-        self.postMessage({type: "ready", parameters: PARAMS, ...dataInfo});
+        self.postMessage({type: "ready", id: message.id, parameters: PARAMS, ...dataInfo});
       } else if (message.resetModel) {
         activeOptimizer = message.optimizer === "adam" ? "adam" : "adamw";
         randomState = 0x5A17C0DE;
         initialiseParameters();
         initialized = true;
-        self.postMessage({type: "reset-ready", optimizer: activeOptimizer, parameters: PARAMS, ...dataInfo});
+        self.postMessage({type: "reset-ready", id: message.id, optimizer: activeOptimizer, parameters: PARAMS, ...dataInfo});
       } else {
-        self.postMessage({type: "data-ready", ...dataInfo});
+        self.postMessage({type: "data-ready", id: message.id, ...dataInfo});
       }
     } else if (message.type === "init") {
       const dataInfo = setDatasetBuffers(message.trainBuffer, message.validationBuffer);
