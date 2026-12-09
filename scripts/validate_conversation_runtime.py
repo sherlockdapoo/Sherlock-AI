@@ -93,13 +93,15 @@ def main() -> None:
     required_html = [
         "data/public-conversation-v1/",
         "response.body.getReader()",
+        "reportByteProgress",
+        "Receiving and verifying corpus data",
         "NEURAL_SHARD_CACHE_STORE",
         "writeConversationShardCache",
         "writeConversationShardCache",
         "crypto.subtle.digest('SHA-256', bytes)",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.14-streamed-shard-cache-v1",
+        "neural-worker-v02149.js?v=0.22.15-live-load-progress-v1",
     ]
     for needle in required_html:
         if needle not in html:
@@ -116,10 +118,11 @@ def main() -> None:
         "../data/public-conversation-v1/",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "../neural-worker-v02149.js?v=0.22.14-streamed-shard-cache-v1",
+        "../neural-worker-v02149.js?v=0.22.15-live-load-progress-v1",
         "response.body.getReader()",
         "SHARD_STORE",
         "writeShardRecord",
+        "reportReceiveProgress",
         "writeShardRecord",
     ]
     for needle in required_playground:
