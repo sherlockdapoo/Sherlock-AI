@@ -99,5 +99,6 @@ test("streams a split one verified block at a time with back-pressure", async ()
     await Promise.resolve();
   });
   assert.deepEqual(seen, [{path: "train-0001.txt", index: 0, bytes: body.length, records: 1, final: true}]);
-  assert.deepEqual(summary, {split: "train", blocks: 1, bytesRead: body.length, records: 1});
+  assert.deepEqual(JSON.parse(JSON.stringify(summary)),
+    {split: "train", blocks: 1, bytesRead: body.length, records: 1});
 });
