@@ -19,6 +19,8 @@ on:
       - 'index.html'
       - 'playground/index.html'
       - 'neural-worker-v02149.js'
+      - 'dataset-range-loader.js'
+      - 'tests/test_dataset_range_loader.cjs'
       - 'data/public-conversation-v1/**'
       - 'scripts/validate_conversation_runtime.py'
       - 'scripts/build_conversation_range_index.py'
