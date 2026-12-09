@@ -116,7 +116,7 @@ def main() -> None:
     if "trainBuffer" in html[html.index("async function loadStandaloneCurriculum"):html.index("async function loadTrainingDatasets")]:
         raise AssertionError("The legacy full-buffer loader path was unexpectedly restored in the main corpus loader")
     range_index = json.loads((DATA / "range-index.json").read_text(encoding="utf-8"))
-    if range_index.get("schema") != "sherlock-conversation-byte-range-index" or range_index.get("schema_version") != 1:
+    if range_index.get("schema") != "sherlock-conversation-byte-range-index" or range_index.get("schema_version") != 2:
         raise AssertionError("Committed byte-range index schema is invalid")
     for split_name, expected in (("train", 19150), ("validation", 1783)):
         split = range_index.get(split_name, {})
@@ -125,7 +125,7 @@ def main() -> None:
         for shard in split.get("shards", []):
             cursor = 0
             for block in shard.get("ranges", []):
-                if block.get("start") != cursor or block.get("end", 0) <= cursor:
+                if block.get("start") != cursor or block.get("end", 0) <= cursor or not isinstance(block.get("record_count"), int) or block["record_count"] < 1:
                     raise AssertionError(f"{shard.get('path')}: range blocks are not contiguous")
                 if block["end"] - block["start"] > range_index["range_block_max_bytes"]:
                     raise AssertionError(f"{shard.get('path')}: range block exceeds configured limit")
