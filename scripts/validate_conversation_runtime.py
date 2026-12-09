@@ -92,16 +92,15 @@ def main() -> None:
     worker = (ROOT / "neural-worker-v02149.js").read_text(encoding="utf-8")
     required_html = [
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
-        "response.body.getReader()",
-        "reportByteProgress",
-        "Receiving and verifying corpus data",
-        "NEURAL_SHARD_CACHE_STORE",
-        "writeConversationShardCache",
-        "writeConversationShardCache",
-        "crypto.subtle.digest('SHA-256', bytes)",
+        "dataset-range-loader.js?v=0.22.17-streamed-ranges-v1",
+        "range-index.json",
+        "new DatasetRangeLoader(",
+        "streamDatasetIntoWorker",
+        "stream-count-chunk",
+        "stream-encode-chunk",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.15-live-load-progress-v1",
+        "neural-worker-v02149.js?v=0.22.17-streamed-ranges-v1",
     ]
     for needle in required_html:
         if needle not in html:
@@ -112,6 +111,27 @@ def main() -> None:
         raise AssertionError("The main page still declares the retired curriculum as its active source")
     if "activeTrainingFamilyIndices" not in worker:
         raise AssertionError("Worker does not support sparse conversation categories")
+    if "function beginStreamingDataset()" not in worker or "function finishStreamingDataset()" not in worker:
+        raise AssertionError("Worker does not implement the streamed dataset protocol")
+    if "trainBuffer" not in html[html.index("async function loadStandaloneCurriculum"):html.index("async function loadTrainingDatasets")]:
+        raise AssertionError("The legacy full-buffer loader path was unexpectedly restored in the main corpus loader")
+    range_index = json.loads((DATA / "range-index.json").read_text(encoding="utf-8"))
+    if range_index.get("schema") != "sherlock-conversation-byte-range-index" or range_index.get("schema_version") != 1:
+        raise AssertionError("Committed byte-range index schema is invalid")
+    for split_name, expected in (("train", 19150), ("validation", 1783)):
+        split = range_index.get(split_name, {})
+        if split.get("examples") != expected:
+            raise AssertionError(f"{split_name}: range index example count mismatch")
+        for shard in split.get("shards", []):
+            cursor = 0
+            for block in shard.get("ranges", []):
+                if block.get("start") != cursor or block.get("end", 0) <= cursor:
+                    raise AssertionError(f"{shard.get('path')}: range blocks are not contiguous")
+                if block["end"] - block["start"] > range_index["range_block_max_bytes"]:
+                    raise AssertionError(f"{shard.get('path')}: range block exceeds configured limit")
+                cursor = block["end"]
+            if cursor != shard.get("bytes"):
+                raise AssertionError(f"{shard.get('path')}: range index does not cover full shard")
 
     playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
     required_playground = [
