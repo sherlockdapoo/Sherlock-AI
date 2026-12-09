@@ -81,12 +81,12 @@ test("upgrades old cache entries and evicts by key-only LRU within the byte budg
     {bytes: new TextEncoder().encode("block-one"), sha256: null},
     {bytes: new TextEncoder().encode("block-two"), sha256: null}
   ];
-  const {loader, getRangeCalls} = createLoader({
-    dbName, budget: blocks[0].bytes.length, blocks
-  });
   for (const block of blocks) {
     block.sha256 = Buffer.from(await webcrypto.subtle.digest("SHA-256", block.bytes)).toString("hex");
   }
+  const {loader, getRangeCalls} = createLoader({
+    dbName, budget: blocks[0].bytes.length, blocks
+  });
   const firstKey = "idb-test-v2:train:train-0001.txt:0";
   await openVersionOneDatabase(dbName, {
     key: firstKey,
