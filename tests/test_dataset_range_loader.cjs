@@ -16,7 +16,7 @@ async function digest(bytes) {
 
 function setup(options = {}) {
   const body = new TextEncoder().encode("user: hi\nsherlock: hello\n\n");
-  const block = {start: 0, end: body.length, records: [0], sha256: options.sha256 || null};
+  const block = {start: 0, end: body.length, record_count: 1, sha256: options.sha256 || null};
   const index = {
     schema: "sherlock-conversation-byte-range-index", schema_version: 1,
     dataset_revision: "test-v1", train: {shards: [{path: "train-0001.txt", bytes: body.length, ranges: [block]}]},
@@ -97,7 +97,7 @@ test("streams a split one verified block at a time with back-pressure", async ()
   index.train.shards[0].ranges[0].sha256 = await digest(body);
   const seen = [];
   const summary = await loader.streamSplit("train", async block => {
-    seen.push({path: block.shardPath, index: block.blockIndex, bytes: block.bytes.byteLength, records: block.recordIds.length, final: block.isFinalBlock});
+    seen.push({path: block.shardPath, index: block.blockIndex, bytes: block.bytes.byteLength, records: block.recordCount, final: block.isFinalBlock});
     await Promise.resolve();
   });
   assert.deepEqual(seen, [{path: "train-0001.txt", index: 0, bytes: body.length, records: 1, final: true}]);
