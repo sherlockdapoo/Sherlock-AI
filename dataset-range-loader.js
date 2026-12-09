@@ -76,20 +76,18 @@
     async readPersistent(key, expectedDigest, expectedLength) {
       const db = await this.openDB();
       if (!db) return null;
-      try {
-        const entry = await new Promise((resolve, reject) => {
-          const request = db.transaction(this.storeName, "readonly").objectStore(this.storeName).get(key);
-          request.onsuccess = () => resolve(request.result || null);
-          request.onerror = () => reject(request.error || new Error("Could not read cached range."));
-        });
-        if (!entry || !(entry.bytes instanceof ArrayBuffer) || entry.bytes.byteLength !== expectedLength ||
-            entry.sha256 !== expectedDigest) return null;
-        const bytes = new Uint8Array(entry.bytes);
-        if (await sha256(bytes) !== expectedDigest) return null;
-        this.remember(key, bytes, expectedDigest);
-        await this.touchAndEvict(db, key);
-        return bytes;
-      }
+      const entry = await new Promise((resolve, reject) => {
+        const request = db.transaction(this.storeName, "readonly").objectStore(this.storeName).get(key);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error("Could not read cached range."));
+      });
+      if (!entry || !(entry.bytes instanceof ArrayBuffer) || entry.bytes.byteLength !== expectedLength ||
+          entry.sha256 !== expectedDigest) return null;
+      const bytes = new Uint8Array(entry.bytes);
+      if (await sha256(bytes) !== expectedDigest) return null;
+      this.remember(key, bytes, expectedDigest);
+      await this.touchAndEvict(db, key);
+      return bytes;
     }
 
     async touchAndEvict(db, key) {
@@ -120,19 +118,17 @@
     async writePersistent(key, bytes, digest) {
       const db = await this.openDB();
       if (!db) return;
-      try {
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(this.storeName, "readwrite");
-          tx.objectStore(this.storeName).put({
-            key, revision: this.revision, sha256: digest,
-            bytes: bytes.slice().buffer, lastUsed: Date.now()
-          });
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error || new Error("Could not cache range block."));
-          tx.onabort = () => reject(tx.error || new Error("Range cache write was cancelled."));
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(this.storeName, "readwrite");
+        tx.objectStore(this.storeName).put({
+          key, revision: this.revision, sha256: digest,
+          bytes: bytes.slice().buffer, lastUsed: Date.now()
         });
-        await this.touchAndEvict(db, key);
-      }
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error("Could not cache range block."));
+        tx.onabort = () => reject(tx.error || new Error("Range cache write was cancelled."));
+      });
+      await this.touchAndEvict(db, key);
     }
 
     async getBlock(split, shardPath, blockIndex, signal) {
