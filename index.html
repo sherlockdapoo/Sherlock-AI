@@ -4087,7 +4087,26 @@ updateNeuralControls();
     }
   };
   neuralWorker.onerror = event => {
+    const failureMessage = 'The background neural worker failed: ' + (event.message || 'Unknown worker error');
+    const failure = new Error(failureMessage);
     logSherlockEvent('Neural worker error: ' + (event.message || 'Unknown worker error'), 'error');
+    // Reject every outstanding bridge request immediately. Otherwise a failed
+    // worker can leave startup awaiting an acknowledgement until its 10-minute
+    // timeout, keeping the Start control locked.
+    for (const [id, pending] of neuralPendingRequests) {
+      neuralPendingRequests.delete(id);
+      if (pending && typeof pending.reject === 'function') pending.reject(failure);
+    }
+    if (neuralDatasetAbortController) {
+      if (!neuralDatasetAbortController.signal.aborted)
+        neuralDatasetAbortController.abort(failure);
+      neuralDatasetAbortController = null;
+    }
+    if (neuralWorker) {
+      neuralWorker.terminate();
+      neuralWorker = null;
+    }
+    neuralRequestBusy = false;
     if (neuralStopTimeout) clearTimeout(neuralStopTimeout);
     neuralStopTimeout = null;
     neuralStopPending = false;
