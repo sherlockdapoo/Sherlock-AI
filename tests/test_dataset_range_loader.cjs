@@ -28,7 +28,9 @@ function setup(options = {}) {
       return new Response(JSON.stringify(index), {status: 200});
     }
     rangeCalls++;
-    const headers = new Headers({"Content-Range": options.contentRange || ("bytes 0-" + (body.length - 1) + "/" + body.length)});
+    const headers = new Headers();
+    if (options.contentRange !== null)
+      headers.set("Content-Range", options.contentRange || ("bytes 0-" + (body.length - 1) + "/" + body.length));
     if (options.status === 200) return new Response(body, {status: 200});
     return new Response(options.corrupt ? new Uint8Array(body.length).fill(65) : body, {status: 206, headers});
   };
@@ -101,4 +103,12 @@ test("streams a split one verified block at a time with back-pressure", async ()
   assert.deepEqual(seen, [{path: "train-0001.txt", index: 0, bytes: body.length, records: 1, final: true}]);
   assert.deepEqual(JSON.parse(JSON.stringify(summary)),
     {split: "train", blocks: 1, bytesRead: body.length, records: 1});
+});
+
+test("accepts verified partial content when Content-Range is hidden by CORS", async () => {
+  const {loader, body} = setup({contentRange: null});
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  const result = await loader.getBlock("train", "train-0001.txt", 0);
+  assert.deepEqual(Buffer.from(result), Buffer.from(body));
 });
