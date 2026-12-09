@@ -4342,6 +4342,18 @@ async function inspectNeuralUnknownTokens() {
   updateNeuralControls();
   try {
     const data = datasetCache || await loadTrainingDatasets();
+    if (data && data.streamed) {
+      const rate = Number($('neuralTokenizerUnknownRate').textContent) || 0;
+      neuralUnknownDiagnosisPending = false;
+      neuralRequestBusy = false;
+      button.disabled = false;
+      button.textContent = 'Re-scan unknown tokens';
+      $('neuralUnknownTokenDiagnosis').textContent =
+        'Validation unknown-token rate: ' + rate.toFixed(1) +
+        '%. This was measured during the streamed tokenizer pass; raw corpus buffers were not retained for a second full scan.';
+      updateNeuralControls();
+      return;
+    }
     if (!data || !data.trainBytes || !data.validationBytes)
       throw new Error('Training and validation datasets are not available.');
     const worker = ensureNeuralWorker();
@@ -4819,7 +4831,7 @@ function renderLiveView(force = false) {
   const steps = Number(engine.steps_completed()) || 0;
   const passes = Number(engine.training_passes_completed()) || 0;
   const cursor = Number(engine.training_position()) || 0;
-  const trainingSize = datasetCache ? datasetCache.trainBytes.length : Number(engine.training_size()) || 0;
+  const trainingSize = datasetCache ? (datasetCache.streamed ? datasetCache.trainBytesTotal : datasetCache.trainBytes.length) : Number(engine.training_size()) || 0;
 
   samplePerformanceSpeed(now, seen);
   $('visualSpeed').textContent = training ? Math.round(performanceCurrentSpeed).toLocaleString() : '0';
@@ -5478,7 +5490,7 @@ async function writeConversationShardCache(shard, bytes) {
     tx.onabort = () => reject(tx.error || new Error('Shard cache write cancelled.'));
   }); } finally { db.close(); }
 }
-async function loadStandaloneCurriculum(signal) {
+async function loadStandaloneCurriculum(signal, options = {}) {
   const checkAbort = () => {
     if (signal && signal.aborted) throw signal.reason || new Error('Dataset loading was cancelled.');
   };
@@ -5506,6 +5518,37 @@ async function loadStandaloneCurriculum(signal) {
     throw new Error('The training shard byte total is invalid.');
   if (validationBytes < 100000)
     throw new Error('The validation shard byte total is invalid.');
+  if (options.fullBuffers) {
+    const collectSplit = async split => {
+      const parts = [];
+      let total = 0, previousShard = null;
+      await loader.streamSplit(split, async block => {
+        if (previousShard !== null && previousShard !== block.shardPath) {
+          const separator = new Uint8Array([10, 10]);
+          parts.push(separator);
+          total += separator.length;
+        }
+        const copy = block.bytes.slice();
+        parts.push(copy);
+        total += copy.length;
+        previousShard = block.shardPath;
+      }, signal);
+      const joined = new Uint8Array(total);
+      let offset = 0;
+      for (const part of parts) { joined.set(part, offset); offset += part.length; }
+      return joined;
+    };
+    const [trainBytes, validationBytes] = await Promise.all([
+      collectSplit('train'), collectSplit('validation')
+    ]);
+    return {
+      trainBytes, validationBytes,
+      trainConversations: index.train.examples,
+      validationConversations: index.validation.examples,
+      trainRows: index.train.examples,
+      datasetName: 'Sherlock conversation corpus v1'
+    };
+  }
   const data = {
     streamed: true,
     rangeLoader: loader,
@@ -5583,9 +5626,9 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
   return finish;
 }
 
-async function loadTrainingDatasets(signal) {
+async function loadTrainingDatasets(signal, options = {}) {
   updateStatus('Loading public conversation corpus v1', 'running');
-  if (STANDALONE_CURRICULUM_ONLY) return loadStandaloneCurriculum(signal);
+  if (STANDALONE_CURRICULUM_ONLY) return loadStandaloneCurriculum(signal, options);
   // Dataset reads during restore/audits must not permanently disable the training button.
   // startNeuralTraining() owns the busy/disabled state while a user-started run is preparing.
   $('neuralMessage').textContent = 'Checking this browser for the expanded training datasets…';
@@ -5796,7 +5839,8 @@ async function startTraining() {
   if (requestBusy || training || neuralTraining || neuralRequestBusy || !engine) return;
   requestBusy = true;
   try {
-    const data = datasetCache || await loadTrainingDatasets();
+    const data = datasetCache && !datasetCache.streamed
+      ? datasetCache : await loadTrainingDatasets(undefined, {fullBuffers:true});
     installDataset(data);
     resetAccuracyTracking();
     resetPerformanceMetrics();
