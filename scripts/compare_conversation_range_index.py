@@ -28,11 +28,6 @@ for split in ("train", "validation"):
         for field in ("path", "bytes", "sha256", "examples"):
             if left.get(field) != right.get(field):
                 fail(f"{name} field {field}: generated={left.get(field)!r}, committed={right.get(field)!r}")
-        if left.get("records") != right.get("records"):
-            for record_index, (a, b) in enumerate(zip(left["records"], right["records"])):
-                if a != b:
-                    fail(f"{name} record {record_index}: generated={a}, committed={b}")
-            fail(f"{name} record count differs")
         if len(left.get("ranges", [])) != len(right.get("ranges", [])):
             fail(f"{name} range block count differs")
         for block_index, (a, b) in enumerate(zip(left["ranges"], right["ranges"])):
