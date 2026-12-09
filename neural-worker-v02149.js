@@ -1721,7 +1721,7 @@ let streamingDatasetState = null;
 
 function createStreamingSplitState() {
   return {
-    tokenChunks: [], contextChunks: [], tokenCount: 0, unknownTokens: 0,
+    tokenCount: 0, tokenOffset: 0, tokens: null, contextStarts: null, unknownTokens: 0,
     targetPositions: [], targetPositionsByFamily: TASK_FAMILY_NAMES.map(() => []),
     examplesByFamily: TASK_FAMILY_NAMES.map(() => [])
   };
@@ -1737,24 +1737,25 @@ function beginStreamingDataset() {
 }
 
 function decodeConversationRecords(buffer) {
-  const text = new TextDecoder("utf-8", {fatal: true}).decode(new Uint8Array(buffer)).replace(/\r\n?/g, "\n").trim();
+  const text = new TextDecoder("utf-8", {fatal: true}).decode(new Uint8Array(buffer)).replace(/\\r\\n?/g, "\\n").trim();
   if (!text) return [];
-  return text.split(/\n{2,}/).map(record => record.trim()).filter(Boolean);
+  return text.split(/\\n{2,}/).map(record => record.trim()).filter(Boolean);
 }
 
 function countStreamingBlock(split, buffer) {
   if (!streamingDatasetState || streamingDatasetState.phase !== "count")
     throw new Error("Streaming tokenizer is not in its counting phase.");
+  if (split !== "train" && split !== "validation") throw new Error("Unknown streamed dataset split.");
+  const target = streamingDatasetState[split];
   const records = decodeConversationRecords(buffer);
-  if (split === "train") {
-    for (const record of records) {
-      const marked = markAssistantEndTokens(record.toLowerCase() + "\n");
-      walkTokens(marked, token => streamingDatasetState.tokenCounts.set(
+  for (const record of records) {
+    const marked = markAssistantEndTokens(record.toLowerCase()) + "\\n\\n";
+    walkTokens(marked, token => {
+      target.tokenCount++;
+      if (split === "train") streamingDatasetState.tokenCounts.set(
         token, (streamingDatasetState.tokenCounts.get(token) || 0) + 1
-      ));
-    }
-  } else if (split !== "validation") {
-    throw new Error("Unknown streamed dataset split.");
+      );
+    });
   }
   return records.length;
 }
@@ -1764,8 +1765,17 @@ function finishStreamingTokenCount() {
     throw new Error("Streaming tokenizer count phase is not active.");
   buildTokenizerFromCounts(streamingDatasetState.tokenCounts);
   streamingDatasetState.tokenCounts.clear();
+  for (const split of ["train", "validation"]) {
+    const target = streamingDatasetState[split];
+    target.tokens = new Uint16Array(target.tokenCount);
+    target.contextStarts = new Uint32Array(target.tokenCount);
+  }
   streamingDatasetState.phase = "encode";
-  return {vocabularySize};
+  return {
+    vocabularySize,
+    trainTokens: streamingDatasetState.train.tokenCount,
+    validationTokens: streamingDatasetState.validation.tokenCount
+  };
 }
 
 function appendStreamingBlock(split, buffer) {
@@ -1775,13 +1785,15 @@ function appendStreamingBlock(split, buffer) {
   const target = streamingDatasetState[split];
   const records = decodeConversationRecords(buffer);
   for (const record of records) {
-    const marked = markAssistantEndTokens(record.toLowerCase() + "\n");
+    const marked = markAssistantEndTokens(record.toLowerCase()) + "\\n\\n";
     const encoded = encodeText(marked);
     const targets = collectAssistantTrainingTargets(marked, encoded.data.length);
-    const offset = target.tokenCount;
-    target.tokenChunks.push(encoded.data);
-    target.contextChunks.push(targets.contextStartByPosition);
-    target.tokenCount += encoded.data.length;
+    const offset = target.tokenOffset;
+    if (offset + encoded.data.length > target.tokenCount)
+      throw new Error("Streamed token count exceeded its preallocated split size.");
+    target.tokens.set(encoded.data, offset);
+    target.contextStarts.set(targets.contextStartByPosition, offset);
+    target.tokenOffset += encoded.data.length;
     target.unknownTokens += encoded.unknownTokens;
     for (const position of targets.positions) target.targetPositions.push(offset + position);
     for (let family = 0; family < TASK_FAMILY_NAMES.length; family++) {
@@ -1796,7 +1808,7 @@ function appendStreamingBlock(split, buffer) {
       }
     }
   }
-  return {records: records.length, tokens: target.tokenCount};
+  return {records: records.length, tokens: target.tokenOffset};
 }
 
 function concatenateTypedChunks(chunks, length, Type) {
@@ -1814,10 +1826,14 @@ function finishStreamingDataset() {
   if (!streamingDatasetState || streamingDatasetState.phase !== "encode")
     throw new Error("Streaming dataset encoding phase is not active.");
   const state = streamingDatasetState;
-  trainData = concatenateTypedChunks(state.train.tokenChunks, state.train.tokenCount, Uint16Array);
-  validationData = concatenateTypedChunks(state.validation.tokenChunks, state.validation.tokenCount, Uint16Array);
-  trainContextStartByPosition = concatenateTypedChunks(state.train.contextChunks, state.train.tokenCount, Uint32Array);
-  validationContextStartByPosition = concatenateTypedChunks(state.validation.contextChunks, state.validation.tokenCount, Uint32Array);
+  for (const split of ["train", "validation"]) {
+    if (state[split].tokenOffset !== state[split].tokenCount)
+      throw new Error("Streamed " + split + " token count did not match its preallocated size.");
+  }
+  trainData = state.train.tokens;
+  validationData = state.validation.tokens;
+  trainContextStartByPosition = state.train.contextStarts;
+  validationContextStartByPosition = state.validation.contextStarts;
   trainTargetPositions = Uint32Array.from(state.train.targetPositions);
   trainTargetPositionsByFamily = state.train.targetPositionsByFamily.map(group => Uint32Array.from(group));
   trainExamplesByFamily = state.train.examplesByFamily;
