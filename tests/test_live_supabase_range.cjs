@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {webcrypto} = require("node:crypto");
 
-const INDEX_URL = "https://raw.githubusercontent.com/sherlockdapoo/Sherlock-AI/631b019b449173089915340e434e800cca9cd9aa/data/public-conversation-v1/range-index.json";
+const INDEX_URL = "https://raw.githubusercontent.com/sherlockdapoo/Sherlock-AI/f3d602e90e9ec0d428125b860f0af4bbc8ee799c/data/public-conversation-v1/range-index.json";
 const BASE_URL = "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/";
 
 test("live Supabase Storage serves verified byte ranges for both corpus splits", {timeout: 60000}, async () => {
