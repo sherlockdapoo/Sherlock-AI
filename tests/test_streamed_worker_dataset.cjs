@@ -80,11 +80,11 @@ test("two-pass range streaming preserves the legacy whole-buffer tokenization", 
       assert.equal((await send(streamed, {
         type: "stream-count-chunk", id, split,
         buffer: bytes(records[index] + "\n\n"),
-        finalBlock: last, lastBlockOfShard: last
+        finalBlock: last, lastBlockOfShard: index === 1 || last
       })).records, 1);
     }
   }
-  const tokenizer = await send(streamed, {type: "stream-count-finish", id: 9});
+  const tokenizer = await send(streamed, {type: "stream-count-finish", id: 20});
   assert.equal(tokenizer.type, "stream-tokenizer-ready");
 
   for (const split of ["train", "validation"]) {
@@ -102,7 +102,7 @@ test("two-pass range streaming preserves the legacy whole-buffer tokenization", 
     }
   }
   const streamedReady = await send(streamed, {
-    type: "stream-encode-finish", id: 17, initializeModel: true
+    type: "stream-encode-finish", id: 30, initializeModel: true
   });
   assert.equal(streamedReady.type, "ready");
 
