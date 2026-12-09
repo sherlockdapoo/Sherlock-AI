@@ -122,3 +122,15 @@ test("accepts verified partial content when Content-Range is hidden by CORS", as
   const result = await loader.getBlock("train", "train-0001.txt", 0);
   assert.deepEqual(Buffer.from(result), Buffer.from(body));
 });
+
+test("stream summary preserves byte totals when the consumer transfers and detaches a block", async () => {
+  const {loader, body} = setup();
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  const summary = await loader.streamSplit("train", async block => {
+    structuredClone(block.bytes.buffer, {transfer: [block.bytes.buffer]});
+    assert.equal(block.bytes.byteLength, 0, "transfer should detach the consumer view");
+  });
+  assert.equal(summary.bytesRead, body.byteLength);
+  assert.equal(summary.records, 1);
+});
