@@ -18,7 +18,7 @@ function setup(options = {}) {
   const body = new TextEncoder().encode("user: hi\nsherlock: hello\n\n");
   const block = {start: 0, end: body.length, record_count: 1, sha256: options.sha256 || null};
   const index = {
-    schema: "sherlock-conversation-byte-range-index", schema_version: 1,
+    schema: "sherlock-conversation-byte-range-index", schema_version: 2,
     dataset_revision: "test-v1", train: {shards: [{path: "train-0001.txt", bytes: body.length, ranges: [block]}]},
     validation: {shards: []}
   };
