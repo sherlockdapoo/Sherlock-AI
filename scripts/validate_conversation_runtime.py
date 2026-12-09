@@ -92,7 +92,7 @@ def main() -> None:
     worker = (ROOT / "neural-worker-v02149.js").read_text(encoding="utf-8")
     required_html = [
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
-        "dataset-range-loader.js?v=0.22.19-streamed-ranges-v1",
+        "dataset-range-loader.js?v=0.22.20-streamed-ranges-v1",
         "range-index.json",
         "new DatasetRangeLoader(",
         "streamDatasetIntoWorker",
@@ -103,7 +103,7 @@ def main() -> None:
         "stream-encode-chunk",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.19-streamed-ranges-v1",
+        "neural-worker-v02149.js?v=0.22.20-streamed-ranges-v1",
     ]
     for needle in required_html:
         if needle not in html:
