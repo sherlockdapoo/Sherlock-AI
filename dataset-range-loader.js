@@ -22,8 +22,10 @@
       this.revision = String(config.revision || "");
       this.dbName = config.dbName || "sherlock-dataset-range-cache-v1";
       this.storeName = "blocks";
-      this.memoryBudget = Math.max(0, Number(config.memoryBudgetBytes) || DEFAULT_MEMORY_BYTES);
-      this.persistentBudget = Math.max(0, Number(config.persistentBudgetBytes) || DEFAULT_PERSISTENT_BYTES);
+      this.memoryBudget = config.memoryBudgetBytes == null ? DEFAULT_MEMORY_BYTES :
+        Math.max(0, Number(config.memoryBudgetBytes) || 0);
+      this.persistentBudget = config.persistentBudgetBytes == null ? DEFAULT_PERSISTENT_BYTES :
+        Math.max(0, Number(config.persistentBudgetBytes) || 0);
       this.memoryBytes = 0;
       this.memory = new Map();
       this.index = null;
