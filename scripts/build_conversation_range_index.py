@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "public-conversation-v1"
 DEFAULT_OUTPUT = DATA / "range-index.json"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 DEFAULT_RANGE_BYTES = 64 * 1024
 
 
@@ -61,14 +61,14 @@ def make_range_blocks(records: list[tuple[int, int]], max_bytes: int, shard_name
         if length > max_bytes:
             raise ValueError(f"{shard_name} record {record_id} is {length} bytes, above range limit {max_bytes}")
         if current_ids and end - current_start > max_bytes:
-            blocks.append({"start": current_start, "end": current_end, "records": current_ids})
+            blocks.append({"start": current_start, "end": current_end, "record_count": len(current_ids)})
             current_ids = []
         if not current_ids:
             current_start = offset
         current_end = end
         current_ids.append(record_id)
     if current_ids:
-        blocks.append({"start": current_start, "end": current_end, "records": current_ids})
+        blocks.append({"start": current_start, "end": current_end, "record_count": len(current_ids)})
     return blocks
 
 
@@ -91,7 +91,6 @@ def index_split(split: str, shards: list[dict], max_bytes: int) -> dict:
             "bytes": len(payload),
             "sha256": digest,
             "examples": len(records),
-            "records": [[offset, length] for offset, length in records],
             "ranges": [
                 {**block, "sha256": hashlib.sha256(payload[block["start"]:block["end"]]).hexdigest()}
                 for block in make_range_blocks(records, max_bytes, name)
