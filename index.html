@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.16, Generation Intelligence v3, public conversation corpus v1">v0.22.16</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.20, Generation Intelligence v3, public conversation corpus v1">v0.22.20</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2270,23 +2270,32 @@ hr,.divider{border-color:#293e58!important}
 </main>
 
 
+<script src="dataset-range-loader.js?v=0.22.20-streamed-ranges-v1"></script>
 <script>
 /* v0.19.1: start diagnostics before the main application initialises. */
 (function sherlockEarlyDiagnostics(){
   const key = 'sherlock_ai_diagnostic_log_v1';
+  // Keep a memory copy so startup failures remain visible even when localStorage
+  // is blocked, full, or throws before the main logger is initialised.
+  const earlyEntries = window.__sherlockEarlyDiagnosticEntries = [];
   function record(message, level = 'info') {
+    const entry = {time:new Date().toISOString(), level, message:String(message).slice(0,500)};
+    earlyEntries.push(entry);
+    if (earlyEntries.length > 180) earlyEntries.shift();
     try {
       const saved = JSON.parse(localStorage.getItem(key) || '[]');
       const entries = Array.isArray(saved) ? saved : [];
-      entries.push({time:new Date().toISOString(), level, message:String(message).slice(0,500)});
+      entries.push(entry);
       localStorage.setItem(key, JSON.stringify(entries.slice(-180)));
       const output = document.getElementById('neuralLogOutput');
       if (output) output.value = entries.slice(-180).map(item =>
         item.time + ' [' + String(item.level || 'info').toUpperCase() + '] ' + String(item.message || '')
-      ).join('\\n');
-    } catch (_) {
+      ).join('\n');
+    } catch (error) {
       const output = document.getElementById('neuralLogOutput');
-      if (output) output.value = 'Early diagnostic could not access browser storage: ' + String(message);
+      if (output) output.value = earlyEntries.map(item =>
+        item.time + ' [' + String(item.level || 'info').toUpperCase() + '] ' + String(item.message || '')
+      ).join('\n') + '\nEarly log storage unavailable: ' + String(error && error.message || error);
     }
   }
   window.addEventListener('error', event => {
@@ -2430,6 +2439,9 @@ let gsm8kBenchmarkRequestId = 0;
 let gsm8kBenchmarkPendingId = null;
 
 function fingerprintNeuralDataset(data) {
+  if (data && data.streamed) return [
+    data.datasetName, data.datasetRevision, data.trainConversations, data.validationConversations
+  ].join(':');
   const hash = (bytes, seed) => {
     let value = seed >>> 0;
     for (let i = 0; i < bytes.length; i++) {
@@ -3028,7 +3040,7 @@ async function runReadOnlyCheckpointDiagnostic() {
       'trainingState: ' + (typeof record.trainingState === 'string' ? record.trainingState.length.toLocaleString() + ' base64 characters' : 'missing'),
       'steps: ' + (record.steps ?? 'missing'),
       'savedAt: ' + (record.savedAt ?? 'missing')
-    ].join('\\n');
+    ].join('\n');
   };
   try {
     const keys = [NEURAL_CHECKPOINT_KEY, NEURAL_BEST_CHECKPOINT_KEY, NEURAL_PREVIOUS_CHECKPOINT_KEY, NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY, NEURAL_ARCHIVE_CHECKPOINT_KEY, NEURAL_ARCHIVE_CHECKPOINT_KEY + '-backup', NEURAL_FRESH_RESET_MARKER];
@@ -3229,12 +3241,16 @@ async function restoreSavedNeuralCheckpoint() {
     const restoreData = datasetCache || await loadTrainingDatasets();
     currentNeuralDatasetFingerprint = fingerprintNeuralDataset(restoreData);
     const worker = ensureNeuralWorker();
-    const restoreTrainBuffer = restoreData.trainBytes.slice().buffer;
-    const restoreValidationBuffer = restoreData.validationBytes.slice().buffer;
     neuralWorkerInitialized = false;
     neuralDatasetInitialized = false;
-    worker.postMessage({type: 'init', trainBuffer: restoreTrainBuffer, validationBuffer: restoreValidationBuffer},
-      [restoreTrainBuffer, restoreValidationBuffer]);
+    if (restoreData.streamed) {
+      await streamDatasetIntoWorker(worker, restoreData, null, {initializeModel:true});
+    } else {
+      const restoreTrainBuffer = restoreData.trainBytes.slice().buffer;
+      const restoreValidationBuffer = restoreData.validationBytes.slice().buffer;
+      worker.postMessage({type: 'init', trainBuffer: restoreTrainBuffer, validationBuffer: restoreValidationBuffer},
+        [restoreTrainBuffer, restoreValidationBuffer]);
+    }
     neuralCheckpointWasSaved = true;
     neuralCheckpointSavedAt = record.savedAt || null;
     neuralCheckpointStepsValue = Number(record.steps) || 0;
@@ -3718,7 +3734,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.15-live-load-progress-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.20-streamed-ranges-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3726,6 +3742,12 @@ function ensureNeuralWorker() {
       logSherlockEvent('Worker progress: step ' + (data.step ?? '?') + ', loss ' + (Number.isFinite(Number(data.loss)) ? Number(data.loss).toFixed(4) : 'n/a') + '.');
     } else {
       logSherlockEvent('Worker message received: ' + (data.type || 'unknown') + '.');
+    }
+    const streamPending = data.id !== undefined ? neuralPendingRequests.get(data.id) : null;
+    if (streamPending && (data.type.startsWith('stream-') ||
+        data.type === 'ready' || data.type === 'data-ready' || data.type === 'reset-ready')) {
+      neuralPendingRequests.delete(data.id);
+      streamPending.resolve(data);
     }
     if (data.type === 'ready') {
       neuralWorkerInitialized = true;
@@ -4053,6 +4075,7 @@ updateNeuralControls();
           pending.reject(new Error(data.message || 'Neural generation failed.'));
         }
       } else {
+        logSherlockEvent('Neural worker reported an uncorrelated error: ' + (data.message || 'Unknown worker error'), 'error');
         if (neuralStartupTimer) clearTimeout(neuralStartupTimer);
         neuralStartupTimer = null;
         neuralTraining = false;
@@ -4073,7 +4096,26 @@ updateNeuralControls();
     }
   };
   neuralWorker.onerror = event => {
+    const failureMessage = 'The background neural worker failed: ' + (event.message || 'Unknown worker error');
+    const failure = new Error(failureMessage);
     logSherlockEvent('Neural worker error: ' + (event.message || 'Unknown worker error'), 'error');
+    // Reject every outstanding bridge request immediately. Otherwise a failed
+    // worker can leave startup awaiting an acknowledgement until its 10-minute
+    // timeout, keeping the Start control locked.
+    for (const [id, pending] of neuralPendingRequests) {
+      neuralPendingRequests.delete(id);
+      if (pending && typeof pending.reject === 'function') pending.reject(failure);
+    }
+    if (neuralDatasetAbortController) {
+      if (!neuralDatasetAbortController.signal.aborted)
+        neuralDatasetAbortController.abort(failure);
+      neuralDatasetAbortController = null;
+    }
+    if (neuralWorker) {
+      neuralWorker.terminate();
+      neuralWorker = null;
+    }
+    neuralRequestBusy = false;
     if (neuralStopTimeout) clearTimeout(neuralStopTimeout);
     neuralStopTimeout = null;
     neuralStopPending = false;
@@ -4136,7 +4178,7 @@ async function startNeuralTraining() {
     setChatReady(modelReady);
     updateGlobalNeuralStats();
     renderNeuralLiveView();
-  }, 150000);
+  }, 600000);
   neuralRequestBusy = true;
   neuralTraining = true;
   neuralWorkerStarted = false;
@@ -4147,38 +4189,50 @@ async function startNeuralTraining() {
   try {
     const data = datasetCache || await loadTrainingDatasets(datasetAbortController.signal);
     if (startupAttempt !== neuralStartupAttempt || !neuralTraining) return;
+    currentNeuralDatasetFingerprint = fingerprintNeuralDataset(data);
+    const worker = ensureNeuralWorker();
+    if (data.streamed) {
+      if (!neuralWorkerInitialized) {
+        neuralStartPending = true;
+        await streamDatasetIntoWorker(worker, data, datasetAbortController.signal, {initializeModel:true});
+      } else if (!neuralDatasetInitialized) {
+        neuralStartPending = true;
+        await streamDatasetIntoWorker(worker, data, datasetAbortController.signal);
+      } else {
+        postNeuralTrainingStart(worker);
+      }
+    } else {
+      const trainBuffer = data.trainBytes.slice().buffer;
+      const validationBuffer = data.validationBytes.slice().buffer;
+      if (!neuralWorkerInitialized) {
+        neuralStartPending = true;
+        worker.postMessage(
+          {type: 'init', trainBuffer, validationBuffer},
+          [trainBuffer, validationBuffer]
+        );
+      } else if (!neuralDatasetInitialized) {
+        neuralStartPending = true;
+        const restoredDataMatches = neuralRestoredDatasetFingerprint !== null &&
+          neuralRestoredDatasetFingerprint === currentNeuralDatasetFingerprint;
+        if (neuralRestoredDatasetFingerprint !== null && !restoredDataMatches) {
+          $('neuralMessage').textContent = 'New training data loaded. Existing model weights and optimiser memory are preserved; the next training run will adapt them to this expanded dataset.';
+          worker.postMessage(
+            {type: 'set-data', trainBuffer, validationBuffer},
+            [trainBuffer, validationBuffer]
+          );
+        } else {
+          worker.postMessage(
+            {type: 'set-data', trainBuffer, validationBuffer},
+            [trainBuffer, validationBuffer]
+          );
+        }
+      } else {
+        postNeuralTrainingStart(worker);
+      }
+    }
     if (neuralStartupTimer) clearTimeout(neuralStartupTimer);
     neuralStartupTimer = null;
     if (neuralDatasetAbortController === datasetAbortController) neuralDatasetAbortController = null;
-    currentNeuralDatasetFingerprint = fingerprintNeuralDataset(data);
-    const worker = ensureNeuralWorker();
-    const trainBuffer = data.trainBytes.slice().buffer;
-    const validationBuffer = data.validationBytes.slice().buffer;
-    if (!neuralWorkerInitialized) {
-      neuralStartPending = true;
-      worker.postMessage(
-        {type: 'init', trainBuffer, validationBuffer},
-        [trainBuffer, validationBuffer]
-      );
-    } else if (!neuralDatasetInitialized) {
-      neuralStartPending = true;
-      const restoredDataMatches = neuralRestoredDatasetFingerprint !== null &&
-        neuralRestoredDatasetFingerprint === currentNeuralDatasetFingerprint;
-      if (neuralRestoredDatasetFingerprint !== null && !restoredDataMatches) {
-        $('neuralMessage').textContent = 'New training data loaded. Existing model weights and optimiser memory are preserved; the next training run will adapt them to this expanded dataset.';
-        worker.postMessage(
-          {type: 'set-data', trainBuffer, validationBuffer},
-          [trainBuffer, validationBuffer]
-        );
-      } else {
-        worker.postMessage(
-          {type: 'set-data', trainBuffer, validationBuffer},
-          [trainBuffer, validationBuffer]
-        );
-      }
-    } else {
-      postNeuralTrainingStart(worker);
-    }
   } catch (error) {
     if (startupAttempt !== neuralStartupAttempt || datasetAbortController.signal.aborted) return;
     if (neuralStartupTimer) clearTimeout(neuralStartupTimer);
@@ -4189,7 +4243,9 @@ async function startNeuralTraining() {
     neuralWorkerStarted = false;
     neuralStartPending = false;
     setNeuralState('Unable to start neural training');
-    $('neuralMessage').textContent = 'Could not start the neural model: ' + (error && error.message ? error.message : String(error));
+    const startupError = error && error.message ? error.message : String(error);
+    logSherlockEvent('Training startup failed: ' + startupError, 'error');
+    $('neuralMessage').textContent = 'Could not start the neural model: ' + startupError;
     setChatReady(modelReady);
   } finally {
     if (startupAttempt === neuralStartupAttempt) {
@@ -4316,6 +4372,18 @@ async function inspectNeuralUnknownTokens() {
   updateNeuralControls();
   try {
     const data = datasetCache || await loadTrainingDatasets();
+    if (data && data.streamed) {
+      const rate = Number($('neuralTokenizerUnknownRate').textContent) || 0;
+      neuralUnknownDiagnosisPending = false;
+      neuralRequestBusy = false;
+      button.disabled = false;
+      button.textContent = 'Re-scan unknown tokens';
+      $('neuralUnknownTokenDiagnosis').textContent =
+        'Validation unknown-token rate: ' + rate.toFixed(1) +
+        '%. This was measured during the streamed tokenizer pass; raw corpus buffers were not retained for a second full scan.';
+      updateNeuralControls();
+      return;
+    }
     if (!data || !data.trainBytes || !data.validationBytes)
       throw new Error('Training and validation datasets are not available.');
     const worker = ensureNeuralWorker();
@@ -4369,7 +4437,26 @@ function loadSherlockDiagnosticLog() {
     if (Array.isArray(saved)) sherlockDiagnosticEntries = saved.filter(item =>
       item && typeof item.time === 'string' && typeof item.message === 'string'
     ).slice(-SHERLOCK_LOG_LIMIT);
-  } catch (_) { sherlockDiagnosticEntries = []; }
+  } catch (error) {
+    sherlockDiagnosticEntries = [];
+    const early = Array.isArray(window.__sherlockEarlyDiagnosticEntries)
+      ? window.__sherlockEarlyDiagnosticEntries : [];
+    sherlockDiagnosticEntries.push(...early);
+    const output = $('neuralLogStatus');
+    if (output) output.textContent = 'Browser storage is unavailable; this log will remain in memory until the page is closed.';
+  }
+  // Merge any early errors that could not be persisted before the main logger loaded.
+  const early = Array.isArray(window.__sherlockEarlyDiagnosticEntries)
+    ? window.__sherlockEarlyDiagnosticEntries : [];
+  const known = new Set(sherlockDiagnosticEntries.map(item => item.time + '|' + item.message));
+  for (const item of early) {
+    const key = item && item.time + '|' + item.message;
+    if (item && typeof item.time === 'string' && typeof item.message === 'string' && !known.has(key)) {
+      sherlockDiagnosticEntries.push(item);
+      known.add(key);
+    }
+  }
+  sherlockDiagnosticEntries = sherlockDiagnosticEntries.slice(-SHERLOCK_LOG_LIMIT);
   renderSherlockDiagnosticLog();
   logSherlockEvent('Diagnostic logger ready; previous browser log restored if available.');
 }
@@ -4793,7 +4880,7 @@ function renderLiveView(force = false) {
   const steps = Number(engine.steps_completed()) || 0;
   const passes = Number(engine.training_passes_completed()) || 0;
   const cursor = Number(engine.training_position()) || 0;
-  const trainingSize = datasetCache ? datasetCache.trainBytes.length : Number(engine.training_size()) || 0;
+  const trainingSize = datasetCache ? (datasetCache.streamed ? datasetCache.trainBytesTotal : datasetCache.trainBytes.length) : Number(engine.training_size()) || 0;
 
   samplePerformanceSpeed(now, seen);
   $('visualSpeed').textContent = training ? Math.round(performanceCurrentSpeed).toLocaleString() : '0';
@@ -5452,146 +5539,170 @@ async function writeConversationShardCache(shard, bytes) {
     tx.onabort = () => reject(tx.error || new Error('Shard cache write cancelled.'));
   }); } finally { db.close(); }
 }
-async function loadStandaloneCurriculum(signal) {
-  const checkAbort = () => { if (signal && signal.aborted) throw signal.reason || new Error('Dataset loading was cancelled.'); };
-  const base = new URL('https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/');
-  $('neuralMessage').textContent = 'Streaming conversation shards into local browser storage…';
-  showDataProgress(0, 37, 'Reading corpus manifest');
-  const manifestResponse = await fetch(new URL('manifest.json', base), {signal, cache:'no-store'});
-  if (!manifestResponse.ok) throw new Error('Could not load corpus manifest (HTTP ' + manifestResponse.status + ').');
-  const manifest = await manifestResponse.json();
-  if (manifest.corpus !== 'Sherlock AI public conversation corpus v1' || manifest.train_examples !== 19150 ||
-      manifest.validation_examples !== 1783 || manifest.total_examples !== 20933 ||
-      !Array.isArray(manifest.train_shards) || !Array.isArray(manifest.validation_shards) ||
-      manifest.train_shards.length !== 34 || manifest.validation_shards.length !== 3)
-    throw new Error('The conversation corpus manifest does not match the expected v1 dataset.');
-  const trainExpected = manifest.train_shards.reduce((n, x) => n + Number(x.bytes || 0), 0);
-  const validationExpected = manifest.validation_shards.reduce((n, x) => n + Number(x.bytes || 0), 0);
-  if (trainExpected !== manifest.train_bytes || validationExpected !== manifest.validation_bytes ||
-      trainExpected > MAX_TRAIN_CORPUS_BYTES || validationExpected > MAX_VALIDATION_CORPUS_BYTES)
-    throw new Error('Manifest shard sizes exceed the supported browser memory budget.');
-  const trainBytes = new Uint8Array(trainExpected + (manifest.train_shards.length - 1) * 2);
-  const validationBytes = new Uint8Array(validationExpected + (manifest.validation_shards.length - 1) * 2);
-  const totalProgressBytes = trainExpected + validationExpected;
-  let progressBytes = 0;
-  let lastProgressUpdate = 0;
-  const reportByteProgress = (force = false) => {
-    const now = Date.now();
-    if (!force && now - lastProgressUpdate < 120) return;
-    lastProgressUpdate = now;
-    showDataProgress(progressBytes, totalProgressBytes, 'Receiving and verifying corpus data', 'bytes');
+async function loadStandaloneCurriculum(signal, options = {}) {
+  const checkAbort = () => {
+    if (signal && signal.aborted) throw signal.reason || new Error('Dataset loading was cancelled.');
   };
-  const decoder = new TextDecoder('utf-8', {fatal:true});
-  const validateShard = (text, expected, label) => {
-    const blocks = text.replace(/\r\n?/g, '\n').trim().split(/\n{2,}/).filter(Boolean);
-    if (blocks.length !== expected) throw new Error(label + ' has an unexpected conversation count.');
-    for (let i = 0; i < blocks.length; i++) {
-      const turns = blocks[i].split('\n');
-      if (turns.length !== 2 && turns.length !== 4) throw new Error(label + ' contains an incomplete conversation.');
-      for (let j = 0; j < turns.length; j++) {
-        const match = turns[j].match(/^(user|sherlock):[ \t]+(.+)$/);
-        if (!match || match[1] !== (j % 2 === 0 ? 'user' : 'sherlock') || !match[2].trim())
-          throw new Error(label + ' contains an invalid conversation role sequence.');
-      }
-    }
-  };
-  const getVerifiedShard = async (shard, label) => {
-    checkAbort();
-    if (!shard || !/^(train|validation)-\d{4}\.txt$/.test(shard.path || '') ||
-        !Number.isInteger(shard.bytes) || shard.bytes < 1 || !Number.isInteger(shard.examples) ||
-        shard.examples < 1 || !/^[a-f0-9]{64}$/i.test(shard.sha256 || ''))
-      throw new Error(label + ' has an invalid manifest entry.');
-    let bytes = null;
-    try {
-      const cached = await readConversationShardCache(shard.path);
-      if (cached && cached.revision === NEURAL_DATASET_REVISION && cached.sha256 === shard.sha256 &&
-          cached.examples === shard.examples && cached.bytes && cached.bytes.byteLength === shard.bytes) {
-        const candidate = new Uint8Array(cached.bytes);
-        const digest = await crypto.subtle.digest('SHA-256', candidate);
-        const hash = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('');
-        if (hash === shard.sha256.toLowerCase()) { bytes = candidate; progressBytes += shard.bytes; reportByteProgress(true); }
-      }
-    } catch (error) { console.warn('Shard cache read failed; refetching:', shard.path, error); }
-    if (!bytes) {
-      const response = await fetch(new URL(shard.path, base), {signal, cache:'no-store'});
-      if (!response.ok) throw new Error('Could not fetch ' + shard.path + ' (HTTP ' + response.status + ').');
-      const parts = [];
-      let size = 0;
-      if (response.body && response.body.getReader) {
-        const reader = response.body.getReader();
-        try {
-          while (true) {
-            checkAbort();
-            const result = await reader.read();
-            if (result.done) break;
-            size += result.value.byteLength;
-            progressBytes += result.value.byteLength;
-            reportByteProgress();
-            if (size > shard.bytes) throw new Error(shard.path + ' exceeded its declared size.');
-            parts.push(result.value);
-          }
-        } finally { reader.releaseLock(); }
-      } else {
-        const part = new Uint8Array(await response.arrayBuffer());
-        size = part.byteLength;
-        progressBytes += size;
-        reportByteProgress(true);
-        parts.push(part);
-      }
-      if (size !== shard.bytes) throw new Error(shard.path + ' byte count does not match its manifest.');
-      bytes = new Uint8Array(size);
-      let cursor = 0;
-      for (const part of parts) { bytes.set(part, cursor); cursor += part.byteLength; }
-      const digest = await crypto.subtle.digest('SHA-256', bytes);
-      const hash = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('');
-      if (hash !== shard.sha256.toLowerCase()) throw new Error(shard.path + ' failed SHA-256 verification.');
-      try { await writeConversationShardCache(shard, bytes); }
-      catch (error) { console.warn('Verified shard could not be cached:', shard.path, error); }
-    }
-    validateShard(decoder.decode(bytes), shard.examples, label + ' ' + shard.path);
-    return {bytes, examples:shard.examples};
-  };
-  const loadSplit = async (shards, output, label, progressOffset) => {
-    let offset = 0, examples = 0, completed = 0;
-    const concurrency = 4;
-    for (let first = 0; first < shards.length; first += concurrency) {
-      checkAbort();
-      const batch = await Promise.all(shards.slice(first, first + concurrency).map(x => getVerifiedShard(x, label)));
-      for (let i = 0; i < batch.length; i++) {
-        output.set(batch[i].bytes, offset);
-        offset += batch[i].bytes.byteLength;
-        examples += batch[i].examples;
-        completed++;
-        if (first + i < shards.length - 1) { output[offset++] = 10; output[offset++] = 10; }
-      }
-      reportByteProgress(true);
-      $('neuralDataLoadLabel').textContent = label + ': ' + completed + '/' + shards.length + ' shards verified';
-      await new Promise(resolve => setTimeout(resolve, 0));
-    }
-    return {bytes:offset, examples};
-  };
-  showDataProgress(0, totalProgressBytes, 'Receiving and verifying corpus data', 'bytes');
-  const train = await loadSplit(manifest.train_shards, trainBytes, 'Training', 0);
-  const validation = await loadSplit(manifest.validation_shards, validationBytes, 'Held-out validation', 34);
-  reportByteProgress(true);
+  if (typeof DatasetRangeLoader !== 'function')
+    throw new Error('The verified byte-range dataset loader did not load.');
+  const base = 'https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/';
+  const indexUrl = 'https://raw.githubusercontent.com/sherlockdapoo/Sherlock-AI/f3d602e90e9ec0d428125b860f0af4bbc8ee799c/data/public-conversation-v1/range-index.json';
+  $('neuralMessage').textContent = 'Reading the verified conversation range index…';
+  showDataProgress(0, 1, 'Loading compact range index');
+  const loader = new DatasetRangeLoader({
+    baseUrl: base,
+    indexUrl,
+    revision: 'sherlock-public-conversation-v1-2026-12',
+    modelCompatibility: NEURAL_MODEL_COMPATIBILITY,
+    memoryBudgetBytes: 1024 * 1024,
+    persistentBudgetBytes: 32 * 1024 * 1024
+  });
+  logSherlockEvent('Dataset startup: fetching and validating the conversation range index.');
+  const index = await loader.loadIndex(signal);
   checkAbort();
-  if (train.examples !== manifest.train_examples || validation.examples !== manifest.validation_examples ||
-      train.bytes !== trainBytes.length || validation.bytes !== validationBytes.length)
-    throw new Error('Assembled dataset totals do not match the manifest.');
-  const data = {trainBytes, validationBytes, trainConversations:train.examples, validationConversations:validation.examples,
-    trainRows:train.examples, dailyTrainConversations:0, ultraTrainConversations:0, ultraAvailable:false,
-    noRobotsTrainConversations:0, noRobotsAvailable:false, mathTrainConversations:0, mathAvailable:false,
-    mathValidationBytes:null, mathValidationConversations:0, datasetName:'Sherlock conversation corpus v1',
-    ultraError:'', noRobotsError:'', mathError:''};
+  logSherlockEvent('Dataset startup: range index verified; train=' + index.train.examples + ', validation=' + index.validation.examples + '.');
+  if (index.corpus !== 'Sherlock AI public conversation corpus v1' ||
+      index.model_compatibility !== NEURAL_MODEL_COMPATIBILITY ||
+      index.train.examples !== 19150 || index.validation.examples !== 1783 ||
+      index.train.shards.length !== 34 || index.validation.shards.length !== 3)
+    throw new Error('The byte-range index does not match the expected conversation corpus.');
+  const trainBytes = index.train.shards.reduce((sum, shard) => sum + shard.bytes, 0);
+  const validationBytes = index.validation.shards.reduce((sum, shard) => sum + shard.bytes, 0);
+  if (trainBytes < 1000000)
+    throw new Error('The training shard byte total is invalid.');
+  if (validationBytes < 100000)
+    throw new Error('The validation shard byte total is invalid.');
+  if (options.fullBuffers) {
+    const collectSplit = async split => {
+      const parts = [];
+      let total = 0, previousShard = null;
+      await loader.streamSplit(split, async block => {
+        if (previousShard !== null && previousShard !== block.shardPath) {
+          const separator = new Uint8Array([10, 10]);
+          parts.push(separator);
+          total += separator.length;
+        }
+        const copy = block.bytes.slice();
+        parts.push(copy);
+        total += copy.length;
+        previousShard = block.shardPath;
+      }, signal);
+      const joined = new Uint8Array(total);
+      let offset = 0;
+      for (const part of parts) { joined.set(part, offset); offset += part.length; }
+      return joined;
+    };
+    const [trainBytes, validationBytes] = await Promise.all([
+      collectSplit('train'), collectSplit('validation')
+    ]);
+    return {
+      trainBytes, validationBytes,
+      trainConversations: index.train.examples,
+      validationConversations: index.validation.examples,
+      trainRows: index.train.examples,
+      datasetName: 'Sherlock conversation corpus v1'
+    };
+  }
+  const data = {
+    streamed: true,
+    rangeLoader: loader,
+    rangeIndex: index,
+    trainConversations: index.train.examples,
+    validationConversations: index.validation.examples,
+    trainRows: index.train.examples,
+    datasetName: 'Sherlock conversation corpus v1',
+    datasetRevision: index.dataset_revision,
+    trainBytesTotal: trainBytes,
+    validationBytesTotal: validationBytes
+  };
   datasetCache = data;
-  displayLoadedNeuralDataset(data, false);
-  $('neuralMessage').textContent = 'Verified ' + train.examples.toLocaleString() + ' training and ' +
-    validation.examples.toLocaleString() + ' held-out conversations. Individual shards are cached locally.';
+  displayLoadedNeuralDataset({
+    ...data,
+    trainBytes: new Uint8Array(0),
+    validationBytes: new Uint8Array(0)
+  }, false);
+  $('neuralMessage').textContent = 'Range index verified: ' +
+    index.train.examples.toLocaleString() + ' training and ' +
+    index.validation.examples.toLocaleString() +
+    ' held-out conversations. Only small verified blocks are fetched as needed.';
+  showDataProgress(1, 1, 'Range index ready · data streams on demand');
   return data;
 }
-async function loadTrainingDatasets(signal) {
+
+async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
+  if (!data || !data.streamed || !data.rangeLoader)
+    throw new Error('A verified streamed dataset is required.');
+  const request = (type, extra = {}, transfer = []) => new Promise((resolve, reject) => {
+    const id = ++neuralRequestSequence;
+    let abortHandler = null;
+    const finish = callback => value => {
+      if (signal && abortHandler) signal.removeEventListener('abort', abortHandler);
+      callback(value);
+    };
+    neuralPendingRequests.set(id, {resolve:finish(resolve), reject:finish(reject)});
+    if (signal) {
+      abortHandler = () => {
+        neuralPendingRequests.delete(id);
+        reject(signal.reason || new Error('Dataset streaming was cancelled.'));
+      };
+      if (signal.aborted) { abortHandler(); return; }
+      signal.addEventListener('abort', abortHandler, {once:true});
+    }
+    try { worker.postMessage({type, id, ...extra}, transfer); }
+    catch (error) { neuralPendingRequests.delete(id); reject(error); }
+  });
+  const checkAbort = () => {
+    if (signal && signal.aborted) throw signal.reason || new Error('Dataset streaming was cancelled.');
+  };
+  logSherlockEvent('Dataset startup: opening streamed worker dataset session.');
+  await request('stream-init-start');
+  const totalBlocks = data.rangeIndex.train.shards.reduce((n,s) => n+s.ranges.length,0) +
+    data.rangeIndex.validation.shards.reduce((n,s) => n+s.ranges.length,0);
+  let completedBlocks = 0;
+  const streamPhase = async (split, type, label) => {
+    const result = await data.rangeLoader.streamSplit(split, async block => {
+      checkAbort();
+      const buffer = block.bytes.buffer;
+      const acknowledgement = await request(type, {
+        split, buffer, finalBlock: block.isFinalBlock, lastBlockOfShard: block.isLastBlockOfShard
+      }, [buffer]);
+      if (Number(acknowledgement.records) !== block.recordCount)
+        throw new Error('The worker decoded a different number of records than the verified range index.');
+      completedBlocks++;
+      if ((completedBlocks % 4) === 0 || completedBlocks === totalBlocks * (type === 'stream-count-chunk' ? 1 : 2)) {
+        showDataProgress(completedBlocks, totalBlocks * 2, label + ' · ' + completedBlocks.toLocaleString() + ' blocks', 'blocks');
+        $('neuralDataLoadLabel').textContent = label + ': ' + completedBlocks.toLocaleString() +
+          ' / ' + (totalBlocks * 2).toLocaleString() + ' block passes';
+      }
+    }, signal);
+    const expectedBytes = data.rangeIndex[split].shards.reduce((sum, shard) => sum + shard.bytes, 0);
+    if (result.records !== data.rangeIndex[split].examples || result.bytesRead !== expectedBytes)
+      throw new Error('The streamed ' + split + ' corpus totals do not match the verified range index.');
+    return result;
+  };
+  logSherlockEvent('Dataset startup: counting train and validation tokens from verified blocks.');
+  await streamPhase('train', 'stream-count-chunk', 'Counting training vocabulary');
+  await streamPhase('validation', 'stream-count-chunk', 'Counting validation tokens');
+  logSherlockEvent('Dataset startup: token counting complete; encoding compact arrays.');
+  const tokenizer = await request('stream-count-finish');
+  $('neuralMessage').textContent = 'Vocabulary fixed (' + Number(tokenizer.vocabularySize).toLocaleString() +
+    ' tokens). Streaming compact token arrays into the worker…';
+  await streamPhase('train', 'stream-encode-chunk', 'Encoding training');
+  await streamPhase('validation', 'stream-encode-chunk', 'Encoding validation');
+  logSherlockEvent('Dataset startup: compact train and validation arrays encoded.');
+  checkAbort();
+  const finish = await request('stream-encode-finish', {
+    initializeModel: !!options.initializeModel,
+    resetModel: !!options.resetModel,
+    optimizer: options.optimizer || 'adamw'
+  });
+  if (finish.type === 'error') throw new Error(finish.message || 'The worker could not finish streamed dataset setup.');
+  return finish;
+}
+
+async function loadTrainingDatasets(signal, options = {}) {
   updateStatus('Loading public conversation corpus v1', 'running');
-  if (STANDALONE_CURRICULUM_ONLY) return loadStandaloneCurriculum(signal);
+  if (STANDALONE_CURRICULUM_ONLY) return loadStandaloneCurriculum(signal, options);
   // Dataset reads during restore/audits must not permanently disable the training button.
   // startNeuralTraining() owns the busy/disabled state while a user-started run is preparing.
   $('neuralMessage').textContent = 'Checking this browser for the expanded training datasets…';
@@ -5802,7 +5913,8 @@ async function startTraining() {
   if (requestBusy || training || neuralTraining || neuralRequestBusy || !engine) return;
   requestBusy = true;
   try {
-    const data = datasetCache || await loadTrainingDatasets();
+    const data = datasetCache && !datasetCache.streamed
+      ? datasetCache : await loadTrainingDatasets(undefined, {fullBuffers:true});
     installDataset(data);
     resetAccuracyTracking();
     resetPerformanceMetrics();

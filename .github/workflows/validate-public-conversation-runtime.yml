@@ -7,16 +7,34 @@ on:
       - 'index.html'
       - 'playground/index.html'
       - 'neural-worker-v02149.js'
+      - 'dataset-range-loader.js'
+      - 'tests/test_dataset_range_loader.cjs'
+      - 'tests/test_dataset_range_loader_indexeddb.cjs'
+      - 'tests/test_streamed_worker_dataset.cjs'
+      - 'tests/test_full_corpus_streamed_worker.cjs'
+      - 'tests/test_live_supabase_range.cjs'
       - 'data/public-conversation-v1/**'
       - 'scripts/validate_conversation_runtime.py'
+      - 'scripts/build_conversation_range_index.py'
+      - 'scripts/compare_conversation_range_index.py'
+      - 'tests/test_conversation_range_index.py'
       - '.github/workflows/validate-public-conversation-runtime.yml'
   pull_request:
     paths:
       - 'index.html'
       - 'playground/index.html'
       - 'neural-worker-v02149.js'
+      - 'dataset-range-loader.js'
+      - 'tests/test_dataset_range_loader.cjs'
+      - 'tests/test_dataset_range_loader_indexeddb.cjs'
+      - 'tests/test_streamed_worker_dataset.cjs'
+      - 'tests/test_full_corpus_streamed_worker.cjs'
+      - 'tests/test_live_supabase_range.cjs'
       - 'data/public-conversation-v1/**'
       - 'scripts/validate_conversation_runtime.py'
+      - 'scripts/build_conversation_range_index.py'
+      - 'scripts/compare_conversation_range_index.py'
+      - 'tests/test_conversation_range_index.py'
       - '.github/workflows/validate-public-conversation-runtime.yml'
   workflow_dispatch:
 
@@ -34,5 +52,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install isolated IndexedDB test dependency
+        run: npm install --prefix "$RUNNER_TEMP/test-deps" --no-save --no-package-lock fake-indexeddb@6.2.4
+      - name: Test byte-range index and browser loader
+        run: |
+          python -m unittest discover -s tests -p 'test_conversation_range_index.py' -v
+          NODE_PATH="$RUNNER_TEMP/test-deps/node_modules" node --test tests/test_dataset_range_loader.cjs tests/test_dataset_range_loader_indexeddb.cjs tests/test_streamed_worker_dataset.cjs tests/test_full_corpus_streamed_worker.cjs tests/test_live_supabase_range.cjs
+          node --check dataset-range-loader.js
+          node --check neural-worker-v02149.js
+          python scripts/build_conversation_range_index.py --output "$RUNNER_TEMP/range-index.json"
+          python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index.json" data/public-conversation-v1/range-index.json
       - name: Verify corpus shards and active runtime wiring
         run: python scripts/validate_conversation_runtime.py
