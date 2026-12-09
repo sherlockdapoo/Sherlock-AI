@@ -1737,9 +1737,9 @@ function beginStreamingDataset() {
 }
 
 function decodeConversationRecords(buffer) {
-  const text = new TextDecoder("utf-8", {fatal: true}).decode(new Uint8Array(buffer)).replace(/\\r\\n?/g, "\\n").trim();
+  const text = new TextDecoder("utf-8", {fatal: true}).decode(new Uint8Array(buffer)).replace(/\r\n?/g, "\n").trim();
   if (!text) return [];
-  return text.split(/\\n{2,}/).map(record => record.trim()).filter(Boolean);
+  return text.split(/\n{2,}/).map(record => record.trim()).filter(Boolean);
 }
 
 function countStreamingBlock(split, buffer) {
