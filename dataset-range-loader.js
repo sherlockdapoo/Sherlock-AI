@@ -38,7 +38,7 @@
       if (!response.ok) throw new Error("Could not load range index (HTTP " + response.status + ").");
       const index = await response.json();
       if (index.schema !== "sherlock-conversation-byte-range-index" ||
-          index.schema_version !== 1 || (this.revision && index.dataset_revision !== this.revision) ||
+          index.schema_version !== 2 || (this.revision && index.dataset_revision !== this.revision) ||
           (this.modelCompatibility && index.model_compatibility !== this.modelCompatibility) ||
           !index.train || !Array.isArray(index.train.shards) ||
           !index.validation || !Array.isArray(index.validation.shards)) {
@@ -197,7 +197,7 @@
           await onBlock({
             split, shardPath: shard.path, blockIndex, isLastBlockOfShard, isFinalBlock,
             start: range.start, end: range.end,
-            recordIds: range.records.slice(), bytes: payload
+            recordCount: range.record_count, bytes: payload
           });
           blocks++;
           bytesRead += payload.byteLength;
