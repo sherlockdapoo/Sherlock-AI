@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.17, Generation Intelligence v3, public conversation corpus v1">v0.22.17</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.18, Generation Intelligence v3, public conversation corpus v1">v0.22.18</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2270,7 +2270,7 @@ hr,.divider{border-color:#293e58!important}
 </main>
 
 
-<script src="dataset-range-loader.js?v=0.22.17-streamed-ranges-v1"></script>
+<script src="dataset-range-loader.js?v=0.22.18-streamed-ranges-v1"></script>
 <script>
 /* v0.19.1: start diagnostics before the main application initialises. */
 (function sherlockEarlyDiagnostics(){
@@ -3726,7 +3726,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.17-streamed-ranges-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.18-streamed-ranges-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -5497,7 +5497,7 @@ async function loadStandaloneCurriculum(signal, options = {}) {
   if (typeof DatasetRangeLoader !== 'function')
     throw new Error('The verified byte-range dataset loader did not load.');
   const base = 'https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/';
-  const indexUrl = 'https://raw.githubusercontent.com/sherlockdapoo/Sherlock-AI/631b019b449173089915340e434e800cca9cd9aa/data/public-conversation-v1/range-index.json';
+  const indexUrl = 'https://raw.githubusercontent.com/sherlockdapoo/Sherlock-AI/f3d602e90e9ec0d428125b860f0af4bbc8ee799c/data/public-conversation-v1/range-index.json';
   $('neuralMessage').textContent = 'Reading the verified conversation range index…';
   showDataProgress(0, 1, 'Loading compact range index');
   const loader = new DatasetRangeLoader({
