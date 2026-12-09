@@ -25,6 +25,7 @@ on:
       - 'neural-worker-v02149.js'
       - 'dataset-range-loader.js'
       - 'tests/test_dataset_range_loader.cjs'
+      - 'tests/test_dataset_range_loader_indexeddb.cjs'
       - 'tests/test_streamed_worker_dataset.cjs'
       - 'tests/test_live_supabase_range.cjs'
       - 'data/public-conversation-v1/**'
