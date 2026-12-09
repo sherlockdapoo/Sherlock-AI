@@ -53,48 +53,53 @@ const recordC = [
   "sherlock: Software updates can repair defects, improve security, and add features. Installing trusted updates helps devices work reliably and protects information. It is sensible to save important work before an update and follow the instructions provided by the software maker."
 ].join("\n");
 const fullCorpus = recordA + "\n\n" + recordB + "\n\n\n\n" + recordC + "\n\n";
+const rareValidationRecord = [
+  "user: What does the rare word zzqzxvjk mean?",
+  "sherlock: The word zzqzxvjk is a made-up example used to test character fallback."
+].join("\n");
+const validationCorpus = fullCorpus + "\n\n" + rareValidationRecord + "\n\n";
 
 test("two-pass range streaming preserves the legacy whole-buffer tokenization", async () => {
   const legacy = createWorker();
   const legacyReady = await send(legacy, {
     type: "init",
     trainBuffer: bytes(fullCorpus),
-    validationBuffer: bytes(fullCorpus)
+    validationBuffer: bytes(validationCorpus)
   });
   assert.equal(legacyReady.type, "ready");
 
   const streamed = createWorker();
   assert.equal((await send(streamed, {type: "stream-init-start", id: 1})).type, "stream-started");
   for (const split of ["train", "validation"]) {
-    assert.equal((await send(streamed, {
-      type: "stream-count-chunk", id: split === "train" ? 2 : 6,
-      split, buffer: bytes(recordA + "\n\n"), finalBlock: false, lastBlockOfShard: false
-    })).records, 1);
-    assert.equal((await send(streamed, {
-      type: "stream-count-chunk", id: split === "train" ? 3 : 7,
-      split, buffer: bytes(recordB + "\n\n"), finalBlock: false, lastBlockOfShard: true
-    })).records, 1);
-    assert.equal((await send(streamed, {
-      type: "stream-count-chunk", id: split === "train" ? 4 : 8,
-      split, buffer: bytes(recordC + "\n\n"), finalBlock: true, lastBlockOfShard: true
-    })).records, 1);
+    const records = split === "train"
+      ? [recordA, recordB, recordC]
+      : [recordA, recordB, recordC, rareValidationRecord];
+    for (let index = 0; index < records.length; index++) {
+      const last = index === records.length - 1;
+      const id = (split === "train" ? 2 : 6) + index;
+      assert.equal((await send(streamed, {
+        type: "stream-count-chunk", id, split,
+        buffer: bytes(records[index] + "\n\n"),
+        finalBlock: last, lastBlockOfShard: last
+      })).records, 1);
+    }
   }
   const tokenizer = await send(streamed, {type: "stream-count-finish", id: 9});
   assert.equal(tokenizer.type, "stream-tokenizer-ready");
 
   for (const split of ["train", "validation"]) {
-    assert.equal((await send(streamed, {
-      type: "stream-encode-chunk", id: split === "train" ? 10 : 14,
-      split, buffer: bytes(recordA + "\n\n"), finalBlock: false, lastBlockOfShard: false
-    })).records, 1);
-    assert.equal((await send(streamed, {
-      type: "stream-encode-chunk", id: split === "train" ? 11 : 15,
-      split, buffer: bytes(recordB + "\n\n"), finalBlock: false, lastBlockOfShard: true
-    })).records, 1);
-    assert.equal((await send(streamed, {
-      type: "stream-encode-chunk", id: split === "train" ? 12 : 16,
-      split, buffer: bytes(recordC + "\n\n"), finalBlock: true, lastBlockOfShard: true
-    })).records, 1);
+    const records = split === "train"
+      ? [recordA, recordB, recordC]
+      : [recordA, recordB, recordC, rareValidationRecord];
+    for (let index = 0; index < records.length; index++) {
+      const last = index === records.length - 1;
+      const id = (split === "train" ? 10 : 14) + index;
+      assert.equal((await send(streamed, {
+        type: "stream-encode-chunk", id, split,
+        buffer: bytes(records[index] + "\n\n"),
+        finalBlock: last, lastBlockOfShard: last
+      })).records, 1);
+    }
   }
   const streamedReady = await send(streamed, {
     type: "stream-encode-finish", id: 17, initializeModel: true
@@ -111,6 +116,9 @@ test("two-pass range streaming preserves the legacy whole-buffer tokenization", 
     assert.deepEqual(JSON.parse(JSON.stringify(streamedReady[field])),
       JSON.parse(JSON.stringify(legacyReady[field])), field);
   }
+
+  assert.equal(vm.runInContext('tokenToId.has("zzqzxvjk")', streamed.context), false,
+    "validation-only rare word must exercise character fallback");
 
   for (const expression of [
     "Array.from(trainData)",
