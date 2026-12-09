@@ -1822,10 +1822,12 @@ function appendStreamingBlock(split, buffer, finalBlock, lastBlockOfShard) {
     if (offset + encoded.data.length > target.tokenCount)
       throw new Error("Streamed token count exceeded its preallocated split size.");
     target.tokens.set(encoded.data, offset);
-    target.contextStarts.set(targets.contextStartByPosition, offset);
     target.tokenOffset += encoded.data.length;
     target.unknownTokens += encoded.unknownTokens;
-    for (const position of targets.positions) target.targetPositions.push(offset + position);
+    for (const position of targets.positions) {
+      target.targetPositions.push(offset + position);
+      target.contextStarts[offset + position] = offset + targets.contextStartByPosition[position];
+    }
     for (let family = 0; family < TASK_FAMILY_NAMES.length; family++) {
       for (const position of targets.positionsByFamily[family])
         target.targetPositionsByFamily[family].push(offset + position);
