@@ -92,7 +92,10 @@ def index_split(split: str, shards: list[dict], max_bytes: int) -> dict:
             "sha256": digest,
             "examples": len(records),
             "records": [[offset, length] for offset, length in records],
-            "ranges": [\n                {**block, "sha256": hashlib.sha256(payload[block["start"]:block["end"]]).hexdigest()}\n                for block in make_range_blocks(records, max_bytes, name)\n            ],
+            "ranges": [
+                {**block, "sha256": hashlib.sha256(payload[block["start"]:block["end"]]).hexdigest()}
+                for block in make_range_blocks(records, max_bytes, name)
+            ],
         })
     return {"examples": sum(shard["examples"] for shard in output), "shards": output}
 
