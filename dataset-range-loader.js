@@ -171,6 +171,30 @@
       return bytes.slice();
     }
 
+    async streamSplit(split, onBlock, signal) {
+      if (typeof onBlock !== "function") throw new Error("streamSplit requires an async block callback.");
+      if (!this.index) await this.loadIndex(signal);
+      if (split !== "train" && split !== "validation") throw new Error("Unknown dataset split.");
+      const metadata = this.index[split];
+      let blocks = 0, bytesRead = 0, records = 0;
+      for (const shard of metadata.shards) {
+        for (let blockIndex = 0; blockIndex < shard.ranges.length; blockIndex++) {
+          if (signal && signal.aborted) throw signal.reason || new Error("Dataset streaming was cancelled.");
+          const range = shard.ranges[blockIndex];
+          const payload = await this.getBlock(split, shard.path, blockIndex, signal);
+          await onBlock({
+            split, shardPath: shard.path, blockIndex,
+            start: range.start, end: range.end,
+            recordIds: range.records.slice(), bytes: payload
+          });
+          blocks++;
+          bytesRead += payload.byteLength;
+          records += range.records.length;
+        }
+      }
+      return {split, blocks, bytesRead, records};
+    }
+
     clearMemoryCache() {
       this.memory.clear();
       this.memoryBytes = 0;
