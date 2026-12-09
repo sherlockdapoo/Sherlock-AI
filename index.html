@@ -5614,7 +5614,7 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
       const acknowledgement = await request(type, {
         split, buffer, finalBlock: block.isFinalBlock, lastBlockOfShard: block.isLastBlockOfShard
       }, [buffer]);
-      if (Number(acknowledgement.records) !== block.recordIds.length)
+      if (Number(acknowledgement.records) !== block.recordCount)
         throw new Error('The worker decoded a different number of records than the verified range index.');
       completedBlocks++;
       if ((completedBlocks % 4) === 0 || completedBlocks === totalBlocks * (type === 'stream-count-chunk' ? 1 : 2)) {
