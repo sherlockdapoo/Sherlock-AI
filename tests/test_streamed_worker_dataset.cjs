@@ -18,6 +18,7 @@ function createWorker() {
   };
   const context = vm.createContext({
     self,
+    importScripts() {},
     TextDecoder,
     TextEncoder,
     console,
