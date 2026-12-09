@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {webcrypto} = require("node:crypto");
 
-const INDEX_URL = "https://raw.githubusercontent.com/sherlockdapoo/Sherlock-AI/7015f9c84ea02579e7a52ed8510a3bb507a68b50/data/public-conversation-v1/range-index.json";
+const INDEX_URL = "https://raw.githubusercontent.com/sherlockdapoo/Sherlock-AI/631b019b449173089915340e434e800cca9cd9aa/data/public-conversation-v1/range-index.json";
 const BASE_URL = "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/";
 
 test("live Supabase Storage serves verified byte ranges for both corpus splits", {timeout: 60000}, async () => {
@@ -21,6 +21,9 @@ test("live Supabase Storage serves verified byte ranges for both corpus splits",
       headers: {Range: "bytes=" + block.start + "-" + (block.end - 1)}
     });
     assert.equal(response.status, 206, split + " must return partial content");
+    const allowOrigin = response.headers.get("Access-Control-Allow-Origin");
+    assert.ok(allowOrigin === "*" || allowOrigin === "https://sherlockdapoo.github.io",
+      split + " must permit browser cross-origin reads from GitHub Pages");
     const bytes = new Uint8Array(await response.arrayBuffer());
     assert.equal(bytes.byteLength, expectedLength, split + " range length");
     const digest = Buffer.from(await webcrypto.subtle.digest("SHA-256", bytes)).toString("hex");
