@@ -13,24 +13,25 @@ test("live Supabase Storage serves verified byte ranges for both corpus splits",
   assert.equal(index.validation.examples, 1783);
 
   for (const split of ["train", "validation"]) {
-    const shard = index[split].shards[0];
-    const block = shard.ranges[0];
-    const expectedLength = block.end - block.start;
-    const response = await fetch(new URL(shard.path, BASE_URL), {
-      cache: "no-store",
-      headers: {Range: "bytes=" + block.start + "-" + (block.end - 1)}
-    });
-    assert.equal(response.status, 206, split + " must return partial content");
-    const allowOrigin = response.headers.get("Access-Control-Allow-Origin");
-    assert.ok(allowOrigin === "*" || allowOrigin === "https://sherlockdapoo.github.io",
-      split + " must permit browser cross-origin reads from GitHub Pages");
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    assert.equal(bytes.byteLength, expectedLength, split + " range length");
-    const digest = Buffer.from(await webcrypto.subtle.digest("SHA-256", bytes)).toString("hex");
-    assert.equal(digest, block.sha256, split + " range SHA-256");
-    const contentRange = response.headers.get("Content-Range");
-    if (contentRange) {
-      assert.equal(contentRange, "bytes " + block.start + "-" + (block.end - 1) + "/" + shard.bytes);
+    for (const shard of index[split].shards) {
+      const block = shard.ranges[0];
+      const expectedLength = block.end - block.start;
+      const response = await fetch(new URL(shard.path, BASE_URL), {
+        cache: "no-store",
+        headers: {Range: "bytes=" + block.start + "-" + (block.end - 1)}
+      });
+      assert.equal(response.status, 206, split + "/" + shard.path + " must return partial content");
+      const allowOrigin = response.headers.get("Access-Control-Allow-Origin");
+      assert.ok(allowOrigin === "*" || allowOrigin === "https://sherlockdapoo.github.io",
+        split + "/" + shard.path + " must permit browser cross-origin reads from GitHub Pages");
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      assert.equal(bytes.byteLength, expectedLength, split + "/" + shard.path + " range length");
+      const digest = Buffer.from(await webcrypto.subtle.digest("SHA-256", bytes)).toString("hex");
+      assert.equal(digest, block.sha256, split + "/" + shard.path + " range SHA-256");
+      const contentRange = response.headers.get("Content-Range");
+      if (contentRange) {
+        assert.equal(contentRange, "bytes " + block.start + "-" + (block.end - 1) + "/" + shard.bytes);
+      }
     }
   }
 });
