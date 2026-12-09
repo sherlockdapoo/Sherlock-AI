@@ -88,3 +88,16 @@ test("a zero-byte memory budget disables in-memory retention", async () => {
   assert.equal(loader.memoryBytes, 0);
   assert.equal(getRangeCalls(), 2);
 });
+
+test("streams a split one verified block at a time with back-pressure", async () => {
+  const {loader, body} = setup();
+  const index = await loader.loadIndex();
+  index.train.shards[0].ranges[0].sha256 = await digest(body);
+  const seen = [];
+  const summary = await loader.streamSplit("train", async block => {
+    seen.push({path: block.shardPath, index: block.blockIndex, bytes: block.bytes.byteLength, records: block.recordIds.length});
+    await Promise.resolve();
+  });
+  assert.deepEqual(seen, [{path: "train-0001.txt", index: 0, bytes: body.length, records: 1}]);
+  assert.deepEqual(summary, {split: "train", blocks: 1, bytesRead: body.length, records: 1});
+});
