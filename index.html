@@ -4870,13 +4870,13 @@ function updateStatus(text, mode = '') {
   $('status').className = 'status' + (mode ? ' ' + mode : '');
 }
 
-function showDataProgress(done, total, label) {
+function showDataProgress(done, total, label, unit = 'pages') {
   const percent = total ? Math.min(100, Math.round(done * 100 / total)) : 0;
   $('neuralDataLoad').hidden = false;
   $('neuralDataLoadLabel').textContent = label;
   $('neuralDataLoadPercent').textContent = percent + '%';
   $('neuralDataFill').style.width = percent + '%';
-  $('neuralMessage').textContent = label + ' · ' + done.toLocaleString() + ' of ' + total.toLocaleString() + ' pages';
+  $('neuralMessage').textContent = label + ' · ' + done.toLocaleString() + ' of ' + total.toLocaleString() + ' ' + unit;
   renderNeuralLiveView();
 }
 
@@ -5472,6 +5472,15 @@ async function loadStandaloneCurriculum(signal) {
     throw new Error('Manifest shard sizes exceed the supported browser memory budget.');
   const trainBytes = new Uint8Array(trainExpected + (manifest.train_shards.length - 1) * 2);
   const validationBytes = new Uint8Array(validationExpected + (manifest.validation_shards.length - 1) * 2);
+  const totalProgressBytes = trainExpected + validationExpected;
+  let progressBytes = 0;
+  let lastProgressUpdate = 0;
+  const reportByteProgress = (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastProgressUpdate < 120) return;
+    lastProgressUpdate = now;
+    showDataProgress(progressBytes, totalProgressBytes, 'Receiving and verifying corpus data', 'bytes');
+  };
   const decoder = new TextDecoder('utf-8', {fatal:true});
   const validateShard = (text, expected, label) => {
     const blocks = text.replace(/\r\n?/g, '\n').trim().split(/\n{2,}/).filter(Boolean);
@@ -5500,7 +5509,7 @@ async function loadStandaloneCurriculum(signal) {
         const candidate = new Uint8Array(cached.bytes);
         const digest = await crypto.subtle.digest('SHA-256', candidate);
         const hash = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('');
-        if (hash === shard.sha256.toLowerCase()) bytes = candidate;
+        if (hash === shard.sha256.toLowerCase()) { bytes = candidate; progressBytes += shard.bytes; reportByteProgress(true); }
       }
     } catch (error) { console.warn('Shard cache read failed; refetching:', shard.path, error); }
     if (!bytes) {
@@ -5516,6 +5525,8 @@ async function loadStandaloneCurriculum(signal) {
             const result = await reader.read();
             if (result.done) break;
             size += result.value.byteLength;
+            progressBytes += result.value.byteLength;
+            reportByteProgress();
             if (size > shard.bytes) throw new Error(shard.path + ' exceeded its declared size.');
             parts.push(result.value);
           }
@@ -5523,6 +5534,8 @@ async function loadStandaloneCurriculum(signal) {
       } else {
         const part = new Uint8Array(await response.arrayBuffer());
         size = part.byteLength;
+        progressBytes += size;
+        reportByteProgress(true);
         parts.push(part);
       }
       if (size !== shard.bytes) throw new Error(shard.path + ' byte count does not match its manifest.');
@@ -5551,13 +5564,16 @@ async function loadStandaloneCurriculum(signal) {
         completed++;
         if (first + i < shards.length - 1) { output[offset++] = 10; output[offset++] = 10; }
       }
-      showDataProgress(progressOffset + completed, 37, label + ': ' + completed + '/' + shards.length + ' verified shards');
+      reportByteProgress(true);
+      $('neuralDataLoadLabel').textContent = label + ': ' + completed + '/' + shards.length + ' shards verified';
       await new Promise(resolve => setTimeout(resolve, 0));
     }
     return {bytes:offset, examples};
   };
+  showDataProgress(0, totalProgressBytes, 'Receiving and verifying corpus data', 'bytes');
   const train = await loadSplit(manifest.train_shards, trainBytes, 'Training', 0);
   const validation = await loadSplit(manifest.validation_shards, validationBytes, 'Held-out validation', 34);
+  reportByteProgress(true);
   checkAbort();
   if (train.examples !== manifest.train_examples || validation.examples !== manifest.validation_examples ||
       train.bytes !== trainBytes.length || validation.bytes !== validationBytes.length)
