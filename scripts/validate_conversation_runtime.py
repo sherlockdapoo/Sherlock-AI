@@ -113,7 +113,7 @@ def main() -> None:
         raise AssertionError("Worker does not support sparse conversation categories")
     if "function beginStreamingDataset()" not in worker or "function finishStreamingDataset()" not in worker:
         raise AssertionError("Worker does not implement the streamed dataset protocol")
-    if "trainBuffer" not in html[html.index("async function loadStandaloneCurriculum"):html.index("async function loadTrainingDatasets")]:
+    if "trainBuffer" in html[html.index("async function loadStandaloneCurriculum"):html.index("async function loadTrainingDatasets")]:
         raise AssertionError("The legacy full-buffer loader path was unexpectedly restored in the main corpus loader")
     range_index = json.loads((DATA / "range-index.json").read_text(encoding="utf-8"))
     if range_index.get("schema") != "sherlock-conversation-byte-range-index" or range_index.get("schema_version") != 1:
