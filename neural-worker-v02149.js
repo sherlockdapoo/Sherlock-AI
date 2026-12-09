@@ -1806,13 +1806,18 @@ function appendStreamingBlock(split, buffer, finalBlock, lastBlockOfShard) {
   const target = streamingDatasetState[split];
   const records = decodeConversationRecords(buffer);
   for (let index = 0; index < records.length; index++) {
+    const isFinalRecord = !!finalBlock && index === records.length - 1;
     const marked = markStreamedConversationRecord(
       records[index],
-      !!finalBlock && index === records.length - 1,
+      isFinalRecord,
       !!lastBlockOfShard && index === records.length - 1
     );
     const encoded = encodeText(marked);
-    const targets = collectAssistantTrainingTargets(marked, encoded.data.length);
+    // The legacy corpus closes each non-final response range immediately before
+    // the final newline that introduces the next user turn.
+    const targetText = isFinalRecord ? marked : marked.slice(0, -1);
+    const targetTokenCount = encoded.data.length - (isFinalRecord ? 0 : 1);
+    const targets = collectAssistantTrainingTargets(targetText, targetTokenCount);
     const offset = target.tokenOffset;
     if (offset + encoded.data.length > target.tokenCount)
       throw new Error("Streamed token count exceeded its preallocated split size.");
