@@ -1722,6 +1722,7 @@ let streamingDatasetState = null;
 function createStreamingSplitState() {
   return {
     tokenCount: 0, tokenOffset: 0, tokens: null, contextStarts: null, unknownTokens: 0,
+    rawTokenCounts: new Map(),
     targetPositions: [], targetPositionsByFamily: TASK_FAMILY_NAMES.map(() => []),
     examplesByFamily: TASK_FAMILY_NAMES.map(() => [])
   };
@@ -1730,7 +1731,6 @@ function createStreamingSplitState() {
 function beginStreamingDataset() {
   streamingDatasetState = {
     phase: "count",
-    tokenCounts: new Map(),
     train: createStreamingSplitState(),
     validation: createStreamingSplitState()
   };
@@ -1772,10 +1772,7 @@ function countStreamingBlock(split, buffer, finalBlock, lastBlockOfShard) {
       !!lastBlockOfShard && index === records.length - 1
     );
     walkTokens(marked, token => {
-      target.tokenCount++;
-      if (split === "train") streamingDatasetState.tokenCounts.set(
-        token, (streamingDatasetState.tokenCounts.get(token) || 0) + 1
-      );
+      target.rawTokenCounts.set(token, (target.rawTokenCounts.get(token) || 0) + 1);
     });
   }
   return records.length;
@@ -1784,10 +1781,20 @@ function countStreamingBlock(split, buffer, finalBlock, lastBlockOfShard) {
 function finishStreamingTokenCount() {
   if (!streamingDatasetState || streamingDatasetState.phase !== "count")
     throw new Error("Streaming tokenizer count phase is not active.");
-  buildTokenizerFromCounts(streamingDatasetState.tokenCounts);
-  streamingDatasetState.tokenCounts.clear();
+  // Build vocabulary from training frequencies, then count the exact encoded
+  // stream for each split. Unknown words expand to character tokens in
+  // walkEncodedTokens(), so raw word-token counts are not safe array sizes.
+  buildTokenizerFromCounts(streamingDatasetState.train.rawTokenCounts);
   for (const split of ["train", "validation"]) {
     const target = streamingDatasetState[split];
+    let encodedTokenCount = 0;
+    for (const [token, count] of target.rawTokenCounts) {
+      const multiplier = tokenToId.has(token) ? 1 :
+        (/^[a-z]+(?:'[a-z]+)?$/.test(token) ? Array.from(token).length : 1);
+      encodedTokenCount += multiplier * count;
+    }
+    target.rawTokenCounts.clear();
+    target.tokenCount = encodedTokenCount;
     target.tokens = new Uint16Array(target.tokenCount);
     target.contextStarts = new Uint32Array(target.tokenCount);
   }
