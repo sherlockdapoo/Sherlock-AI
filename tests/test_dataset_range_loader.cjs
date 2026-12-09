@@ -95,9 +95,9 @@ test("streams a split one verified block at a time with back-pressure", async ()
   index.train.shards[0].ranges[0].sha256 = await digest(body);
   const seen = [];
   const summary = await loader.streamSplit("train", async block => {
-    seen.push({path: block.shardPath, index: block.blockIndex, bytes: block.bytes.byteLength, records: block.recordIds.length});
+    seen.push({path: block.shardPath, index: block.blockIndex, bytes: block.bytes.byteLength, records: block.recordIds.length, final: block.isFinalBlock});
     await Promise.resolve();
   });
-  assert.deepEqual(seen, [{path: "train-0001.txt", index: 0, bytes: body.length, records: 1}]);
+  assert.deepEqual(seen, [{path: "train-0001.txt", index: 0, bytes: body.length, records: 1, final: true}]);
   assert.deepEqual(summary, {split: "train", blocks: 1, bytesRead: body.length, records: 1});
 });
