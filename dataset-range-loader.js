@@ -177,13 +177,16 @@
       if (split !== "train" && split !== "validation") throw new Error("Unknown dataset split.");
       const metadata = this.index[split];
       let blocks = 0, bytesRead = 0, records = 0;
-      for (const shard of metadata.shards) {
+      for (let shardIndex = 0; shardIndex < metadata.shards.length; shardIndex++) {
+        const shard = metadata.shards[shardIndex];
         for (let blockIndex = 0; blockIndex < shard.ranges.length; blockIndex++) {
           if (signal && signal.aborted) throw signal.reason || new Error("Dataset streaming was cancelled.");
           const range = shard.ranges[blockIndex];
           const payload = await this.getBlock(split, shard.path, blockIndex, signal);
+          const isFinalBlock = shardIndex === metadata.shards.length - 1 &&
+            blockIndex === shard.ranges.length - 1;
           await onBlock({
-            split, shardPath: shard.path, blockIndex,
+            split, shardPath: shard.path, blockIndex, isFinalBlock,
             start: range.start, end: range.end,
             recordIds: range.records.slice(), bytes: payload
           });
