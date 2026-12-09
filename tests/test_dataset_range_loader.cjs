@@ -46,6 +46,9 @@ test("persistent LRU eviction uses key-only IndexedDB cursors, not bulk block re
   assert.match(source, /createIndex\("lru", \["lastUsed", "size"\]/);
   assert.match(source, /openKeyCursor\(\)/);
   assert.doesNotMatch(source, /\.getAll\(/);
+  assert.equal((source.match(/async writePersistent\(key, bytes, digest\)/g) || []).length, 1);
+  assert.match(source, /store\.index\("lru"\)\.openKeyCursor\(\)/);
+  assert.match(source, /key: "__cache_meta__", totalBytes/);
 });
 
 test("fetches one exact range and verifies its digest", async () => {
