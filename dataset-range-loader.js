@@ -191,21 +191,6 @@
       });
     }
 
-    async writePersistent(key, bytes, digest) {
-      const db = await this.openDB();
-      if (!db) return;
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(this.storeName, "readwrite");
-        tx.objectStore(this.storeName).put({
-          key, revision: this.revision, sha256: digest,
-          bytes: bytes.slice().buffer, lastUsed: Date.now()
-        });
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error || new Error("Could not cache range block."));
-        tx.onabort = () => reject(tx.error || new Error("Range cache write was cancelled."));
-      });
-    }
-
     async getBlock(split, shardPath, blockIndex, signal) {
       if (!this.index) await this.loadIndex(signal);
       if (split !== "train" && split !== "validation") throw new Error("Unknown dataset split.");
