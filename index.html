@@ -2290,12 +2290,12 @@ hr,.divider{border-color:#293e58!important}
       const output = document.getElementById('neuralLogOutput');
       if (output) output.value = entries.slice(-180).map(item =>
         item.time + ' [' + String(item.level || 'info').toUpperCase() + '] ' + String(item.message || '')
-      ).join('\\n');
+      ).join('\n');
     } catch (error) {
       const output = document.getElementById('neuralLogOutput');
       if (output) output.value = earlyEntries.map(item =>
         item.time + ' [' + String(item.level || 'info').toUpperCase() + '] ' + String(item.message || '')
-      ).join('\\n') + '\\nEarly log storage unavailable: ' + String(error && error.message || error);
+      ).join('\n') + '\nEarly log storage unavailable: ' + String(error && error.message || error);
     }
   }
   window.addEventListener('error', event => {
@@ -3040,7 +3040,7 @@ async function runReadOnlyCheckpointDiagnostic() {
       'trainingState: ' + (typeof record.trainingState === 'string' ? record.trainingState.length.toLocaleString() + ' base64 characters' : 'missing'),
       'steps: ' + (record.steps ?? 'missing'),
       'savedAt: ' + (record.savedAt ?? 'missing')
-    ].join('\\n');
+    ].join('\n');
   };
   try {
     const keys = [NEURAL_CHECKPOINT_KEY, NEURAL_BEST_CHECKPOINT_KEY, NEURAL_PREVIOUS_CHECKPOINT_KEY, NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY, NEURAL_ARCHIVE_CHECKPOINT_KEY, NEURAL_ARCHIVE_CHECKPOINT_KEY + '-backup', NEURAL_FRESH_RESET_MARKER];
