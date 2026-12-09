@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09111f">
 <meta name="description" content="A separate local playground for testing the trained Sherlock AI model.">
-<title>Sherlock AI · Playground 1.22</title>
+<title>Sherlock AI · Playground 1.23</title>
 <style>
 :root{color-scheme:dark;--bg:#080f1b;--panel:#101c2e;--panel2:#0b1626;--line:#283c58;--text:#eef5ff;--muted:#9aadc7;--blue:#8bbaff;--blue2:#b3d2ff;--green:#5ee0ad;--amber:#f2c66d;--red:#ff8888}
 *{box-sizing:border-box}
@@ -322,7 +322,7 @@ async function loadDatasets(){
   if(train.byteLength>1000000&&validation.byteLength>100000)
    return {train,validation,source:'cached Sherlock conversation corpus v1'};
  }
- const base=new URL('../data/public-conversation-v1/',window.location.href);
+ const base=new URL('https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/');
  setHint('Reading the Sherlock conversation corpus v1 manifest…');
  const manifestResponse=await fetch(new URL('manifest.json',base),{cache:'no-store'});
  if(!manifestResponse.ok)throw new Error('Could not load the conversation corpus manifest ('+manifestResponse.status+').');
