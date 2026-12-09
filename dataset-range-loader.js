@@ -139,7 +139,7 @@
     async getBlock(split, shardPath, blockIndex, signal) {
       if (!this.index) await this.loadIndex(signal);
       if (split !== "train" && split !== "validation") throw new Error("Unknown dataset split.");
-      if (!/^(train|validation)-\\d{4}\\.txt$/.test(shardPath))
+      if (!/^(train|validation)-\d{4}\.txt$/.test(shardPath))
         throw new Error("The requested shard path is invalid.");
       const shard = this.index[split].shards.find(item => item.path === shardPath);
       const block = shard && shard.ranges[blockIndex];
