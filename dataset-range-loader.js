@@ -20,6 +20,7 @@
       this.baseUrl = new URL(config.baseUrl);
       this.indexUrl = new URL(config.indexUrl, this.baseUrl);
       this.revision = String(config.revision || "");
+      this.modelCompatibility = String(config.modelCompatibility || "");
       this.dbName = config.dbName || "sherlock-dataset-range-cache-v1";
       this.storeName = "blocks";
       this.memoryBudget = config.memoryBudgetBytes == null ? DEFAULT_MEMORY_BYTES :
@@ -38,7 +39,9 @@
       const index = await response.json();
       if (index.schema !== "sherlock-conversation-byte-range-index" ||
           index.schema_version !== 1 || (this.revision && index.dataset_revision !== this.revision) ||
-          !index.train || !index.validation) {
+          (this.modelCompatibility && index.model_compatibility !== this.modelCompatibility) ||
+          !index.train || !Array.isArray(index.train.shards) ||
+          !index.validation || !Array.isArray(index.validation.shards)) {
         throw new Error("The dataset range index is incompatible with this corpus revision.");
       }
       this.index = index;
@@ -136,6 +139,8 @@
     async getBlock(split, shardPath, blockIndex, signal) {
       if (!this.index) await this.loadIndex(signal);
       if (split !== "train" && split !== "validation") throw new Error("Unknown dataset split.");
+      if (!/^(train|validation)-\\d{4}\\.txt$/.test(shardPath))
+        throw new Error("The requested shard path is invalid.");
       const shard = this.index[split].shards.find(item => item.path === shardPath);
       const block = shard && shard.ranges[blockIndex];
       if (!shard || !block || !Number.isInteger(block.start) || !Number.isInteger(block.end) ||
