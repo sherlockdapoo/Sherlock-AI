@@ -41,6 +41,13 @@ function setup(options = {}) {
   return {loader, body, block, getRangeCalls: () => rangeCalls};
 }
 
+test("persistent LRU eviction uses key-only IndexedDB cursors, not bulk block reads", () => {
+  assert.match(source, /indexedDB\\.open\\(this\\.dbName, 2\\)/);
+  assert.match(source, /createIndex\\("lru", \\["lastUsed", "size"\\]/);
+  assert.match(source, /openKeyCursor\\(\\)/);
+  assert.doesNotMatch(source, /\\.getAll\\(/);
+});
+
 test("fetches one exact range and verifies its digest", async () => {
   const {loader, body, getRangeCalls} = setup();
   const index = await loader.loadIndex();
