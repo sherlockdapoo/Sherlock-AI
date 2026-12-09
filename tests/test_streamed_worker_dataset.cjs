@@ -60,21 +60,29 @@ test("two-pass range streaming preserves the legacy whole-buffer tokenization", 
 
   const streamed = createWorker();
   assert.equal((await send(streamed, {type: "stream-init-start", id: 1})).type, "stream-started");
-  assert.equal((await send(streamed, {
-    type: "stream-count-chunk", id: 2, split: "train", buffer: bytes(fullCorpus), finalBlock: true
-  })).records, 2);
-  assert.equal((await send(streamed, {
-    type: "stream-count-chunk", id: 3, split: "validation", buffer: bytes(fullCorpus), finalBlock: true
-  })).records, 2);
+  for (const split of ["train", "validation"]) {
+    assert.equal((await send(streamed, {
+      type: "stream-count-chunk", id: split === "train" ? 2 : 4,
+      split, buffer: bytes(recordA + "\\n\\n"), finalBlock: false
+    })).records, 1);
+    assert.equal((await send(streamed, {
+      type: "stream-count-chunk", id: split === "train" ? 3 : 5,
+      split, buffer: bytes(recordB + "\\n\\n"), finalBlock: true
+    })).records, 1);
+  }
   const tokenizer = await send(streamed, {type: "stream-count-finish", id: 4});
   assert.equal(tokenizer.type, "stream-tokenizer-ready");
 
-  assert.equal((await send(streamed, {
-    type: "stream-encode-chunk", id: 5, split: "train", buffer: bytes(fullCorpus), finalBlock: true
-  })).records, 2);
-  assert.equal((await send(streamed, {
-    type: "stream-encode-chunk", id: 6, split: "validation", buffer: bytes(fullCorpus), finalBlock: true
-  })).records, 2);
+  for (const split of ["train", "validation"]) {
+    assert.equal((await send(streamed, {
+      type: "stream-encode-chunk", id: split === "train" ? 6 : 8,
+      split, buffer: bytes(recordA + "\\n\\n"), finalBlock: false
+    })).records, 1);
+    assert.equal((await send(streamed, {
+      type: "stream-encode-chunk", id: split === "train" ? 7 : 9,
+      split, buffer: bytes(recordB + "\\n\\n"), finalBlock: true
+    })).records, 1);
+  }
   const streamedReady = await send(streamed, {
     type: "stream-encode-finish", id: 7, initializeModel: true
   });
