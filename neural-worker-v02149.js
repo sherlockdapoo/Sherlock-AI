@@ -1739,24 +1739,38 @@ function beginStreamingDataset() {
 function decodeConversationRecords(buffer) {
   const text = new TextDecoder("utf-8", {fatal: true}).decode(new Uint8Array(buffer)).replace(/\r\n?/g, "\n");
   if (!text) return [];
-  return text.split(/\n{2,}/).map(record => record.replace(/^\n+|\n+$/g, "")).filter(Boolean);
+  const pieces = text.split(/(\n{2,})/);
+  const records = [];
+  for (let index = 0; index < pieces.length; index += 2) {
+    const record = pieces[index].replace(/^\n+|\n+$/g, "");
+    const separator = pieces[index + 1] || "";
+    if (record) records.push({text: record, separator});
+  }
+  return records;
 }
 
-function markStreamedConversationRecord(record, isFinalRecord) {
-  const text = record.toLowerCase();
-  return isFinalRecord
-    ? markAssistantEndTokens(text + "\n\n")
-    : markAssistantEndTokens(text + "\n") + "\n";
+function markStreamedConversationRecord(record, isFinalRecord, isLastRecordOfShard) {
+  let separator = record.separator;
+  if (isLastRecordOfShard && !isFinalRecord) separator += "\n\n";
+  if (isFinalRecord)
+    return markAssistantEndTokens(record.text.toLowerCase() + separator);
+  const beforeEndOfSeparator = separator.slice(0, -1);
+  const finalSeparatorCharacter = separator.slice(-1);
+  return markAssistantEndTokens(record.text.toLowerCase() + beforeEndOfSeparator) + finalSeparatorCharacter;
 }
 
-function countStreamingBlock(split, buffer, finalBlock) {
+function countStreamingBlock(split, buffer, finalBlock, lastBlockOfShard) {
   if (!streamingDatasetState || streamingDatasetState.phase !== "count")
     throw new Error("Streaming tokenizer is not in its counting phase.");
   if (split !== "train" && split !== "validation") throw new Error("Unknown streamed dataset split.");
   const target = streamingDatasetState[split];
   const records = decodeConversationRecords(buffer);
   for (let index = 0; index < records.length; index++) {
-    const marked = markStreamedConversationRecord(records[index], !!finalBlock && index === records.length - 1);
+    const marked = markStreamedConversationRecord(
+      records[index],
+      !!finalBlock && index === records.length - 1,
+      !!lastBlockOfShard && index === records.length - 1
+    );
     walkTokens(marked, token => {
       target.tokenCount++;
       if (split === "train") streamingDatasetState.tokenCounts.set(
@@ -1785,14 +1799,18 @@ function finishStreamingTokenCount() {
   };
 }
 
-function appendStreamingBlock(split, buffer, finalBlock) {
+function appendStreamingBlock(split, buffer, finalBlock, lastBlockOfShard) {
   if (!streamingDatasetState || streamingDatasetState.phase !== "encode")
     throw new Error("Streaming dataset is not in its encoding phase.");
   if (split !== "train" && split !== "validation") throw new Error("Unknown streamed dataset split.");
   const target = streamingDatasetState[split];
   const records = decodeConversationRecords(buffer);
   for (let index = 0; index < records.length; index++) {
-    const marked = markStreamedConversationRecord(records[index], !!finalBlock && index === records.length - 1);
+    const marked = markStreamedConversationRecord(
+      records[index],
+      !!finalBlock && index === records.length - 1,
+      !!lastBlockOfShard && index === records.length - 1
+    );
     const encoded = encodeText(marked);
     const targets = collectAssistantTrainingTargets(marked, encoded.data.length);
     const offset = target.tokenOffset;
@@ -1885,13 +1903,13 @@ self.addEventListener("message", async event => {
       beginStreamingDataset();
       self.postMessage({type: "stream-started", id: message.id});
     } else if (message.type === "stream-count-chunk") {
-      const records = countStreamingBlock(message.split, message.buffer, message.finalBlock);
+      const records = countStreamingBlock(message.split, message.buffer, message.finalBlock, message.lastBlockOfShard);
       self.postMessage({type: "stream-block-accepted", id: message.id, phase: "count", records});
     } else if (message.type === "stream-count-finish") {
       const info = finishStreamingTokenCount();
       self.postMessage({type: "stream-tokenizer-ready", id: message.id, ...info});
     } else if (message.type === "stream-encode-chunk") {
-      const info = appendStreamingBlock(message.split, message.buffer, message.finalBlock);
+      const info = appendStreamingBlock(message.split, message.buffer, message.finalBlock, message.lastBlockOfShard);
       self.postMessage({type: "stream-block-accepted", id: message.id, phase: "encode", ...info});
     } else if (message.type === "stream-encode-finish") {
       const dataInfo = finishStreamingDataset();
