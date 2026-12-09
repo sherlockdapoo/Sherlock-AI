@@ -9,6 +9,8 @@ on:
       - 'neural-worker-v02149.js'
       - 'data/public-conversation-v1/**'
       - 'scripts/validate_conversation_runtime.py'
+      - 'scripts/build_conversation_range_index.py'
+      - 'tests/test_conversation_range_index.py'
       - '.github/workflows/validate-public-conversation-runtime.yml'
   pull_request:
     paths:
@@ -34,5 +36,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Test byte-range index compiler
+        run: |
+          python -m unittest discover -s tests -p 'test_conversation_range_index.py' -v
+          python scripts/build_conversation_range_index.py --output "$RUNNER_TEMP/range-index.json"
       - name: Verify corpus shards and active runtime wiring
         run: python scripts/validate_conversation_runtime.py
