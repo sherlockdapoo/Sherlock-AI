@@ -42,10 +42,10 @@ function setup(options = {}) {
 }
 
 test("persistent LRU eviction uses key-only IndexedDB cursors, not bulk block reads", () => {
-  assert.match(source, /indexedDB\\.open\\(this\\.dbName, 2\\)/);
-  assert.match(source, /createIndex\\("lru", \\["lastUsed", "size"\\]/);
-  assert.match(source, /openKeyCursor\\(\\)/);
-  assert.doesNotMatch(source, /\\.getAll\\(/);
+  assert.match(source, /indexedDB\.open\(this\.dbName, 2\)/);
+  assert.match(source, /createIndex\("lru", \["lastUsed", "size"\]/);
+  assert.match(source, /openKeyCursor\(\)/);
+  assert.doesNotMatch(source, /\.getAll\(/);
 });
 
 test("fetches one exact range and verifies its digest", async () => {
