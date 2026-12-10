@@ -103,7 +103,7 @@ def main() -> None:
         "stream-encode-chunk",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.23-default-lr-v1",
+        "neural-worker-v02149.js?v=0.22.24-startup-runbatch-v1",
     ]
     for needle in required_html:
         if needle not in html:
@@ -112,6 +112,15 @@ def main() -> None:
         raise AssertionError("Training UI does not select 0.0005 as the default learning rate")
     if "const DEFAULT_LEARNING_RATE = 0.0005;" not in worker:
         raise AssertionError("Worker default learning rate is not 0.0005")
+    start_marker = '} else if (message.type === "start") {'
+    stop_marker = '} else if (message.type === "stop") {'
+    if start_marker not in worker or stop_marker not in worker:
+        raise AssertionError("Worker start/stop message handlers are missing")
+    start_handler = worker[worker.index(start_marker):worker.index(stop_marker)]
+    if "evaluateAsync().then(() => evaluateComparableAsync())" in start_handler:
+        raise AssertionError("Expensive family diagnostics still block the first training batch")
+    if "if (running) setTimeout(runBatch, 0);" not in start_handler:
+        raise AssertionError("Worker does not schedule training after initial validation")
     if "selectedNeuralLearningRate().toFixed(3)" in html:
         raise AssertionError("Learning-rate summaries may round 0.0005 to 0.001")
     if "async function validateStandaloneCurriculumText(" in html:
