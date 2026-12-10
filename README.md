@@ -11,7 +11,7 @@
 - Main Neural Lab loader: a pinned schema-v2 range index describes **470 record-aligned byte ranges** across the 37 shards. Each requested block is fetched with HTTP Range, checked for the expected length and SHA-256 digest, and checked against Content-Range when that header is exposed.
 - Main Neural Lab cache budgets: **1 MiB in-memory** and **32 MiB IndexedDB**. The loader streams blocks sequentially through a two-pass worker protocol (token counting, then encoding) with back-pressure.
 - Memory note: raw corpus blocks are not assembled into one full page buffer in the Neural Lab. The worker does retain compact typed token arrays for the complete training and validation corpus during training; this is streamed acquisition, not fully out-of-core training.
-- Standalone Playground 1.32: read-only generation page using the same corpus revision and current worker. Its separate loader still downloads and assembles the shard buffers, so it has a higher startup-memory footprint than Neural Lab.
+- Standalone Playground 1.33: read-only generation page using the same corpus revision and current worker. Its separate loader still downloads and assembles the shard buffers, so it has a higher startup-memory footprint than Neural Lab.
 - Model: **167,008 parameters**, 48-token context, 12-dimensional embeddings, 96 hidden units, 1,024-token vocabulary.
 - Optimizer defaults: **AdamW**, learning rate **0.0005**, weight decay **0.0001**, batch size **32**. Training is unlimited by default.
 - The latest checkpoint is restored and saved as the current model; the best family-balanced checkpoint is stored separately and is not substituted when Stop is pressed.
