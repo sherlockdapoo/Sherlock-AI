@@ -246,7 +246,7 @@ h3{margin:0;font-size:17px;letter-spacing:-.3px}
 .neural-checkpoint-time{font-size:8px}
 .visual-chart .chart-line{fill:none;stroke:#83adff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 /* Thinner plotted curves on the two neural training graphs only. */
-#neuralLossLine,#neuralAccuracyLine{stroke-width:1.8}
+#neuralLossLine,#neuralValidationLossLine,#neuralAccuracyLine{stroke-width:1.8}
 .visual-chart .chart-area{fill:rgba(105,157,237,.12)}
 .visual-chart .chart-dot{fill:#a9c8ff;stroke:#12233a;stroke-width:3}
 .visual-chart-legend{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:#7f93af;font-size:9px}
@@ -1701,7 +1701,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.0, Generation Intelligence v3, public conversation corpus v1">v0.23.0</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.1, Generation Intelligence v3, public conversation corpus v1">v0.23.1</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2371,6 +2371,20 @@ const ACCURACY_REFRESH_MS = 1000;
 const NEURAL_LOSS_SAMPLE_EVERY = 5;
 const MAX_NEURAL_GRAPH_POINTS = 1500;
 const MAX_NEURAL_HISTORY_SAMPLES = Infinity;
+
+function finiteNeuralMetric(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function shouldRecordNeuralLossSample(steps, lastRecordedStep, sampleEvery = NEURAL_LOSS_SAMPLE_EVERY, isStopped = false) {
+  const current = Number(steps);
+  const previous = Number(lastRecordedStep) || 0;
+  const interval = Math.max(1, Math.floor(Number(sampleEvery) || NEURAL_LOSS_SAMPLE_EVERY));
+  if (!Number.isSafeInteger(current) || current <= 0 || current <= previous) return false;
+  return current === 1 || isStopped === true || current - previous >= interval;
+}
 const PERFORMANCE_HISTORY_LIMIT = 60;
 const BATCH_TIMING_WINDOW = 30;
 
@@ -3458,8 +3472,10 @@ function updateNeuralMetrics(data, forceEvaluation = false) {
   const reportedRate = Number(data.examplesPerSecond);
   telemetryText('neuralTelemetryRate', Number.isFinite(reportedRate) && reportedRate > 0 ? Math.round(reportedRate).toLocaleString() : '—');
   telemetryText('neuralTelemetryBatch', 'Batch ' + (Number(data.batchSize) > 0 ? Number(data.batchSize).toLocaleString() : '—'));
-  telemetryText('neuralTelemetryTrainLoss', data.loss != null && Number.isFinite(Number(data.loss)) && examples > 0 ? Number(data.loss).toFixed(4) : '—');
-  telemetryText('neuralTelemetryValidationLoss', data.validationLoss == null || !Number.isFinite(Number(data.validationLoss)) ? '—' : Number(data.validationLoss).toFixed(4));
+  const reportedLoss = finiteNeuralMetric(data.loss);
+  const reportedValidationLoss = finiteNeuralMetric(data.validationLoss);
+  telemetryText('neuralTelemetryTrainLoss', reportedLoss !== null && examples > 0 ? reportedLoss.toFixed(4) : '—');
+  telemetryText('neuralTelemetryValidationLoss', reportedValidationLoss === null ? '—' : reportedValidationLoss.toFixed(4));
   telemetryText('neuralTelemetryEvaluations', (Number(data.evaluations) || 0).toLocaleString() + ' checks');
   const workerIsRunning = neuralTraining || ['progress', 'evaluation', 'validation-progress'].includes(data.type);
   const workerIsStopped = data.type === 'stopped';
@@ -3543,15 +3559,14 @@ function updateNeuralMetrics(data, forceEvaluation = false) {
       Number.isFinite(Number(data.examplesPerSecond))) {
     $('neuralSpeed').textContent = Math.round(Number(data.examplesPerSecond)).toLocaleString();
   }
-  $('neuralLoss').textContent = Number.isFinite(Number(data.loss)) && examples > 0 ? Number(data.loss).toFixed(4) : 'Not measured';
-  if (Number.isFinite(Number(data.loss)) && examples > 0) {
-    neuralLatestLossValue = Number(data.loss);
+  $('neuralLoss').textContent = reportedLoss !== null && examples > 0 ? reportedLoss.toFixed(4) : 'Not measured';
+  if (reportedLoss !== null && examples > 0) {
+    neuralLatestLossValue = reportedLoss;
     $('neuralLiveLoss').textContent = neuralLatestLossValue.toFixed(4);
     const lastRecordedStep = neuralLossStepHistory.length
       ? Number(neuralLossStepHistory[neuralLossStepHistory.length - 1])
       : 0;
-    const shouldRecordLoss = steps > 0 &&
-      (steps === 1 || steps % NEURAL_LOSS_SAMPLE_EVERY === 0 || data.type === 'stopped');
+    const shouldRecordLoss = shouldRecordNeuralLossSample(steps, lastRecordedStep, NEURAL_LOSS_SAMPLE_EVERY, data.type === 'stopped');
     if (shouldRecordLoss && lastRecordedStep !== steps) {
       neuralLossHistory.push(neuralLatestLossValue);
       neuralLossStepHistory.push(steps);
@@ -3564,8 +3579,8 @@ function updateNeuralMetrics(data, forceEvaluation = false) {
   }
 
   let validationLossHistoryChanged = false;
-  if (data.validationLoss !== null && data.validationLoss !== undefined && Number.isFinite(Number(data.validationLoss))) {
-    neuralLatestValidationLossValue = Number(data.validationLoss);
+  if (reportedValidationLoss !== null) {
+    neuralLatestValidationLossValue = reportedValidationLoss;
     $('neuralValidationLoss').textContent = neuralLatestValidationLossValue.toFixed(4);
     const evaluationIndex = Number(data.evaluations) || 0;
     if (evaluationIndex > 0 && evaluationIndex > neuralLastValidationLossEvalIndex) {
@@ -3790,7 +3805,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.0-webgpu-training-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.1-training-continuity-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
