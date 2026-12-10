@@ -103,7 +103,7 @@ def main() -> None:
         "stream-encode-chunk",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.31-longrun-checkpoint-v1",
+        "neural-worker-v02149.js?v=0.23.0-webgpu-training-v1",
     ]
     for needle in required_html:
         if needle not in html:
@@ -114,6 +114,14 @@ def main() -> None:
         raise AssertionError("Worker does not load the optional WebGPU compute probe")
     if 'message.type === "probe-webgpu"' not in worker:
         raise AssertionError("Worker does not expose the WebGPU readiness probe")
+    if 'importScripts("webgpu-training-backend.js?v=0.23.0-webgpu-training-v1")' not in worker:
+        raise AssertionError("Worker does not load the experimental WebGPU training backend")
+    if "gpuTrainingBackend.trainBatch" not in worker or "async function runGPUTrainingBatch()" not in worker:
+        raise AssertionError("Worker does not dispatch real WebGPU training batches")
+    if 'id="neuralTrainingBackend"' not in html or 'value="webgpu"' not in html:
+        raise AssertionError("Neural Lab does not expose the opt-in WebGPU training selector")
+    if 'value="cpu" selected' not in html:
+        raise AssertionError("CPU must remain the default training backend until device parity is proven")
     if "const DEFAULT_LEARNING_RATE = 0.0005;" not in worker:
         raise AssertionError("Worker default learning rate is not 0.0005")
     if "bestMacroValidationLoss" not in worker or "bestCheckpointSteps" not in worker:
@@ -198,17 +206,17 @@ def main() -> None:
                 raise AssertionError(f"{shard.get('path')}: range index does not cover full shard")
 
     playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
-    if "../neural-worker-v02149.js?v=0.22.31-longrun-checkpoint-v1" not in playground:
+    if "../neural-worker-v02149.js?v=0.23.0-webgpu-training-v1" not in playground:
         raise AssertionError("Standalone Playground still references a stale worker cache key")
     if "learningRate:Number(record.learningRate)||0.0005" not in playground:
         raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
-    if "<title>Sherlock AI · Playground 1.31</title>" not in playground or "PLAYGROUND 1.31" not in playground:
+    if "<title>Sherlock AI · Playground 1.32</title>" not in playground or "PLAYGROUND 1.32" not in playground:
         raise AssertionError("Standalone Playground release label was not incremented")
     required_playground = [
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "../neural-worker-v02149.js?v=0.22.31-longrun-checkpoint-v1",
+        "../neural-worker-v02149.js?v=0.23.0-webgpu-training-v1",
         "response.body.getReader()",
         "SHARD_STORE",
         "writeShardRecord",
@@ -221,6 +229,10 @@ def main() -> None:
     if "CURRICULUM_FILES" in playground or "sherlock-curriculum-v0182" in playground:
         raise AssertionError("Standalone Playground still references the retired curriculum")
 
+    gpu_backend_check = subprocess.run(["node", "--check", str(ROOT / "webgpu-training-backend.js")],
+                                      text=True, capture_output=True)
+    if gpu_backend_check.returncode:
+        raise AssertionError("WebGPU training backend JavaScript syntax check failed:\\n" + gpu_backend_check.stderr)
     worker_check = subprocess.run(["node", "--check", str(ROOT / "neural-worker-v02149.js")],
                                   text=True, capture_output=True)
     if worker_check.returncode:
