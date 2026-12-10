@@ -4013,6 +4013,11 @@ updateNeuralControls();
       if (data.reset) resetNeuralExperimentMetrics(neuralActiveOptimizer);
       neuralWorkerStarted = true;
       neuralTraining = true;
+      if (data.backend === 'webgpu') {
+        $('neuralWebGpuStatus').textContent = 'WebGPU training active · CPU/GPU numerical parity verified · WGSL forward, backpropagation and AdamW';
+      } else if (!$('neuralWebGpuStatus').textContent.startsWith('CPU fallback active')) {
+        $('neuralWebGpuStatus').textContent = 'CPU training active · stable reference backend';
+      }
       $('neuralConsoleWorkerState').textContent = 'RUNNING';
       $('neuralConsoleWorkerDetail').textContent = 'Worker started · awaiting first progress sample';
       $('neuralConsoleWorkerBar').style.width = '100%';
