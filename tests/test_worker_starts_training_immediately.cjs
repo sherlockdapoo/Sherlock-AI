@@ -436,3 +436,56 @@ test("worker falls back to CPU when WebGPU initialization is unavailable", async
     message.type === "training-backend-status" && message.backend === "cpu" && message.fallback === true
   ), "unsupported WebGPU must be reported as a CPU fallback");
 });
+
+
+test("worker rolls back to the last synced checkpoint and resumes on CPU after WebGPU device loss", async () => {
+  const worker = createWorker();
+  let calls = 0;
+  let gpuState = null;
+  worker.context.self.SherlockWebGPUTrainingBackend = {
+    WebGPUTrainingBackend: class {
+      status() { return {available: true, backend: "webgpu"}; }
+      async initialize(state) {
+        gpuState = {
+          parameters: new Float32Array(state.parameters),
+          firstMoment: new Float32Array(state.firstMoment),
+          secondMoment: new Float32Array(state.secondMoment)
+        };
+        return {available: true, backend: "webgpu"};
+      }
+      async trainBatch() {
+        calls++;
+        if (calls === 1) {
+          gpuState.parameters[0] += 5;
+          return {loss: 0.5};
+        }
+        throw new Error("synthetic GPU device loss");
+      }
+      async readState() { throw new Error("device lost before state readback"); }
+      async dispose() {}
+    }
+  };
+  await send(worker, {type: "init", trainBuffer: bytes(corpus), validationBuffer: bytes(corpus)});
+  await send(worker, {type: "start", backend: "webgpu", optimizer: "adamw", learningRate: 0.0005, maxSteps: 2});
+  let guard = 0;
+  while (!worker.messages.some(message => message.type === "evaluation")) {
+    assert.ok(worker.timers.length > 0);
+    await worker.timers.shift()();
+    for (let turn = 0; turn < 3; turn++) await Promise.resolve();
+    guard++;
+    assert.ok(guard < 100);
+  }
+  for (let turn = 0; turn < 4; turn++) await Promise.resolve();
+  await worker.timers.shift()();
+  assert.ok(worker.messages.some(message =>
+    message.type === "training-backend-status" &&
+    message.backend === "cpu" &&
+    message.fallback === true &&
+    message.checkpointSaved === true
+  ), "device loss must checkpoint the last CPU-synced state before fallback");
+  assert.ok(worker.timers.length > 0, "CPU fallback should schedule resumed training");
+  await worker.timers.shift()();
+  const stopped = worker.messages.find(message => message.type === "stopped");
+  assert.equal(stopped.steps, 2, "CPU must resume from the last committed update count");
+  assert.equal(stopped.backend, "cpu");
+});
