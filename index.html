@@ -3702,7 +3702,7 @@ function selectedNeuralMaxSteps() {
 }
 function updateNeuralOptimizerSummary() {
   const summary = $('neuralOptimizerSummary');
-  if (summary) summary.textContent = 'AdamW · learning rate ' + selectedNeuralLearningRate().toFixed(3) + ' · weight decay 0.0001';
+  if (summary) summary.textContent = 'AdamW · learning rate ' + String(selectedNeuralLearningRate()) + ' · weight decay 0.0001';
 }
 function updateNeuralTrainingConfigSummary() {
   const summary = $('neuralTrainingConfigSummary');
@@ -3714,7 +3714,7 @@ function updateNeuralTrainingConfigSummary() {
     : 'unlimited training';
   summary.textContent = 'Next run: ' + targetText +
     ' · batch size ' + selectedNeuralBatchSize() +
-    ' · learning rate ' + selectedNeuralLearningRate().toFixed(3) + '.';
+    ' · learning rate ' + String(selectedNeuralLearningRate()) + '.';
 }
 function postNeuralTrainingStart(targetWorker = neuralWorker) {
   targetWorker.postMessage({
