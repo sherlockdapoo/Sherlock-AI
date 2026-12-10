@@ -118,6 +118,14 @@ def main() -> None:
         raise AssertionError("Worker does not preserve legacy best checkpoints while establishing a macro baseline")
     if "hasSavedBestCheckpoint" not in html:
         raise AssertionError("Main Neural Lab does not tell the worker when a separate best checkpoint exists")
+    if "learningRate: selectedNeuralLearningRate()" not in html:
+        raise AssertionError("Checkpoint restore must honour the currently selected learning rate")
+    if "neuralLearningRate').value = String(Number(data.learningRate))" in html:
+        raise AssertionError("Restored checkpoint learning rate must not overwrite the UI selection")
+    if 'data.type === "training-warning"' not in html and "data.type === 'training-warning'" not in html:
+        raise AssertionError("Main Neural Lab does not surface recoverable training warnings")
+    if 'type: "training-warning"' not in worker:
+        raise AssertionError("Worker does not classify recoverable diagnostic failures")
     if "bestMacroValidationLoss:" not in html or "bestCheckpointSteps:" not in html:
         raise AssertionError("Main Neural Lab does not save and restore family-macro checkpoint metadata")
     if "seven-family macro validation loss" in worker or "seven-family macro validation loss" in html:
