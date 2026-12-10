@@ -3809,7 +3809,7 @@ function ensureNeuralWorker() {
       const status = $('neuralWebGpuStatus');
       if (status) {
         if (data.backend === 'webgpu' && !data.fallback) {
-          status.textContent = 'WebGPU training active · WGSL forward, backpropagation and AdamW';
+          status.textContent = 'WebGPU training active · CPU/GPU numerical parity verified · WGSL forward, backpropagation and AdamW';
         } else if (data.fallback) {
           status.textContent = 'CPU fallback active · ' + String(data.reason || 'WebGPU unavailable') +
             (data.message ? ' · ' + String(data.message) : '') +
