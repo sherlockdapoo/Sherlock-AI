@@ -1125,6 +1125,17 @@ function progressPayload() {
   }
   return payload;
 }
+function postRecoverableTrainingWarning(stage, error) {
+  const message = error && error.message ? error.message : String(error);
+  self.postMessage({
+    type: "training-warning",
+    stage,
+    recoverable: true,
+    steps,
+    runSteps: Math.max(0, steps - runStartSteps),
+    message
+  });
+}
 function runBatch() {
   if (!running) return;
   try {
@@ -1186,14 +1197,21 @@ function runBatch() {
             }
             if (running) setTimeout(runBatch, 0);
           }).catch(error => {
-            running = false;
-            self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
+            if (stopRequested) {
+              finishStop(stopRequestReason);
+              return;
+            }
+            postRecoverableTrainingWarning("comparable-evaluation", error);
+            if (running) setTimeout(runBatch, 0);
           });
         }).catch(error => {
           evaluationInProgress = false;
-          running = false;
-          stopRequested = false;
-          self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
+          if (stopRequested) {
+            finishStop(stopRequestReason);
+            return;
+          }
+          postRecoverableTrainingWarning("validation", error);
+          if (running) setTimeout(runBatch, 0);
         });
         return;
       }
@@ -2139,8 +2157,13 @@ self.addEventListener("message", async event => {
           }
           if (running) setTimeout(runBatch, 0);
         }).catch(error => {
-          running = false;
-          self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
+          evaluationInProgress = false;
+          if (stopRequested) {
+            finishStop(stopRequestReason);
+            return;
+          }
+          postRecoverableTrainingWarning("startup-validation", error);
+          if (running) setTimeout(runBatch, 0);
         });
       }
     } else if (message.type === "stop") {
