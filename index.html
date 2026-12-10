@@ -4083,6 +4083,16 @@ updateNeuralControls();
         neuralPendingRequests.delete(data.id);
         pending.resolve(pending.withDiagnostics ? data : data.text);
       }
+    } else if (data.type === 'training-warning' && data.recoverable === true) {
+      const stageLabel = data.stage === 'validation' ? 'validation' : 'family comparison';
+      const warningText = 'Recoverable ' + stageLabel + ' issue at update ' +
+        Number(data.steps || 0).toLocaleString() + ': ' + (data.message || 'Unknown diagnostic error');
+      logSherlockEvent(warningText, 'warning');
+      $('neuralMessage').textContent = 'Training continues. ' + warningText +
+        (data.checkpointSaved ? ' The latest model checkpoint was sent for saving.' : ' Checkpoint save could not be queued.');
+      $('neuralDiagnosticStatus').textContent = warningText + '. Training remains active.';
+      updateNeuralControls();
+      renderNeuralLiveView();
     } else if (data.type === 'error') {
       if (neuralStopTimeout) clearTimeout(neuralStopTimeout);
       neuralStopTimeout = null;
