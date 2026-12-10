@@ -201,6 +201,12 @@ def main() -> None:
                                   text=True, capture_output=True)
     if worker_check.returncode:
         raise AssertionError("Worker JavaScript syntax check failed:\\n" + worker_check.stderr)
+    classifier_check = subprocess.run(["node", "--check", str(ROOT / "task-family-classifier-v1.js")],
+                                       text=True, capture_output=True)
+    if classifier_check.returncode:
+        raise AssertionError("Task-family classifier JavaScript syntax check failed:\\n" + classifier_check.stderr)
+    if 'importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier")' not in worker:
+        raise AssertionError("Worker is not loading the shared task-family classifier")
     with tempfile.TemporaryDirectory() as temporary_directory:
         for page_name, page_source in (("main", html), ("playground", playground)):
             parser = InlineScriptParser()
