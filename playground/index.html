@@ -193,7 +193,7 @@ const LEGACY_CHECKPOINT_KEYS=[
 const DATASET_REVISION='sherlock-public-conversation-v1-2026-12';
 const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v1-model-2026-12';
 const PARAMETER_COUNT=167008;
-const WORKER_URL='../neural-worker-v02149.js?v=0.22.15-live-load-progress-v1';
+const WORKER_URL='../neural-worker-v02149.js?v=0.22.25-startup-runbatch-v2';
 const MAX_HISTORY=8;
 const $=id=>document.getElementById(id);
 let worker=null;
@@ -513,7 +513,7 @@ function startWorker(datasets,record){
       steps:Number(record.steps)||0,
       examples:Number(record.examples)||0,
       loss:Number(record.loss)||0,
-      learningRate:Number(record.learningRate)||0.001
+      learningRate:Number(record.learningRate)||0.0005
      },[buffer]);
     }catch(error){fail(new Error('Could not restore the saved weights: '+error.message));}
    }else if(data.type==='model-loaded'&&!settled){
