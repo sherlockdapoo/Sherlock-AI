@@ -3,6 +3,11 @@
 
 importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier");
 try {
+  importScripts("webgpu-training-backend.js?v=0.23.0-webgpu-training-v1");
+} catch (error) {
+  console.warn("WebGPU training backend unavailable; CPU remains active.", error);
+}
+try {
   importScripts("webgpu-capability-probe.js?v=0.22.30-webgpu-probe-v1");
 } catch (error) {
   // WebGPU is optional; a missing probe must never prevent CPU training.
@@ -37,6 +42,14 @@ const DEFAULT_LEARNING_RATE = 0.0005;
 let activeLearningRate = DEFAULT_LEARNING_RATE;
 const ADAMW_WEIGHT_DECAY = 0.0001;
 let activeOptimizer = "adamw";
+let gpuTrainingBackend = null;
+let activeTrainingBackend = "cpu";
+let gpuBatchInFlight = false;
+let gpuSyncedMeta = null;
+const GPU_CHECKPOINT_INTERVAL = 10;
+const gpuContextBatch = new Uint32Array(DEFAULT_BATCH_SIZE * CONTEXT);
+const gpuTargetBatch = new Uint32Array(DEFAULT_BATCH_SIZE);
+const gpuDropoutBatch = new Float32Array(DEFAULT_BATCH_SIZE * HIDDEN);
 const EVAL_EVERY = 50;
 const EVAL_SAMPLES = 640;
 const EVAL_CHUNK_SIZE = 40; // Yield between validation slices so Stop can be handled.
@@ -885,6 +898,27 @@ function postLatestCheckpoint() {
   }, [checkpointBuffer]);
   return true;
 }
+async function syncWebGPUState() {
+  if (!gpuTrainingBackend) return false;
+  const state = await gpuTrainingBackend.readState();
+  parameters.set(state.parameters);
+  firstMoment.set(state.firstMoment);
+  secondMoment.set(state.secondMoment);
+  gpuSyncedMeta = {
+    steps, examplesSeen, optimizerStep, randomState: randomState >>> 0,
+    movingLoss, lossInitialized
+  };
+  return true;
+}
+function restoreLastWebGPUCheckpointMeta() {
+  if (!gpuSyncedMeta) return;
+  steps = gpuSyncedMeta.steps;
+  examplesSeen = gpuSyncedMeta.examplesSeen;
+  optimizerStep = gpuSyncedMeta.optimizerStep;
+  randomState = gpuSyncedMeta.randomState >>> 0;
+  movingLoss = gpuSyncedMeta.movingLoss;
+  lossInitialized = gpuSyncedMeta.lossInitialized;
+}
 function postBestCheckpoint() {
   if (!(bestParameters instanceof Float32Array) || bestCheckpointStepsSent === bestSteps)
     return false;
@@ -1101,6 +1135,7 @@ function progressPayload() {
   }
   const payload = {
     steps,
+    backend: activeTrainingBackend,
     examples: examplesSeen,
     totalExamples: totalExamplesSeen,
     epochs: trainTargetPositions.length ? totalExamplesSeen / trainTargetPositions.length : 0,
@@ -1135,7 +1170,158 @@ function progressPayload() {
   }
   return payload;
 }
+async function runGPUTrainingBatch() {
+  if (!running) return;
+  if (!gpuTrainingBackend || !gpuTrainingBackend.status().available) {
+    const reason = gpuTrainingBackend ? gpuTrainingBackend.status().reason : "gpu-backend-unavailable";
+    restoreLastWebGPUCheckpointMeta();
+    if (gpuTrainingBackend) {
+      try { await gpuTrainingBackend.dispose(); } catch (_) {}
+    }
+    gpuTrainingBackend = null;
+    activeTrainingBackend = "cpu";
+    const checkpointSaved = postLatestCheckpoint();
+    self.postMessage({
+      type: "training-backend-status", backend: "cpu", fallback: true,
+      reason: reason || "gpu-backend-unavailable", checkpointSaved, steps
+    });
+    if (stopRequested) finishStop(stopRequestReason);
+    else if (running) setTimeout(runBatch, 0);
+    return;
+  }
+  if (stopRequested) {
+    try { await syncWebGPUState(); } catch (_) { restoreLastWebGPUCheckpointMeta(); }
+    gpuBatchInFlight = false;
+    finishStop(stopRequestReason);
+    return;
+  }
+  if (activeMaxSteps > 0 && steps - runStartSteps >= activeMaxSteps) {
+    try { await syncWebGPUState(); } catch (_) { restoreLastWebGPUCheckpointMeta(); }
+    gpuBatchInFlight = false;
+    finishStop("limit");
+    return;
+  }
+  gpuBatchInFlight = true;
+  try {
+    for (let sliceBatch = 0; sliceBatch < BATCHES_PER_SLICE; sliceBatch++) {
+      if (!running || stopRequested) break;
+      const batchStart = performance.now();
+      const selectionStart = batchStart;
+      for (let i = 0; i < activeBatchSize; i++) {
+        const position = sampleBalancedTrainingPosition();
+        batchPositions[i] = position;
+        gpuTargetBatch[i] = tokenAt(trainData, position);
+        const contextStart = trainContextStartByPosition[position];
+        for (let slot = 0; slot < CONTEXT; slot++) {
+          const sourceIndex = position - CONTEXT + slot;
+          const contextToken = sourceIndex >= contextStart
+            ? tokenAt(trainData, sourceIndex) : SPACE_ID;
+          gpuContextBatch[i * CONTEXT + slot] = contextToken < vocabularySize ? contextToken : UNK_ID;
+        }
+      }
+      // Match the CPU RNG order exactly: sample the whole batch first, then
+      // generate each example's hidden dropout mask in sequence.
+      for (let i = 0; i < activeBatchSize; i++) {
+        for (let k = 0; k < HIDDEN; k++) {
+          gpuDropoutBatch[i * HIDDEN + k] = randomUnit() < HIDDEN_DROPOUT_RATE
+            ? 0 : HIDDEN_DROPOUT_SCALE;
+        }
+      }
+      const selectionEnd = performance.now();
+      const result = await gpuTrainingBackend.trainBatch({
+        contexts: gpuContextBatch,
+        targets: gpuTargetBatch,
+        dropoutMask: gpuDropoutBatch,
+        learningRate: activeLearningRate,
+        optimizerStep: optimizerStep + 1,
+        optimizer: activeOptimizer
+      });
+      const computeEnd = performance.now();
+      optimizerStep++;
+      steps++;
+      examplesSeen += activeBatchSize;
+      totalExamplesSeen += activeBatchSize;
+      const averageLoss = result && result.loss !== null && result.loss !== undefined ? Number(result.loss) : NaN;
+      if (Number.isFinite(averageLoss)) {
+        movingLoss = lossInitialized ? movingLoss * 0.92 + averageLoss * 0.08 : averageLoss;
+        lossInitialized = true;
+      }
+      profilingSelectionMs += selectionEnd - selectionStart;
+      profilingExampleMs += computeEnd - selectionEnd;
+      profilingBatchMs += computeEnd - batchStart;
+      profilingBatches++;
+
+      if (steps % GPU_CHECKPOINT_INTERVAL === 0) {
+        await syncWebGPUState();
+        postLatestCheckpoint();
+      }
+      if (stopRequested) {
+        await syncWebGPUState();
+        gpuBatchInFlight = false;
+        finishStop(stopRequestReason);
+        return;
+      }
+      if (steps % EVAL_EVERY === 0) {
+        await syncWebGPUState();
+        await evaluateAsync();
+        if (stopRequested) {
+          gpuBatchInFlight = false;
+          finishStop(stopRequestReason);
+          return;
+        }
+        if (running && steps % 500 === 0) {
+          try {
+            await evaluateComparableAsync();
+          } catch (error) {
+            self.postMessage({
+              type: "training-warning", stage: "comparable-evaluation", recoverable: true,
+              checkpointSaved: postLatestCheckpoint(), steps,
+              message: error && error.message ? error.message : String(error)
+            });
+          }
+        }
+        gpuBatchInFlight = false;
+        if (running) setTimeout(runGPUTrainingBatch, 0);
+        return;
+      }
+      if (activeMaxSteps > 0 && steps - runStartSteps >= activeMaxSteps) {
+        await syncWebGPUState();
+        gpuBatchInFlight = false;
+        finishStop("limit");
+        return;
+      }
+      const now = performance.now();
+      if (running && now - lastProgressMessageAt >= PROGRESS_INTERVAL_MS) {
+        self.postMessage({type: "progress", ...progressPayload()});
+        lastProgressMessageAt = now;
+      }
+    }
+    gpuBatchInFlight = false;
+    if (running) setTimeout(runGPUTrainingBatch, 0);
+  } catch (error) {
+    let restored = false;
+    try { restored = await syncWebGPUState(); } catch (_) {}
+    if (!restored) restoreLastWebGPUCheckpointMeta();
+    const failure = error && error.message ? error.message : String(error);
+    if (gpuTrainingBackend) {
+      try { await gpuTrainingBackend.dispose(); } catch (_) {}
+    }
+    gpuTrainingBackend = null;
+    activeTrainingBackend = "cpu";
+    gpuBatchInFlight = false;
+    const checkpointSaved = postLatestCheckpoint();
+    self.postMessage({
+      type: "training-backend-status", backend: "cpu", fallback: true,
+      reason: "webgpu-training-failed", checkpointSaved, steps, message: failure
+    });
+    if (stopRequested) finishStop(stopRequestReason);
+    else if (running) setTimeout(runBatch, 0);
+  } finally {
+    gpuBatchInFlight = false;
+  }
+}
 function runBatch() {
+  if (activeTrainingBackend === "webgpu") { runGPUTrainingBatch(); return; }
   if (!running) return;
   try {
     // A validation callback can schedule the next task exactly at the limit.
@@ -1194,7 +1380,7 @@ function runBatch() {
               finishStop(stopRequestReason);
               return;
             }
-            if (running) setTimeout(runBatch, 0);
+            if (running) setTimeout(activeTrainingBackend === "webgpu" ? runGPUTrainingBatch : runBatch, 0);
           }).catch(error => {
             if (stopRequested) {
               finishStop(stopRequestReason);
@@ -1275,10 +1461,23 @@ function finishStop(reason = "manual") {
     stopReason: reason,
     bestSteps
   });
+  if (gpuTrainingBackend) {
+    const backend = gpuTrainingBackend;
+    gpuTrainingBackend = null;
+    activeTrainingBackend = "cpu";
+    backend.dispose().catch(() => {});
+  }
 }
 function stopTraining(reason = "manual") {
   if (!running && !evaluationInProgress) return;
   if (evaluationInProgress) {
+    stopRequested = true;
+    stopRequestReason = reason;
+    return;
+  }
+  if (activeTrainingBackend === "webgpu") {
+    // A GPU batch or its next scheduled slice owns the safe-boundary stop.
+    // Do not enqueue a second runner: that could overlap two optimizer batches.
     stopRequested = true;
     stopRequestReason = reason;
     return;
@@ -2161,6 +2360,65 @@ self.addEventListener("message", async event => {
       }
       if (!trainData || !validationData) throw new Error("Load the training and validation datasets before training.");
       if (!running) {
+        if (gpuTrainingBackend) {
+          try { await gpuTrainingBackend.dispose(); } catch (_) {}
+          gpuTrainingBackend = null;
+        }
+        activeTrainingBackend = "cpu";
+        gpuSyncedMeta = null;
+        let backendStatus = {available: false, backend: "cpu", reason: "cpu-selected"};
+        if (message.backend === "webgpu") {
+          const Backend = self.SherlockWebGPUTrainingBackend && self.SherlockWebGPUTrainingBackend.WebGPUTrainingBackend;
+          if (typeof Backend === "function") {
+            gpuTrainingBackend = new Backend({batchSize: activeBatchSize, vocabularySize});
+            backendStatus = await gpuTrainingBackend.initialize({parameters, firstMoment, secondMoment});
+            if (backendStatus.available) {
+              let parity;
+              try {
+                parity = typeof gpuTrainingBackend.verifyParity === "function"
+                  ? await gpuTrainingBackend.verifyParity({
+                      learningRate: activeLearningRate,
+                      optimizerStep: optimizerStep + 1,
+                      optimizer: activeOptimizer,
+                      tolerance: 0.0001
+                    })
+                  : {passed: false, reason: "parity-test-unavailable"};
+              } catch (error) {
+                parity = {
+                  passed: false,
+                  reason: "parity-test-failed",
+                  message: error && error.message ? error.message : String(error)
+                };
+              }
+              backendStatus.parity = parity;
+              if (parity.passed) {
+                activeTrainingBackend = "webgpu";
+              } else {
+                backendStatus.available = false;
+                backendStatus.reason = parity.reason || "numeric-parity-failed";
+              }
+            }
+            if (backendStatus.available) {
+              gpuSyncedMeta = {
+                steps, examplesSeen, optimizerStep, randomState: randomState >>> 0,
+                movingLoss, lossInitialized
+              };
+            } else {
+              try { await gpuTrainingBackend.dispose(); } catch (_) {}
+              gpuTrainingBackend = null;
+            }
+          } else {
+            backendStatus = {available: false, backend: "cpu", reason: "webgpu-module-unavailable"};
+          }
+        }
+        self.postMessage({
+          type: "training-backend-status",
+          backend: activeTrainingBackend,
+          fallback: message.backend === "webgpu" && activeTrainingBackend !== "webgpu",
+          reason: backendStatus.reason || null,
+          message: backendStatus.message || (backendStatus.parity && backendStatus.parity.message) || null,
+          parityVerified: Boolean(backendStatus.parity && backendStatus.parity.passed)
+        });
         runStartSteps = steps;
         running = true;
         lastProgressMessageAt = -Infinity;
@@ -2175,6 +2433,7 @@ self.addEventListener("message", async event => {
           batchSize: activeBatchSize,
           maxSteps: activeMaxSteps,
           runSteps: 0,
+          backend: activeTrainingBackend,
           reset: optimizerChanged
         });
         stopRequested = false;
@@ -2183,14 +2442,22 @@ self.addEventListener("message", async event => {
         // Complete the lightweight token validation, then begin optimizer updates.
         // The expensive task-family comparison runs at the normal 500-update
         // checkpoint interval instead of blocking the first training batch.
-        evaluateAsync().then(() => {
+        evaluateAsync().then(async () => {
           if (stopRequested) {
+            if (activeTrainingBackend === "webgpu") {
+              try { await syncWebGPUState(); } catch (_) { restoreLastWebGPUCheckpointMeta(); }
+            }
             finishStop(stopRequestReason);
             return;
           }
-          if (running) setTimeout(runBatch, 0);
+          if (running) setTimeout(activeTrainingBackend === "webgpu" ? runGPUTrainingBatch : runBatch, 0);
         }).catch(error => {
           running = false;
+          if (gpuTrainingBackend) {
+            gpuTrainingBackend.dispose().catch(() => {});
+            gpuTrainingBackend = null;
+          }
+          activeTrainingBackend = "cpu";
           self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
         });
       }
