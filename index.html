@@ -3820,9 +3820,9 @@ function ensureNeuralWorker() {
       }
     } else if (data.type === 'webgpu-status') {
       const status = $('neuralWebGpuStatus');
-      if (status) {
+      if (status && !neuralTraining) {
         status.textContent = data.available && data.compute
-          ? 'WebGPU compute verified · experimental probe only · training remains on CPU'
+          ? 'WebGPU compute is available · selected training backend runs its own numerical parity check'
           : 'WebGPU unavailable (' + String(data.reason || 'unknown') + ') · CPU training remains available';
       }
     } else if (data.type === 'ready') {
