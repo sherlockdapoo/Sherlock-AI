@@ -2399,14 +2399,22 @@ self.addEventListener("message", async event => {
         // Complete the lightweight token validation, then begin optimizer updates.
         // The expensive task-family comparison runs at the normal 500-update
         // checkpoint interval instead of blocking the first training batch.
-        evaluateAsync().then(() => {
+        evaluateAsync().then(async () => {
           if (stopRequested) {
+            if (activeTrainingBackend === "webgpu") {
+              try { await syncWebGPUState(); } catch (_) { restoreLastWebGPUCheckpointMeta(); }
+            }
             finishStop(stopRequestReason);
             return;
           }
-          if (running) setTimeout(runBatch, 0);
+          if (running) setTimeout(activeTrainingBackend === "webgpu" ? runGPUTrainingBatch : runBatch, 0);
         }).catch(error => {
           running = false;
+          if (gpuTrainingBackend) {
+            gpuTrainingBackend.dispose().catch(() => {});
+            gpuTrainingBackend = null;
+          }
+          activeTrainingBackend = "cpu";
           self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
         });
       }
