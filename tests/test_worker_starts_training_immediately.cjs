@@ -145,6 +145,8 @@ test("question classifier recognises unpunctuated questions and imperative expla
     const result = vm.runInContext("detectQuestionType(" + JSON.stringify(prompt) + ")", worker.context);
     assert.equal(result.key, "factual", prompt + " should be routed as a general question");
   }
+  const arithmetic = vm.runInContext('detectQuestionType("What is 2 plus 2")', worker.context);
+  assert.equal(arithmetic.key, "math", "arithmetic phrased as a what-is question should remain on the maths route");
 });
 
 
