@@ -139,6 +139,126 @@
     return s;
   };
 
+
+  function cpuReferenceStep(initialState, batch, vocabularySize, learningRate, optimizerStep, optimizer) {
+    const parameters = new Float32Array(initialState.parameters);
+    const firstMoment = new Float32Array(initialState.firstMoment);
+    const secondMoment = new Float32Array(initialState.secondMoment);
+    const gradients = new Float32Array(PARAMS);
+    const input = new Float32Array(INPUT);
+    const hidden = new Float32Array(HIDDEN);
+    const hiddenDelta = new Float32Array(HIDDEN);
+    const embeddingInputGradient = new Float32Array(INPUT);
+    const probabilities = new Float32Array(VOCAB);
+    const active = [];
+    for (let b = 0; b < batch.targets.length; b++) {
+      for (let j = 0; j < INPUT; j++) {
+        const token = batch.contexts[b * CONTEXT + Math.floor(j / EMBED)];
+        input[j] = parameters[token * EMBED + (j % EMBED)];
+      }
+      active.length = 0;
+      for (let k = 0; k < HIDDEN; k++) {
+        let sum = parameters[B1 + k];
+        const row = W1 + k * INPUT;
+        for (let j = 0; j < INPUT; j++) sum += parameters[row + j] * input[j];
+        hidden[k] = (sum > 0 ? sum : 0) * batch.dropoutMask[b * HIDDEN + k];
+        if (hidden[k] > 0) active.push(k);
+      }
+      let maximum = -Infinity;
+      for (let c = 0; c < vocabularySize; c++) {
+        let sum = parameters[B2 + c];
+        const row = W2 + c * HIDDEN;
+        for (let n = 0; n < active.length; n++) {
+          const k = active[n];
+          sum += parameters[row + k] * hidden[k];
+        }
+        probabilities[c] = sum;
+        if (sum > maximum) maximum = sum;
+      }
+      let denominator = 0;
+      for (let c = 0; c < vocabularySize; c++) {
+        const value = Math.exp(probabilities[c] - maximum);
+        probabilities[c] = value;
+        denominator += value;
+      }
+      const inverse = 1 / Math.max(denominator, 1e-20);
+      for (let c = 0; c < vocabularySize; c++) probabilities[c] *= inverse;
+
+      hiddenDelta.fill(0);
+      const target = batch.targets[b];
+      for (let c = 0; c < vocabularySize; c++) {
+        const delta = probabilities[c] - (c === target ? 1 : 0);
+        gradients[B2 + c] += delta;
+        const row = W2 + c * HIDDEN;
+        for (let n = 0; n < active.length; n++) {
+          const k = active[n];
+          gradients[row + k] += delta * hidden[k];
+          hiddenDelta[k] += delta * parameters[row + k];
+        }
+      }
+      for (let n = 0; n < active.length; n++) {
+        const k = active[n];
+        const delta = hiddenDelta[k] * batch.dropoutMask[b * HIDDEN + k];
+        if (delta === 0) continue;
+        gradients[B1 + k] += delta;
+        const row = W1 + k * INPUT;
+        for (let j = 0; j < INPUT; j++) gradients[row + j] += delta * input[j];
+      }
+      embeddingInputGradient.fill(0);
+      for (let n = 0; n < active.length; n++) {
+        const k = active[n];
+        const delta = hiddenDelta[k] * batch.dropoutMask[b * HIDDEN + k];
+        if (delta === 0) continue;
+        const row = W1 + k * INPUT;
+        for (let j = 0; j < INPUT; j++) embeddingInputGradient[j] += delta * parameters[row + j];
+      }
+      for (let slot = 0; slot < CONTEXT; slot++) {
+        const token = batch.contexts[b * CONTEXT + slot];
+        const row = token * EMBED;
+        const inputStart = slot * EMBED;
+        for (let j = 0; j < EMBED; j++) gradients[row + j] += embeddingInputGradient[inputStart + j];
+      }
+    }
+
+    const ranges = [
+      [0, vocabularySize * EMBED],
+      [W1, B1],
+      [B1, W2],
+      [W2, W2 + vocabularySize * HIDDEN],
+      [B2, B2 + vocabularySize]
+    ];
+    let squaredNorm = 0;
+    const inverseBatch = 1 / batch.targets.length;
+    for (const range of ranges) {
+      for (let i = range[0]; i < range[1]; i++) {
+        gradients[i] *= inverseBatch;
+        squaredNorm += gradients[i] * gradients[i];
+      }
+    }
+    const norm = Math.sqrt(squaredNorm);
+    const clip = norm > 5 ? 5 / norm : 1;
+    const correction1 = 1 - Math.pow(0.9, optimizerStep);
+    const correction2 = 1 - Math.pow(0.999, optimizerStep);
+    const sqrtCorrection2 = Math.sqrt(correction2);
+    const updateScale = learningRate * sqrtCorrection2 / correction1;
+    const scaledEpsilon = 1e-8 * sqrtCorrection2;
+    const decay = optimizer === "adamw" ? learningRate * 0.0001 : 0;
+    for (const range of ranges) {
+      const useWeightDecay = decay !== 0 && (range[0] === 0 || range[0] === W1 || range[0] === W2);
+      for (let i = range[0]; i < range[1]; i++) {
+        const gradient = gradients[i] * clip;
+        const m = 0.9 * firstMoment[i] + 0.1 * gradient;
+        const v = 0.999 * secondMoment[i] + 0.001 * gradient * gradient;
+        firstMoment[i] = m;
+        secondMoment[i] = v;
+        const adaptiveUpdate = updateScale * m / (Math.sqrt(v) + scaledEpsilon);
+        const weightDecay = useWeightDecay ? decay * parameters[i] : 0;
+        parameters[i] -= adaptiveUpdate + weightDecay;
+      }
+    }
+    return {parameters, firstMoment, secondMoment};
+  }
+
   class WebGPUTrainingBackend {
     constructor(options) {
       const o=options||{};
@@ -284,6 +404,52 @@
       this.device.queue.submit([encoder.finish()]);
       const buffer=this.buffers[target];await buffer.mapAsync((root.GPUMapMode||{READ:1}).READ);
       const value=new Float32Array(buffer.getMappedRange().slice(0));buffer.unmap();return value;
+    }
+    async verifyParity(options) {
+      if (!this._status.available) return {passed: false, reason: "backend-unavailable"};
+      const settings = options || {};
+      const learningRate = Number(settings.learningRate);
+      const optimizerStep = Math.floor(Number(settings.optimizerStep));
+      const optimizer = settings.optimizer === "adamw" ? "adamw" : "adam";
+      if (!Number.isFinite(learningRate) || learningRate <= 0 || !Number.isSafeInteger(optimizerStep) || optimizerStep < 1)
+        return {passed: false, reason: "invalid-parity-settings"};
+      const initial = await this.readState();
+      const contexts = new Uint32Array(this.batchSize * CONTEXT);
+      const targets = new Uint32Array(this.batchSize);
+      const dropoutMask = new Float32Array(this.batchSize * HIDDEN);
+      const tokenSpan = Math.min(this.vocabularySize, 4);
+      for (let b = 0; b < this.batchSize; b++) {
+        targets[b] = (b + 1) % tokenSpan;
+        for (let slot = 0; slot < CONTEXT; slot++) contexts[b * CONTEXT + slot] = (b * 3 + slot * 2) % tokenSpan;
+        for (let k = 0; k < HIDDEN; k++) dropoutMask[b * HIDDEN + k] = k % 5 === 0 ? 0 : 1 / 0.85;
+      }
+      const batch = {contexts, targets, dropoutMask};
+      const expected = cpuReferenceStep(initial, batch, this.vocabularySize, learningRate, optimizerStep, optimizer);
+      let actual = null;
+      try {
+        await this.trainBatch(Object.assign({}, batch, {learningRate, optimizerStep, optimizer}));
+        actual = await this.readState();
+      } finally {
+        if (this.device && !this._deviceLost) {
+          this.device.queue.writeBuffer(this.buffers.parameters, 0, initial.parameters);
+          this.device.queue.writeBuffer(this.buffers.firstMoment, 0, initial.firstMoment);
+          this.device.queue.writeBuffer(this.buffers.secondMoment, 0, initial.secondMoment);
+        }
+      }
+      if (!actual) return {passed: false, reason: "parity-readback-failed"};
+      let maxParameterError = 0;
+      let maxMomentError = 0;
+      for (let i = 0; i < PARAMS; i++) {
+        maxParameterError = Math.max(maxParameterError, Math.abs(actual.parameters[i] - expected.parameters[i]));
+        maxMomentError = Math.max(maxMomentError, Math.abs(actual.firstMoment[i] - expected.firstMoment[i]),
+          Math.abs(actual.secondMoment[i] - expected.secondMoment[i]));
+      }
+      const tolerance = Number.isFinite(Number(settings.tolerance)) ? Number(settings.tolerance) : 0.002;
+      const passed = maxParameterError <= tolerance && maxMomentError <= tolerance;
+      this._status.parityVerified = passed;
+      this._status.maxParameterError = maxParameterError;
+      this._status.maxMomentError = maxMomentError;
+      return {passed, reason: passed ? null : "numeric-parity-failed", maxParameterError, maxMomentError, tolerance};
     }
     async readState(){
       if(!this._status.available||!this.device||this._deviceLost)throw new Error("Cannot read state after WebGPU device loss.");
