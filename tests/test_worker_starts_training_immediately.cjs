@@ -532,3 +532,22 @@ test("missing GPU loss readback is not plotted as a zero training loss", () => {
   assert.equal(helper("0.375"), 0.375);
   assert.equal(helper(NaN), null);
 });
+
+
+test("restoring a checkpoint without a measured training loss does not emit a false zero", async () => {
+  const worker = createWorker();
+  await send(worker, {type: "init", trainBuffer: bytes(corpus), validationBuffer: bytes(corpus)});
+  const loaded = await send(worker, {
+    type: "load-model",
+    optimizer: "adamw",
+    checkpointVersion: 12,
+    parameterCount: 167008,
+    modelBuffer: new ArrayBuffer(167008 * 3 * Float32Array.BYTES_PER_ELEMENT),
+    steps: 100,
+    examples: 3200,
+    loss: null
+  });
+  assert.equal(loaded.type, "model-loaded");
+  assert.equal(loaded.loss, null,
+    "a checkpoint with no valid GPU loss readback must keep training loss unmeasured after restore");
+});
