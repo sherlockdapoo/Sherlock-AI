@@ -1143,7 +1143,7 @@ function progressPayload() {
     validationTargetTokens: validationTargetPositions.length,
     accuracy: latestAccuracy,
     bestAccuracy,
-    loss: movingLoss,
+    loss: lossInitialized ? movingLoss : null,
     validationLoss: latestValidationLoss,
     bestValidationLoss: Number.isFinite(bestValidationLoss) ? bestValidationLoss : null,
     perplexity: latestPerplexity,
