@@ -27,6 +27,7 @@ on:
       - 'index.html'
       - 'playground/index.html'
       - 'neural-worker-v02149.js'
+      - 'task-family-classifier-v1.js'
       - 'dataset-range-loader.js'
       - 'tests/test_dataset_range_loader.cjs'
       - 'tests/test_dataset_range_loader_indexeddb.cjs'
