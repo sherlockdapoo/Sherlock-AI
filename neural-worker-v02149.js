@@ -1248,8 +1248,16 @@ function runBatch() {
     // Yield once per slice rather than once per individual batch.
     if (running) setTimeout(runBatch, 0);
   } catch (error) {
+    let checkpointSaved = false;
+    try { checkpointSaved = postLatestCheckpoint(); } catch (_) {}
     running = false;
-    self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
+    self.postMessage({
+      type: "error",
+      stage: "training-batch",
+      checkpointSaved,
+      steps,
+      message: error && error.message ? error.message : String(error)
+    });
   }
 }
 function finishStop(reason = "manual") {
