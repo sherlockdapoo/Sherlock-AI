@@ -306,3 +306,50 @@ test("a recoverable validation failure does not silently stop training", async (
   ), "the worker must report a structured recoverable validation warning");
   assert.ok(worker.timers.length > 0, "the worker must schedule the next training slice");
 });
+
+
+test("latest checkpoint round-trips adaptive learning-rate state", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+  const parameterCount = 167008;
+  await send(worker, {
+    type: "load-model",
+    optimizer: "adamw",
+    checkpointVersion: 12,
+    parameterCount,
+    modelBuffer: new ArrayBuffer(parameterCount * 3 * Float32Array.BYTES_PER_ELEMENT),
+    steps: 700,
+    validationChecksWithoutImprovement: 2,
+    adaptiveLearningRateReductions: 1
+  });
+  vm.runInContext("postLatestCheckpoint()", worker.context);
+  const checkpoint = worker.messages.filter(message => message.type === "latest-checkpoint").at(-1);
+  assert.equal(checkpoint.validationChecksWithoutImprovement, 2,
+    "latest checkpoint must save adaptive plateau patience");
+  assert.equal(checkpoint.adaptiveLearningRateReductions, 1,
+    "latest checkpoint must save the adaptive reduction count");
+});
+
+test("UI checkpoint storage and restore carry adaptive learning-rate state", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const saveStart = html.indexOf("async function saveNeuralCheckpoint(");
+  const saveEnd = html.indexOf("async function ", saveStart + 20);
+  const saveFunction = html.slice(saveStart, saveEnd);
+  assert.ok(saveFunction.includes("validationChecksWithoutImprovement:"),
+    "IndexedDB latest checkpoint must persist plateau patience");
+  assert.ok(saveFunction.includes("adaptiveLearningRateReductions:"),
+    "IndexedDB latest checkpoint must persist adaptive reductions");
+
+  const restoreStart = html.indexOf("type: 'load-model'");
+  const restoreEnd = html.indexOf("}, [buffer]);", restoreStart);
+  const restoreMessage = html.slice(restoreStart, restoreEnd);
+  assert.ok(restoreMessage.includes("validationChecksWithoutImprovement:"),
+    "model restore must pass plateau patience to the worker");
+  assert.ok(restoreMessage.includes("adaptiveLearningRateReductions:"),
+    "model restore must pass adaptive reductions to the worker");
+});
