@@ -123,6 +123,18 @@ def main() -> None:
         raise AssertionError("Worker does not schedule training after initial validation")
     if "selectedNeuralLearningRate().toFixed(3)" in html:
         raise AssertionError("Learning-rate summaries may round 0.0005 to 0.001")
+    if "function initialiseBackToTopButton()" not in html or "initialiseBackToTopButton();" not in html:
+        raise AssertionError("Back-to-top control is not initialised independently of worker restore")
+    worker_message_start = html.index("neuralWorker.onmessage = event => {")
+    worker_message_end = html.index("neuralWorker.onerror = event => {", worker_message_start)
+    if "backToTopButton.addEventListener" in html[worker_message_start:worker_message_end]:
+        raise AssertionError("Back-to-top listener is incorrectly bound only after a model-loaded worker message")
+    if "then restoring its best checkpoint" in html:
+        raise AssertionError("Stop status still claims the latest model is replaced by the best checkpoint")
+    if "Best neural checkpoint ready" in html:
+        raise AssertionError("Neural Lab labels the latest saved model as the best checkpoint")
+    if "Training-step target reached. The best validation checkpoint has been restored and saved." in html:
+        raise AssertionError("Training-limit status contradicts latest-checkpoint save behaviour")
     if "async function validateStandaloneCurriculumText(" in html:
         raise AssertionError("The obsolete fixed-count curriculum validator is still present")
     if "STANDALONE_TRAIN_URL = 'data/sherlock-curriculum" in html:
