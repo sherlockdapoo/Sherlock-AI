@@ -202,3 +202,23 @@ test("marks the backend unavailable when its device is lost", async () => {
   assert.equal(backend.status().available, false);
   assert.equal(backend.status().reason, "device-lost");
 });
+
+
+test("parity gate rejects a device that does not execute the training kernels and restores its original state", async () => {
+  const fake = createFakeGpu();
+  const initial = state();
+  const backend = new fake.api.WebGPUTrainingBackend({
+    gpu: {requestAdapter: async () => ({limits: fake.device.limits, requestDevice: async () => fake.device})},
+    batchSize: 2,
+    vocabularySize: 4
+  });
+  await backend.initialize(initial);
+  assert.equal(typeof backend.verifyParity, "function");
+  const result = await backend.verifyParity({learningRate: 0.0005, optimizerStep: 1, optimizer: "adamw"});
+  assert.equal(result.passed, false, "a no-op fake GPU must not pass numerical parity");
+  const restored = await backend.readState();
+  assert.deepEqual(Array.from(restored.parameters), Array.from(initial.parameters));
+  assert.deepEqual(Array.from(restored.firstMoment), Array.from(initial.firstMoment));
+  assert.deepEqual(Array.from(restored.secondMoment), Array.from(initial.secondMoment));
+  await backend.dispose();
+});
