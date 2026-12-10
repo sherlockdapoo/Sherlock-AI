@@ -517,3 +517,18 @@ test("loss sampling catches up after progress messages skip exact modulo boundar
   assert.equal(helper(8, 8, 5, false), false, "the same update must not be duplicated");
   assert.equal(helper(9, 8, 5, true), true, "a stop event must capture the final update");
 });
+
+
+test("missing GPU loss readback is not plotted as a zero training loss", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const start = html.indexOf("function finiteNeuralMetric(");
+  const end = html.indexOf("\n}", start);
+  assert.ok(start >= 0 && end > start, "loss metric normalization must be a testable pure helper");
+  const helper = vm.runInNewContext("(" + html.slice(start, end + 2) + ");");
+  assert.equal(helper(null), null);
+  assert.equal(helper(undefined), null);
+  assert.equal(helper(""), null);
+  assert.equal(helper(0), 0, "a real numeric zero must remain a valid metric");
+  assert.equal(helper("0.375"), 0.375);
+  assert.equal(helper(NaN), null);
+});
