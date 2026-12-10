@@ -1173,8 +1173,18 @@ function progressPayload() {
 async function runGPUTrainingBatch() {
   if (!running) return;
   if (!gpuTrainingBackend || !gpuTrainingBackend.status().available) {
+    const reason = gpuTrainingBackend ? gpuTrainingBackend.status().reason : "gpu-backend-unavailable";
+    restoreLastWebGPUCheckpointMeta();
+    if (gpuTrainingBackend) {
+      try { await gpuTrainingBackend.dispose(); } catch (_) {}
+    }
+    gpuTrainingBackend = null;
     activeTrainingBackend = "cpu";
-    self.postMessage({type: "training-backend-status", backend: "cpu", fallback: true, reason: "gpu-backend-unavailable"});
+    const checkpointSaved = postLatestCheckpoint();
+    self.postMessage({
+      type: "training-backend-status", backend: "cpu", fallback: true,
+      reason: reason || "gpu-backend-unavailable", checkpointSaved, steps
+    });
     if (stopRequested) finishStop(stopRequestReason);
     else if (running) setTimeout(runBatch, 0);
     return;
