@@ -1214,8 +1214,9 @@ async function runGPUTrainingBatch() {
         const contextStart = trainContextStartByPosition[position];
         for (let slot = 0; slot < CONTEXT; slot++) {
           const sourceIndex = position - CONTEXT + slot;
-          gpuContextBatch[i * CONTEXT + slot] = sourceIndex >= contextStart
+          const contextToken = sourceIndex >= contextStart
             ? tokenAt(trainData, sourceIndex) : SPACE_ID;
+          gpuContextBatch[i * CONTEXT + slot] = contextToken < vocabularySize ? contextToken : UNK_ID;
         }
       }
       // Match the CPU RNG order exactly: sample the whole batch first, then
