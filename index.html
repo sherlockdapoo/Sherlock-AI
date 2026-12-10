@@ -1701,7 +1701,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.30, Generation Intelligence v3, public conversation corpus v1">v0.22.30</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.31, Generation Intelligence v3, public conversation corpus v1">v0.22.31</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -3775,7 +3775,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.30-webgpu-probe-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.31-longrun-checkpoint-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -4132,7 +4132,9 @@ updateNeuralControls();
         neuralWorkerInitialized = false;
         neuralDatasetInitialized = false;
         setNeuralState('Neural engine error');
-        $('neuralMessage').textContent = 'The neural engine stopped: ' + (data.message || 'Unknown error');
+        $('neuralMessage').textContent = (data.checkpointSaved
+          ? 'Training stopped after a batch error at update ' + Number(data.steps || 0).toLocaleString() + '. The latest weights and optimizer state were checkpointed. '
+          : 'The neural engine stopped: ') + (data.message || 'Unknown error');
         if (!neuralModelReady && neuralCheckpointWasSaved) {
           $('neuralCheckpointStatus').textContent = 'Saved checkpoint preserved. Worker restore failed: ' + (data.message || 'Unknown worker error');
         }
@@ -4707,6 +4709,15 @@ window.addEventListener('unhandledrejection', event => {
 });
 document.addEventListener('visibilitychange', () => {
   logSherlockEvent('Page visibility changed: ' + document.visibilityState);
+  if (neuralTraining && document.hidden) {
+    const warning = 'The training page is in the background. Mobile browsers may throttle or suspend its worker; keep this page visible and the device awake for the most reliable long run. Latest checkpoints are saved periodically.';
+    logSherlockEvent(warning, 'warning');
+    $('neuralMessage').textContent = warning;
+    $('neuralConsoleWorkerDetail').textContent = 'Page backgrounded · browser may throttle training';
+  } else if (neuralTraining) {
+    $('neuralMessage').textContent = 'Training page is visible again. The worker will continue from its current state; check the latest checkpoint status if the browser suspended the page.';
+    $('neuralConsoleWorkerDetail').textContent = 'Page visible · monitoring worker progress';
+  }
 });
 loadSherlockDiagnosticLog();
 logSherlockEvent('Neural Lab interface initialized.');
