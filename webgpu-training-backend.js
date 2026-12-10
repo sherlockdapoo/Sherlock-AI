@@ -104,7 +104,7 @@
       "let p=g.x;if(p>=PARAMS){return;}",
       "if(p<W1&&p>=VOCAB_SIZE*EMBED){grad[p]=0.0;return;}",
       "if(p>=W2&&p<B2){if(p-W2>=VOCAB_SIZE*HIDDEN){grad[p]=0.0;return;}}",
-      "if(p>=B2&&p-B2>=VOCAB_SIZE){grad[p]=0.0;return;}",
+      "if(p>=B2){if(p-B2>=VOCAB_SIZE){grad[p]=0.0;return;}}",
       "var sum=0.0;for(var b=0u;b<BATCH;b=b+1u){sum=sum+eg[b*PARAMS+p];}grad[p]=sum/f32(BATCH);}"
     ].join("\n");
     const activeFn=[
