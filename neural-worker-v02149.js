@@ -2,6 +2,12 @@
 "use strict";
 
 importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier");
+try {
+  importScripts("webgpu-capability-probe.js?v=0.22.30-webgpu-probe-v1");
+} catch (error) {
+  // WebGPU is optional; a missing probe must never prevent CPU training.
+  console.warn("WebGPU capability probe unavailable; continuing with CPU training.", error);
+}
 
 const VOCAB = 1024;
 const CONTEXT = 48;
@@ -1993,7 +1999,13 @@ function finishStreamingDataset() {
 self.addEventListener("message", async event => {
   const message = event.data || {};
   try {
-    if (message.type === "stream-init-start") {
+    if (message.type === "probe-webgpu") {
+      let status = {available: false, compute: false, reason: "probe-module-unavailable"};
+      if (self.SherlockWebGPUProbe && typeof self.SherlockWebGPUProbe.probe === "function") {
+        status = await self.SherlockWebGPUProbe.probe();
+      }
+      self.postMessage({type: "webgpu-status", ...status});
+    } else if (message.type === "stream-init-start") {
       if (running) throw new Error("Stop training before replacing the dataset.");
       beginStreamingDataset();
       self.postMessage({type: "stream-started", id: message.id});
