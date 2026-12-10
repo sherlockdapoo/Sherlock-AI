@@ -367,7 +367,7 @@
         !(batch.dropoutMask instanceof Float32Array)||batch.dropoutMask.length!==this.batchSize*HIDDEN)
         throw new Error("WebGPU batch shape does not match the configured batch size.");
       for(let i=0;i<batch.targets.length;i++)if(batch.targets[i]>=this.vocabularySize)throw new Error("WebGPU target is outside the active vocabulary.");
-      for(let i=0;i<batch.contexts.length;i++)if(batch.contexts[i]>=VOCAB)throw new Error("WebGPU context token is outside the model vocabulary.");
+      for(let i=0;i<batch.contexts.length;i++)if(batch.contexts[i]>=this.vocabularySize)throw new Error("WebGPU context token is outside the active vocabulary.");
       const lr=Number(batch.learningRate),step=Math.floor(Number(batch.optimizerStep));
       if(!Number.isFinite(lr)||lr<=0||!Number.isSafeInteger(step)||step<1)throw new Error("WebGPU optimizer settings are invalid.");
       const c1=1-Math.pow(0.9,step),c2=1-Math.pow(0.999,step),sqrtC2=Math.sqrt(c2);
