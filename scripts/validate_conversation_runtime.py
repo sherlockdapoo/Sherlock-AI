@@ -92,7 +92,7 @@ def main() -> None:
     worker = (ROOT / "neural-worker-v02149.js").read_text(encoding="utf-8")
     required_html = [
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
-        "dataset-range-loader.js?v=0.22.21-streamed-ranges-v1",
+        "dataset-range-loader.js?v=0.22.30-bounded-prefetch-v1",
         "range-index.json",
         "new DatasetRangeLoader(",
         "streamDatasetIntoWorker",
@@ -103,7 +103,8 @@ def main() -> None:
         "stream-encode-chunk",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.28-recoverable-eval-v1",
+        "neural-worker-v02149.js?v=0.22.30-webgpu-probe-v1",
+        "webgpu-capability-probe.js?v=0.22.30-webgpu-probe-v1",
     ]
     for needle in required_html:
         if needle not in html:
@@ -136,7 +137,7 @@ def main() -> None:
         raise AssertionError("Macro validation status must describe the families actually represented in both splits")
     if "Check that neural-worker.js deployed correctly." in html:
         raise AssertionError("Worker error guidance points to the obsolete worker filename")
-    if 'v0.22.28</span>' not in html:
+    if 'v0.22.30</span>' not in html:
         raise AssertionError("Main website version was not incremented to v0.22.25")
     start_marker = '} else if (message.type === "start") {'
     stop_marker = '} else if (message.type === "stop") {'
@@ -190,17 +191,17 @@ def main() -> None:
                 raise AssertionError(f"{shard.get('path')}: range index does not cover full shard")
 
     playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
-    if "../neural-worker-v02149.js?v=0.22.28-recoverable-eval-v1" not in playground:
+    if "../neural-worker-v02149.js?v=0.22.30-webgpu-probe-v1" not in playground:
         raise AssertionError("Standalone Playground still references a stale worker cache key")
     if "learningRate:Number(record.learningRate)||0.0005" not in playground:
         raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
-    if "<title>Sherlock AI · Playground 1.28</title>" not in playground or "PLAYGROUND 1.28" not in playground:
+    if "<title>Sherlock AI · Playground 1.30</title>" not in playground or "PLAYGROUND 1.30" not in playground:
         raise AssertionError("Standalone Playground release label was not incremented")
     required_playground = [
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "../neural-worker-v02149.js?v=0.22.28-recoverable-eval-v1",
+        "../neural-worker-v02149.js?v=0.22.30-webgpu-probe-v1",
         "response.body.getReader()",
         "SHARD_STORE",
         "writeShardRecord",
