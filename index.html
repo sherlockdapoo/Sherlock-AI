@@ -3894,7 +3894,8 @@ updateNeuralControls();
       $('neuralMessage').textContent = 'Subtask-matched diagnostic completed at update ' + Number(diagnostic.steps).toLocaleString() +
         ' · training macro loss ' + Number(diagnostic.trainingMacroLoss).toFixed(3) +
         ' / validation macro loss ' + Number(diagnostic.validationMacroLoss).toFixed(3) +
-        ' · ' + (diagnostic.checkpointImproved ? 'New family-balanced best checkpoint saved.' : 'No new family-balanced best checkpoint.') + '. ' + familySummary;
+        ' · ' + (diagnostic.baselineEstablished ? 'Comparison baseline established; existing best checkpoint preserved.' :
+           diagnostic.checkpointImproved ? 'New family-balanced best checkpoint saved.' : 'No new family-balanced best checkpoint.') + '. ' + familySummary;
     } else if (data.type === 'individual-example-loss-audit') {
       $('neuralExampleAuditBtn').disabled = false;
       const root = $('neuralExampleAuditResults');
