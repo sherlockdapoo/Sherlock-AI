@@ -104,13 +104,16 @@ def main() -> None:
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
         "neural-worker-v02149.js?v=0.22.30-webgpu-probe-v1",
-        "webgpu-capability-probe.js?v=0.22.30-webgpu-probe-v1",
     ]
     for needle in required_html:
         if needle not in html:
             raise AssertionError(f"Main page is missing runtime wiring: {needle}")
     if '<option value="0.0005" selected>0.0005 · Default</option>' not in html:
         raise AssertionError("Training UI does not select 0.0005 as the default learning rate")
+    if 'importScripts("webgpu-capability-probe.js?v=0.22.30-webgpu-probe-v1")' not in worker:
+        raise AssertionError("Worker does not load the optional WebGPU compute probe")
+    if 'message.type === "probe-webgpu"' not in worker:
+        raise AssertionError("Worker does not expose the WebGPU readiness probe")
     if "const DEFAULT_LEARNING_RATE = 0.0005;" not in worker:
         raise AssertionError("Worker default learning rate is not 0.0005")
     if "bestMacroValidationLoss" not in worker or "bestCheckpointSteps" not in worker:
