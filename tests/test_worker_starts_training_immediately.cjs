@@ -33,7 +33,7 @@ function createWorker() {
   });
   vm.runInContext(source, context, {filename: "neural-worker-v02149.js"});
   assert.equal(typeof handler, "function");
-  return {messages, timers, handler};
+  return {messages, timers, handler, context};
 }
 
 function bytes(text) {
@@ -136,4 +136,13 @@ test("worker stops exactly at maxSteps when the limit lands on a validation boun
   const stopped = worker.messages.find(message => message.type === "stopped");
   assert.equal(stopped.stopReason, "limit");
   assert.equal(stopped.steps, 50, "training must not perform an extra update after a validation boundary");
+});
+
+
+test("question classifier recognises unpunctuated questions and imperative explanations", () => {
+  const worker = createWorker();
+  for (const prompt of ["Explain RAM", "Define photosynthesis", "What is RAM"]) {
+    const result = vm.runInContext("detectQuestionType(" + JSON.stringify(prompt) + ")", worker.context);
+    assert.equal(result.key, "factual", prompt + " should be routed as a general question");
+  }
 });
