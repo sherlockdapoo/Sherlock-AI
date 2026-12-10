@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.22, Generation Intelligence v3, public conversation corpus v1">v0.22.22</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.23, Generation Intelligence v3, public conversation corpus v1">v0.22.23</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1950,13 +1950,13 @@ hr,.divider{border-color:#293e58!important}
                <option value="0.00025">0.00025 · Adaptive</option>
                <option value="0.0003125">0.0003125 · Adaptive</option>
                <option value="0.000375">0.000375 · Adaptive</option>
-               <option value="0.0005">0.0005 · Adaptive</option>
+               <option value="0.0005" selected>0.0005 · Default</option>
                <option value="0.000625">0.000625 · Adaptive</option>
                <option value="0.00075">0.00075 · Adaptive</option>
                <option value="0.00125">0.00125 · Adaptive</option>
                <option value="0.0015">0.0015 · Adaptive</option>
                <option value="0.0025">0.0025 · Adaptive</option>
-               <option value="0.001" selected>0.001 · Careful (default)</option>
+               <option value="0.001">0.001 · Careful</option>
               <option value="0.003">0.003 · Balanced</option>
               <option value="0.005">0.005 · Faster updates</option>
             </select>
@@ -2010,7 +2010,7 @@ hr,.divider{border-color:#293e58!important}
             <div class="metric"><span>Validation cross-entropy</span><strong id="neuralValidationLoss">Not measured</strong></div>
             <div class="metric"><span>Validation perplexity</span><strong id="neuralPerplexity">Not measured</strong></div>
             <div class="metric"><span>Validation tokens per check</span><strong id="neuralValidationSamples">Not measured</strong></div>
-            <div class="metric"><span>Optimizer</span><strong id="neuralOptimizerSummary">AdamW · learning rate 0.001</strong></div>
+            <div class="metric"><span>Optimizer</span><strong id="neuralOptimizerSummary">AdamW · learning rate 0.0005</strong></div>
             <div class="metric"><span>Batch size</span><strong id="neuralBatchSizeMetric">64 tokens per update</strong></div>
             <div class="metric"><span>Run progress</span><strong id="neuralRunProgress">Unlimited</strong></div>
           </div>
@@ -3688,7 +3688,7 @@ function selectedNeuralOptimizer() {
 }
 function selectedNeuralLearningRate() {
   const value = Number($('neuralLearningRate').value);
-  return [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(value) ? value : 0.001;
+  return [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(value) ? value : 0.0005;
 }
 function selectedNeuralBatchSize() {
   return 32;
@@ -3734,7 +3734,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.21-streamed-ranges-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.23-default-lr-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
