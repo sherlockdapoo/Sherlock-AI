@@ -112,6 +112,10 @@ def main() -> None:
         raise AssertionError("Training UI does not select 0.0005 as the default learning rate")
     if "const DEFAULT_LEARNING_RATE = 0.0005;" not in worker:
         raise AssertionError("Worker default learning rate is not 0.0005")
+    if "bestMacroValidationLoss" not in worker or "bestCheckpointSteps" not in worker:
+        raise AssertionError("Worker does not persist and restore family-macro checkpoint metadata")
+    if "bestMacroValidationLoss:" not in html or "bestCheckpointSteps:" not in html:
+        raise AssertionError("Main Neural Lab does not save and restore family-macro checkpoint metadata")
     if 'v0.22.26</span>' not in html:
         raise AssertionError("Main website version was not incremented to v0.22.25")
     start_marker = '} else if (message.type === "start") {'
