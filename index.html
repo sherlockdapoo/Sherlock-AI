@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.24, Generation Intelligence v3, public conversation corpus v1">v0.22.24</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.25, Generation Intelligence v3, public conversation corpus v1">v0.22.25</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -3730,11 +3730,23 @@ updateNeuralOptimizerSummary();
 $('neuralTrainingTargetPasses').addEventListener('change', updateNeuralTrainingConfigSummary);
 updateNeuralTrainingConfigSummary();
 
+function initialiseBackToTopButton() {
+  const button = document.getElementById('backToTop');
+  if (!button) return;
+  const update = () => button.classList.toggle('is-visible', window.scrollY > 280);
+  window.addEventListener('scroll', update, {passive:true});
+  button.addEventListener('click', () => {
+    window.scrollTo({top:0,left:0,behavior:'auto'});
+  });
+  update();
+}
+initialiseBackToTopButton();
+
 function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.24-startup-runbatch-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.25-startup-runbatch-v2', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3810,16 +3822,6 @@ function ensureNeuralWorker() {
         batchSize: data.batchSize, runtimeProfile: data.runtimeProfile
       }, true);
       setChatReady(false);
-
-const backToTopButton = document.getElementById('backToTop');
-function updateBackToTopButton() {
-  backToTopButton.classList.toggle('is-visible', window.scrollY > 280);
-}
-window.addEventListener('scroll', updateBackToTopButton, {passive:true});
-backToTopButton.addEventListener('click', () => {
-  window.scrollTo({top:0,left:0,behavior:'auto'});
-});
-updateBackToTopButton();
 
 updateNeuralControls();
     } else if (data.type === 'validation-progress') {
@@ -3985,11 +3987,11 @@ updateNeuralControls();
       neuralTraining = false;
       neuralWorkerStarted = false;
       neuralModelReady = Number(data.examples) > 0;
-      setNeuralState(neuralModelReady ? 'Best neural checkpoint ready' : 'Waiting for training', neuralModelReady ? 'ready' : '');
+      setNeuralState(neuralModelReady ? 'Latest neural model ready' : 'Waiting for training', neuralModelReady ? 'ready' : '');
       $('neuralMessage').textContent = data.stopReason === 'limit'
-        ? 'Training-step target reached. The best validation checkpoint has been restored and saved.'
+        ? 'Training-step target reached. The latest model has been saved; the best family-balanced checkpoint remains separate.'
         : data.restoredBest
-          ? 'Training stopped manually. Sherlock restored and saved its best validation checkpoint.'
+          ? 'Training stopped. The latest model has been saved; the best family-balanced checkpoint remains separate.'
           : 'Training stopped. Complete more updates to make the neural model useful.';
       const diagnosticStep = Number(String($('neuralDiagnosticStep')?.textContent || '').replace(/,/g, ''));
       if (data.restoredBest && Number.isFinite(diagnosticStep) && diagnosticStep > Number(data.steps)) {
@@ -4318,7 +4320,7 @@ function stopNeuralTraining() {
   logSherlockEvent('Stop request sent to neural worker.');
   $('neuralStopBtn').disabled = true;
   $('neuralStopBtn').textContent = '■ Stopping…';
-  $('neuralMessage').textContent = 'Stop requested. Sherlock is finishing its current task (including validation, if one is running), then restoring its best checkpoint…';
+  $('neuralMessage').textContent = 'Stop requested. Sherlock is finishing its current task (including validation, if one is running), then saving the latest model; the best checkpoint remains separate…';
   neuralWorker.postMessage({type: 'stop'});
   if (neuralStopTimeout) clearTimeout(neuralStopTimeout);
   neuralStopTimeout = setTimeout(() => {
