@@ -1,0 +1,90 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "neural-worker-v02149.js"), "utf8");
+
+function createWorker() {
+  const messages = [];
+  const timers = [];
+  let handler = null;
+  let clock = 0;
+  const self = {
+    addEventListener(type, callback) {
+      if (type === "message") handler = callback;
+    },
+    postMessage(message) { messages.push(message); },
+    sherlockTaskFamilyIndex() { return 6; }
+  };
+  const context = vm.createContext({
+    self,
+    importScripts() {},
+    TextDecoder,
+    TextEncoder,
+    console,
+    performance: {now: () => ++clock},
+    setTimeout(callback) {
+      timers.push(callback);
+      return timers.length;
+    },
+    clearTimeout() {}
+  });
+  vm.runInContext(source, context, {filename: "neural-worker-v02149.js"});
+  assert.equal(typeof handler, "function");
+  return {messages, timers, handler};
+}
+
+function bytes(text) {
+  return new TextEncoder().encode(text).buffer;
+}
+
+async function send(worker, data) {
+  await worker.handler({data});
+  return worker.messages[worker.messages.length - 1];
+}
+
+const records = [
+  [
+    "user: Could you explain how computer memory works and give me a clear example?",
+    "sherlock: Computer memory stores information that a device needs to use. RAM holds information temporarily while programs are running. For example, when you open a browser, the device keeps the active page and its working data in RAM so the processor can access it quickly."
+  ].join("\n"),
+  [
+    "user: What is the difference between a file and a folder?",
+    "sherlock: A file stores information such as text, an image, or a program. A folder organises files and other folders. Think of a folder as a container that helps you find related files."
+  ].join("\n"),
+  [
+    "user: Why is it useful to keep software updated?",
+    "sherlock: Software updates can repair defects, improve security, and add features. Installing trusted updates helps devices work reliably and protects information."
+  ].join("\n")
+];
+const corpus = records.join("\n\n") + "\n\n";
+
+test("worker performs a training batch before running startup diagnostics", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+  assert.ok(ready.trainingTargetTokens > 0);
+
+  const started = await send(worker, {
+    type: "start",
+    optimizer: "adamw",
+    learningRate: 0.0005,
+    maxSteps: 1
+  });
+  assert.equal(started.type, "started");
+  assert.ok(worker.timers.length > 0, "start should schedule the first training batch");
+
+  const firstScheduledTask = worker.timers.shift();
+  firstScheduledTask();
+
+  assert.ok(
+    worker.messages.some(message => message.type === "stopped" && message.steps === 1),
+    "the first scheduled worker task should complete one training update before any startup diagnostic"
+  );
+});
