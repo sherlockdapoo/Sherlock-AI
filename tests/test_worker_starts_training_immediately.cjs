@@ -491,3 +491,63 @@ test("worker rolls back to the last synced checkpoint and resumes on CPU after W
   assert.equal(stopped.steps, 2, "CPU must resume from the last committed update count");
   assert.equal(stopped.backend, "cpu");
 });
+
+
+test("an unrelated worker message error does not terminate an active training run", async () => {
+  const worker = createWorker();
+  vm.runInContext("running = true", worker.context);
+  await send(worker, {type: "stream-init-start", id: 900});
+  assert.equal(vm.runInContext("running", worker.context), true,
+    "a rejected dataset-replacement request must not stop the already-running trainer");
+  assert.ok(worker.messages.some(message =>
+    message.type === "error" && /Stop training before replacing the dataset/.test(message.message)
+  ), "the unrelated request error must still be reported to its caller");
+});
+
+test("loss sampling catches up after progress messages skip exact modulo boundaries", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const start = html.indexOf("function shouldRecordNeuralLossSample(");
+  const end = html.indexOf("\n}", start);
+  assert.ok(start >= 0 && end > start, "the loss sampling decision must be a testable pure helper");
+  const helper = vm.runInNewContext("(" + html.slice(start, end + 2) + ");");
+  assert.equal(helper(1, 0, 5, false), true);
+  assert.equal(helper(4, 1, 5, false), false);
+  assert.equal(helper(8, 1, 5, false), true,
+    "a progress event at update 8 must record the accumulated interval even though 8 is not divisible by 5");
+  assert.equal(helper(8, 8, 5, false), false, "the same update must not be duplicated");
+  assert.equal(helper(9, 8, 5, true), true, "a stop event must capture the final update");
+});
+
+
+test("missing GPU loss readback is not plotted as a zero training loss", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const start = html.indexOf("function finiteNeuralMetric(");
+  const end = html.indexOf("\n}", start);
+  assert.ok(start >= 0 && end > start, "loss metric normalization must be a testable pure helper");
+  const helper = vm.runInNewContext("(" + html.slice(start, end + 2) + ");");
+  assert.equal(helper(null), null);
+  assert.equal(helper(undefined), null);
+  assert.equal(helper(""), null);
+  assert.equal(helper(0), 0, "a real numeric zero must remain a valid metric");
+  assert.equal(helper("0.375"), 0.375);
+  assert.equal(helper(NaN), null);
+});
+
+
+test("restoring a checkpoint without a measured training loss does not emit a false zero", async () => {
+  const worker = createWorker();
+  await send(worker, {type: "init", trainBuffer: bytes(corpus), validationBuffer: bytes(corpus)});
+  const loaded = await send(worker, {
+    type: "load-model",
+    optimizer: "adamw",
+    checkpointVersion: 12,
+    parameterCount: 167008,
+    modelBuffer: new ArrayBuffer(167008 * 3 * Float32Array.BYTES_PER_ELEMENT),
+    steps: 100,
+    examples: 3200,
+    loss: null
+  });
+  assert.equal(loaded.type, "model-loaded");
+  assert.equal(loaded.loss, null,
+    "a checkpoint with no valid GPU loss readback must keep training loss unmeasured after restore");
+});

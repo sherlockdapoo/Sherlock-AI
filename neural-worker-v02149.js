@@ -886,7 +886,7 @@ function postLatestCheckpoint() {
     validationLoss: latestValidationLoss,
     bestValidationLoss: Number.isFinite(bestValidationLoss) ? bestValidationLoss : null,
     perplexity: latestPerplexity, evaluations: evaluationCount, validationSamples,
-    steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: movingLoss, batchSize: activeBatchSize,
+    steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: lossInitialized ? movingLoss : null, batchSize: activeBatchSize,
     bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
     bestCheckpointSteps: bestSteps,
     validationChecksWithoutImprovement,
@@ -1042,7 +1042,7 @@ function evaluateAsync() {
           steps,
           examples: examplesSeen,
           totalExamples: totalExamplesSeen,
-          loss: movingLoss,
+          loss: lossInitialized ? movingLoss : null,
           batchSize: activeBatchSize,
           maxSteps: activeMaxSteps,
           runSteps: Math.max(0, steps - runStartSteps),
@@ -1143,7 +1143,7 @@ function progressPayload() {
     validationTargetTokens: validationTargetPositions.length,
     accuracy: latestAccuracy,
     bestAccuracy,
-    loss: movingLoss,
+    loss: lossInitialized ? movingLoss : null,
     validationLoss: latestValidationLoss,
     bestValidationLoss: Number.isFinite(bestValidationLoss) ? bestValidationLoss : null,
     perplexity: latestPerplexity,
@@ -2312,7 +2312,7 @@ self.addEventListener("message", async event => {
         examples: examplesSeen,
         totalExamples: totalExamplesSeen,
         trainingTargetTokens: trainTargetPositions.length,
-        loss: movingLoss,
+        loss: lossInitialized ? movingLoss : null,
         learningRate: activeLearningRate,
         batchSize: activeBatchSize,
         maxSteps: activeMaxSteps,
@@ -2489,7 +2489,10 @@ self.addEventListener("message", async event => {
       }
     }
   } catch (error) {
-    if (message.type !== "diagnose-unknown-tokens") running = false;
+    // A rejected auxiliary request must not change the training lifecycle.
+    // The training loop owns its own fatal-error handling and checkpoint path.
+    // In particular, a failed probe, audit, or dataset-replacement request must
+    // not silently stop an otherwise healthy optimizer run.
     self.postMessage({
       type: message.type === "diagnose-unknown-tokens" ? "unknown-token-diagnosis-error" : "error",
       id: message.id,
