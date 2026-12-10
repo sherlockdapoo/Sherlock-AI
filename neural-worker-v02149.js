@@ -2386,8 +2386,6 @@ self.addEventListener("message", async event => {
               } else {
                 backendStatus.available = false;
                 backendStatus.reason = parity.reason || "numeric-parity-failed";
-                try { await gpuTrainingBackend.dispose(); } catch (_) {}
-                gpuTrainingBackend = null;
               }
             }
             if (backendStatus.available) {
