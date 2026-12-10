@@ -444,7 +444,7 @@
         maxMomentError = Math.max(maxMomentError, Math.abs(actual.firstMoment[i] - expected.firstMoment[i]),
           Math.abs(actual.secondMoment[i] - expected.secondMoment[i]));
       }
-      const tolerance = Number.isFinite(Number(settings.tolerance)) ? Number(settings.tolerance) : 0.002;
+      const tolerance = Number.isFinite(Number(settings.tolerance)) ? Number(settings.tolerance) : 0.0001;
       const passed = maxParameterError <= tolerance && maxMomentError <= tolerance;
       this._status.parityVerified = passed;
       this._status.maxParameterError = maxParameterError;
