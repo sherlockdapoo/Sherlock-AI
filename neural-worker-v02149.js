@@ -1113,6 +1113,12 @@ function progressPayload() {
 function runBatch() {
   if (!running) return;
   try {
+    // A validation callback can schedule the next task exactly at the limit.
+    // Check before entering the batch loop so that boundary updates are exact.
+    if (activeMaxSteps > 0 && steps - runStartSteps >= activeMaxSteps) {
+      stopTraining("limit");
+      return;
+    }
     if (!trainTargetPositions.length) throw new Error("No assistant-response training targets were found.");
 
     // Process a small slice of batches before yielding to the worker event queue.
