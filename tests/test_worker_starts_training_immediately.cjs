@@ -217,6 +217,7 @@ test("worker preserves a legacy best checkpoint when its macro score is not yet 
   });
 
   const previousBestWrites = worker.messages.filter(message => message.type === "checkpoint").length;
+  vm.runInContext("running = true", worker.context);
   const evaluation = vm.runInContext("evaluateComparableAsync()", worker.context);
   let settled = false;
   evaluation.then(() => { settled = true; }, () => { settled = true; });
