@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.21, Generation Intelligence v3, public conversation corpus v1">v0.22.21</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.22, Generation Intelligence v3, public conversation corpus v1">v0.22.22</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1965,14 +1965,14 @@ hr,.divider{border-color:#293e58!important}
           <div class="optimizer-picker neural-config-picker">
             <label for="neuralTrainingTargetPasses">Training target</label>
             <select id="neuralTrainingTargetPasses" aria-label="Training target">
-              <option value="0">Unlimited (stop manually)</option>
+              <option value="0" selected>Unlimited (stop manually)</option>
               <option value="1">1 corpus pass</option>
               <option value="5">5 corpus passes</option>
-              <option value="10" selected>10 corpus passes</option>
+              <option value="10">10 corpus passes</option>
               <option value="25">25 corpus passes</option>
               <option value="50">50 corpus passes</option>
             </select>
-            <p id="neuralTrainingConfigSummary">Next run: 10 corpus passes · batch size 64.</p>
+            <p id="neuralTrainingConfigSummary">Next run: unlimited training · batch size 32.</p>
           </div>
           <div class="neural-control-row">
             <button class="btn btn-primary" id="neuralStartBtn" type="button">✳ <span>Start neural training</span></button>
