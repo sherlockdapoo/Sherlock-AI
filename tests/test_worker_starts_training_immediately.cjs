@@ -80,11 +80,26 @@ test("worker performs a training batch before running startup diagnostics", asyn
   assert.equal(started.type, "started");
   assert.ok(worker.timers.length > 0, "start should schedule the first training batch");
 
-  const firstScheduledTask = worker.timers.shift();
-  firstScheduledTask();
+  // Finish the lightweight initial token validation. The worker should then
+  // schedule training directly instead of running the expensive seven-family
+  // comparable diagnostic before the first optimizer update.
+  let guard = 0;
+  while (!worker.messages.some(message => message.type === "evaluation")) {
+    assert.ok(worker.timers.length > 0, "initial validation should keep yielding worker tasks");
+    worker.timers.shift()();
+    await Promise.resolve();
+    await Promise.resolve();
+    guard++;
+    assert.ok(guard < 100, "initial validation should complete in bounded worker slices");
+  }
+  await Promise.resolve();
+  await Promise.resolve();
+
+  assert.ok(worker.timers.length > 0, "training should be scheduled after initial validation");
+  worker.timers.shift()();
 
   assert.ok(
     worker.messages.some(message => message.type === "stopped" && message.steps === 1),
-    "the first scheduled worker task should complete one training update before any startup diagnostic"
+    "the first task after initial validation should perform one training update, not a comparable-diagnostic family"
   );
 });
