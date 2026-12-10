@@ -410,7 +410,7 @@ function evaluateComparableAsync() {
             };
             self.postMessage({
               type: "learning-rate-adjusted", ...learningRateAdjustment, steps,
-              reason: "Seven-family macro validation loss failed to improve for three consecutive 500-update evaluations."
+              reason: "Present-family macro validation loss failed to improve for three consecutive 500-update evaluations."
             });
           }
         }
@@ -433,7 +433,7 @@ function evaluateComparableAsync() {
           evaluatedAt: new Date().toISOString(),
           sampling: "Up to 32 complete answers per shared subtask; per-example mean token cross-entropy; dropout disabled; equal subtask weighting within each family and equal family weighting",
           evaluationUnit: "complete-answer",
-          checkpointMetric: "seven-family macro validation loss",
+          checkpointMetric: "present-family macro validation loss",
           checkpointImproved: macroImproved,
           bestMacroValidationLoss,
           learningRate: activeLearningRate,
@@ -967,7 +967,7 @@ function evaluateAsync() {
         validationSamples = total;
 
         // The ordinary token-weighted validation pass is diagnostic only.
-        // Best-checkpoint selection is performed by the seven-family macro
+        // Best-checkpoint selection is performed by the present-family macro
         // evaluation after each 500-step checkpoint comparison.
         postLatestCheckpoint();
         // Always report the completed check, including when a new best checkpoint was saved.
@@ -982,7 +982,7 @@ function evaluateAsync() {
           perplexity,
           evaluations: evaluationCount,
           improved: false,
-          checkpointSelection: "seven-family macro validation loss every 500 updates",
+          checkpointSelection: "present-family macro validation loss every 500 updates",
           validationSamples: total,
           steps,
           examples: examplesSeen,
@@ -2116,7 +2116,7 @@ self.addEventListener("message", async event => {
         stopRequestReason = "manual";
         lastStopRestoreInfo = null;
         // Complete the lightweight token validation, then begin optimizer updates.
-        // The expensive seven-family comparison runs at the normal 500-update
+        // The expensive task-family comparison runs at the normal 500-update
         // checkpoint interval instead of blocking the first training batch.
         evaluateAsync().then(() => {
           if (stopRequested) {
