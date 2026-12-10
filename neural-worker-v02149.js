@@ -1175,7 +1175,8 @@ async function runGPUTrainingBatch() {
   if (!gpuTrainingBackend || !gpuTrainingBackend.status().available) {
     activeTrainingBackend = "cpu";
     self.postMessage({type: "training-backend-status", backend: "cpu", fallback: true, reason: "gpu-backend-unavailable"});
-    if (running) setTimeout(runBatch, 0);
+    if (stopRequested) finishStop(stopRequestReason);
+    else if (running) setTimeout(runBatch, 0);
     return;
   }
   if (stopRequested) {
@@ -1464,9 +1465,10 @@ function stopTraining(reason = "manual") {
     return;
   }
   if (activeTrainingBackend === "webgpu") {
+    // A GPU batch or its next scheduled slice owns the safe-boundary stop.
+    // Do not enqueue a second runner: that could overlap two optimizer batches.
     stopRequested = true;
     stopRequestReason = reason;
-    if (!gpuBatchInFlight) setTimeout(runGPUTrainingBatch, 0);
     return;
   }
   finishStop(reason);
