@@ -178,7 +178,7 @@ def main() -> None:
                 raise AssertionError(f"{shard.get('path')}: range index does not cover full shard")
 
     playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
-    if "../neural-worker-v02149.js?v=0.22.26-question-routing-v1" not in playground:
+    if "../neural-worker-v02149.js?v=0.22.27-best-metric-migration-v1" not in playground:
         raise AssertionError("Standalone Playground still references a stale worker cache key")
     if "learningRate:Number(record.learningRate)||0.0005" not in playground:
         raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
@@ -188,7 +188,7 @@ def main() -> None:
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "../neural-worker-v02149.js?v=0.22.26-question-routing-v1",
+        "../neural-worker-v02149.js?v=0.22.27-best-metric-migration-v1",
         "response.body.getReader()",
         "SHARD_STORE",
         "writeShardRecord",
