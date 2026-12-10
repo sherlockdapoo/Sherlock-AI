@@ -1700,7 +1700,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.27, Generation Intelligence v3, public conversation corpus v1">v0.22.27</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.28, Generation Intelligence v3, public conversation corpus v1">v0.22.28</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -3304,7 +3304,7 @@ async function restoreSavedNeuralCheckpoint() {
       bestMacroValidationLoss: restoredBestMacroValidationLoss,
       bestCheckpointSteps: restoredBestCheckpointSteps,
       hasSavedBestCheckpoint: Boolean(compatibleBestRecord),
-      learningRate: record.learningRate,
+      learningRate: selectedNeuralLearningRate(),
       batchSize: record.batchSize,
       maxSteps: record.maxSteps
     }, [buffer]);
@@ -3769,7 +3769,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.27-best-metric-migration-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.28-resilient-training-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3819,7 +3819,7 @@ function ensureNeuralWorker() {
       renderNeuralLiveView();
     } else if (data.type === 'model-loaded') {
       neuralActiveOptimizer = data.optimizer === 'adamw' ? 'adamw' : 'adam';
-      if ([0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(data.learningRate))) $('neuralLearningRate').value = String(Number(data.learningRate));
+      
       updateNeuralOptimizerSummary();
       updateNeuralTrainingConfigSummary();
       neuralWorkerInitialized = true;
@@ -3857,6 +3857,18 @@ updateNeuralControls();
           ? 'Stop requested. ' + progressText + ' Sherlock will stop after this validation slice and save the latest model; the best checkpoint remains separate.'
           : progressText + ' Training resumes when the check finishes.';
       }
+    } else if (data.type === 'training-warning') {
+      const stage = String(data.stage || 'training diagnostic').replace(/-/g, ' ');
+      const warning = 'A ' + stage + ' check failed at update ' +
+        Number(data.steps || 0).toLocaleString() + ': ' + (data.message || 'Unknown evaluation error') +
+        '. Training is continuing; check the diagnostic log before relying on validation metrics.';
+      logSherlockEvent(warning, 'warning');
+      if (neuralTraining) {
+        setNeuralState('Training · diagnostic warning', 'running');
+        $('neuralConsoleWorkerState').textContent = 'RUNNING · WARNING';
+        $('neuralConsoleWorkerDetail').textContent = stage + ' failed · optimizer updates continue';
+      }
+      $('neuralMessage').textContent = warning;
     } else if (data.type === 'diagnostic-evaluation') {
       const diagnostic = data;
       if (Number.isFinite(Number(diagnostic.learningRate)) &&
