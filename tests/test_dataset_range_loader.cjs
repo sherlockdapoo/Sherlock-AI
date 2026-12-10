@@ -134,3 +134,54 @@ test("stream summary preserves byte totals when the consumer transfers and detac
   assert.equal(summary.bytesRead, body.byteLength);
   assert.equal(summary.records, 1);
 });
+
+
+test("prefetches verified blocks concurrently but delivers them in corpus order within the byte budget", async () => {
+  const parts = ["first\n\n", "second\n\n", "third\n\n", "fourth\n\n"].map(value => new TextEncoder().encode(value));
+  const totalBytes = parts.reduce((sum, part) => sum + part.length, 0);
+  const joined = new Uint8Array(totalBytes);
+  const ranges = [];
+  let offset = 0;
+  for (const part of parts) {
+    joined.set(part, offset);
+    ranges.push({start: offset, end: offset + part.length, record_count: 1, sha256: await digest(part)});
+    offset += part.length;
+  }
+  const index = {
+    schema: "sherlock-conversation-byte-range-index", schema_version: 2,
+    dataset_revision: "parallel-test-v1",
+    train: {shards: [{path: "train-0001.txt", bytes: totalBytes, ranges}]},
+    validation: {shards: []}
+  };
+  let active = 0, maxActive = 0;
+  sandbox.fetch = async (url, init = {}) => {
+    if (String(url).endsWith("range-index.json"))
+      return new Response(JSON.stringify(index), {status: 200});
+    active++;
+    maxActive = Math.max(maxActive, active);
+    await new Promise(resolve => setTimeout(resolve, 8));
+    const match = /^bytes=(\d+)-(\d+)$/.exec(init.headers.Range);
+    assert.ok(match, "each shard fetch must request an exact byte range");
+    const start = Number(match[1]), end = Number(match[2]);
+    const body = joined.slice(start, end + 1);
+    active--;
+    return new Response(body, {
+      status: 206,
+      headers: {"Content-Range": "bytes " + start + "-" + end + "/" + totalBytes}
+    });
+  };
+  const loader = new DatasetRangeLoader({
+    baseUrl: "https://example.test/data/", indexUrl: "range-index.json",
+    revision: "parallel-test-v1", memoryBudgetBytes: 0, persistentBudgetBytes: 0,
+    maxConcurrentFetches: 4, maxInFlightBytes: Math.max(...parts.map(part => part.length)) * 2
+  });
+  const seen = [];
+  await loader.loadIndex();
+  await loader.streamSplit("train", async block => {
+    seen.push(block.blockIndex);
+    await new Promise(resolve => setTimeout(resolve, 12));
+  });
+  assert.deepEqual(seen, [0, 1, 2, 3], "callbacks must remain in corpus order");
+  assert.ok(maxActive >= 2, "the loader should overlap multiple verified range fetches");
+  assert.ok(maxActive <= 2, "in-flight downloads must respect the configured byte budget");
+});

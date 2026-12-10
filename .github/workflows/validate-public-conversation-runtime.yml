@@ -10,6 +10,8 @@ on:
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
       - 'dataset-range-loader.js'
+      - 'webgpu-capability-probe.js'
+      - 'tests/test_webgpu_capability_probe.cjs'
       - 'tests/test_dataset_range_loader.cjs'
       - 'tests/test_dataset_range_loader_indexeddb.cjs'
       - 'tests/test_streamed_worker_dataset.cjs'
@@ -29,6 +31,8 @@ on:
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
       - 'dataset-range-loader.js'
+      - 'webgpu-capability-probe.js'
+      - 'tests/test_webgpu_capability_probe.cjs'
       - 'tests/test_dataset_range_loader.cjs'
       - 'tests/test_dataset_range_loader_indexeddb.cjs'
       - 'tests/test_streamed_worker_dataset.cjs'
@@ -63,9 +67,10 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_conversation_range_index.py' -v
           NODE_PATH="$RUNNER_TEMP/test-deps/node_modules" node --test tests/test_dataset_range_loader.cjs tests/test_dataset_range_loader_indexeddb.cjs tests/test_streamed_worker_dataset.cjs tests/test_full_corpus_streamed_worker.cjs tests/test_live_supabase_range.cjs
-          node --test tests/test_worker_starts_training_immediately.cjs
+          node --test tests/test_worker_starts_training_immediately.cjs tests/test_webgpu_capability_probe.cjs
           node --check dataset-range-loader.js
           node --check neural-worker-v02149.js
+          node --check webgpu-capability-probe.js
           node --check task-family-classifier-v1.js
           python scripts/build_conversation_range_index.py --output "$RUNNER_TEMP/range-index.json"
           python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index.json" data/public-conversation-v1/range-index.json

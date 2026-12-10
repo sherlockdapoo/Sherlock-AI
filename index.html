@@ -1657,6 +1657,7 @@ hr,.divider{border-color:#293e58!important}
 .neural-panel-index{color:#64d0df;font-size:9px;font-weight:850;letter-spacing:.16em}
 .neural-runtime-heading h3{margin:5px 0;color:#e8f2ff;font-size:16px}
 .neural-runtime-heading p{margin:0;color:#8fa5c0;font-size:11px;line-height:1.5}
+.neural-webgpu-status{display:block;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.45}
 .neural-runtime-live{flex-shrink:0;padding:6px 9px;border:1px solid #35516d;border-radius:5px;background:#14263c;color:#9fc4e8;font-size:9px;font-weight:800;letter-spacing:.08em}
 .neural-runtime-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .neural-runtime-metric{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:12px;border:1px solid #263b55;border-radius:10px;background:#101e30}
@@ -1700,7 +1701,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.29, Generation Intelligence v3, public conversation corpus v1">v0.22.29</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.31, Generation Intelligence v3, public conversation corpus v1">v0.22.31</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1903,6 +1904,7 @@ hr,.divider{border-color:#293e58!important}
           <span class="neural-state-label">WORKER STATUS</span>
           <strong id="neuralConsoleWorkerState">IDLE</strong>
           <small id="neuralConsoleWorkerDetail">Waiting for training telemetry</small>
+          <small id="neuralWebGpuStatus" class="neural-webgpu-status" role="status" aria-live="polite">WebGPU: checking when the worker starts</small>
           <div class="neural-state-track"><span id="neuralConsoleWorkerBar"></span></div>
         </div>
       </section>
@@ -2270,7 +2272,7 @@ hr,.divider{border-color:#293e58!important}
 </main>
 
 
-<script src="dataset-range-loader.js?v=0.22.21-streamed-ranges-v1"></script>
+<script src="dataset-range-loader.js?v=0.22.30-bounded-prefetch-v1"></script>
 <script>
 /* v0.19.1: start diagnostics before the main application initialises. */
 (function sherlockEarlyDiagnostics(){
@@ -3773,7 +3775,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.29-scheduler-resume-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.31-longrun-checkpoint-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3788,7 +3790,14 @@ function ensureNeuralWorker() {
       neuralPendingRequests.delete(data.id);
       streamPending.resolve(data);
     }
-    if (data.type === 'ready') {
+    if (data.type === 'webgpu-status') {
+      const status = $('neuralWebGpuStatus');
+      if (status) {
+        status.textContent = data.available && data.compute
+          ? 'WebGPU compute verified · experimental probe only · training remains on CPU'
+          : 'WebGPU unavailable (' + String(data.reason || 'unknown') + ') · CPU training remains available';
+      }
+    } else if (data.type === 'ready') {
       neuralWorkerInitialized = true;
       neuralDatasetInitialized = true;
       neuralTrainingTargetTokens = Math.max(0, Number(data.trainingTargetTokens) || 0);
@@ -4123,7 +4132,9 @@ updateNeuralControls();
         neuralWorkerInitialized = false;
         neuralDatasetInitialized = false;
         setNeuralState('Neural engine error');
-        $('neuralMessage').textContent = 'The neural engine stopped: ' + (data.message || 'Unknown error');
+        $('neuralMessage').textContent = (data.checkpointSaved
+          ? 'Training stopped after a batch error at update ' + Number(data.steps || 0).toLocaleString() + '. The latest weights and optimizer state were checkpointed. '
+          : 'The neural engine stopped: ') + (data.message || 'Unknown error');
         if (!neuralModelReady && neuralCheckpointWasSaved) {
           $('neuralCheckpointStatus').textContent = 'Saved checkpoint preserved. Worker restore failed: ' + (data.message || 'Unknown worker error');
         }
@@ -4183,6 +4194,8 @@ updateNeuralControls();
     updateGlobalNeuralStats();
     renderNeuralLiveView();
   };
+  try { neuralWorker.postMessage({type: "probe-webgpu"}); }
+  catch (error) { logSherlockEvent("Could not request WebGPU capability probe: " + String(error), "warning"); }
   return neuralWorker;
 }
 
@@ -4696,6 +4709,15 @@ window.addEventListener('unhandledrejection', event => {
 });
 document.addEventListener('visibilitychange', () => {
   logSherlockEvent('Page visibility changed: ' + document.visibilityState);
+  if (neuralTraining && document.hidden) {
+    const warning = 'The training page is in the background. Mobile browsers may throttle or suspend its worker; keep this page visible and the device awake for the most reliable long run. Latest checkpoints are saved periodically.';
+    logSherlockEvent(warning, 'warning');
+    $('neuralMessage').textContent = warning;
+    $('neuralConsoleWorkerDetail').textContent = 'Page backgrounded · browser may throttle training';
+  } else if (neuralTraining) {
+    $('neuralMessage').textContent = 'Training page is visible again. The worker will continue from its current state; check the latest checkpoint status if the browser suspended the page.';
+    $('neuralConsoleWorkerDetail').textContent = 'Page visible · monitoring worker progress';
+  }
 });
 loadSherlockDiagnosticLog();
 logSherlockEvent('Neural Lab interface initialized.');

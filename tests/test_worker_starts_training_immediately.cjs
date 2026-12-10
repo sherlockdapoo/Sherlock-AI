@@ -306,3 +306,53 @@ test("a recoverable validation failure does not silently stop training", async (
   ), "the worker must report a structured recoverable validation warning");
   assert.ok(worker.timers.length > 0, "the worker must schedule the next training slice");
 });
+
+
+test("latest checkpoint round-trips adaptive learning-rate state", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+  const parameterCount = 167008;
+  await send(worker, {
+    type: "load-model",
+    optimizer: "adamw",
+    checkpointVersion: 12,
+    parameterCount,
+    modelBuffer: new ArrayBuffer(parameterCount * 3 * Float32Array.BYTES_PER_ELEMENT),
+    steps: 700,
+    validationChecksWithoutImprovement: 2,
+    adaptiveLearningRateReductions: 1
+  });
+  vm.runInContext("postLatestCheckpoint()", worker.context);
+  const checkpoint = worker.messages.filter(message => message.type === "latest-checkpoint").at(-1);
+  assert.equal(checkpoint.validationChecksWithoutImprovement, 2);
+  assert.equal(checkpoint.adaptiveLearningRateReductions, 1);
+});
+
+
+test("fatal batch errors checkpoint the latest state before reporting a stop", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+  vm.runInContext(`
+    running = true;
+    activeBatchSize = 1;
+    trainTargetPositions = new Uint32Array([1]);
+    sampleBalancedTrainingPosition = () => 1;
+    trainExample = () => { throw new Error("synthetic batch failure"); };
+    runBatch();
+  `, worker.context);
+  const latest = worker.messages.filter(message => message.type === "latest-checkpoint").at(-1);
+  const failure = worker.messages.filter(message => message.type === "error").at(-1);
+  assert.ok(latest, "the latest weights and optimizer state must be emitted before the fatal error");
+  assert.equal(failure.checkpointSaved, true, "the error must report whether the latest state was checkpointed");
+  assert.equal(vm.runInContext("running", worker.context), false);
+});

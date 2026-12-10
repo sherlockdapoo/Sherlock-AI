@@ -27,6 +27,10 @@
         Math.max(0, Number(config.memoryBudgetBytes) || 0);
       this.persistentBudget = config.persistentBudgetBytes == null ? DEFAULT_PERSISTENT_BYTES :
         Math.max(0, Number(config.persistentBudgetBytes) || 0);
+      this.maxConcurrentFetches = Math.max(1, Math.min(4,
+        Math.floor(Number(config.maxConcurrentFetches) || 3)));
+      this.maxInFlightBytes = config.maxInFlightBytes == null ? 192 * 1024 :
+        Math.max(0, Number(config.maxInFlightBytes) || 0);
       this.memoryBytes = 0;
       this.memory = new Map();
       this.index = null;
@@ -236,32 +240,79 @@
       return bytes.slice();
     }
 
-    async streamSplit(split, onBlock, signal) {
+    async streamSplit(split, onBlock, signal, options = {}) {
       if (typeof onBlock !== "function") throw new Error("streamSplit requires an async block callback.");
       if (!this.index) await this.loadIndex(signal);
       if (split !== "train" && split !== "validation") throw new Error("Unknown dataset split.");
       const metadata = this.index[split];
-      let blocks = 0, bytesRead = 0, records = 0;
+      const orderedBlocks = [];
+      let largestBlockBytes = 1;
       for (let shardIndex = 0; shardIndex < metadata.shards.length; shardIndex++) {
         const shard = metadata.shards[shardIndex];
         for (let blockIndex = 0; blockIndex < shard.ranges.length; blockIndex++) {
-          if (signal && signal.aborted) throw signal.reason || new Error("Dataset streaming was cancelled.");
           const range = shard.ranges[blockIndex];
-          const payload = await this.getBlock(split, shard.path, blockIndex, signal);
+          largestBlockBytes = Math.max(largestBlockBytes, Number(range.end) - Number(range.start));
+          orderedBlocks.push({
+            shard, shardIndex, blockIndex, range,
+            isLastBlockOfShard: blockIndex === shard.ranges.length - 1,
+            isFinalBlock: shardIndex === metadata.shards.length - 1 && blockIndex === shard.ranges.length - 1
+          });
+        }
+      }
+
+      const requestedConcurrency = Math.max(1, Math.min(4,
+        Math.floor(Number(options.concurrency) || this.maxConcurrentFetches)));
+      const byteBudget = options.maxInFlightBytes == null
+        ? this.maxInFlightBytes : Math.max(0, Number(options.maxInFlightBytes) || 0);
+      const byteLimitedConcurrency = byteBudget > 0
+        ? Math.max(1, Math.floor(byteBudget / largestBlockBytes)) : 1;
+      const concurrency = Math.min(requestedConcurrency, byteLimitedConcurrency);
+      const pending = new Map();
+      let nextToSchedule = 0;
+      const schedulePrefetch = () => {
+        while (pending.size < concurrency && nextToSchedule < orderedBlocks.length) {
+          const item = orderedBlocks[nextToSchedule];
+          const order = nextToSchedule++;
+          // Convert rejection into a value immediately so an out-of-order failed
+          // fetch never becomes an unhandled promise while earlier blocks drain.
+          const result = this.getBlock(split, item.shard.path, item.blockIndex, signal)
+            .then(bytes => ({bytes}), error => ({error}));
+          pending.set(order, result);
+        }
+      };
+
+      let blocks = 0, bytesRead = 0, records = 0;
+      schedulePrefetch();
+      try {
+        for (let order = 0; order < orderedBlocks.length; order++) {
+          if (signal && signal.aborted)
+            throw signal.reason || new Error("Dataset streaming was cancelled.");
+          const item = orderedBlocks[order];
+          const result = await pending.get(order);
+          pending.delete(order);
+          if (result.error) throw result.error;
+          const payload = result.bytes;
           // A consumer may transfer payload.buffer to a worker, detaching this view.
           // Capture the byte count before invoking the callback so summary totals remain valid.
           const payloadLength = payload.byteLength;
-          const isLastBlockOfShard = blockIndex === shard.ranges.length - 1;
-          const isFinalBlock = shardIndex === metadata.shards.length - 1 && isLastBlockOfShard;
           await onBlock({
-            split, shardPath: shard.path, blockIndex, isLastBlockOfShard, isFinalBlock,
-            start: range.start, end: range.end,
-            recordCount: range.record_count, bytes: payload
+            split, shardPath: item.shard.path, blockIndex: item.blockIndex,
+            isLastBlockOfShard: item.isLastBlockOfShard, isFinalBlock: item.isFinalBlock,
+            start: item.range.start, end: item.range.end,
+            recordCount: item.range.record_count, bytes: payload
           });
           blocks++;
           bytesRead += payloadLength;
-          records += range.record_count;
+          records += item.range.record_count;
+          // Refill only after the consumer has accepted the current block. The
+          // callback's payload plus pending fetches therefore stay within the
+          // configured in-flight window while network work overlaps worker ACKs.
+          schedulePrefetch();
         }
+      } catch (error) {
+        // Pending promises already have rejection handlers; no detached work
+        // can create unhandled rejections if the consumer aborts the stream.
+        throw error;
       }
       return {split, blocks, bytesRead, records};
     }
