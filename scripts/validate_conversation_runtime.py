@@ -180,7 +180,7 @@ def main() -> None:
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "../neural-worker-v02149.js?v=0.22.25-startup-runbatch-v2",
+        "../neural-worker-v02149.js?v=0.22.26-question-routing-v1",
         "response.body.getReader()",
         "SHARD_STORE",
         "writeShardRecord",
