@@ -1241,7 +1241,7 @@ async function runGPUTrainingBatch() {
       steps++;
       examplesSeen += activeBatchSize;
       totalExamplesSeen += activeBatchSize;
-      const averageLoss = Number(result && result.loss);
+      const averageLoss = result && result.loss !== null && result.loss !== undefined ? Number(result.loss) : NaN;
       if (Number.isFinite(averageLoss)) {
         movingLoss = lossInitialized ? movingLoss * 0.92 + averageLoss * 0.08 : averageLoss;
         lossInitialized = true;
