@@ -3,6 +3,11 @@
 
 importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier");
 try {
+  importScripts("webgpu-training-backend.js?v=0.23.0-webgpu-training-v1");
+} catch (error) {
+  console.warn("WebGPU training backend unavailable; CPU remains active.", error);
+}
+try {
   importScripts("webgpu-capability-probe.js?v=0.22.30-webgpu-probe-v1");
 } catch (error) {
   // WebGPU is optional; a missing probe must never prevent CPU training.
@@ -37,6 +42,14 @@ const DEFAULT_LEARNING_RATE = 0.0005;
 let activeLearningRate = DEFAULT_LEARNING_RATE;
 const ADAMW_WEIGHT_DECAY = 0.0001;
 let activeOptimizer = "adamw";
+let gpuTrainingBackend = null;
+let activeTrainingBackend = "cpu";
+let gpuBatchInFlight = false;
+let gpuSyncedMeta = null;
+const GPU_CHECKPOINT_INTERVAL = 10;
+const gpuContextBatch = new Uint32Array(DEFAULT_BATCH_SIZE * CONTEXT);
+const gpuTargetBatch = new Uint32Array(DEFAULT_BATCH_SIZE);
+const gpuDropoutBatch = new Float32Array(DEFAULT_BATCH_SIZE * HIDDEN);
 const EVAL_EVERY = 50;
 const EVAL_SAMPLES = 640;
 const EVAL_CHUNK_SIZE = 40; // Yield between validation slices so Stop can be handled.
