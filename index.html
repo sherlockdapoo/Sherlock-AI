@@ -1701,7 +1701,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.22.31, Generation Intelligence v3, public conversation corpus v1">v0.22.31</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.0, Generation Intelligence v3, public conversation corpus v1">v0.23.0</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1963,6 +1963,14 @@ hr,.divider{border-color:#293e58!important}
               <option value="0.005">0.005 · Faster updates</option>
             </select>
             <p>AdamW optimizer · weight decay 0.0001. Batch size 32 tokens per update.</p>
+          </div>
+          <div class="optimizer-picker">
+            <label for="neuralTrainingBackend">Compute backend</label>
+            <select id="neuralTrainingBackend" aria-label="Neural training compute backend">
+              <option value="cpu" selected>CPU · stable fallback</option>
+              <option value="webgpu">WebGPU · experimental GPU training</option>
+            </select>
+            <p>WebGPU runs the model's forward pass, backpropagation and AdamW kernels on the GPU. If the device is unavailable or lost, Sherlock falls back to the latest CPU checkpoint.</p>
           </div>
           <div class="optimizer-picker neural-config-picker">
             <label for="neuralTrainingTargetPasses">Training target</label>
@@ -3710,6 +3718,7 @@ function updateNeuralControls() {
   $('neuralStopBtn').disabled = !neuralTraining || neuralStopPending;
   $('neuralStopBtn').textContent = neuralStopPending ? '■ Stopping…' : '■ Stop';
   $('neuralLearningRate').disabled = neuralTraining || neuralRequestBusy;
+  $('neuralTrainingBackend').disabled = neuralTraining || neuralRequestBusy;
   $('neuralTrainingTargetPasses').disabled = neuralTraining || neuralRequestBusy;
 }
 function selectedNeuralOptimizer() {
@@ -3718,6 +3727,9 @@ function selectedNeuralOptimizer() {
 function selectedNeuralLearningRate() {
   const value = Number($('neuralLearningRate').value);
   return [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(value) ? value : 0.0005;
+}
+function selectedNeuralBackend() {
+  return $('neuralTrainingBackend')?.value === 'webgpu' ? 'webgpu' : 'cpu';
 }
 function selectedNeuralBatchSize() {
   return 32;
@@ -3743,19 +3755,22 @@ function updateNeuralTrainingConfigSummary() {
     : 'unlimited training';
   summary.textContent = 'Next run: ' + targetText +
     ' · batch size ' + selectedNeuralBatchSize() +
-    ' · learning rate ' + String(selectedNeuralLearningRate()) + '.';
+    ' · learning rate ' + String(selectedNeuralLearningRate()) +
+    ' · backend ' + (selectedNeuralBackend() === 'webgpu' ? 'WebGPU experimental' : 'CPU') + '.';
 }
 function postNeuralTrainingStart(targetWorker = neuralWorker) {
   targetWorker.postMessage({
     type: 'start',
     optimizer: selectedNeuralOptimizer(),
     learningRate: selectedNeuralLearningRate(),
+    backend: selectedNeuralBackend(),
     batchSize: selectedNeuralBatchSize(),
     maxSteps: selectedNeuralMaxSteps(),
     detailedProfiling: Boolean($('neuralDetailedProfileToggle')?.checked)
   });
 }
 updateNeuralOptimizerSummary();
+$('neuralTrainingBackend').addEventListener('change', updateNeuralTrainingConfigSummary);
 $('neuralTrainingTargetPasses').addEventListener('change', updateNeuralTrainingConfigSummary);
 updateNeuralTrainingConfigSummary();
 
@@ -3775,7 +3790,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.22.31-longrun-checkpoint-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.0-webgpu-training-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3790,7 +3805,20 @@ function ensureNeuralWorker() {
       neuralPendingRequests.delete(data.id);
       streamPending.resolve(data);
     }
-    if (data.type === 'webgpu-status') {
+    if (data.type === 'training-backend-status') {
+      const status = $('neuralWebGpuStatus');
+      if (status) {
+        if (data.backend === 'webgpu' && !data.fallback) {
+          status.textContent = 'WebGPU training active · WGSL forward, backpropagation and AdamW';
+        } else if (data.fallback) {
+          status.textContent = 'CPU fallback active · ' + String(data.reason || 'WebGPU unavailable') +
+            (data.message ? ' · ' + String(data.message) : '') +
+            (data.checkpointSaved ? ' · latest checkpoint saved' : '');
+        } else {
+          status.textContent = 'CPU training active · stable reference backend';
+        }
+      }
+    } else if (data.type === 'webgpu-status') {
       const status = $('neuralWebGpuStatus');
       if (status) {
         status.textContent = data.available && data.compute
