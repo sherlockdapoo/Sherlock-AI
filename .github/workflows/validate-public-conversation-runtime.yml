@@ -75,6 +75,7 @@ jobs:
           node --check dataset-range-loader.js
           node --check neural-worker-v02149.js
           node --check webgpu-capability-probe.js
+          node --check webgpu-training-backend.js
           node --check task-family-classifier-v1.js
           python scripts/build_conversation_range_index.py --output "$RUNNER_TEMP/range-index.json"
           python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index.json" data/public-conversation-v1/range-index.json
