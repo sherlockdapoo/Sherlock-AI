@@ -114,10 +114,6 @@ def main() -> None:
         raise AssertionError("Worker default learning rate is not 0.0005")
     if 'v0.22.25</span>' not in html:
         raise AssertionError("Main website version was not incremented to v0.22.25")
-    if "../neural-worker-v02149.js?v=0.22.25-startup-runbatch-v2" not in playground:
-        raise AssertionError("Standalone Playground still references a stale worker cache key")
-    if "learningRate:Number(record.learningRate)||0.0005" not in playground:
-        raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
     start_marker = '} else if (message.type === "start") {'
     stop_marker = '} else if (message.type === "stop") {'
     if start_marker not in worker or stop_marker not in worker:
@@ -170,6 +166,10 @@ def main() -> None:
                 raise AssertionError(f"{shard.get('path')}: range index does not cover full shard")
 
     playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
+    if "../neural-worker-v02149.js?v=0.22.25-startup-runbatch-v2" not in playground:
+        raise AssertionError("Standalone Playground still references a stale worker cache key")
+    if "learningRate:Number(record.learningRate)||0.0005" not in playground:
+        raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
     required_playground = [
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
         "sherlock-public-conversation-v1-2026-12",
