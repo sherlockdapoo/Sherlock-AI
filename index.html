@@ -4159,7 +4159,7 @@ updateNeuralControls();
     neuralWorkerInitialized = false;
     neuralDatasetInitialized = false;
     setNeuralState('Worker error');
-    $('neuralMessage').textContent = 'The background neural worker failed to load or run. ' + (event.message || 'Check that neural-worker.js deployed correctly.');
+    $('neuralMessage').textContent = 'The background neural worker failed to load or run. ' + (event.message || 'Check that the current neural worker file deployed correctly.');
     if (!neuralModelReady && neuralCheckpointWasSaved) {
       $('neuralCheckpointStatus').textContent = 'Saved checkpoint preserved. Worker startup failed: ' + (event.message || 'Unknown worker error');
     }
