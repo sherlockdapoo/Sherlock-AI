@@ -124,7 +124,7 @@
     s.normFinalize=h+"const PARTIAL_COUNT:u32="+Math.ceil(PARAMS/NORM_WG)+"u;\n"+
       "@group(0) @binding(0) var<storage,read> sums:array<f32>;\n"+
       "@group(0) @binding(1) var<storage,read_write> clip:array<f32>;\n"+
-      "@compute @workgroup_size(1) fn main(@builtin(global_invocation_id) g:vec3<u32>){if(g.x!=0u){return;}var sum=0.0;for(var i=0u;i<PARTIAL_COUNT;i=i+1u){sum=sum+sums[i];}let n=sqrt(sum);clip[0]=select(1.0,5.0/n,n>5.0);}";
+      "@compute @workgroup_size(1) fn main(@builtin(global_invocation_id) g:vec3<u32>){if(g.x!=0u){return;}var sum=0.0;for(var i=0u;i<PARTIAL_COUNT;i=i+1u){sum=sum+sums[i];}let n=sqrt(sum);if(n>5.0){clip[0]=5.0/n;}else{clip[0]=1.0;}}";
     s.optimizer=h+"@group(0) @binding(0) var<storage,read_write> p:array<f32>;\n"+
       "@group(0) @binding(1) var<storage,read_write> m:array<f32>;\n"+
       "@group(0) @binding(2) var<storage,read_write> v:array<f32>;\n"+
