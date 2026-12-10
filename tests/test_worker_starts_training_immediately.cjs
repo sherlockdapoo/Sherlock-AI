@@ -506,9 +506,10 @@ test("an unrelated worker message error does not terminate an active training ru
 
 test("loss sampling catches up after progress messages skip exact modulo boundaries", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const match = html.match(/function shouldRecordNeuralLossSample\\([\\s\\S]*?\\n\\}/);
-  assert.ok(match, "the loss sampling decision must be a testable pure helper");
-  const helper = vm.runInNewContext("(" + match[0].replace(/^function\\s+shouldRecordNeuralLossSample/, "function") + ")");
+  const start = html.indexOf("function shouldRecordNeuralLossSample(");
+  const end = html.indexOf("\\n}", start);
+  assert.ok(start >= 0 && end > start, "the loss sampling decision must be a testable pure helper");
+  const helper = vm.runInNewContext("(" + html.slice(start, end + 2) + ");");
   assert.equal(helper(1, 0, 5, false), true);
   assert.equal(helper(4, 1, 5, false), false);
   assert.equal(helper(8, 1, 5, false), true,
