@@ -870,6 +870,8 @@ function postLatestCheckpoint() {
     steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: movingLoss, batchSize: activeBatchSize,
     bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
     bestCheckpointSteps: bestSteps,
+    validationChecksWithoutImprovement,
+    adaptiveLearningRateReductions,
     maxSteps: activeMaxSteps, runSteps: Math.max(0, steps - runStartSteps),
     optimizerStep, randomState: randomState >>> 0, parameters: PARAMS,
     assistantTargetMetrics: true, trainingTargetTokens: trainTargetPositions.length,
@@ -899,6 +901,8 @@ function postBestCheckpoint() {
     steps: bestSteps,
     bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
     bestCheckpointSteps: bestSteps,
+    validationChecksWithoutImprovement,
+    adaptiveLearningRateReductions,
     examples: bestExamples,
     totalExamples: totalExamplesSeen,
     loss: bestMovingLoss,
@@ -2049,6 +2053,8 @@ self.addEventListener("message", async event => {
         Number.isFinite(Number(message.bestMacroValidationLoss))
         ? Number(message.bestMacroValidationLoss) : Infinity;
       hasPersistedBestCheckpoint = message.hasSavedBestCheckpoint === true;
+      validationChecksWithoutImprovement = Math.max(0, Math.floor(Number(message.validationChecksWithoutImprovement) || 0));
+      adaptiveLearningRateReductions = Math.max(0, Math.floor(Number(message.adaptiveLearningRateReductions) || 0));
       bestExamples = Math.max(0, Number(message.examples) || 0);
       bestMovingLoss = Math.max(0, Number(message.loss) || 0);
       bestAccuracy = Number.isFinite(Number(message.bestAccuracy)) ? Number(message.bestAccuracy) :
