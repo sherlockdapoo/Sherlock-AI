@@ -94,8 +94,8 @@
       "@group(0) @binding(4) var<storage,read_write> eg:array<f32>;",
       "@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3<u32>){",
       "let i=g.x;let width=PARAMS-W2;if(i>=BATCH*width){return;}let b=i/width;let q=i%width;let pIndex=W2+q;var value=0.0;",
-      "if(pIndex<B2){let rel=pIndex-W2;let c=rel/HIDDEN;let k=rel%HIDDEN;let d=probs[b*VOCAB_SIZE+c]-select(0.0,1.0,c==targets[b]);value=d*max(z[b*HIDDEN+k],0.0)*mask[b*HIDDEN+k];}",
-      "else{let c=pIndex-B2;value=probs[b*VOCAB_SIZE+c]-select(0.0,1.0,c==targets[b]);}eg[b*PARAMS+pIndex]=value;}"
+      "if(pIndex<B2){let rel=pIndex-W2;let c=rel/HIDDEN;let k=rel%HIDDEN;if(c>=VOCAB_SIZE){eg[b*PARAMS+pIndex]=0.0;return;}let d=probs[b*VOCAB_SIZE+c]-select(0.0,1.0,c==targets[b]);value=d*max(z[b*HIDDEN+k],0.0)*mask[b*HIDDEN+k];}",
+      "else{let c=pIndex-B2;if(c>=VOCAB_SIZE){eg[b*PARAMS+pIndex]=0.0;return;}value=probs[b*VOCAB_SIZE+c]-select(0.0,1.0,c==targets[b]);}eg[b*PARAMS+pIndex]=value;}"
     ].join("\n");
     s.reduceGradient=h+[
       "@group(0) @binding(0) var<storage,read> eg:array<f32>;",
