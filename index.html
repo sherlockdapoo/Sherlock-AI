@@ -2973,6 +2973,8 @@ async function saveNeuralCheckpoint(data, key = NEURAL_CHECKPOINT_KEY) {
     bestMacroValidationLoss: data.bestMacroValidationLoss !== null && data.bestMacroValidationLoss !== undefined &&
       Number.isFinite(Number(data.bestMacroValidationLoss)) ? Number(data.bestMacroValidationLoss) : null,
     bestCheckpointSteps: Math.max(0, Number(data.bestCheckpointSteps) || 0),
+    validationChecksWithoutImprovement: Math.max(0, Math.floor(Number(data.validationChecksWithoutImprovement) || 0)),
+    adaptiveLearningRateReductions: Math.max(0, Math.floor(Number(data.adaptiveLearningRateReductions) || 0)),
     perplexity: Number(data.perplexity),
     evaluations: Number(data.evaluations) || 0,
     validationSamples: Number(data.validationSamples) || 0,
@@ -3304,6 +3306,8 @@ async function restoreSavedNeuralCheckpoint() {
       bestMacroValidationLoss: restoredBestMacroValidationLoss,
       bestCheckpointSteps: restoredBestCheckpointSteps,
       hasSavedBestCheckpoint: Boolean(compatibleBestRecord),
+      validationChecksWithoutImprovement: Number(record.validationChecksWithoutImprovement) || 0,
+      adaptiveLearningRateReductions: Number(record.adaptiveLearningRateReductions) || 0,
       learningRate: selectedNeuralLearningRate(),
       batchSize: record.batchSize,
       maxSteps: record.maxSteps
