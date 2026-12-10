@@ -119,6 +119,7 @@ let latestValidationLoss = null;
 let latestPerplexity = null;
 let bestValidationLoss = Infinity;
 let bestMacroValidationLoss = Infinity;
+let hasPersistedBestCheckpoint = false;
 let evaluationCount = 0;
 let validationSamples = 0;
 let running = false;
@@ -390,9 +391,11 @@ function evaluateComparableAsync() {
         if (!aggregateFamilies) throw new Error("Subtask-matched diagnostics could not find any shared task families and subtasks.");
         const trainingMacroLoss = aggregateTrainingLoss / aggregateFamilies;
         const validationMacroLoss = aggregateValidationLoss / aggregateFamilies;
+        const macroBaselineMissing = !Number.isFinite(bestMacroValidationLoss);
+        const preserveExistingBestForBaseline = macroBaselineMissing && hasPersistedBestCheckpoint;
         const macroImproved = validationMacroLoss < bestMacroValidationLoss - MIN_VALIDATION_IMPROVEMENT;
         let learningRateAdjustment = null;
-        if (macroImproved) {
+        if (macroImproved || preserveExistingBestForBaseline) {
           validationChecksWithoutImprovement = 0;
         } else {
           validationChecksWithoutImprovement++;
@@ -414,7 +417,12 @@ function evaluateComparableAsync() {
             });
           }
         }
-        if (macroImproved) {
+        if (preserveExistingBestForBaseline) {
+          // Older saved best checkpoints predate the persisted macro score.
+          // Establish a comparison baseline without overwriting that checkpoint.
+          bestMacroValidationLoss = validationMacroLoss;
+          bestSteps = steps;
+        } else if (macroImproved) {
           bestMacroValidationLoss = validationMacroLoss;
           if (Number.isFinite(latestValidationLoss)) bestValidationLoss = latestValidationLoss;
           if (Number.isFinite(latestAccuracy)) bestAccuracy = latestAccuracy;
@@ -434,7 +442,8 @@ function evaluateComparableAsync() {
           sampling: "Up to 32 complete answers per shared subtask; per-example mean token cross-entropy; dropout disabled; equal subtask weighting within each family and equal family weighting",
           evaluationUnit: "complete-answer",
           checkpointMetric: "present-family macro validation loss",
-          checkpointImproved: macroImproved,
+          checkpointImproved: macroImproved && !preserveExistingBestForBaseline,
+          baselineEstablished: preserveExistingBestForBaseline,
           bestMacroValidationLoss,
           learningRate: activeLearningRate,
           learningRateReductions: adaptiveLearningRateReductions,
@@ -632,6 +641,7 @@ function initialiseParameters() {
   latestPerplexity = null;
   bestValidationLoss = Infinity;
   bestMacroValidationLoss = Infinity;
+  hasPersistedBestCheckpoint = false;
   validationChecksWithoutImprovement = 0;
   adaptiveLearningRateReductions = 0;
   evaluationCount = 0;
@@ -904,6 +914,7 @@ function postBestCheckpoint() {
     modelBuffer: checkpointBuffer
   }, [checkpointBuffer]);
   bestCheckpointStepsSent = bestSteps;
+  hasPersistedBestCheckpoint = true;
   return true;
 }
 function evaluateAsync() {
@@ -2012,6 +2023,7 @@ self.addEventListener("message", async event => {
         message.bestMacroValidationLoss !== undefined &&
         Number.isFinite(Number(message.bestMacroValidationLoss))
         ? Number(message.bestMacroValidationLoss) : Infinity;
+      hasPersistedBestCheckpoint = message.hasSavedBestCheckpoint === true;
       bestExamples = Math.max(0, Number(message.examples) || 0);
       bestMovingLoss = Math.max(0, Number(message.loss) || 0);
       bestAccuracy = Number.isFinite(Number(message.bestAccuracy)) ? Number(message.bestAccuracy) :
