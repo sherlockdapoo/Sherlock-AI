@@ -1288,8 +1288,9 @@ function detectQuestionType(prompt) {
   if (/\b(?:altogether|in total|in all|left over|remain(?:ing)?|shared equally|each|per person|how many more)\b/.test(value) &&
       (value.match(/-?\d+(?:\.\d+)?/g) || []).length >= 2)
     return {key:"word_problem", label:"Word problem"};
-  if (/\b(?:calculate|work out|solve|what is|add|subtract|multiply|divide)\b/.test(value) ||
-      /^\s*-?\d+(?:\.\d+)?\s*[+\-*/]/.test(value)) return {key:"math", label:"Arithmetic"};
+  const hasArithmeticExpression = /-?\d+(?:\.\d+)?\s*(?:[+*/-]|\bplus\b|\bminus\b|\btimes\b|\bmultiplied\s+by\b|\bdivided\s+by\b)\s*-?\d+(?:\.\d+)?/.test(value);
+  if (/\b(?:calculate|work out|solve|add|subtract|multiply|divide)\b/.test(value) ||
+      hasArithmeticExpression) return {key:"math", label:"Arithmetic"};
   // Users commonly omit trailing punctuation or phrase requests as commands.
   // Route question starters and direct explanation/definition requests to the
   // factual-question path instead of treating them as generic continuations.
