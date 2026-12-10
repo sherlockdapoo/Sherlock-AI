@@ -1186,14 +1186,39 @@ function runBatch() {
             }
             if (running) setTimeout(runBatch, 0);
           }).catch(error => {
-            running = false;
-            self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
+            if (stopRequested) {
+              finishStop(stopRequestReason);
+              return;
+            }
+            let checkpointSaved = false;
+            try { checkpointSaved = postLatestCheckpoint(); } catch (_) {}
+            self.postMessage({
+              type: "training-warning",
+              stage: "comparable-evaluation",
+              recoverable: true,
+              checkpointSaved,
+              steps,
+              message: error && error.message ? error.message : String(error)
+            });
+            if (running) setTimeout(runBatch, 0);
           });
         }).catch(error => {
           evaluationInProgress = false;
-          running = false;
-          stopRequested = false;
-          self.postMessage({type: "error", message: error && error.message ? error.message : String(error)});
+          if (stopRequested) {
+            finishStop(stopRequestReason);
+            return;
+          }
+          let checkpointSaved = false;
+          try { checkpointSaved = postLatestCheckpoint(); } catch (_) {}
+          self.postMessage({
+            type: "training-warning",
+            stage: "validation",
+            recoverable: true,
+            checkpointSaved,
+            steps,
+            message: error && error.message ? error.message : String(error)
+          });
+          if (running) setTimeout(runBatch, 0);
         });
         return;
       }
