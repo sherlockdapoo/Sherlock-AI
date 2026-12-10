@@ -2008,7 +2008,9 @@ self.addEventListener("message", async event => {
       bestRandomState = (Number(message.randomState) >>> 0) || 0x5A17C0DE;
       bestSteps = Math.max(0, Number(message.bestCheckpointSteps ?? message.steps) || 0);
       bestCheckpointStepsSent = bestSteps;
-      bestMacroValidationLoss = Number.isFinite(Number(message.bestMacroValidationLoss))
+      bestMacroValidationLoss = message.bestMacroValidationLoss !== null &&
+        message.bestMacroValidationLoss !== undefined &&
+        Number.isFinite(Number(message.bestMacroValidationLoss))
         ? Number(message.bestMacroValidationLoss) : Infinity;
       bestExamples = Math.max(0, Number(message.examples) || 0);
       bestMovingLoss = Math.max(0, Number(message.loss) || 0);
