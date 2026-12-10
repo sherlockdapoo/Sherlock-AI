@@ -3304,7 +3304,7 @@ async function restoreSavedNeuralCheckpoint() {
       bestMacroValidationLoss: restoredBestMacroValidationLoss,
       bestCheckpointSteps: restoredBestCheckpointSteps,
       hasSavedBestCheckpoint: Boolean(compatibleBestRecord),
-      learningRate: record.learningRate,
+      learningRate: selectedNeuralLearningRate(),
       batchSize: record.batchSize,
       maxSteps: record.maxSteps
     }, [buffer]);
@@ -3819,7 +3819,6 @@ function ensureNeuralWorker() {
       renderNeuralLiveView();
     } else if (data.type === 'model-loaded') {
       neuralActiveOptimizer = data.optimizer === 'adamw' ? 'adamw' : 'adam';
-      if ([0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(data.learningRate))) $('neuralLearningRate').value = String(Number(data.learningRate));
       updateNeuralOptimizerSummary();
       updateNeuralTrainingConfigSummary();
       neuralWorkerInitialized = true;
