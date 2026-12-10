@@ -116,6 +116,10 @@ def main() -> None:
         raise AssertionError("Worker does not persist and restore family-macro checkpoint metadata")
     if "bestMacroValidationLoss:" not in html or "bestCheckpointSteps:" not in html:
         raise AssertionError("Main Neural Lab does not save and restore family-macro checkpoint metadata")
+    if "seven-family macro validation loss" in worker or "seven-family macro validation loss" in html:
+        raise AssertionError("Macro validation status must describe the families actually represented in both splits")
+    if "Check that neural-worker.js deployed correctly." in html:
+        raise AssertionError("Worker error guidance points to the obsolete worker filename")
     if 'v0.22.26</span>' not in html:
         raise AssertionError("Main website version was not incremented to v0.22.25")
     start_marker = '} else if (message.type === "start") {'
