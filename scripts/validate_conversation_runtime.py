@@ -135,6 +135,10 @@ def main() -> None:
         raise AssertionError("Main Neural Lab does not surface recoverable training warnings")
     if 'type: "training-warning"' not in worker:
         raise AssertionError("Worker does not classify recoverable diagnostic failures")
+    if "checkpointSaved = postLatestCheckpoint()" not in worker:
+        raise AssertionError("Fatal training batch errors do not checkpoint the latest state")
+    if "The latest weights and optimizer state were checkpointed." not in html:
+        raise AssertionError("Main Neural Lab does not report fatal-error checkpoint recovery")
     if "bestMacroValidationLoss:" not in html or "bestCheckpointSteps:" not in html:
         raise AssertionError("Main Neural Lab does not save and restore family-macro checkpoint metadata")
     if "seven-family macro validation loss" in worker or "seven-family macro validation loss" in html:
