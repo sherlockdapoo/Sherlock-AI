@@ -166,7 +166,7 @@ def main() -> None:
     start_handler = worker[worker.index(start_marker):worker.index(stop_marker)]
     if "evaluateAsync().then(() => evaluateComparableAsync())" in start_handler:
         raise AssertionError("Expensive family diagnostics still block the first training batch")
-    if "if (running) setTimeout(runBatch, 0);" not in start_handler:
+    if 'if (running) setTimeout(activeTrainingBackend === "webgpu" ? runGPUTrainingBatch : runBatch, 0);' not in start_handler:
         raise AssertionError("Worker does not schedule training after initial validation")
     if "selectedNeuralLearningRate().toFixed(3)" in html:
         raise AssertionError("Learning-rate summaries may round 0.0005 to 0.001")
