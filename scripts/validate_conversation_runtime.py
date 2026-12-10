@@ -114,6 +114,10 @@ def main() -> None:
         raise AssertionError("Worker default learning rate is not 0.0005")
     if "bestMacroValidationLoss" not in worker or "bestCheckpointSteps" not in worker:
         raise AssertionError("Worker does not persist and restore family-macro checkpoint metadata")
+    if "validationChecksWithoutImprovement" not in worker or "adaptiveLearningRateReductions" not in worker:
+        raise AssertionError("Worker does not preserve adaptive learning-rate scheduler state")
+    if "validationChecksWithoutImprovement" not in html or "adaptiveLearningRateReductions" not in html:
+        raise AssertionError("Main Neural Lab does not save and restore adaptive learning-rate scheduler state")
     if "hasPersistedBestCheckpoint" not in worker or "baselineEstablished" not in worker:
         raise AssertionError("Worker does not preserve legacy best checkpoints while establishing a macro baseline")
     if "hasSavedBestCheckpoint" not in html:
