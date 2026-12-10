@@ -1290,8 +1290,12 @@ function detectQuestionType(prompt) {
     return {key:"word_problem", label:"Word problem"};
   if (/\b(?:calculate|work out|solve|what is|add|subtract|multiply|divide)\b/.test(value) ||
       /^\s*-?\d+(?:\.\d+)?\s*[+\-*/]/.test(value)) return {key:"math", label:"Arithmetic"};
-  if (/\b(?:who|what|when|where|why|how|which|explain|define|describe|tell me about)\b/.test(value) &&
-      (/[?]/.test(value) || /\b(?:can you|could you|please explain|tell me about)\b/.test(value)))
+  // Users commonly omit trailing punctuation or phrase requests as commands.
+  // Route question starters and direct explanation/definition requests to the
+  // factual-question path instead of treating them as generic continuations.
+  if (/^(?:who|what|when|where|why|how|which)\b/.test(value) ||
+      /^(?:explain|define|describe|tell me about)\b/.test(value) ||
+      /\b(?:can you|could you|please explain)\b/.test(value))
     return {key:"factual", label:"General question"};
   return {key:"continuation", label:"Text generation"};
 }
