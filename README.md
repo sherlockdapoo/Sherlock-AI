@@ -1,22 +1,22 @@
-# Sherlock AI website v0.22.12
+# Sherlock AI website v0.22.25
 
 ## Current release — public conversation corpus v1
 
-- Website: **v0.22.12**
-- Active dataset in Neural Lab and standalone Playground: **Sherlock AI public conversation corpus v1**
-- Training: **19,150 conversations** across 34 verified shards.
-- Held-out validation: **1,783 conversations** across 3 separate verified shards.
-- Combined: **20,933 conversations**; source corpus scan: **387,207 rows** across five datasets.
-- Scope: English everyday conversation and instruction-following; maths problems are excluded by the corpus filtering pipeline.
-- Loader: fetches one shard at a time (maximum 768 KiB), checks its declared byte count and SHA-256 digest, validates complete user/Sherlock turn structure, then assembles the verified training and validation byte buffers separately.
-- The worker rebuilds its tokenizer from the active training corpus. Training examples are sampled across whichever conversation categories are present; empty legacy task families are no longer treated as a startup error.
-- Model: 167,008 parameters, 48-token context, 12-dimensional embeddings, 96 hidden units, 1,024-token vocabulary.
-- Optimizer defaults: AdamW, learning rate 0.001, weight decay 0.0001, batch size 32. Training remains unlimited.
-- The v0.20.5 checkpoint namespace is preserved as a backup and is not restored into the new corpus/model revision. A fresh compatible checkpoint is created for conversation corpus v1.
+- Website: **v0.22.25**
+- Active Neural Lab dataset: **Sherlock AI public conversation corpus v1**
+- Training: **19,150 conversations** across 34 shards.
+- Held-out validation: **1,783 conversations** across 3 separate shards.
+- Combined: **20,933 conversations**; the source audit scanned **387,207 rows** across five datasets.
+- Scope: English everyday conversation and instruction-following. Maths content is excluded by the corpus filtering pipeline.
+- Main Neural Lab loader: a pinned schema-v2 range index describes **470 record-aligned byte ranges** across the 37 shards. Each requested block is fetched with HTTP Range, checked for the expected length and SHA-256 digest, and checked against Content-Range when that header is exposed.
+- Main Neural Lab cache budgets: **1 MiB in-memory** and **32 MiB IndexedDB**. The loader streams blocks sequentially through a two-pass worker protocol (token counting, then encoding) with back-pressure.
+- Memory note: raw corpus blocks are not assembled into one full page buffer in the Neural Lab. The worker does retain compact typed token arrays for the complete training and validation corpus during training; this is streamed acquisition, not fully out-of-core training.
+- Standalone Playground: read-only generation page using the same corpus revision and current worker. Its separate loader still downloads and assembles the shard buffers, so it has a higher startup-memory footprint than Neural Lab.
+- Model: **167,008 parameters**, 48-token context, 12-dimensional embeddings, 96 hidden units, 1,024-token vocabulary.
+- Optimizer defaults: **AdamW**, learning rate **0.0005**, weight decay **0.0001**, batch size **32**. Training is unlimited by default.
+- The latest checkpoint is restored and saved as the current model; the best family-balanced checkpoint is stored separately and is not substituted when Stop is pressed.
+- The conversation-corpus dataset revision and model compatibility namespace keep older incompatible checkpoints preserved rather than loading them into this model.
 
-### Loading and memory note
-
-Network downloads are chunked and verified individually; the app does not request a single 28 MB corpus file or concatenate all shard strings in the page. After verification, the byte chunks are assembled into the buffers required by the current worker, which then tokenizes the corpus in its own memory space. This is chunked acquisition, not yet a fully out-of-core training engine.
 
 ## Training
 
