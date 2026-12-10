@@ -2372,7 +2372,25 @@ self.addEventListener("message", async event => {
             gpuTrainingBackend = new Backend({batchSize: activeBatchSize, vocabularySize});
             backendStatus = await gpuTrainingBackend.initialize({parameters, firstMoment, secondMoment});
             if (backendStatus.available) {
-              activeTrainingBackend = "webgpu";
+              const parity = typeof gpuTrainingBackend.verifyParity === "function"
+                ? await gpuTrainingBackend.verifyParity({
+                    learningRate: activeLearningRate,
+                    optimizerStep: optimizerStep + 1,
+                    optimizer: activeOptimizer,
+                    tolerance: 0.0001
+                  })
+                : {passed: false, reason: "parity-test-unavailable"};
+              backendStatus.parity = parity;
+              if (parity.passed) {
+                activeTrainingBackend = "webgpu";
+              } else {
+                backendStatus.available = false;
+                backendStatus.reason = parity.reason || "numeric-parity-failed";
+                try { await gpuTrainingBackend.dispose(); } catch (_) {}
+                gpuTrainingBackend = null;
+              }
+            }
+            if (backendStatus.available) {
               gpuSyncedMeta = {
                 steps, examplesSeen, optimizerStep, randomState: randomState >>> 0,
                 movingLoss, lossInitialized
