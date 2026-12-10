@@ -393,10 +393,19 @@
       this._dispatch(pass,"optimizer",Math.ceil(PARAMS/WG));
       pass.end();encoder.copyBufferToBuffer(this.buffers.losses,0,this.buffers.lossReadback,0,this.batchSize*4);
       this.device.queue.submit([encoder.finish()]);
-      await this.buffers.lossReadback.mapAsync((root.GPUMapMode||{READ:1}).READ);
-      const losses=new Float32Array(this.buffers.lossReadback.getMappedRange().slice(0));
-      this.buffers.lossReadback.unmap();let loss=0;for(let i=0;i<losses.length;i++)loss+=losses[i];
-      return {loss:loss/losses.length,backend:"webgpu"};
+      try {
+        await this.buffers.lossReadback.mapAsync((root.GPUMapMode||{READ:1}).READ);
+        const losses=new Float32Array(this.buffers.lossReadback.getMappedRange().slice(0));
+        this.buffers.lossReadback.unmap();
+        let loss=0;for(let i=0;i<losses.length;i++)loss+=losses[i];
+        return {loss:loss/losses.length,backend:"webgpu",committed:true};
+      } catch (error) {
+        if (this._deviceLost) throw error;
+        // The optimizer dispatch was already submitted. A loss-only readback
+        // failure must not make the worker replay or miscount a committed step.
+        return {loss:null,backend:"webgpu",committed:true,
+          lossReadbackError:error&&error.message?error.message:String(error)};
+      }
     }
     async _read(source,target){
       const encoder=this.device.createCommandEncoder({label:"Sherlock checkpoint readback"});
