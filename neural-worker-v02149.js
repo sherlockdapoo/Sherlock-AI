@@ -2097,7 +2097,10 @@ self.addEventListener("message", async event => {
         stopRequested = false;
         stopRequestReason = "manual";
         lastStopRestoreInfo = null;
-        evaluateAsync().then(() => evaluateComparableAsync()).then(() => {
+        // Complete the lightweight token validation, then begin optimizer updates.
+        // The expensive seven-family comparison runs at the normal 500-update
+        // checkpoint interval instead of blocking the first training batch.
+        evaluateAsync().then(() => {
           if (stopRequested) {
             finishStop(stopRequestReason);
             return;
