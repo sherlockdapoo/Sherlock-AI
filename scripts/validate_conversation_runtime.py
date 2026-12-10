@@ -103,11 +103,17 @@ def main() -> None:
         "stream-encode-chunk",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.21-streamed-ranges-v1",
+        "neural-worker-v02149.js?v=0.22.23-default-lr-v1",
     ]
     for needle in required_html:
         if needle not in html:
             raise AssertionError(f"Main page is missing runtime wiring: {needle}")
+    if '<option value="0.0005" selected>0.0005 · Default</option>' not in html:
+        raise AssertionError("Training UI does not select 0.0005 as the default learning rate")
+    if "const DEFAULT_LEARNING_RATE = 0.0005;" not in worker:
+        raise AssertionError("Worker default learning rate is not 0.0005")
+    if "selectedNeuralLearningRate().toFixed(3)" in html:
+        raise AssertionError("Learning-rate summaries may round 0.0005 to 0.001")
     if "async function validateStandaloneCurriculumText(" in html:
         raise AssertionError("The obsolete fixed-count curriculum validator is still present")
     if "STANDALONE_TRAIN_URL = 'data/sherlock-curriculum" in html:
