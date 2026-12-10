@@ -1206,6 +1206,10 @@ async function runGPUTrainingBatch() {
           gpuContextBatch[i * CONTEXT + slot] = sourceIndex >= contextStart
             ? tokenAt(trainData, sourceIndex) : SPACE_ID;
         }
+      }
+      // Match the CPU RNG order exactly: sample the whole batch first, then
+      // generate each example's hidden dropout mask in sequence.
+      for (let i = 0; i < activeBatchSize; i++) {
         for (let k = 0; k < HIDDEN; k++) {
           gpuDropoutBatch[i * HIDDEN + k] = randomUnit() < HIDDEN_DROPOUT_RATE
             ? 0 : HIDDEN_DROPOUT_SCALE;
