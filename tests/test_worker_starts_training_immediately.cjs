@@ -106,3 +106,34 @@ test("worker performs a training batch before running startup diagnostics", asyn
     "the first task after initial validation should perform one training update, not a comparable-diagnostic family"
   );
 });
+
+
+test("worker stops exactly at maxSteps when the limit lands on a validation boundary", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+
+  await send(worker, {
+    type: "start",
+    optimizer: "adamw",
+    learningRate: 0.0005,
+    maxSteps: 50
+  });
+
+  let guard = 0;
+  while (!worker.messages.some(message => message.type === "stopped")) {
+    assert.ok(worker.timers.length > 0, "worker should keep scheduling tasks until the limit is reached");
+    worker.timers.shift()();
+    for (let turn = 0; turn < 8; turn++) await Promise.resolve();
+    guard++;
+    assert.ok(guard < 500, "training should stop in a bounded number of worker tasks");
+  }
+
+  const stopped = worker.messages.find(message => message.type === "stopped");
+  assert.equal(stopped.stopReason, "limit");
+  assert.equal(stopped.steps, 50, "training must not perform an extra update after a validation boundary");
+});
