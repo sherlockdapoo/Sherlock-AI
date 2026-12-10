@@ -118,6 +118,11 @@ def main() -> None:
         raise AssertionError("Worker does not load the experimental WebGPU training backend")
     if "gpuTrainingBackend.trainBatch" not in worker or "async function runGPUTrainingBatch()" not in worker:
         raise AssertionError("Worker does not dispatch real WebGPU training batches")
+    gpu_backend = (ROOT / "webgpu-training-backend.js").read_text(encoding="utf-8")
+    if "async verifyParity(options)" not in gpu_backend or "cpuReferenceStep" not in gpu_backend:
+        raise AssertionError("WebGPU backend does not provide a CPU numerical-parity gate")
+    if "gpuTrainingBackend.verifyParity" not in worker or "parity.passed" not in worker:
+        raise AssertionError("Worker does not require numerical parity before enabling WebGPU")
     if 'id="neuralTrainingBackend"' not in html or 'value="webgpu"' not in html:
         raise AssertionError("Neural Lab does not expose the opt-in WebGPU training selector")
     if 'value="cpu" selected' not in html:
