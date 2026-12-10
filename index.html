@@ -2970,6 +2970,8 @@ async function saveNeuralCheckpoint(data, key = NEURAL_CHECKPOINT_KEY) {
     bestAccuracy: Number(data.bestAccuracy),
     validationLoss: Number(data.validationLoss),
     bestValidationLoss: Number(data.bestValidationLoss),
+    bestMacroValidationLoss: Number.isFinite(Number(data.bestMacroValidationLoss)) ? Number(data.bestMacroValidationLoss) : null,
+    bestCheckpointSteps: Math.max(0, Number(data.bestCheckpointSteps) || 0),
     perplexity: Number(data.perplexity),
     evaluations: Number(data.evaluations) || 0,
     validationSamples: Number(data.validationSamples) || 0,
@@ -3095,6 +3097,7 @@ async function restoreSavedNeuralCheckpoint() {
 
   try {
     let record = null;
+    let bestCheckpointRecord = null;
     let incompatibleStoredCheckpoint = null;
     let checkpointVersion = 12;
     let checkpointSource = 'IndexedDB';
@@ -3102,6 +3105,7 @@ async function restoreSavedNeuralCheckpoint() {
     try {
       const stored = await readNeuralCheckpointRecord();
       const bestStored = await readNeuralCheckpointRecord(NEURAL_BEST_CHECKPOINT_KEY);
+      if (isCurrentCheckpoint(bestStored)) bestCheckpointRecord = bestStored;
       // Resume from the exact latest saved training state. The best family-balanced
       // checkpoint remains separately preserved for comparison and recovery only.
       if (isCurrentCheckpoint(stored)) {
@@ -3114,6 +3118,7 @@ async function restoreSavedNeuralCheckpoint() {
       if (!record) {
         const previousBest = await readNeuralCheckpointRecord(NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY);
         const previousStored = await readNeuralCheckpointRecord(NEURAL_PREVIOUS_CHECKPOINT_KEY);
+        if (!bestCheckpointRecord && isCurrentCheckpoint(previousBest)) bestCheckpointRecord = previousBest;
         if (isCurrentCheckpoint(previousStored)) {
           record = previousStored;
           checkpointSource = 'preserved previous latest checkpoint';
@@ -3281,6 +3286,23 @@ async function restoreSavedNeuralCheckpoint() {
       examples: neuralCheckpointExamplesValue,
       totalExamples: Math.max(neuralCheckpointExamplesValue, Number(record.totalExamples) || neuralCheckpointExamplesValue),
       loss: Number(record.loss) || 0,
+      bestMacroValidationLoss: (() => {
+        const candidates = [bestCheckpointRecord, record].filter(candidate =>
+          candidate && candidate.datasetFingerprint === record.datasetFingerprint &&
+          Number.isFinite(Number(candidate.bestMacroValidationLoss))
+        );
+        candidates.sort((a, b) => Number(a.bestMacroValidationLoss) - Number(b.bestMacroValidationLoss));
+        return candidates.length ? Number(candidates[0].bestMacroValidationLoss) : null;
+      })(),
+      bestCheckpointSteps: (() => {
+        const candidates = [bestCheckpointRecord, record].filter(candidate =>
+          candidate && candidate.datasetFingerprint === record.datasetFingerprint &&
+          Number.isFinite(Number(candidate.bestMacroValidationLoss))
+        );
+        candidates.sort((a, b) => Number(a.bestMacroValidationLoss) - Number(b.bestMacroValidationLoss));
+        const best = candidates[0];
+        return best ? Math.max(0, Number(best.bestCheckpointSteps ?? best.steps) || 0) : Math.max(0, Number(record.steps) || 0);
+      })(),
       learningRate: record.learningRate,
       batchSize: record.batchSize,
       maxSteps: record.maxSteps
