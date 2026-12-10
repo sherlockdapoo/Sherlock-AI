@@ -858,6 +858,8 @@ function postLatestCheckpoint() {
     bestValidationLoss: Number.isFinite(bestValidationLoss) ? bestValidationLoss : null,
     perplexity: latestPerplexity, evaluations: evaluationCount, validationSamples,
     steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: movingLoss, batchSize: activeBatchSize,
+    bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
+    bestCheckpointSteps: bestSteps,
     maxSteps: activeMaxSteps, runSteps: Math.max(0, steps - runStartSteps),
     optimizerStep, randomState: randomState >>> 0, parameters: PARAMS,
     assistantTargetMetrics: true, trainingTargetTokens: trainTargetPositions.length,
@@ -885,6 +887,8 @@ function postBestCheckpoint() {
     evaluations: evaluationCount,
     validationSamples,
     steps: bestSteps,
+    bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
+    bestCheckpointSteps: bestSteps,
     examples: bestExamples,
     totalExamples: totalExamplesSeen,
     loss: bestMovingLoss,
@@ -2002,9 +2006,10 @@ self.addEventListener("message", async event => {
       bestSecondMoment.set(secondMoment);
       bestOptimizerStep = Math.max(0, Math.floor(Number(message.optimizerStep) || 0));
       bestRandomState = (Number(message.randomState) >>> 0) || 0x5A17C0DE;
-      bestSteps = Math.max(0, Number(message.steps) || 0);
-      bestCheckpointStepsSent = -1;
-      bestMacroValidationLoss = Infinity;
+      bestSteps = Math.max(0, Number(message.bestCheckpointSteps ?? message.steps) || 0);
+      bestCheckpointStepsSent = bestSteps;
+      bestMacroValidationLoss = Number.isFinite(Number(message.bestMacroValidationLoss))
+        ? Number(message.bestMacroValidationLoss) : Infinity;
       bestExamples = Math.max(0, Number(message.examples) || 0);
       bestMovingLoss = Math.max(0, Number(message.loss) || 0);
       bestAccuracy = Number.isFinite(Number(message.bestAccuracy)) ? Number(message.bestAccuracy) :
@@ -2038,6 +2043,8 @@ self.addEventListener("message", async event => {
         evaluations: evaluationCount,
         validationSamples,
         steps,
+        bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
+        bestCheckpointSteps: bestSteps,
         examples: examplesSeen,
         totalExamples: totalExamplesSeen,
         trainingTargetTokens: trainTargetPositions.length,
