@@ -2970,7 +2970,8 @@ async function saveNeuralCheckpoint(data, key = NEURAL_CHECKPOINT_KEY) {
     bestAccuracy: Number(data.bestAccuracy),
     validationLoss: Number(data.validationLoss),
     bestValidationLoss: Number(data.bestValidationLoss),
-    bestMacroValidationLoss: Number.isFinite(Number(data.bestMacroValidationLoss)) ? Number(data.bestMacroValidationLoss) : null,
+    bestMacroValidationLoss: data.bestMacroValidationLoss !== null && data.bestMacroValidationLoss !== undefined &&
+      Number.isFinite(Number(data.bestMacroValidationLoss)) ? Number(data.bestMacroValidationLoss) : null,
     bestCheckpointSteps: Math.max(0, Number(data.bestCheckpointSteps) || 0),
     perplexity: Number(data.perplexity),
     evaluations: Number(data.evaluations) || 0,
@@ -3289,6 +3290,8 @@ async function restoreSavedNeuralCheckpoint() {
       bestMacroValidationLoss: (() => {
         const candidates = [bestCheckpointRecord, record].filter(candidate =>
           candidate && candidate.datasetFingerprint === record.datasetFingerprint &&
+          candidate.bestMacroValidationLoss !== null &&
+          candidate.bestMacroValidationLoss !== undefined &&
           Number.isFinite(Number(candidate.bestMacroValidationLoss))
         );
         candidates.sort((a, b) => Number(a.bestMacroValidationLoss) - Number(b.bestMacroValidationLoss));
@@ -3297,6 +3300,8 @@ async function restoreSavedNeuralCheckpoint() {
       bestCheckpointSteps: (() => {
         const candidates = [bestCheckpointRecord, record].filter(candidate =>
           candidate && candidate.datasetFingerprint === record.datasetFingerprint &&
+          candidate.bestMacroValidationLoss !== null &&
+          candidate.bestMacroValidationLoss !== undefined &&
           Number.isFinite(Number(candidate.bestMacroValidationLoss))
         );
         candidates.sort((a, b) => Number(a.bestMacroValidationLoss) - Number(b.bestMacroValidationLoss));
