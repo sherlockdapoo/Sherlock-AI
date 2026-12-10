@@ -173,7 +173,7 @@ test("prefetches verified blocks concurrently but delivers them in corpus order 
   const loader = new DatasetRangeLoader({
     baseUrl: "https://example.test/data/", indexUrl: "range-index.json",
     revision: "parallel-test-v1", memoryBudgetBytes: 0, persistentBudgetBytes: 0,
-    maxConcurrentFetches: 4, maxInFlightBytes: parts[0].length * 2
+    maxConcurrentFetches: 4, maxInFlightBytes: Math.max(...parts.map(part => part.length)) * 2
   });
   const seen = [];
   await loader.loadIndex();
