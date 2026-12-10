@@ -103,7 +103,7 @@ def main() -> None:
         "stream-encode-chunk",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.22.24-startup-runbatch-v1",
+        "neural-worker-v02149.js?v=0.22.25-startup-runbatch-v2",
     ]
     for needle in required_html:
         if needle not in html:
@@ -112,6 +112,12 @@ def main() -> None:
         raise AssertionError("Training UI does not select 0.0005 as the default learning rate")
     if "const DEFAULT_LEARNING_RATE = 0.0005;" not in worker:
         raise AssertionError("Worker default learning rate is not 0.0005")
+    if 'v0.22.25</span>' not in html:
+        raise AssertionError("Main website version was not incremented to v0.22.25")
+    if "../neural-worker-v02149.js?v=0.22.25-startup-runbatch-v2" not in playground:
+        raise AssertionError("Standalone Playground still references a stale worker cache key")
+    if "learningRate:Number(record.learningRate)||0.0005" not in playground:
+        raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
     start_marker = '} else if (message.type === "start") {'
     stop_marker = '} else if (message.type === "stop") {'
     if start_marker not in worker or stop_marker not in worker:
@@ -168,7 +174,7 @@ def main() -> None:
         "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
         "sherlock-public-conversation-v1-2026-12",
         "sherlock-conversation-corpus-v1-model-2026-12",
-        "../neural-worker-v02149.js?v=0.22.15-live-load-progress-v1",
+        "../neural-worker-v02149.js?v=0.22.25-startup-runbatch-v2",
         "response.body.getReader()",
         "SHARD_STORE",
         "writeShardRecord",
