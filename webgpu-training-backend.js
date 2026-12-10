@@ -101,7 +101,11 @@
       "@group(0) @binding(0) var<storage,read> eg:array<f32>;",
       "@group(0) @binding(1) var<storage,read_write> grad:array<f32>;",
       "@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3<u32>){",
-      "let p=g.x;if(p>=PARAMS){return;}var sum=0.0;for(var b=0u;b<BATCH;b=b+1u){sum=sum+eg[b*PARAMS+p];}grad[p]=sum/f32(BATCH);}"
+      "let p=g.x;if(p>=PARAMS){return;}",
+      "if(p<W1&&p>=VOCAB_SIZE*EMBED){grad[p]=0.0;return;}",
+      "if(p>=W2&&p<B2){if(p-W2>=VOCAB_SIZE*HIDDEN){grad[p]=0.0;return;}}",
+      "if(p>=B2&&p-B2>=VOCAB_SIZE){grad[p]=0.0;return;}",
+      "var sum=0.0;for(var b=0u;b<BATCH;b=b+1u){sum=sum+eg[b*PARAMS+p];}grad[p]=sum/f32(BATCH);}"
     ].join("\n");
     const activeFn=[
       "fn active(p:u32)->bool{",
