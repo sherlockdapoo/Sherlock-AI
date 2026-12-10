@@ -71,13 +71,16 @@ test("worker performs a training batch before running startup diagnostics", asyn
   assert.equal(ready.type, "ready");
   assert.ok(ready.trainingTargetTokens > 0);
 
-  const started = await send(worker, {
+  await send(worker, {
     type: "start",
     optimizer: "adamw",
     learningRate: 0.0005,
     maxSteps: 1
   });
-  assert.equal(started.type, "started");
+  assert.ok(
+    worker.messages.some(message => message.type === "started"),
+    "worker should acknowledge start even when validation-progress follows synchronously"
+  );
   assert.ok(worker.timers.length > 0, "start should schedule the first training batch");
 
   // Finish the lightweight initial token validation. The worker should then
