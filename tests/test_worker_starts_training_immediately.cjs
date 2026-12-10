@@ -146,3 +146,34 @@ test("question classifier recognises unpunctuated questions and imperative expla
     assert.equal(result.key, "factual", prompt + " should be routed as a general question");
   }
 });
+
+
+test("worker restores the persisted family-macro best metric and checkpoint step", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+
+  const parameterCount = 167008;
+  const modelBuffer = new ArrayBuffer(parameterCount * 3 * Float32Array.BYTES_PER_ELEMENT);
+  const loaded = await send(worker, {
+    type: "load-model",
+    optimizer: "adamw",
+    checkpointVersion: 12,
+    parameterCount,
+    modelBuffer,
+    steps: 700,
+    bestMacroValidationLoss: 0.42,
+    bestCheckpointSteps: 500
+  });
+  assert.equal(loaded.type, "model-loaded");
+  assert.equal(vm.runInContext("bestMacroValidationLoss", worker.context), 0.42,
+    "resume must retain the best macro validation loss instead of resetting it to Infinity");
+  assert.equal(vm.runInContext("bestSteps", worker.context), 500,
+    "resume must retain the step associated with the best family checkpoint");
+  assert.equal(vm.runInContext("bestCheckpointStepsSent", worker.context), 500,
+    "resume must not resend an unchanged best checkpoint");
+});
