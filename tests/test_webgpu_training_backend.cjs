@@ -21,6 +21,25 @@ function createFakeGpu(options = {}) {
   };
   const device = {
     limits,
+    queue: {
+      writeBuffer(buffer, offset, data) {
+        const bytes = data instanceof ArrayBuffer
+          ? new Uint8Array(data)
+          : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+        new Uint8Array(buffer.bytes, offset, bytes.byteLength).set(bytes);
+      },
+      submit(commandBuffers) {
+        submitted.push(...commandBuffers);
+        for (const commandBuffer of commandBuffers) {
+          for (const command of commandBuffer.commands || []) {
+            if (command.type === "copy") {
+              new Uint8Array(command.targetBuffer.bytes, command.targetOffset, command.size)
+                .set(new Uint8Array(command.sourceBuffer.bytes, command.sourceOffset, command.size));
+            }
+          }
+        }
+      }
+    },
     lost,
     pushErrorScope() {},
     async popErrorScope() { return null; },
