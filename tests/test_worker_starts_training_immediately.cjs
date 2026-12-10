@@ -383,6 +383,7 @@ test("worker runs selected WebGPU batches and syncs GPU weights before checkpoin
         gpuState.parameters[0] += 1;
         return {loss: 0.25, backend: "webgpu"};
       }
+      async verifyParity() { return {passed: true}; }
       async readState() { return gpuState; }
       async dispose() {}
     }
@@ -461,6 +462,7 @@ test("worker rolls back to the last synced checkpoint and resumes on CPU after W
         }
         throw new Error("synthetic GPU device loss");
       }
+      async verifyParity() { return {passed: true}; }
       async readState() { throw new Error("device lost before state readback"); }
       async dispose() {}
     }
