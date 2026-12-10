@@ -237,3 +237,63 @@ test("worker preserves a legacy best checkpoint when its macro score is not yet 
     "the first comparable evaluation should establish a usable macro baseline");
   assert.equal(vm.runInContext("bestSteps", worker.context), 500);
 });
+
+test("legacy checkpoint learning rate does not overwrite the selected UI default", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const loadStart = html.indexOf("type: 'load-model'");
+  assert.notEqual(loadStart, -1, "the UI must have a model restore message");
+  const loadEnd = html.indexOf("}, [buffer]);", loadStart);
+  assert.notEqual(loadEnd, -1, "the model restore message must be complete");
+  const restoreMessage = html.slice(loadStart, loadEnd);
+  assert.match(
+    restoreMessage,
+    /learningRate:\\s*selectedNeuralLearningRate\\(\\)/,
+    "restoring weights must use the current UI selection, not record.learningRate"
+  );
+  const handlerStart = html.indexOf("data.type === 'model-loaded'");
+  const handlerEnd = html.indexOf("data.type === 'validation-progress'", handlerStart);
+  assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, "model-loaded handler must exist");
+  const handler = html.slice(handlerStart, handlerEnd);
+  assert.doesNotMatch(
+    handler,
+    /neuralLearningRate'\\)\\.value\\s*=\\s*String\\(Number\\(data\\.learningRate\\)\\)/,
+    "the restored checkpoint must not overwrite the selected learning rate"
+  );
+});
+test("a recoverable comparable-diagnostic failure does not stop training", async () => {
+  const worker = createWorker();
+  vm.runInContext(`
+    running = true; steps = 499; activeBatchSize = 1;
+    trainTargetPositions = new Uint32Array([1]);
+    sampleBalancedTrainingPosition = () => 1;
+    trainExample = () => 0.25; applyOptimizer = () => {};
+    evaluateAsync = () => Promise.resolve(null);
+    evaluateComparableAsync = () => Promise.reject(new Error("temporary diagnostic failure"));
+    runBatch();
+  `, worker.context);
+  for (let turn = 0; turn < 8; turn++) await Promise.resolve();
+  assert.equal(vm.runInContext("running", worker.context), true,
+    "a diagnostic-only failure must not silently stop optimizer updates");
+  assert.ok(worker.messages.some(message =>
+    message.type === "training-warning" && message.stage === "comparable-evaluation" && message.recoverable === true
+  ), "the worker must report a structured recoverable diagnostic warning");
+  assert.ok(worker.timers.length > 0, "the worker must schedule the next training slice");
+});
+test("a recoverable validation failure does not silently stop training", async () => {
+  const worker = createWorker();
+  vm.runInContext(`
+    running = true; steps = 49; activeBatchSize = 1;
+    trainTargetPositions = new Uint32Array([1]);
+    sampleBalancedTrainingPosition = () => 1;
+    trainExample = () => 0.25; applyOptimizer = () => {};
+    evaluateAsync = () => Promise.reject(new Error("temporary validation failure"));
+    runBatch();
+  `, worker.context);
+  for (let turn = 0; turn < 8; turn++) await Promise.resolve();
+  assert.equal(vm.runInContext("running", worker.context), true,
+    "a recoverable validation failure must not silently stop optimizer updates");
+  assert.ok(worker.messages.some(message =>
+    message.type === "training-warning" && message.stage === "validation" && message.recoverable === true
+  ), "the worker must report a structured recoverable validation warning");
+  assert.ok(worker.timers.length > 0, "the worker must schedule the next training slice");
+});
