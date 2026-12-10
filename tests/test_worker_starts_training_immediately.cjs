@@ -192,3 +192,47 @@ test("worker restores the persisted family-macro best metric and checkpoint step
   assert.equal(vm.runInContext("bestMacroValidationLoss", worker.context), Infinity,
     "a missing persisted metric must remain unknown, not be coerced from null to zero");
 });
+
+
+test("worker preserves a legacy best checkpoint when its macro score is not yet available", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+
+  const parameterCount = 167008;
+  await send(worker, {
+    type: "load-model",
+    optimizer: "adamw",
+    checkpointVersion: 12,
+    parameterCount,
+    modelBuffer: new ArrayBuffer(parameterCount * 3 * Float32Array.BYTES_PER_ELEMENT),
+    steps: 500,
+    bestMacroValidationLoss: null,
+    bestCheckpointSteps: 200,
+    hasSavedBestCheckpoint: true
+  });
+
+  const previousBestWrites = worker.messages.filter(message => message.type === "checkpoint").length;
+  const evaluation = vm.runInContext("evaluateComparableAsync()", worker.context);
+  let settled = false;
+  evaluation.then(() => { settled = true; }, () => { settled = true; });
+  let guard = 0;
+  while (!settled) {
+    if (worker.timers.length) worker.timers.shift()();
+    await Promise.resolve();
+    await Promise.resolve();
+    guard++;
+    assert.ok(guard < 100, "comparable evaluation should finish in bounded worker slices");
+  }
+  await evaluation;
+
+  assert.equal(worker.messages.filter(message => message.type === "checkpoint").length, previousBestWrites,
+    "the first score after restoring an older checkpoint must establish a baseline without replacing the saved best");
+  assert.ok(Number.isFinite(vm.runInContext("bestMacroValidationLoss", worker.context)),
+    "the first comparable evaluation should establish a usable macro baseline");
+  assert.equal(vm.runInContext("bestSteps", worker.context), 500);
+});
