@@ -169,7 +169,9 @@ test("worker restores the persisted family-macro best metric and checkpoint step
     modelBuffer,
     steps: 700,
     bestMacroValidationLoss: 0.42,
-    bestCheckpointSteps: 500
+    bestCheckpointSteps: 500,
+    validationChecksWithoutImprovement: 2,
+    adaptiveLearningRateReductions: 1
   });
   assert.equal(loaded.type, "model-loaded");
   assert.equal(vm.runInContext("bestMacroValidationLoss", worker.context), 0.42,
@@ -178,6 +180,10 @@ test("worker restores the persisted family-macro best metric and checkpoint step
     "resume must retain the step associated with the best family checkpoint");
   assert.equal(vm.runInContext("bestCheckpointStepsSent", worker.context), 500,
     "resume must not resend an unchanged best checkpoint");
+  assert.equal(vm.runInContext("validationChecksWithoutImprovement", worker.context), 2,
+    "resume must preserve adaptive learning-rate plateau patience");
+  assert.equal(vm.runInContext("adaptiveLearningRateReductions", worker.context), 1,
+    "resume must preserve the number of adaptive learning-rate reductions");
 
   await send(worker, {
     type: "load-model",
