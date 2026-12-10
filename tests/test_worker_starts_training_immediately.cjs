@@ -245,18 +245,17 @@ test("legacy checkpoint learning rate does not overwrite the selected UI default
   const loadEnd = html.indexOf("}, [buffer]);", loadStart);
   assert.notEqual(loadEnd, -1, "the model restore message must be complete");
   const restoreMessage = html.slice(loadStart, loadEnd);
-  assert.match(
-    restoreMessage,
-    /learningRate:\\s*selectedNeuralLearningRate\\(\\)/,
+  assert.ok(
+    restoreMessage.includes("learningRate: selectedNeuralLearningRate()"),
     "restoring weights must use the current UI selection, not record.learningRate"
   );
   const handlerStart = html.indexOf("data.type === 'model-loaded'");
   const handlerEnd = html.indexOf("data.type === 'validation-progress'", handlerStart);
   assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, "model-loaded handler must exist");
   const handler = html.slice(handlerStart, handlerEnd);
-  assert.doesNotMatch(
-    handler,
-    /neuralLearningRate'\\)\\.value\\s*=\\s*String\\(Number\\(data\\.learningRate\\)\\)/,
+  assert.equal(
+    handler.includes("$('neuralLearningRate').value = String(Number(data.learningRate))"),
+    false,
     "the restored checkpoint must not overwrite the selected learning rate"
   );
 });
