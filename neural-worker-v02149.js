@@ -2489,7 +2489,10 @@ self.addEventListener("message", async event => {
       }
     }
   } catch (error) {
-    if (message.type !== "diagnose-unknown-tokens") running = false;
+    // A rejected auxiliary request must not change the training lifecycle.
+    // The training loop owns its own fatal-error handling and checkpoint path.
+    // In particular, a failed probe, audit, or dataset-replacement request must
+    // not silently stop an otherwise healthy optimizer run.
     self.postMessage({
       type: message.type === "diagnose-unknown-tokens" ? "unknown-token-diagnosis-error" : "error",
       id: message.id,
