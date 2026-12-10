@@ -356,3 +356,81 @@ test("fatal batch errors checkpoint the latest state before reporting a stop", a
   assert.equal(failure.checkpointSaved, true, "the error must report whether the latest state was checkpointed");
   assert.equal(vm.runInContext("running", worker.context), false);
 });
+
+
+test("worker runs selected WebGPU batches and syncs GPU weights before checkpointing", async () => {
+  const worker = createWorker();
+  let trainCalls = 0;
+  let gpuState = null;
+  worker.context.self.SherlockWebGPUTrainingBackend = {
+    WebGPUTrainingBackend: class {
+      status() { return {available: true, backend: "webgpu"}; }
+      async initialize(state) {
+        gpuState = {
+          parameters: new Float32Array(state.parameters),
+          firstMoment: new Float32Array(state.firstMoment),
+          secondMoment: new Float32Array(state.secondMoment)
+        };
+        return {available: true, backend: "webgpu"};
+      }
+      async trainBatch(batch) {
+        assert.equal(batch.contexts.length, 32 * 48);
+        assert.equal(batch.targets.length, 32);
+        assert.equal(batch.dropoutMask.length, 32 * 96);
+        trainCalls++;
+        gpuState.parameters[0] += 1;
+        return {loss: 0.25, backend: "webgpu"};
+      }
+      async readState() { return gpuState; }
+      async dispose() {}
+    }
+  };
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+  await send(worker, {
+    type: "start",
+    backend: "webgpu",
+    optimizer: "adamw",
+    learningRate: 0.0005,
+    maxSteps: 1
+  });
+  assert.ok(worker.messages.some(message =>
+    message.type === "training-backend-status" && message.backend === "webgpu"
+  ), "worker should confirm the selected WebGPU backend");
+  let guard = 0;
+  while (!worker.messages.some(message => message.type === "evaluation")) {
+    assert.ok(worker.timers.length > 0, "initial validation should continue yielding");
+    const task = worker.timers.shift();
+    await task();
+    for (let turn = 0; turn < 3; turn++) await Promise.resolve();
+    guard++;
+    assert.ok(guard < 100, "initial validation should finish");
+  }
+  for (let turn = 0; turn < 4; turn++) await Promise.resolve();
+  assert.ok(worker.timers.length > 0, "WebGPU batch should be scheduled after initial validation");
+  await worker.timers.shift()();
+  assert.equal(trainCalls, 1);
+  const stopped = worker.messages.find(message => message.type === "stopped");
+  assert.equal(stopped.steps, 1);
+  assert.equal(worker.context.parameters[0], 1,
+    "GPU weights must be copied back before the latest checkpoint is emitted");
+});
+
+test("worker falls back to CPU when WebGPU initialization is unavailable", async () => {
+  const worker = createWorker();
+  worker.context.self.SherlockWebGPUTrainingBackend = {
+    WebGPUTrainingBackend: class {
+      async initialize() { return {available: false, reason: "no-adapter"}; }
+      async dispose() {}
+    }
+  };
+  await send(worker, {type: "init", trainBuffer: bytes(corpus), validationBuffer: bytes(corpus)});
+  await send(worker, {type: "start", backend: "webgpu", optimizer: "adamw", learningRate: 0.0005, maxSteps: 1});
+  assert.ok(worker.messages.some(message =>
+    message.type === "training-backend-status" && message.backend === "cpu" && message.fallback === true
+  ), "unsupported WebGPU must be reported as a CPU fallback");
+});
