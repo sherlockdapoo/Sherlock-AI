@@ -1710,7 +1710,6 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
     balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
       groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
     trainingSamplingPolicy: "uniform-family-uniform-subtask-uniform-example",
-    tokenCountCorrections,
     vocabularySize,
     trainingUnknownRate,
     validationUnknownRate
@@ -1927,6 +1926,7 @@ function finishStreamingDataset() {
     balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
       groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
     trainingSamplingPolicy: "uniform-family-uniform-subtask-uniform-example",
+    tokenCountCorrections,
     vocabularySize,
     trainingUnknownRate,
     validationUnknownRate
