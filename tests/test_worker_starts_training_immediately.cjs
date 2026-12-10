@@ -178,4 +178,17 @@ test("worker restores the persisted family-macro best metric and checkpoint step
     "resume must retain the step associated with the best family checkpoint");
   assert.equal(vm.runInContext("bestCheckpointStepsSent", worker.context), 500,
     "resume must not resend an unchanged best checkpoint");
+
+  await send(worker, {
+    type: "load-model",
+    optimizer: "adamw",
+    checkpointVersion: 12,
+    parameterCount,
+    modelBuffer: new ArrayBuffer(parameterCount * 3 * Float32Array.BYTES_PER_ELEMENT),
+    steps: 700,
+    bestMacroValidationLoss: null,
+    bestCheckpointSteps: 0
+  });
+  assert.equal(vm.runInContext("bestMacroValidationLoss", worker.context), Infinity,
+    "a missing persisted metric must remain unknown, not be coerced from null to zero");
 });
