@@ -3869,7 +3869,7 @@ updateNeuralControls();
       const status = $('neuralDiagnosticStatus');
       const results = $('neuralDiagnosticResults');
       if (status) status.textContent = 'Latest comparable evaluation completed at update ' + Number(diagnostic.steps).toLocaleString() +
-        '. Dropout was disabled; up to 32 complete answers were compared per shared subtask, with equal subtask weighting inside each family and equal weighting across families. Checkpoint selection uses this seven-family macro validation loss.';
+        '. Dropout was disabled; up to 32 complete answers were compared per shared subtask, with equal subtask weighting inside each family and equal weighting across families. Checkpoint selection uses present-family macro validation loss across ' + Number(diagnostic.comparableFamilies).toLocaleString() + ' represented families.';
       if (results) results.hidden = false;
       if ($('neuralDiagnosticStatus') && diagnostic.learningRateAdjustment) {
         $('neuralDiagnosticStatus').textContent += ' Validation plateau detected: learning rate reduced from ' +
@@ -4148,7 +4148,7 @@ updateNeuralControls();
       neuralRequestBusy = false;
       $('neuralUnknownInspectBtn').disabled = false;
       $('neuralUnknownInspectBtn').textContent = 'Try audit again';
-      $('neuralUnknownTokenDiagnosis').textContent = 'The audit worker failed: ' + (event.message || 'Check that neural-worker.js deployed correctly.');
+      $('neuralUnknownTokenDiagnosis').textContent = 'The audit worker failed: ' + (event.message || 'Check that the current neural worker file deployed correctly.');
       updateNeuralControls();
     }
     if (neuralStartupTimer) clearTimeout(neuralStartupTimer);
