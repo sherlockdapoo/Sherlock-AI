@@ -1,8 +1,8 @@
-# Sherlock AI website v0.23.0
+# Sherlock AI website v0.23.1
 
 ## Current release — public conversation corpus v1
 
-- Website: **v0.23.0**
+- Website: **v0.23.1**
 - Active Neural Lab dataset: **Sherlock AI public conversation corpus v1**
 - Training: **19,150 conversations** across 34 shards.
 - Held-out validation: **1,783 conversations** across 3 separate shards.
@@ -15,7 +15,9 @@
 - Model: **167,008 parameters**, 48-token context, 12-dimensional embeddings, 96 hidden units, 1,024-token vocabulary.
 - Optimizer defaults: **AdamW**, learning rate **0.0005**, weight decay **0.0001**, batch size **32**. Training is unlimited by default.
 - The latest checkpoint is restored and saved as the current model; the best family-balanced checkpoint is stored separately and is not substituted when Stop is pressed.
-- Experimental WebGPU training is opt-in; CPU remains the default. Each WebGPU run compiles WGSL kernels and must pass a deterministic CPU/GPU numerical parity check (absolute tolerance 0.0001) before training starts. A failed check or device loss falls back to CPU.
+- Loss charts preserve the complete update/evaluation timeline, decimate only for display, catch up when progress messages skip sample boundaries, and ignore missing GPU loss readbacks rather than plotting them as zero.
+- Auxiliary worker-message failures no longer terminate an active training run; training-loop failures still report an explicit error and preserve the latest checkpoint.
+- Experimental WebGPU training is opt-in; CPU remains the default; Each WebGPU run compiles WGSL kernels and must pass a deterministic CPU/GPU numerical parity check (absolute tolerance 0.0001) before training starts. A failed check or device loss falls back to CPU.
 - WebGPU uses a bounded ~21.4 MiB per-example gradient buffer at batch size 32 and synchronizes the latest model/AdamW state every 10 updates. Benchmark throughput on the target device; GPU acceleration is not assumed to be faster until measured.
 - Cloud training is not deployed or provisioned in v0.23.0. The cloud-training contract remains a separate follow-up; no cloud billing or data transfer is started by this release.
 - The conversation-corpus dataset revision and model compatibility namespace keep older incompatible checkpoints preserved rather than loading them into this model.
