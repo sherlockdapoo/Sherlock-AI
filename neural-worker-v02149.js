@@ -2372,14 +2372,23 @@ self.addEventListener("message", async event => {
             gpuTrainingBackend = new Backend({batchSize: activeBatchSize, vocabularySize});
             backendStatus = await gpuTrainingBackend.initialize({parameters, firstMoment, secondMoment});
             if (backendStatus.available) {
-              const parity = typeof gpuTrainingBackend.verifyParity === "function"
-                ? await gpuTrainingBackend.verifyParity({
-                    learningRate: activeLearningRate,
-                    optimizerStep: optimizerStep + 1,
-                    optimizer: activeOptimizer,
-                    tolerance: 0.0001
-                  })
-                : {passed: false, reason: "parity-test-unavailable"};
+              let parity;
+              try {
+                parity = typeof gpuTrainingBackend.verifyParity === "function"
+                  ? await gpuTrainingBackend.verifyParity({
+                      learningRate: activeLearningRate,
+                      optimizerStep: optimizerStep + 1,
+                      optimizer: activeOptimizer,
+                      tolerance: 0.0001
+                    })
+                  : {passed: false, reason: "parity-test-unavailable"};
+              } catch (error) {
+                parity = {
+                  passed: false,
+                  reason: "parity-test-failed",
+                  message: error && error.message ? error.message : String(error)
+                };
+              }
               backendStatus.parity = parity;
               if (parity.passed) {
                 activeTrainingBackend = "webgpu";
