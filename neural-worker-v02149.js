@@ -1789,9 +1789,10 @@ function finishStreamingTokenCount() {
     const target = streamingDatasetState[split];
     let encodedTokenCount = 0;
     for (const [token, count] of target.rawTokenCounts) {
-      const multiplier = tokenToId.has(token) ? 1 :
-        (/^[a-z]+(?:'[a-z]+)?$/.test(token) ? Array.from(token).length : 1);
-      encodedTokenCount += multiplier * count;
+      // Use the exact production tokenizer for sizing. This keeps capacity
+      // calculation aligned with future changes to OOV expansion rules.
+      const encodedPerOccurrence = walkEncodedTokens(token, () => {}).totalTokens;
+      encodedTokenCount += encodedPerOccurrence * count;
     }
     target.rawTokenCounts.clear();
     target.tokenCount = encodedTokenCount;
@@ -1826,10 +1827,22 @@ function appendStreamingBlock(split, buffer, finalBlock, lastBlockOfShard) {
     const targetTokenCount = encoded.data.length - (isFinalRecord ? 0 : 1);
     const targets = collectAssistantTrainingTargets(targetText, targetTokenCount);
     const offset = target.tokenOffset;
-    if (offset + encoded.data.length > target.tokenCount)
-      throw new Error("Streamed token count exceeded its preallocated split size.");
+    const requiredLength = offset + encoded.data.length;
+    // The count pass is an allocation estimate, not a reason to abort a valid
+    // corpus. Grow geometrically if a tokenizer edge case makes the estimate
+    // smaller than the encoder output; context offsets grow in lockstep.
+    if (requiredLength > target.tokens.length) {
+      let capacity = Math.max(16, target.tokens.length || 0);
+      while (capacity < requiredLength) capacity = Math.max(requiredLength, capacity * 2);
+      const expandedTokens = new Uint16Array(capacity);
+      expandedTokens.set(target.tokens);
+      target.tokens = expandedTokens;
+      const expandedContextStarts = new Uint32Array(capacity);
+      expandedContextStarts.set(target.contextStarts);
+      target.contextStarts = expandedContextStarts;
+    }
     target.tokens.set(encoded.data, offset);
-    target.tokenOffset += encoded.data.length;
+    target.tokenOffset = requiredLength;
     target.unknownTokens += encoded.unknownTokens;
     for (const position of targets.positions) {
       target.targetPositions.push(offset + position);
@@ -1854,9 +1867,21 @@ function finishStreamingDataset() {
   if (!streamingDatasetState || streamingDatasetState.phase !== "encode")
     throw new Error("Streaming dataset encoding phase is not active.");
   const state = streamingDatasetState;
+  const tokenCountCorrections = {};
   for (const split of ["train", "validation"]) {
-    if (state[split].tokenOffset !== state[split].tokenCount)
-      throw new Error("Streamed " + split + " token count did not match its preallocated size.");
+    const target = state[split];
+    tokenCountCorrections[split] = {
+      estimated: target.tokenCount,
+      actual: target.tokenOffset,
+      delta: target.tokenOffset - target.tokenCount
+    };
+    // Trim unused estimate capacity, or retain the expanded buffer at its
+    // exact written length. The training arrays always expose only real tokens.
+    if (target.tokenOffset !== target.tokens.length)
+      target.tokens = target.tokens.slice(0, target.tokenOffset);
+    if (target.tokenOffset !== target.contextStarts.length)
+      target.contextStarts = target.contextStarts.slice(0, target.tokenOffset);
+    target.tokenCount = target.tokenOffset;
   }
   trainData = state.train.tokens;
   validationData = state.validation.tokens;
@@ -1901,6 +1926,7 @@ function finishStreamingDataset() {
     balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
       groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
     trainingSamplingPolicy: "uniform-family-uniform-subtask-uniform-example",
+    tokenCountCorrections,
     vocabularySize,
     trainingUnknownRate,
     validationUnknownRate
