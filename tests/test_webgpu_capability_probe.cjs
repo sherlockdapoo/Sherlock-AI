@@ -43,3 +43,10 @@ test("probe performs a real compute dispatch and readback rather than checking n
   assert.match(source, /mapAsync\(GPUMapMode\.READ\)/);
   assert.match(source, /device\.lost|device\.destroy/);
 });
+
+test("the neural worker treats the WebGPU probe as optional", () => {
+  const worker = fs.readFileSync(path.join(__dirname, "..", "neural-worker-v02149.js"), "utf8");
+  assert.match(worker, /try\s*\{\s*importScripts\("webgpu-capability-probe\.js/);
+  assert.match(worker, /probe-module-unavailable/);
+  assert.match(worker, /message\.type === "probe-webgpu"/);
+});
