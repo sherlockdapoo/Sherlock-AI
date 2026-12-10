@@ -416,7 +416,7 @@ test("worker runs selected WebGPU batches and syncs GPU weights before checkpoin
   assert.equal(trainCalls, 1);
   const stopped = worker.messages.find(message => message.type === "stopped");
   assert.equal(stopped.steps, 1);
-  assert.equal(worker.context.parameters[0], 1,
+  assert.equal(vm.runInContext("parameters[0]", worker.context), 1,
     "GPU weights must be copied back before the latest checkpoint is emitted");
 });
 
