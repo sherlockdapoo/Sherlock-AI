@@ -2415,7 +2415,8 @@ self.addEventListener("message", async event => {
           backend: activeTrainingBackend,
           fallback: message.backend === "webgpu" && activeTrainingBackend !== "webgpu",
           reason: backendStatus.reason || null,
-          message: backendStatus.message || null
+          message: backendStatus.message || (backendStatus.parity && backendStatus.parity.message) || null,
+          parityVerified: Boolean(backendStatus.parity && backendStatus.parity.passed)
         });
         runStartSteps = steps;
         running = true;
