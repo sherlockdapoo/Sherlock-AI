@@ -271,7 +271,7 @@ test("legacy checkpoint learning rate does not overwrite the selected UI default
 test("a recoverable comparable-diagnostic failure does not stop training", async () => {
   const worker = createWorker();
   vm.runInContext(`
-    running = true; steps = 499; activeBatchSize = 1;
+    running = true; steps = 2499; activeBatchSize = 1;
     trainTargetPositions = new Uint32Array([1]);
     sampleBalancedTrainingPosition = () => 1;
     trainExample = () => 0.25; applyOptimizer = () => {};
