@@ -17,6 +17,7 @@ test("graph history preserves value/index pairing when invalid values occur", ()
   assert.deepEqual(JSON.parse(JSON.stringify(pairs)), [
     {value: 6.9, index: 1},
     {value: 6.1, index: 6},
+    {value: 3.8, index: 16},
     {value: 3.7, index: 21}
   ]);
 });
