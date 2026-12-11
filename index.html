@@ -1701,7 +1701,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.4, Generation Intelligence v3, public conversation corpus v1">v0.23.4</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.5, Generation Intelligence v3, public conversation corpus v1">v0.23.5</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2073,7 +2073,7 @@ hr,.divider{border-color:#293e58!important}
           <span class="visual-state" id="neuralLiveStatus"><span class="visual-dot"></span><span id="neuralLiveStatusText">Waiting for training</span></span>
         </div>
         <section class="neural-live-card neural-diagnostic-panel" aria-live="polite" aria-label="Comparable training diagnostics">
-          <div class="visual-card-head"><div><h3>Comparable training diagnostics</h3><p>Dropout-disabled evaluation on matched task families. Updates every 500 training steps.</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="visual-mini-tag">OVERFITTING AUDIT</span><button class="btn btn-secondary" id="neuralExampleAuditBtn" type="button">Run example audit</button><button class="btn btn-secondary" id="neuralDiagnosticCopyBtn" type="button" disabled>Copy table</button><button class="btn btn-secondary" id="neuralCopyBothAuditsBtn" type="button">Copy both audits</button></div></div><p id="neuralDiagnosticCopyStatus" class="neural-diagnostic-status" role="status" aria-live="polite"></p><div id="neuralExampleAuditResults" hidden class="neural-diagnostic-status"></div>
+          <div class="visual-card-head"><div><h3>Comparable training diagnostics</h3><p>Dropout-disabled evaluation on matched task families. Updates every 2,500 training steps.</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="visual-mini-tag">OVERFITTING AUDIT</span><button class="btn btn-secondary" id="neuralExampleAuditBtn" type="button">Run example audit</button><button class="btn btn-secondary" id="neuralDiagnosticCopyBtn" type="button" disabled>Copy table</button><button class="btn btn-secondary" id="neuralCopyBothAuditsBtn" type="button">Copy both audits</button></div></div><p id="neuralDiagnosticCopyStatus" class="neural-diagnostic-status" role="status" aria-live="polite"></p><div id="neuralExampleAuditResults" hidden class="neural-diagnostic-status"></div>
           <div id="neuralDiagnosticStatus" class="neural-diagnostic-status">Waiting for the next diagnostic evaluation. The results will appear here automatically during training.</div>
           <div id="neuralDiagnosticResults" hidden>
             <div class="neural-diagnostic-summary">
@@ -2797,12 +2797,27 @@ function renderNeuralHistory() {
     .forEach((id, index) => { if ($(id)) $(id).textContent = checkTicks[index]; });
   $('neuralAccuracyRange').textContent = 'Full history: ' + values.length.toLocaleString() + ' checks · timeline 1–' + lastCheck.toLocaleString() + ' · observed range ' + minimum.toFixed(3) + '%–' + maximum.toFixed(3) + '%';
 }
+function normalizeNeuralHistoryPairs(values, indices) {
+  if (!Array.isArray(values) || !Array.isArray(indices)) return [];
+  const count = Math.min(values.length, indices.length);
+  const pairs = [];
+  let previousIndex = 0;
+  for (let i = 0; i < count; i++) {
+    const value = Number(values[i]);
+    const index = Number(indices[i]);
+    if (!Number.isFinite(value) || !Number.isFinite(index) || index <= previousIndex || index <= 0) continue;
+    pairs.push({value, index});
+    previousIndex = index;
+  }
+  return pairs;
+}
+
 function renderNeuralValidationLossHistory() {
   const line = $('neuralValidationLossLine');
   if (!line) return;
-  const values = neuralValidationLossHistory.map((value, index) => ({
-    value, evaluation: Number(neuralValidationLossEvalHistory[index]) || index + 1
-  })).filter(item => Number.isFinite(item.value));
+  const values = normalizeNeuralHistoryPairs(
+    neuralValidationLossHistory, neuralValidationLossEvalHistory
+  ).map(item => ({value: item.value, evaluation: item.index}));
   const losses = values.map(item => item.value);
   $('neuralLiveValidationLoss').textContent = neuralLatestValidationLossValue === null ? 'Not measured' : neuralLatestValidationLossValue.toFixed(4);
   if (!values.length) {
@@ -2853,10 +2868,9 @@ function renderNeuralLossHistory() {
   const area = $('neuralLossArea');
   const dot = $('neuralLossDot');
   if (!line) return;
-  const values = neuralLossHistory.map((value, index) => ({
-    value,
-    step: Number(neuralLossStepHistory[index]) || index + 1
-  })).filter(item => Number.isFinite(item.value));
+  const values = normalizeNeuralHistoryPairs(
+    neuralLossHistory, neuralLossStepHistory
+  ).map(item => ({value: item.value, step: item.index}));
   const lossValues = values.map(item => item.value);
   $('neuralLiveLoss').textContent = neuralLatestLossValue === null ? 'Not measured' : neuralLatestLossValue.toFixed(4);
   if (!values.length) {
@@ -3243,25 +3257,15 @@ async function restoreSavedNeuralCheckpoint() {
 
     if (!isCurrentCheckpoint(record)) throw new Error('Saved checkpoint belongs to an incompatible model or dataset version.');
     neuralRestoredDatasetFingerprint = record.datasetFingerprint;
-    const restoreFiniteHistory = items =>
-      Array.isArray(items)
-        ? items.slice(-MAX_NEURAL_HISTORY_SAMPLES).map(Number).filter(Number.isFinite)
-        : [];
-    neuralAccuracyHistory = restoreFiniteHistory(record.accuracyHistory);
-    neuralAccuracyEvalHistory = restoreFiniteHistory(record.accuracyEvalHistory);
-    neuralLossHistory = restoreFiniteHistory(record.lossHistory);
-    neuralLossStepHistory = restoreFiniteHistory(record.lossStepHistory);
-    neuralValidationLossHistory = restoreFiniteHistory(record.validationLossHistory);
-    neuralValidationLossEvalHistory = restoreFiniteHistory(record.validationLossEvalHistory);
-    const accuracyLength = Math.min(neuralAccuracyHistory.length, neuralAccuracyEvalHistory.length);
-    neuralAccuracyHistory = neuralAccuracyHistory.slice(-accuracyLength);
-    neuralAccuracyEvalHistory = neuralAccuracyEvalHistory.slice(-accuracyLength);
-    const lossLength = Math.min(neuralLossHistory.length, neuralLossStepHistory.length);
-    neuralLossHistory = neuralLossHistory.slice(-lossLength);
-    neuralLossStepHistory = neuralLossStepHistory.slice(-lossLength);
-    const validationLossLength = Math.min(neuralValidationLossHistory.length, neuralValidationLossEvalHistory.length);
-    neuralValidationLossHistory = neuralValidationLossHistory.slice(-validationLossLength);
-    neuralValidationLossEvalHistory = neuralValidationLossEvalHistory.slice(-validationLossLength);
+    const accuracyPairs = normalizeNeuralHistoryPairs(record.accuracyHistory, record.accuracyEvalHistory);
+    const lossPairs = normalizeNeuralHistoryPairs(record.lossHistory, record.lossStepHistory);
+    const validationLossPairs = normalizeNeuralHistoryPairs(record.validationLossHistory, record.validationLossEvalHistory);
+    neuralAccuracyHistory = accuracyPairs.map(item => item.value);
+    neuralAccuracyEvalHistory = accuracyPairs.map(item => item.index);
+    neuralLossHistory = lossPairs.map(item => item.value);
+    neuralLossStepHistory = lossPairs.map(item => item.index);
+    neuralValidationLossHistory = validationLossPairs.map(item => item.value);
+    neuralValidationLossEvalHistory = validationLossPairs.map(item => item.index);
     neuralLastValidationLossEvalIndex = neuralValidationLossEvalHistory.length
       ? Math.max(0, Number(neuralValidationLossEvalHistory[neuralValidationLossEvalHistory.length - 1]) || 0) : 0;
     neuralLastEvalIndex = neuralAccuracyEvalHistory.length
@@ -3805,7 +3809,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.4-gpu-throughput-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.5-gpu-throughput-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -3925,7 +3929,7 @@ updateNeuralControls();
       const status = $('neuralDiagnosticStatus');
       const results = $('neuralDiagnosticResults');
       if (status) status.textContent = 'Latest comparable evaluation completed at update ' + Number(diagnostic.steps).toLocaleString() +
-        '. Dropout was disabled; up to 32 complete answers were compared per shared subtask, with equal subtask weighting inside each family and equal weighting across families. Checkpoint selection uses present-family macro validation loss across ' + Number(diagnostic.comparableFamilies).toLocaleString() + ' represented families.';
+        '. Dropout was disabled; up to 8 complete answers were compared per shared subtask, with equal subtask weighting inside each family and equal weighting across families. Checkpoint selection uses present-family macro validation loss across ' + Number(diagnostic.comparableFamilies).toLocaleString() + ' represented families.';
       if (results) results.hidden = false;
       if ($('neuralDiagnosticStatus') && diagnostic.learningRateAdjustment) {
         $('neuralDiagnosticStatus').textContent += ' Validation plateau detected: learning rate reduced from ' +
