@@ -1,0 +1,41 @@
+name: Validate Sherlock CPU cloud runner
+
+on:
+  push:
+    branches: [cloud-training-runner]
+    paths:
+      - 'scripts/cloud-training-runner.cjs'
+      - 'tests/test_cloud_training_runner.cjs'
+      - 'neural-worker-v02149.js'
+      - 'task-family-classifier-v1.js'
+      - 'data/public-conversation-v1/**'
+      - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
+  pull_request:
+    paths:
+      - 'scripts/cloud-training-runner.cjs'
+      - 'tests/test_cloud_training_runner.cjs'
+      - 'neural-worker-v02149.js'
+      - 'task-family-classifier-v1.js'
+      - 'data/public-conversation-v1/**'
+      - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check runner and worker syntax
+        run: |
+          node --check scripts/cloud-training-runner.cjs
+          node --check neural-worker-v02149.js
+      - name: Full v1 corpus CPU runner and checkpoint resume integration
+        run: node --test tests/test_cloud_training_runner.cjs
+      - name: Existing full corpus stream parity regression
+        run: node --test tests/test_full_corpus_streamed_worker.cjs
