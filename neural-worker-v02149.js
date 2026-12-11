@@ -56,6 +56,7 @@ const EVAL_EVERY = 50;
 // every 2,500 updates is enough for checkpoint/LR trend decisions without
 // forcing a long training pause every 500 updates.
 const COMPARABLE_EVAL_INTERVAL = 2500;
+let comparableEvaluationInProgress = false;
 const COMPARABLE_EVAL_EXAMPLES_PER_SUBTASK = 8;
 const EVAL_SAMPLES = 640;
 const EVAL_CHUNK_SIZE = 40; // Yield between validation slices so Stop can be handled.
@@ -327,13 +328,62 @@ function collectAssistantTrainingTargets(text, tokenCount) {
     contextStartByPosition
   };
 }
+function evaluateSnapshotToken(data, position, contextStart, snapshotParameters, scratch) {
+  const {input, hidden, active, probabilities} = scratch;
+  for (let slot = 0; slot < CONTEXT; slot++) {
+    const sourceIndex = position - CONTEXT + slot;
+    let code = sourceIndex >= contextStart ? tokenAt(data, sourceIndex) : SPACE_ID;
+    if (code >= vocabularySize) code = UNK_ID;
+    const source = EMBED_OFFSET + code * EMBED;
+    input.set(snapshotParameters.subarray(source, source + EMBED), slot * EMBED);
+  }
+  let activeCount = 0;
+  for (let k = 0; k < HIDDEN; k++) {
+    let sum = snapshotParameters[B1_OFFSET + k];
+    const row = W1_OFFSET + k * INPUT;
+    for (let j = 0; j < INPUT; j++) sum += snapshotParameters[row + j] * input[j];
+    const activation = sum > 0 ? sum : 0;
+    hidden[k] = activation;
+    if (activation > 0) active[activeCount++] = k;
+  }
+  let maximum = -Infinity;
+  for (let c = 0; c < vocabularySize; c++) {
+    let sum = snapshotParameters[B2_OFFSET + c];
+    const row = W2_OFFSET + c * HIDDEN;
+    for (let n = 0; n < activeCount; n++) {
+      const k = active[n];
+      sum += snapshotParameters[row + k] * hidden[k];
+    }
+    probabilities[c] = sum;
+    if (sum > maximum) maximum = sum;
+  }
+  let denominator = 0;
+  for (let c = 0; c < vocabularySize; c++) {
+    const value = Math.exp(probabilities[c] - maximum);
+    probabilities[c] = value;
+    denominator += value;
+  }
+  const targetProbability = probabilities[tokenAt(data, position)] / Math.max(denominator, 1e-20);
+  return -Math.log(Math.max(targetProbability, 1e-9));
+}
+
 function evaluateComparableAsync() {
-  if (!trainData || !validationData) return Promise.resolve(null);
+  if (!trainData || !validationData || !running || stopRequested) return Promise.resolve(null);
+  if (comparableEvaluationInProgress) return Promise.resolve(null);
+  comparableEvaluationInProgress = true;
+  const snapshot = {
+    parameters: new Float32Array(parameters),
+    firstMoment: new Float32Array(firstMoment),
+    secondMoment: new Float32Array(secondMoment),
+    steps, examples: examplesSeen, optimizerStep, randomState: randomState >>> 0,
+    movingLoss, learningRate: activeLearningRate, latestAccuracy, latestValidationLoss
+  };
+  const scratch = {
+    input: new Float32Array(INPUT), hidden: new Float32Array(HIDDEN),
+    active: new Uint8Array(HIDDEN), probabilities: new Float32Array(VOCAB)
+  };
   const groups = [];
-  let aggregateTrainingLoss = 0;
-  let aggregateValidationLoss = 0;
-  let aggregateFamilies = 0;
-  let familyIndex = 0;
+  const jobs = [];
   const groupBySubtask = examples => {
     const grouped = new Map();
     for (const example of examples) {
@@ -343,86 +393,109 @@ function evaluateComparableAsync() {
     }
     return grouped;
   };
-  const scoreExamples = (data, examples, sampleCount) => {
-    const scored = [];
-    for (let sample = 0; sample < sampleCount; sample++) {
-      const exampleIndex = Math.min(examples.length - 1, Math.floor((sample + 0.5) * examples.length / sampleCount));
-      const example = examples[exampleIndex];
-      if (!example || !example.positions.length) continue;
-      let totalLoss = 0;
-      for (const position of example.positions) {
-        forward(data, position, example.contextStart, false);
-        totalLoss += -Math.log(Math.max(probabilities[tokenAt(data, position)], 1e-9));
+  for (let familyIndex = 0; familyIndex < TASK_FAMILY_NAMES.length; familyIndex++) {
+    const trainGroups = groupBySubtask(trainExamplesByFamily[familyIndex] || []);
+    const validationGroups = groupBySubtask(validationExamplesByFamily[familyIndex] || []);
+    const sharedSubtasks = Array.from(trainGroups.keys()).filter(key => validationGroups.has(key)).sort();
+    const family = {familyIndex, subtasks: [], trainingLoss: null, validationLoss: null,
+      trainingTargetTokens: 0, validationTargetTokens: 0, samples: 0};
+    for (const subtask of sharedSubtasks) {
+      const trainExamples = trainGroups.get(subtask);
+      const validationExamples = validationGroups.get(subtask);
+      const samples = Math.min(COMPARABLE_EVAL_EXAMPLES_PER_SUBTASK, trainExamples.length, validationExamples.length);
+      if (!samples) continue;
+      const record = {subtask, samples, trainingExamples: trainExamples.length,
+        validationExamples: validationExamples.length, trainingScores: [], validationScores: []};
+      family.subtasks.push(record);
+      for (let sample = 0; sample < samples; sample++) {
+        const trainIndex = Math.min(trainExamples.length - 1,
+          Math.floor((sample + 0.5) * trainExamples.length / samples));
+        const validationIndex = Math.min(validationExamples.length - 1,
+          Math.floor((sample + 0.5) * validationExamples.length / samples));
+        jobs.push({record, trainExample: trainExamples[trainIndex],
+          validationExample: validationExamples[validationIndex], side: 0, cursor: 0, totalLoss: 0});
       }
-      scored.push({loss: totalLoss / example.positions.length, targetTokens: example.positions.length});
     }
-    return scored;
+    groups.push(family);
+  }
+
+  let jobIndex = 0;
+  let aggregateTrainingLoss = 0;
+  let aggregateValidationLoss = 0;
+  let aggregateFamilies = 0;
+  const finish = (resolve, value) => {
+    comparableEvaluationInProgress = false;
+    resolve(value);
   };
   return new Promise((resolve, reject) => {
-    const processFamilies = () => {
-      if (!running || stopRequested) { resolve(null); return; }
+    const processChunk = () => {
+      if (!running || stopRequested) { finish(resolve, null); return; }
       try {
-        const endFamily = Math.min(TASK_FAMILY_NAMES.length, familyIndex + 2);
-        for (; familyIndex < endFamily; familyIndex++) {
-          const trainGroups = groupBySubtask(trainExamplesByFamily[familyIndex] || []);
-          const validationGroups = groupBySubtask(validationExamplesByFamily[familyIndex] || []);
-          const sharedSubtasks = Array.from(trainGroups.keys()).filter(key => validationGroups.has(key)).sort();
-          const subtaskResults = [];
-          for (const subtask of sharedSubtasks) {
-            const trainExamples = trainGroups.get(subtask);
-            const validationExamples = validationGroups.get(subtask);
-            const samples = Math.min(COMPARABLE_EVAL_EXAMPLES_PER_SUBTASK, trainExamples.length, validationExamples.length);
-            if (!samples) continue;
-            const trainingScores = scoreExamples(trainData, trainExamples, samples);
-            const validationScores = scoreExamples(validationData, validationExamples, samples);
-            if (!trainingScores.length || !validationScores.length)
-              throw new Error("Subtask-matched evaluation found an empty answer in " + TASK_FAMILY_NAMES[familyIndex] + " / " + subtask + ".");
-            const trainingLoss = trainingScores.reduce((sum, item) => sum + item.loss, 0) / trainingScores.length;
-            const validationLoss = validationScores.reduce((sum, item) => sum + item.loss, 0) / validationScores.length;
-            const trainingTargetTokens = trainingScores.reduce((sum, item) => sum + item.targetTokens, 0);
-            const validationTargetTokens = validationScores.reduce((sum, item) => sum + item.targetTokens, 0);
-            subtaskResults.push({
-              subtask, samples,
-              trainingExamples: trainExamples.length,
-              validationExamples: validationExamples.length,
-              trainingLoss, validationLoss,
-              trainingTargetTokens, validationTargetTokens
-            });
+        let budget = 96;
+        while (budget > 0 && jobIndex < jobs.length) {
+          const job = jobs[jobIndex];
+          const example = job.side === 0 ? job.trainExample : job.validationExample;
+          const data = job.side === 0 ? trainData : validationData;
+          const contextStarts = job.side === 0 ? trainContextStartByPosition : validationContextStartByPosition;
+          const chunkStart = job.cursor;
+          const end = Math.min(example.positions.length, chunkStart + budget);
+          for (; job.cursor < end; job.cursor++) {
+            const position = example.positions[job.cursor];
+            job.totalLoss += evaluateSnapshotToken(data, position,
+              contextStarts[position] || example.contextStart, snapshot.parameters, scratch);
           }
+          budget -= end - chunkStart;
+          if (job.cursor < example.positions.length) break;
+          const score = {loss: job.totalLoss / example.positions.length,
+            targetTokens: example.positions.length};
+          if (job.side === 0) {
+            job.record.trainingScores.push(score);
+            job.side = 1; job.cursor = 0; job.totalLoss = 0;
+          } else {
+            job.record.validationScores.push(score);
+            jobIndex++;
+          }
+        }
+        if (jobIndex < jobs.length) { setTimeout(processChunk, 0); return; }
+
+        for (const family of groups) {
+          const subtaskResults = family.subtasks.map(record => {
+            if (!record.trainingScores.length || !record.validationScores.length)
+              throw new Error("Subtask-matched evaluation found an empty answer in " +
+                TASK_FAMILY_NAMES[family.familyIndex] + " / " + record.subtask + ".");
+            const trainingLoss = record.trainingScores.reduce((sum, item) => sum + item.loss, 0) / record.trainingScores.length;
+            const validationLoss = record.validationScores.reduce((sum, item) => sum + item.loss, 0) / record.validationScores.length;
+            const trainingTargetTokens = record.trainingScores.reduce((sum, item) => sum + item.targetTokens, 0);
+            const validationTargetTokens = record.validationScores.reduce((sum, item) => sum + item.targetTokens, 0);
+            return {subtask: record.subtask, samples: record.samples,
+              trainingExamples: record.trainingExamples, validationExamples: record.validationExamples,
+              trainingLoss, validationLoss, trainingTargetTokens, validationTargetTokens};
+          });
           if (!subtaskResults.length) {
-            groups.push({family: TASK_FAMILY_NAMES[familyIndex], samples: 0, subtaskCount: 0,
-              trainingLoss: null, validationLoss: null, trainingTargetTokens: 0,
-              validationTargetTokens: 0, subtasks: []});
+            family.samples = 0; family.subtaskCount = 0; family.subtasks = [];
             continue;
           }
-          const trainingLoss = subtaskResults.reduce((sum, item) => sum + item.trainingLoss, 0) / subtaskResults.length;
-          const validationLoss = subtaskResults.reduce((sum, item) => sum + item.validationLoss, 0) / subtaskResults.length;
-          const trainingTargetTokens = subtaskResults.reduce((sum, item) => sum + item.trainingTargetTokens, 0);
-          const validationTargetTokens = subtaskResults.reduce((sum, item) => sum + item.validationTargetTokens, 0);
-          const samples = subtaskResults.reduce((sum, item) => sum + item.samples, 0);
-          groups.push({
-            family: TASK_FAMILY_NAMES[familyIndex], samples, subtaskCount: subtaskResults.length,
-            trainingLoss, validationLoss, trainingTargetTokens, validationTargetTokens,
-            subtasks: subtaskResults
-          });
-          aggregateTrainingLoss += trainingLoss;
-          aggregateValidationLoss += validationLoss;
+          family.trainingLoss = subtaskResults.reduce((sum, item) => sum + item.trainingLoss, 0) / subtaskResults.length;
+          family.validationLoss = subtaskResults.reduce((sum, item) => sum + item.validationLoss, 0) / subtaskResults.length;
+          family.trainingTargetTokens = subtaskResults.reduce((sum, item) => sum + item.trainingTargetTokens, 0);
+          family.validationTargetTokens = subtaskResults.reduce((sum, item) => sum + item.validationTargetTokens, 0);
+          family.samples = subtaskResults.reduce((sum, item) => sum + item.samples, 0);
+          family.subtaskCount = subtaskResults.length;
+          family.subtasks = subtaskResults;
+          aggregateTrainingLoss += family.trainingLoss;
+          aggregateValidationLoss += family.validationLoss;
           aggregateFamilies++;
         }
-        if (familyIndex < TASK_FAMILY_NAMES.length) {
-          setTimeout(processFamilies, 0);
-          return;
-        }
-        if (!aggregateFamilies) throw new Error("Subtask-matched diagnostics could not find any shared task families and subtasks.");
+        if (!aggregateFamilies)
+          throw new Error("Subtask-matched diagnostics could not find any shared task families and subtasks.");
         const trainingMacroLoss = aggregateTrainingLoss / aggregateFamilies;
         const validationMacroLoss = aggregateValidationLoss / aggregateFamilies;
         const macroBaselineMissing = !Number.isFinite(bestMacroValidationLoss);
         const preserveExistingBestForBaseline = macroBaselineMissing && hasPersistedBestCheckpoint;
         const macroImproved = validationMacroLoss < bestMacroValidationLoss - MIN_VALIDATION_IMPROVEMENT;
         let learningRateAdjustment = null;
-        if (macroImproved || preserveExistingBestForBaseline) {
-          validationChecksWithoutImprovement = 0;
-        } else {
+        if (macroImproved || preserveExistingBestForBaseline) validationChecksWithoutImprovement = 0;
+        else {
           validationChecksWithoutImprovement++;
           if (validationChecksWithoutImprovement >= VALIDATION_PLATEAU_PATIENCE &&
               activeLearningRate > MIN_ADAPTIVE_LEARNING_RATE) {
@@ -431,62 +504,49 @@ function evaluateComparableAsync() {
               activeLearningRate * VALIDATION_LR_REDUCTION_FACTOR);
             adaptiveLearningRateReductions++;
             validationChecksWithoutImprovement = 0;
-            learningRateAdjustment = {
-              previousLearningRate, learningRate: activeLearningRate,
-              reductions: adaptiveLearningRateReductions,
-              afterNonImprovingChecks: VALIDATION_PLATEAU_PATIENCE
-            };
-            self.postMessage({
-              type: "learning-rate-adjusted", ...learningRateAdjustment, steps,
-              reason: "Present-family macro validation loss failed to improve for three consecutive 2,500-update evaluations."
-            });
+            learningRateAdjustment = {previousLearningRate, learningRate: activeLearningRate,
+              reductions: adaptiveLearningRateReductions, afterNonImprovingChecks: VALIDATION_PLATEAU_PATIENCE};
+            self.postMessage({type: "learning-rate-adjusted", ...learningRateAdjustment, steps: snapshot.steps,
+              reason: "Present-family macro validation loss failed to improve for three consecutive 2,500-update evaluations."});
           }
         }
         if (preserveExistingBestForBaseline) {
-          // Older saved best checkpoints predate the persisted macro score.
-          // Establish a comparison baseline without overwriting that checkpoint.
           bestMacroValidationLoss = validationMacroLoss;
-          bestSteps = steps;
+          bestSteps = snapshot.steps;
         } else if (macroImproved) {
           bestMacroValidationLoss = validationMacroLoss;
-          if (Number.isFinite(latestValidationLoss)) bestValidationLoss = latestValidationLoss;
-          if (Number.isFinite(latestAccuracy)) bestAccuracy = latestAccuracy;
-          bestParameters = new Float32Array(parameters);
-          bestFirstMoment.set(firstMoment);
-          bestSecondMoment.set(secondMoment);
-          bestOptimizerStep = optimizerStep;
-          bestRandomState = randomState >>> 0;
-          bestSteps = steps;
-          bestExamples = examplesSeen;
-          bestMovingLoss = movingLoss;
+          if (Number.isFinite(snapshot.latestValidationLoss)) bestValidationLoss = snapshot.latestValidationLoss;
+          if (Number.isFinite(snapshot.latestAccuracy)) bestAccuracy = snapshot.latestAccuracy;
+          bestParameters = snapshot.parameters;
+          bestFirstMoment.set(snapshot.firstMoment);
+          bestSecondMoment.set(snapshot.secondMoment);
+          bestOptimizerStep = snapshot.optimizerStep;
+          bestRandomState = snapshot.randomState;
+          bestSteps = snapshot.steps;
+          bestExamples = snapshot.examples;
+          bestMovingLoss = snapshot.movingLoss;
           postBestCheckpoint();
         }
         latestComparableDiagnostics = {
-          steps,
-          evaluatedAt: new Date().toISOString(),
-          sampling: "Up to 32 complete answers per shared subtask; per-example mean token cross-entropy; dropout disabled; equal subtask weighting within each family and equal family weighting",
-          evaluationUnit: "complete-answer",
-          checkpointMetric: "present-family macro validation loss",
+          steps: snapshot.steps, evaluatedAt: new Date().toISOString(),
+          sampling: "Up to 8 complete answers per shared subtask; scored from an immutable model snapshot in 96-token slices while training continues; per-example mean token cross-entropy; dropout disabled; equal subtask weighting within each family and equal family weighting",
+          evaluationUnit: "complete-answer", checkpointMetric: "present-family macro validation loss",
           checkpointImproved: macroImproved && !preserveExistingBestForBaseline,
-          baselineEstablished: preserveExistingBestForBaseline,
-          bestMacroValidationLoss,
-          learningRate: activeLearningRate,
-          learningRateReductions: adaptiveLearningRateReductions,
-          validationChecksWithoutImprovement,
-          learningRateAdjustment,
-          families: groups,
-          trainingMacroLoss,
-          validationMacroLoss,
-          comparableFamilies: aggregateFamilies
+          baselineEstablished: preserveExistingBestForBaseline, bestMacroValidationLoss,
+          learningRate: activeLearningRate, learningRateReductions: adaptiveLearningRateReductions,
+          validationChecksWithoutImprovement, learningRateAdjustment, families: groups,
+          trainingMacroLoss, validationMacroLoss, comparableFamilies: aggregateFamilies
         };
         self.postMessage({type: "diagnostic-evaluation", ...latestComparableDiagnostics});
-        resolve(latestComparableDiagnostics);
-      } catch (error) { reject(error); }
+        finish(resolve, latestComparableDiagnostics);
+      } catch (error) {
+        comparableEvaluationInProgress = false;
+        reject(error);
+      }
     };
-    setTimeout(processFamilies, 0);
+    setTimeout(processChunk, 0);
   });
 }
-
 function evaluateIndividualExampleLossAudit() {
   if (!validationData || !validationExamplesByFamily.length) throw new Error("Load the validation dataset before running the example-loss audit.");
   if (running) throw new Error("Stop training before running the individual-example audit so the model weights remain stable.");
@@ -1277,15 +1337,13 @@ async function runGPUTrainingBatch() {
           return;
         }
         if (running && steps % COMPARABLE_EVAL_INTERVAL === 0) {
-          try {
-            await evaluateComparableAsync();
-          } catch (error) {
+          evaluateComparableAsync().catch(error => {
             self.postMessage({
               type: "training-warning", stage: "comparable-evaluation", recoverable: true,
               checkpointSaved: postLatestCheckpoint(), steps,
               message: error && error.message ? error.message : String(error)
             });
-          }
+          });
         }
         gpuBatchInFlight = false;
         if (running) setTimeout(runGPUTrainingBatch, 0);
@@ -1379,32 +1437,21 @@ function runBatch() {
             return;
           }
           if (!running) return;
-          const diagnostics = steps % COMPARABLE_EVAL_INTERVAL === 0
-            ? evaluateComparableAsync()
-            : Promise.resolve(null);
-          diagnostics.then(() => {
-            if (stopRequested) {
-              finishStop(stopRequestReason);
-              return;
-            }
-            if (running) setTimeout(activeTrainingBackend === "webgpu" ? runGPUTrainingBatch : runBatch, 0);
-          }).catch(error => {
-            if (stopRequested) {
-              finishStop(stopRequestReason);
-              return;
-            }
-            let checkpointSaved = false;
-            try { checkpointSaved = postLatestCheckpoint(); } catch (_) {}
-            self.postMessage({
-              type: "training-warning",
-              stage: "comparable-evaluation",
-              recoverable: true,
-              checkpointSaved,
-              steps,
-              message: error && error.message ? error.message : String(error)
+          if (steps % COMPARABLE_EVAL_INTERVAL === 0) {
+            evaluateComparableAsync().catch(error => {
+              let checkpointSaved = false;
+              try { checkpointSaved = postLatestCheckpoint(); } catch (_) {}
+              self.postMessage({
+                type: "training-warning",
+                stage: "comparable-evaluation",
+                recoverable: true,
+                checkpointSaved,
+                steps,
+                message: error && error.message ? error.message : String(error)
+              });
             });
-            if (running) setTimeout(runBatch, 0);
-          });
+          }
+          if (running) setTimeout(activeTrainingBackend === "webgpu" ? runGPUTrainingBatch : runBatch, 0);
         }).catch(error => {
           evaluationInProgress = false;
           if (stopRequested) {
