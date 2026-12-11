@@ -274,3 +274,17 @@ test("does not allocate the batch-times-parameter per-example gradient scratch b
   assert.ok(fake.buffers.some(buffer => buffer.descriptor.label === "Sherlock gradients"));
   await backend.dispose();
 });
+
+
+test("accepts a one-megabyte storage binding limit after removing the large scratch tensor", async () => {
+  const fake = createFakeGpu({maxStorageBufferBindingSize: 1024 * 1024});
+  const backend = new fake.api.WebGPUTrainingBackend({
+    gpu: {requestAdapter: async () => ({limits: fake.device.limits, requestDevice: async () => fake.device})},
+    batchSize: 32,
+    vocabularySize: 1024
+  });
+  const result = await backend.initialize(state());
+  assert.equal(result.available, true,
+    "the largest remaining storage buffer is the model parameter buffer, not batchSize * parameterCount");
+  await backend.dispose();
+});
