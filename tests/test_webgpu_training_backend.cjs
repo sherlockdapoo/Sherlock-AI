@@ -10,6 +10,7 @@ function createFakeGpu(options = {}) {
   const submitted = [];
   const shaders = [];
   const buffers = [];
+  let mapCalls = 0;
   let resolveLost;
   const lost = new Promise(resolve => { resolveLost = resolve; });
   const limits = {
@@ -55,7 +56,7 @@ function createFakeGpu(options = {}) {
         descriptor,
         bytes: new ArrayBuffer(descriptor.size),
         destroyed: false,
-        async mapAsync() {},
+        async mapAsync() { mapCalls++; },
         getMappedRange() { return this.bytes; },
         unmap() {},
         destroy() { this.destroyed = true; }
@@ -118,6 +119,7 @@ function createFakeGpu(options = {}) {
     submitted,
     shaders,
     buffers,
+    get mapCalls() { return mapCalls; },
     lose(reason = "unknown") { resolveLost({reason, message: "synthetic device loss"}); }
   };
 }
@@ -170,7 +172,7 @@ test("compiles all compute stages and dispatches a complete batch update", async
   const initialized = await backend.initialize(initial);
   assert.equal(initialized.available, true);
   assert.equal(initialized.backend, "webgpu");
-  assert.ok(fake.shaders.length >= 5, "forward, loss, backpropagation, reduction and optimizer shaders must be compiled");
+  assert.ok(fake.shaders.length >= 5, "forward, loss, backpropagation, direct-gradient and optimizer shaders must be compiled");
   assert.ok(fake.shaders.every(shader => /@compute/.test(shader) && /@workgroup_size/.test(shader)));
   await backend.trainBatch({...batch(), learningRate: 0.0005, optimizerStep: 1, optimizer: "adamw"});
   assert.ok(fake.device, "device remains available");
@@ -220,5 +222,69 @@ test("parity gate rejects a device that does not execute the training kernels an
   assert.deepEqual(Array.from(restored.parameters), Array.from(initial.parameters));
   assert.deepEqual(Array.from(restored.firstMoment), Array.from(initial.firstMoment));
   assert.deepEqual(Array.from(restored.secondMoment), Array.from(initial.secondMoment));
+  await backend.dispose();
+});
+
+
+test("submits ordinary GPU batches without blocking on loss readback", async () => {
+  const fake = createFakeGpu();
+  const backend = new fake.api.WebGPUTrainingBackend({
+    gpu: {requestAdapter: async () => ({limits: fake.device.limits, requestDevice: async () => fake.device})},
+    batchSize: 2,
+    vocabularySize: 4
+  });
+  await backend.initialize(state());
+  const result = await backend.trainBatch({
+    ...batch(), learningRate: 0.0005, optimizerStep: 1, optimizer: "adamw", readLoss: false
+  });
+  assert.equal(result.committed, true);
+  assert.equal(result.loss, null);
+  assert.equal(fake.mapCalls, 0, "non-sampled batches must not wait for GPU readback");
+  const copies = fake.submitted.flatMap(commandBuffer => commandBuffer.commands || [])
+    .filter(command => command.type === "copy");
+  assert.equal(copies.length, 0, "non-sampled batches must not enqueue a blocking readback copy");
+  await backend.dispose();
+});
+
+test("reads training loss only when a batch explicitly requests a sample", async () => {
+  const fake = createFakeGpu();
+  const backend = new fake.api.WebGPUTrainingBackend({
+    gpu: {requestAdapter: async () => ({limits: fake.device.limits, requestDevice: async () => fake.device})},
+    batchSize: 2,
+    vocabularySize: 4
+  });
+  await backend.initialize(state());
+  const result = await backend.trainBatch({
+    ...batch(), learningRate: 0.0005, optimizerStep: 1, optimizer: "adamw", readLoss: true
+  });
+  assert.equal(result.committed, true);
+  assert.equal(fake.mapCalls, 1);
+  await backend.dispose();
+});
+
+test("does not allocate the batch-times-parameter per-example gradient scratch buffer", async () => {
+  const fake = createFakeGpu();
+  const backend = new fake.api.WebGPUTrainingBackend({
+    gpu: {requestAdapter: async () => ({limits: fake.device.limits, requestDevice: async () => fake.device})},
+    batchSize: 32,
+    vocabularySize: 1024
+  });
+  await backend.initialize(state());
+  assert.equal(fake.buffers.some(buffer => buffer.descriptor.label === "Sherlock perExampleGrad"), false);
+  assert.ok(fake.buffers.some(buffer => buffer.descriptor.label === "Sherlock gradients"));
+  await backend.dispose();
+});
+
+
+test("accepts a one-megabyte storage binding limit after removing the large scratch tensor", async () => {
+  const fake = createFakeGpu({maxStorageBufferBindingSize: 1024 * 1024});
+  const backend = new fake.api.WebGPUTrainingBackend({
+    gpu: {requestAdapter: async () => ({limits: fake.device.limits, requestDevice: async () => fake.device})},
+    batchSize: 32,
+    vocabularySize: 1024
+  });
+  const result = await backend.initialize(state());
+  assert.equal(result.available, true,
+    "the largest remaining storage buffer is the model parameter buffer, not batchSize * parameterCount");
   await backend.dispose();
 });

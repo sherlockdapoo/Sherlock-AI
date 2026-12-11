@@ -3,7 +3,7 @@
 
 importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier");
 try {
-  importScripts("webgpu-training-backend.js?v=0.23.0-webgpu-training-v1");
+  importScripts("webgpu-training-backend.js?v=0.23.2-gpu-throughput-v1");
 } catch (error) {
   console.warn("WebGPU training backend unavailable; CPU remains active.", error);
 }
@@ -47,6 +47,7 @@ let activeTrainingBackend = "cpu";
 let gpuBatchInFlight = false;
 let gpuSyncedMeta = null;
 const GPU_CHECKPOINT_INTERVAL = 10;
+const GPU_LOSS_READBACK_INTERVAL = 5;
 const gpuContextBatch = new Uint32Array(DEFAULT_BATCH_SIZE * CONTEXT);
 const gpuTargetBatch = new Uint32Array(DEFAULT_BATCH_SIZE);
 const gpuDropoutBatch = new Float32Array(DEFAULT_BATCH_SIZE * HIDDEN);
@@ -1230,6 +1231,7 @@ async function runGPUTrainingBatch() {
       const selectionEnd = performance.now();
       const result = await gpuTrainingBackend.trainBatch({
         contexts: gpuContextBatch,
+        readLoss: (optimizerStep + 1) % GPU_LOSS_READBACK_INTERVAL === 0,
         targets: gpuTargetBatch,
         dropoutMask: gpuDropoutBatch,
         learningRate: activeLearningRate,
@@ -2341,6 +2343,7 @@ self.addEventListener("message", async event => {
       self.postMessage({type: "unknown-token-diagnosis", id: message.id, ...report});
     } else if (message.type === "start") {
       if (!initialized) throw new Error("Load or restore the neural model first.");
+      const requestedBackend = message.backend === "cpu" ? "cpu" : "webgpu";
       const requestedOptimizer = message.optimizer === "adamw" || (message.optimizer == null && activeOptimizer === "adamw") ? "adamw" : "adam";
       const requestedLearningRate = [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(message.learningRate))
         ? Number(message.learningRate) : DEFAULT_LEARNING_RATE;
@@ -2367,7 +2370,7 @@ self.addEventListener("message", async event => {
         activeTrainingBackend = "cpu";
         gpuSyncedMeta = null;
         let backendStatus = {available: false, backend: "cpu", reason: "cpu-selected"};
-        if (message.backend === "webgpu") {
+        if (requestedBackend === "webgpu") {
           const Backend = self.SherlockWebGPUTrainingBackend && self.SherlockWebGPUTrainingBackend.WebGPUTrainingBackend;
           if (typeof Backend === "function") {
             gpuTrainingBackend = new Backend({batchSize: activeBatchSize, vocabularySize});
@@ -2414,7 +2417,7 @@ self.addEventListener("message", async event => {
         self.postMessage({
           type: "training-backend-status",
           backend: activeTrainingBackend,
-          fallback: message.backend === "webgpu" && activeTrainingBackend !== "webgpu",
+          fallback: requestedBackend === "webgpu" && activeTrainingBackend !== "webgpu",
           reason: backendStatus.reason || null,
           message: backendStatus.message || (backendStatus.parity && backendStatus.parity.message) || null,
           parityVerified: Boolean(backendStatus.parity && backendStatus.parity.passed)

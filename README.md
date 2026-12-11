@@ -1,8 +1,8 @@
-# Sherlock AI website v0.23.1
+# Sherlock AI website v0.23.2
 
 ## Current release — public conversation corpus v1
 
-- Website: **v0.23.1**
+- Website: **v0.23.2**
 - Active Neural Lab dataset: **Sherlock AI public conversation corpus v1**
 - Training: **19,150 conversations** across 34 shards.
 - Held-out validation: **1,783 conversations** across 3 separate shards.
@@ -11,15 +11,15 @@
 - Main Neural Lab loader: a pinned schema-v2 range index describes **470 record-aligned byte ranges** across the 37 shards. Each requested block is fetched with HTTP Range, checked for the expected length and SHA-256 digest, and checked against Content-Range when that header is exposed.
 - Main Neural Lab cache budgets: **1 MiB in-memory** and **32 MiB IndexedDB**. The loader streams blocks sequentially through a two-pass worker protocol (token counting, then encoding) with back-pressure.
 - Memory note: raw corpus blocks are not assembled into one full page buffer in the Neural Lab. The worker does retain compact typed token arrays for the complete training and validation corpus during training; this is streamed acquisition, not fully out-of-core training.
-- Standalone Playground 1.33: read-only generation page using the same corpus revision and current worker. Its separate loader still downloads and assembles the shard buffers, so it has a higher startup-memory footprint than Neural Lab.
+- Standalone Playground 1.34: read-only generation page using the same corpus revision and current worker. Its separate loader still downloads and assembles the shard buffers, so it has a higher startup-memory footprint than Neural Lab.
 - Model: **167,008 parameters**, 48-token context, 12-dimensional embeddings, 96 hidden units, 1,024-token vocabulary.
 - Optimizer defaults: **AdamW**, learning rate **0.0005**, weight decay **0.0001**, batch size **32**. Training is unlimited by default.
 - The latest checkpoint is restored and saved as the current model; the best family-balanced checkpoint is stored separately and is not substituted when Stop is pressed.
 - Loss charts preserve the complete update/evaluation timeline, decimate only for display, catch up when progress messages skip sample boundaries, and ignore missing GPU loss readbacks rather than plotting them as zero.
 - Auxiliary worker-message failures no longer terminate an active training run; training-loop failures still report an explicit error and preserve the latest checkpoint.
-- Experimental WebGPU training is opt-in; CPU remains the default. Each WebGPU run compiles WGSL kernels and must pass a deterministic CPU/GPU numerical parity check (absolute tolerance 0.0001) before training starts. A failed check or device loss falls back to CPU.
-- WebGPU uses a bounded ~21.4 MiB per-example gradient buffer at batch size 32 and synchronizes the latest model/AdamW state every 10 updates. Benchmark throughput on the target device; GPU acceleration is not assumed to be faster until measured.
-- Cloud training is not deployed or provisioned in v0.23.1. The cloud-training contract remains a separate follow-up; no cloud billing or data transfer is started by this release.
+- WebGPU is the default Neural Lab backend. Each run must pass a deterministic CPU/GPU numerical parity check (absolute tolerance 0.0001) before GPU training starts; unsupported devices, parity failures and device loss fall back to CPU.
+- WebGPU now reduces batch gradients directly into the parameter-gradient buffer, removing the ~21.4 MiB per-example gradient scratch allocation. Unsampled batches submit without a blocking CPU loss readback; loss is sampled every five updates. Model and AdamW state still synchronize every 10 updates.
+- Cloud training is not deployed or provisioned in v0.23.2. The cloud-training contract remains a separate follow-up; no cloud billing or data transfer is started by this release.
 - The conversation-corpus dataset revision and model compatibility namespace keep older incompatible checkpoints preserved rather than loading them into this model.
 
 

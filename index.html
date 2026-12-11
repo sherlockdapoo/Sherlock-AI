@@ -1701,7 +1701,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.1, Generation Intelligence v3, public conversation corpus v1">v0.23.1</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.2, Generation Intelligence v3, public conversation corpus v1">v0.23.2</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1967,8 +1967,8 @@ hr,.divider{border-color:#293e58!important}
           <div class="optimizer-picker">
             <label for="neuralTrainingBackend">Compute backend</label>
             <select id="neuralTrainingBackend" aria-label="Neural training compute backend">
-              <option value="cpu" selected>CPU · stable fallback</option>
-              <option value="webgpu">WebGPU · experimental GPU training</option>
+              <option value="cpu">CPU · manual fallback</option>
+              <option value="webgpu" selected>WebGPU · default GPU training</option>
             </select>
             <p>WebGPU runs the model's forward pass, backpropagation and AdamW kernels on the GPU. If the device is unavailable or lost, Sherlock falls back to the latest CPU checkpoint.</p>
           </div>
@@ -3744,7 +3744,7 @@ function selectedNeuralLearningRate() {
   return [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(value) ? value : 0.0005;
 }
 function selectedNeuralBackend() {
-  return $('neuralTrainingBackend')?.value === 'webgpu' ? 'webgpu' : 'cpu';
+  return $('neuralTrainingBackend')?.value === 'cpu' ? 'cpu' : 'webgpu';
 }
 function selectedNeuralBatchSize() {
   return 32;
@@ -3771,7 +3771,7 @@ function updateNeuralTrainingConfigSummary() {
   summary.textContent = 'Next run: ' + targetText +
     ' · batch size ' + selectedNeuralBatchSize() +
     ' · learning rate ' + String(selectedNeuralLearningRate()) +
-    ' · backend ' + (selectedNeuralBackend() === 'webgpu' ? 'WebGPU experimental' : 'CPU') + '.';
+    ' · backend ' + (selectedNeuralBackend() === 'webgpu' ? 'WebGPU default' : 'CPU') + '.';
 }
 function postNeuralTrainingStart(targetWorker = neuralWorker) {
   targetWorker.postMessage({
@@ -3805,7 +3805,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.1-training-continuity-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.2-gpu-throughput-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
