@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const crypto = require("node:crypto");
+const {performance} = require("node:perf_hooks");
+const root = path.resolve(__dirname, "..");
+const dataDir = path.join(root, "data/public-conversation-v1");
+const index = JSON.parse(fs.readFileSync(path.join(dataDir, "range-index.json"), "utf8"));
+const indexHash = crypto.createHash("sha256").update(JSON.stringify(index)).digest("hex");
+const workerSource = fs.readFileSync(path.join(root, "neural-worker-v02149.js"), "utf8");
+const checkpointPath = path.resolve(process.env.SH_CLOUD_CHECKPOINT || "cloud-checkpoint/checkpoint.json");
+const resumePath = process.env.SH_CLOUD_RESUME || "";
+const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_MINUTES) || 345));
+const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
+const parameterCount = 167008;
+let latest = null, stoppedResolve, stoppedReject;
+
+function hash(bytes) { return crypto.createHash("sha256").update(bytes).digest("hex"); }
+function writeAtomic(file, value) {
+  fs.mkdirSync(path.dirname(file), {recursive:true});
+  const tmp=file+".tmp"; fs.writeFileSync(tmp,value); fs.renameSync(tmp,file);
+}
+function ab(bytes) { return Uint8Array.from(bytes).buffer; }
+function saveCheckpoint(m) {
+  if (!(m.modelBuffer instanceof ArrayBuffer) || m.parameters !== parameterCount)
+    throw new Error("Worker emitted an incompatible checkpoint.");
+  const bytes=Buffer.from(new Uint8Array(m.modelBuffer)), metadata={...m};
+  delete metadata.modelBuffer;
+  const doc={
+    schema:"sherlock-cloud-checkpoint",schema_version:1,checkpoint_version:12,
+    dataset_revision:index.dataset_revision,model_compatibility:index.model_compatibility,
+    dataset_index_sha256:indexHash,parameter_count:parameterCount,
+    model_buffer_bytes:bytes.length,model_buffer_sha256:hash(bytes),
+    metadata,model_buffer_base64:bytes.toString("base64"),saved_at:new Date().toISOString()
+  };
+  writeAtomic(checkpointPath,JSON.stringify(doc)); latest=doc;
+}
+function makeWorker() {
+  const messages=[]; let handler;
+  const self={
+    addEventListener(type,fn){if(type==="message")handler=fn;},
+    sherlockTaskFamilyIndex(){return 6;},
+    postMessage(m){
+      messages.push(m);
+      if(m.type==="latest-checkpoint")saveCheckpoint(m);
+      if(["started","progress","evaluation","training-backend-status","stopped","error"].includes(m.type)){
+        const safe={...m};delete safe.modelBuffer;
+        process.stdout.write(JSON.stringify({time:new Date().toISOString(),...safe})+"\n");
+      }
+      if(m.type==="error"&&stoppedReject)stoppedReject(new Error(m.message||"Worker error"));
+      if(m.type==="stopped"&&stoppedResolve)stoppedResolve(m);
+    }
+  };
+  const context=vm.createContext({
+    self,importScripts(){},TextDecoder,TextEncoder,Uint8Array,Uint32Array,Float32Array,
+    ArrayBuffer,DataView,console,performance,crypto:crypto.webcrypto,
+    setTimeout,clearTimeout,setInterval,clearInterval
+  });
+  vm.runInContext(workerSource,context,{filename:"neural-worker-v02149.js"});
+  if(typeof handler!=="function")throw new Error("Worker message handler was not registered.");
+  return {messages,handler};
+}
+async function send(w,data,type) {
+  const before=w.messages.length; await w.handler({data});
+  const fresh=w.messages.slice(before),err=fresh.find(x=>x.type==="error");
+  if(err)throw new Error(err.message);
+  const result=type?fresh.find(x=>x.type===type):fresh.at(-1);
+  if(!result)throw new Error("No "+(type||"")+" acknowledgement for "+data.type);
+  return result;
+}
+async function stream(w,split,phase) {
+  const shards=index[split].shards;let id=phase==="count"?(split==="train"?100:10000):(split==="train"?20000:30000);
+  for(let si=0;si<shards.length;si++){
+    const shard=shards[si],raw=fs.readFileSync(path.join(dataDir,shard.path));
+    if(raw.length!==shard.bytes||hash(raw)!==shard.sha256)throw new Error("Shard integrity failure: "+shard.path);
+    for(let bi=0;bi<shard.ranges.length;bi++){
+      const range=shard.ranges[bi];
+      const result=await send(w,{
+        type:phase==="count"?"stream-count-chunk":"stream-encode-chunk",
+        id:id++,split,buffer:ab(raw.subarray(range.start,range.end)),
+        finalBlock:si===shards.length-1&&bi===shard.ranges.length-1,
+        lastBlockOfShard:bi===shard.ranges.length-1
+      },"stream-block-accepted");
+      if(phase==="count"&&result.records!==range.record_count)throw new Error("Count mismatch: "+shard.path);
+    }
+  }
+}
+function restorePayload(doc) {
+  if(doc.schema!=="sherlock-cloud-checkpoint"||doc.schema_version!==1||
+    doc.checkpoint_version!==12||doc.dataset_revision!==index.dataset_revision||
+    doc.model_compatibility!==index.model_compatibility||doc.dataset_index_sha256!==indexHash||
+    doc.parameter_count!==parameterCount)throw new Error("Checkpoint metadata is incompatible with this model or dataset.");
+  const bytes=Buffer.from(doc.model_buffer_base64||"","base64");
+  if(bytes.length!==parameterCount*3*4||bytes.length!==doc.model_buffer_bytes||
+    hash(bytes)!==doc.model_buffer_sha256)throw new Error("Checkpoint length or checksum validation failed.");
+  const m=doc.metadata;
+  return {type:"load-model",checkpointVersion:12,parameterCount,modelBuffer:ab(bytes),
+    optimizer:m.optimizer,learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
+    validationLoss:m.validationLoss,bestValidationLoss:m.bestValidationLoss,perplexity:m.perplexity,
+    evaluations:m.evaluations,validationSamples:m.validationSamples,steps:m.steps,examples:m.examples,
+    totalExamples:m.totalExamples,loss:m.loss,bestMacroValidationLoss:m.bestMacroValidationLoss,
+    bestCheckpointSteps:m.bestCheckpointSteps,validationChecksWithoutImprovement:m.validationChecksWithoutImprovement,
+    adaptiveLearningRateReductions:m.adaptiveLearningRateReductions,optimizerStep:m.optimizerStep,randomState:m.randomState};
+}
+async function main(){
+  if(index.dataset_revision!=="sherlock-public-conversation-v1-2026-12"||
+    index.model_compatibility!=="sherlock-conversation-corpus-v1-model-2026-12")
+    throw new Error("Unexpected active corpus/model compatibility.");
+  process.stdout.write(JSON.stringify({event:"runner-start",backend:"cpu",train:index.train.examples,validation:index.validation.examples,resume:!!resumePath,minutes,maxSteps})+"\n");
+  const w=makeWorker(),done=new Promise((resolve,reject)=>{stoppedResolve=resolve;stoppedReject=reject;});
+  await send(w,{type:"stream-init-start",id:1},"stream-started");
+  await stream(w,"train","count");await stream(w,"validation","count");
+  const counted=await send(w,{type:"stream-count-finish",id:2},"stream-tokenizer-ready");
+  await stream(w,"train","encode");await stream(w,"validation","encode");
+  const ready=await send(w,{type:"stream-encode-finish",id:3,initializeModel:true},"ready");
+  if(ready.parameters!==parameterCount||ready.trainTokens!==counted.trainTokens||ready.validationTokens!==counted.validationTokens)
+    throw new Error("Streamed dataset initialization mismatch.");
+  process.stdout.write(JSON.stringify({event:"dataset-ready",parameters:ready.parameters,vocabulary:ready.vocabularySize,trainTokens:ready.trainTokens,validationTokens:ready.validationTokens})+"\n");
+  if(resumePath){
+    const doc=JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"));
+    const loaded=await send(w,restorePayload(doc),"model-loaded");
+    process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps})+"\n");
+  }
+  const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);},minutes*60000);
+  await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:0.0005,maxSteps},"started");
+  const result=await done;clearTimeout(stopTimer);
+  if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
+  process.stdout.write(JSON.stringify({event:"training-complete",steps:result.steps,stopReason:result.stopReason,checkpointSha256:latest.model_buffer_sha256})+"\n");
+}
+main().catch(e=>{process.stderr.write(JSON.stringify({event:"training-failed",error:e.stack||String(e)})+"\n");process.exitCode=1;});
