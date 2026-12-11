@@ -43,8 +43,8 @@ function makeWorker() {
     addEventListener(type,fn){if(type==="message")handler=fn;},
     sherlockTaskFamilyIndex(){return 6;},
     postMessage(m){
-      messages.push(m);
       if(m.type==="latest-checkpoint")saveCheckpoint(m);
+      if(["stream-started","stream-block-accepted","stream-tokenizer-ready","ready","model-loaded","started","stopped","error"].includes(m.type))messages.push(m);
       if(["started","progress","evaluation","training-backend-status","stopped","error"].includes(m.type)){
         const safe={...m};delete safe.modelBuffer;
         process.stdout.write(JSON.stringify({time:new Date().toISOString(),...safe})+"\n");
