@@ -1,0 +1,34 @@
+name: Cloud training checkpoint compatibility
+
+on:
+  push:
+    branches: [cloud-training-checkpoint-tests]
+    paths:
+      - 'neural-worker-v02149.js'
+      - 'tests/test_cloud_checkpoint_roundtrip.cjs'
+      - '.github/workflows/cloud-training-checkpoint-compatibility.yml'
+  pull_request:
+    paths:
+      - 'neural-worker-v02149.js'
+      - 'tests/test_cloud_checkpoint_roundtrip.cjs'
+      - '.github/workflows/cloud-training-checkpoint-compatibility.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checkpoint-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check worker syntax
+        run: node --check neural-worker-v02149.js
+      - name: Test checkpoint round-trip and corruption rejection
+        run: node --test tests/test_cloud_checkpoint_roundtrip.cjs
+      - name: Run existing worker startup and model restore regressions
+        run: node --test tests/test_worker_starts_training_immediately.cjs
