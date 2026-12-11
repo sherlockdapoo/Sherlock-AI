@@ -381,8 +381,10 @@
       this._dispatch(pass,"normPartials",Math.ceil(PARAMS/NORM_WG));
       this._dispatch(pass,"normFinalize",1);
       this._dispatch(pass,"optimizer",Math.ceil(PARAMS/WG));
-      pass.end();encoder.copyBufferToBuffer(this.buffers.losses,0,this.buffers.lossReadback,0,this.batchSize*4);
+      pass.end();
+      if(batch.readLoss!==false)encoder.copyBufferToBuffer(this.buffers.losses,0,this.buffers.lossReadback,0,this.batchSize*4);
       this.device.queue.submit([encoder.finish()]);
+      if(batch.readLoss===false)return {loss:null,backend:"webgpu",committed:true};
       try {
         await this.buffers.lossReadback.mapAsync((root.GPUMapMode||{READ:1}).READ);
         const losses=new Float32Array(this.buffers.lossReadback.getMappedRange().slice(0));
