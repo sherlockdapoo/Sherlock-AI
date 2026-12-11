@@ -1,0 +1,66 @@
+name: Sherlock CPU cloud training
+
+on:
+  workflow_dispatch:
+    inputs:
+      resume_run_id:
+        description: "Previous successful run ID (blank starts from a new model)"
+        required: false
+        type: string
+      training_minutes:
+        description: "Training minutes for this session (1–345)"
+        required: false
+        default: "345"
+        type: string
+      max_steps:
+        description: "Optional update limit for testing; 0 means time-limited"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sherlock-cpu-cloud-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Download previous checkpoint
+        if: ${{ inputs.resume_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: sherlock-latest-checkpoint
+          path: ./resume-checkpoint
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+      - name: Validate run limits
+        env:
+          TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          MAX_STEPS: ${{ inputs.max_steps }}
+        run: |
+          node -e "const m=Number(process.env.TRAINING_MINUTES),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(m)||m<1||m>345)throw Error('training_minutes must be 1..345');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
+      - name: Train Sherlock on CPU
+        env:
+          SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
+          SH_CLOUD_RESUME: ${{ inputs.resume_run_id != '' && './resume-checkpoint/checkpoint.json' || '' }}
+          SH_CLOUD_TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          SH_CLOUD_MAX_STEPS: ${{ inputs.max_steps }}
+        run: node scripts/cloud-training-runner.cjs
+      - name: Upload latest checkpoint
+        if: always() && hashFiles('cloud-checkpoint/checkpoint.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sherlock-latest-checkpoint
+          path: cloud-checkpoint/checkpoint.json
+          if-no-files-found: error
+          retention-days: 30
