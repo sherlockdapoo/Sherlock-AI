@@ -3,7 +3,7 @@
 
 importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier");
 try {
-  importScripts("webgpu-training-backend.js?v=0.23.2-gpu-throughput-v1");
+  importScripts("webgpu-training-backend.js?v=0.23.3-gpu-throughput-v1");
 } catch (error) {
   console.warn("WebGPU training backend unavailable; CPU remains active.", error);
 }
@@ -52,6 +52,11 @@ const gpuContextBatch = new Uint32Array(DEFAULT_BATCH_SIZE * CONTEXT);
 const gpuTargetBatch = new Uint32Array(DEFAULT_BATCH_SIZE);
 const gpuDropoutBatch = new Float32Array(DEFAULT_BATCH_SIZE * HIDDEN);
 const EVAL_EVERY = 50;
+// Keep expensive answer-level macro diagnostics off the hot path: a short sample
+// every 2,500 updates is enough for checkpoint/LR trend decisions without
+// forcing a long training pause every 500 updates.
+const COMPARABLE_EVAL_INTERVAL = 2500;
+const COMPARABLE_EVAL_EXAMPLES_PER_SUBTASK = 8;
 const EVAL_SAMPLES = 640;
 const EVAL_CHUNK_SIZE = 40; // Yield between validation slices so Stop can be handled.
 const MIN_VALIDATION_IMPROVEMENT = 0.001;
@@ -366,7 +371,7 @@ function evaluateComparableAsync() {
           for (const subtask of sharedSubtasks) {
             const trainExamples = trainGroups.get(subtask);
             const validationExamples = validationGroups.get(subtask);
-            const samples = Math.min(32, trainExamples.length, validationExamples.length);
+            const samples = Math.min(COMPARABLE_EVAL_EXAMPLES_PER_SUBTASK, trainExamples.length, validationExamples.length);
             if (!samples) continue;
             const trainingScores = scoreExamples(trainData, trainExamples, samples);
             const validationScores = scoreExamples(validationData, validationExamples, samples);
@@ -433,7 +438,7 @@ function evaluateComparableAsync() {
             };
             self.postMessage({
               type: "learning-rate-adjusted", ...learningRateAdjustment, steps,
-              reason: "Present-family macro validation loss failed to improve for three consecutive 500-update evaluations."
+              reason: "Present-family macro validation loss failed to improve for three consecutive 2,500-update evaluations."
             });
           }
         }
@@ -1038,7 +1043,7 @@ function evaluateAsync() {
           perplexity,
           evaluations: evaluationCount,
           improved: false,
-          checkpointSelection: "present-family macro validation loss every 500 updates",
+          checkpointSelection: "present-family macro validation loss every 2,500 updates",
           validationSamples: total,
           steps,
           examples: examplesSeen,
@@ -1271,7 +1276,7 @@ async function runGPUTrainingBatch() {
           finishStop(stopRequestReason);
           return;
         }
-        if (running && steps % 500 === 0) {
+        if (running && steps % COMPARABLE_EVAL_INTERVAL === 0) {
           try {
             await evaluateComparableAsync();
           } catch (error) {
@@ -1374,7 +1379,7 @@ function runBatch() {
             return;
           }
           if (!running) return;
-          const diagnostics = steps % 500 === 0
+          const diagnostics = steps % COMPARABLE_EVAL_INTERVAL === 0
             ? evaluateComparableAsync()
             : Promise.resolve(null);
           diagnostics.then(() => {
@@ -2443,8 +2448,8 @@ self.addEventListener("message", async event => {
         stopRequestReason = "manual";
         lastStopRestoreInfo = null;
         // Complete the lightweight token validation, then begin optimizer updates.
-        // The expensive task-family comparison runs at the normal 500-update
-        // checkpoint interval instead of blocking the first training batch.
+        // The expensive task-family comparison runs at the reduced 2,500-update
+        // interval instead of blocking the first training batch.
         evaluateAsync().then(async () => {
           if (stopRequested) {
             if (activeTrainingBackend === "webgpu") {

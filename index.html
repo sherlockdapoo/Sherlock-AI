@@ -1701,7 +1701,7 @@ hr,.divider{border-color:#293e58!important}
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.2, Generation Intelligence v3, public conversation corpus v1">v0.23.2</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.3, Generation Intelligence v3, public conversation corpus v1">v0.23.3</span></h1><p class="brand-sub">Local neural network · training, testing and evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -3805,7 +3805,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.2-gpu-throughput-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.3-gpu-throughput-v1', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
@@ -4002,7 +4002,7 @@ updateNeuralControls();
       updateNeuralMetrics(data, true);
       if (neuralTraining) setNeuralState('Training on this device', 'running');
       $('neuralMessage').textContent = 'Validation check ' + Number(data.evaluations).toLocaleString() +
-        ' complete on ' + Number(data.validationSamples).toLocaleString() + ' held-out answer tokens. Family-balanced checkpoint selection runs every 500 updates.';
+        ' complete on ' + Number(data.validationSamples).toLocaleString() + ' held-out answer tokens. Family-balanced checkpoint selection runs every 2,500 updates.';
     } else if (data.type === 'checkpoint') {
       neuralActiveOptimizer = data.optimizer === 'adamw' ? 'adamw' : 'adam';
       updateNeuralOptimizerSummary();
