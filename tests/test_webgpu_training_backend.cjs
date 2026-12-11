@@ -172,7 +172,7 @@ test("compiles all compute stages and dispatches a complete batch update", async
   const initialized = await backend.initialize(initial);
   assert.equal(initialized.available, true);
   assert.equal(initialized.backend, "webgpu");
-  assert.ok(fake.shaders.length >= 5, "forward, loss, backpropagation, reduction and optimizer shaders must be compiled");
+  assert.ok(fake.shaders.length >= 5, "forward, loss, backpropagation, direct-gradient and optimizer shaders must be compiled");
   assert.ok(fake.shaders.every(shader => /@compute/.test(shader) && /@workgroup_size/.test(shader)));
   await backend.trainBatch({...batch(), learningRate: 0.0005, optimizerStep: 1, optimizer: "adamw"});
   assert.ok(fake.device, "device remains available");
