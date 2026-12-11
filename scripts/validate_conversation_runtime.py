@@ -131,6 +131,14 @@ def main() -> None:
         raise AssertionError("Worker does not default omitted backend selections to WebGPU")
     if "const DEFAULT_LEARNING_RATE = 0.0005;" not in worker:
         raise AssertionError("Worker default learning rate is not 0.0005")
+    if "function normalizeNeuralHistoryPairs(values, indices)" not in html:
+        raise AssertionError("Neural graph history must preserve paired x/y samples")
+    if "normalizeNeuralHistoryPairs(\\n    neuralLossHistory, neuralLossStepHistory" not in html:
+        raise AssertionError("Training loss graph is not using paired history validation")
+    if "Updates every 2,500 training steps." not in html:
+        raise AssertionError("Comparable diagnostics UI shows an outdated evaluation cadence")
+    if "up to 8 complete answers were compared per shared subtask" not in html:
+        raise AssertionError("Comparable diagnostics UI shows an outdated sample size")
     if "const COMPARABLE_EVAL_INTERVAL = 2500;" not in worker:
         raise AssertionError("Expensive comparable diagnostics must not run every 500 updates")
     if "const COMPARABLE_EVAL_EXAMPLES_PER_SUBTASK = 8;" not in worker:
