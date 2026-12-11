@@ -436,13 +436,12 @@ function evaluateComparableAsync() {
           const job = jobs[jobIndex];
           const example = job.side === 0 ? job.trainExample : job.validationExample;
           const data = job.side === 0 ? trainData : validationData;
-          const contextStarts = job.side === 0 ? trainContextStartByPosition : validationContextStartByPosition;
           const chunkStart = job.cursor;
           const end = Math.min(example.positions.length, chunkStart + budget);
           for (; job.cursor < end; job.cursor++) {
             const position = example.positions[job.cursor];
             job.totalLoss += evaluateSnapshotToken(data, position,
-              contextStarts[position] || example.contextStart, snapshot.parameters, scratch);
+              example.contextStart, snapshot.parameters, scratch);
           }
           budget -= end - chunkStart;
           if (job.cursor < example.positions.length) break;
