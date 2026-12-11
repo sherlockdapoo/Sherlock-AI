@@ -579,3 +579,81 @@ test("Neural Lab selects WebGPU as the default backend", () => {
   assert.match(html, /<option value="webgpu" selected>/);
   assert.doesNotMatch(html, /<option value="cpu" selected>/);
 });
+
+
+test("2,500-update comparable diagnostics interleave with training instead of pausing it", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+  const evaluatorParity = vm.runInContext(`
+    (() => {
+      const snapshot = new Float32Array(parameters);
+      const scratch = {
+        input: new Float32Array(INPUT),
+        hidden: new Float32Array(HIDDEN),
+        active: new Uint8Array(HIDDEN),
+        probabilities: new Float32Array(VOCAB)
+      };
+      const position = trainTargetPositions[0];
+      const snapshotLoss = evaluateSnapshotToken(
+        trainData, position, trainContextStartByPosition[position], snapshot, scratch
+      );
+      forward(trainData, position, trainContextStartByPosition[position], false);
+      const referenceLoss = -Math.log(Math.max(probabilities[tokenAt(trainData, position)], 1e-9));
+      return Math.abs(snapshotLoss - referenceLoss);
+    })()
+  `, worker.context);
+  assert.ok(evaluatorParity < 1e-6,
+    "snapshot evaluator must match the existing forward-pass loss exactly");
+
+  vm.runInContext(`
+    running = true;
+    steps = 2499;
+    activeBatchSize = 1;
+    trainTargetPositions = new Uint32Array([48]);
+    trainData = new Uint16Array(1048);
+    validationData = new Uint16Array(1048);
+    trainContextStartByPosition = new Uint32Array(1048);
+    validationContextStartByPosition = new Uint32Array(1048);
+    trainExamplesByFamily = TASK_FAMILY_NAMES.map(() => []);
+    validationExamplesByFamily = TASK_FAMILY_NAMES.map(() => []);
+    const longExamples = Array.from({length: 8}, () => ({
+      subtask: "general-conversation",
+      contextStart: 0,
+      positions: Uint32Array.from({length: 1000}, (_, index) => index + 48)
+    }));
+    trainExamplesByFamily[6] = longExamples;
+    validationExamplesByFamily[6] = longExamples.map(example => ({
+      ...example, positions: new Uint32Array(example.positions)
+    }));
+    activeTrainingFamilyIndices = [6];
+    sampleBalancedTrainingPosition = () => 48;
+    trainExample = () => 0.25;
+    applyOptimizer = () => {};
+    evaluateAsync = () => Promise.resolve(null);
+    runBatch();
+  `, worker.context);
+
+  for (let turn = 0; turn < 8; turn++) await Promise.resolve();
+  assert.equal(vm.runInContext("steps", worker.context), 2500,
+    "the first scheduled batch should reach the diagnostic boundary");
+  assert.equal(vm.runInContext("comparableEvaluationInProgress", worker.context), true,
+    "the comparable evaluator should have started");
+
+  assert.ok(worker.timers.length >= 2,
+    "the evaluator slice and next training slice should both be scheduled");
+  worker.timers.shift()();
+  for (let turn = 0; turn < 4; turn++) await Promise.resolve();
+  assert.equal(vm.runInContext("comparableEvaluationInProgress", worker.context), true,
+    "the deliberately long diagnostic should still be in progress");
+
+  worker.timers.shift()();
+  assert.equal(vm.runInContext("steps", worker.context), 2504,
+    "four optimizer updates should run while the comparable evaluator is still processing its snapshot");
+  assert.equal(vm.runInContext("comparableEvaluationInProgress", worker.context), true,
+    "training must not wait for the complete comparable evaluation");
+});
