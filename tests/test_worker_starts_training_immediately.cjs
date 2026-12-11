@@ -589,6 +589,26 @@ test("2,500-update comparable diagnostics interleave with training instead of pa
     validationBuffer: bytes(corpus)
   });
   assert.equal(ready.type, "ready");
+  const evaluatorParity = vm.runInContext(`
+    (() => {
+      const snapshot = new Float32Array(parameters);
+      const scratch = {
+        input: new Float32Array(INPUT),
+        hidden: new Float32Array(HIDDEN),
+        active: new Uint8Array(HIDDEN),
+        probabilities: new Float32Array(VOCAB)
+      };
+      const position = trainTargetPositions[0];
+      const snapshotLoss = evaluateSnapshotToken(
+        trainData, position, trainContextStartByPosition[position], snapshot, scratch
+      );
+      forward(trainData, position, trainContextStartByPosition[position], false);
+      const referenceLoss = -Math.log(Math.max(probabilities[tokenAt(trainData, position)], 1e-9));
+      return Math.abs(snapshotLoss - referenceLoss);
+    })()
+  `, worker.context);
+  assert.ok(evaluatorParity < 1e-6,
+    "snapshot evaluator must match the existing forward-pass loss exactly");
 
   vm.runInContext(`
     running = true;
