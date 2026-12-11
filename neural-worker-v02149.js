@@ -3,7 +3,7 @@
 
 importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier");
 try {
-  importScripts("webgpu-training-backend.js?v=0.23.2-gpu-throughput-v1");
+  importScripts("webgpu-training-backend.js?v=0.23.3-gpu-throughput-v1");
 } catch (error) {
   console.warn("WebGPU training backend unavailable; CPU remains active.", error);
 }
@@ -2448,8 +2448,8 @@ self.addEventListener("message", async event => {
         stopRequestReason = "manual";
         lastStopRestoreInfo = null;
         // Complete the lightweight token validation, then begin optimizer updates.
-        // The expensive task-family comparison runs at the normal 500-update
-        // checkpoint interval instead of blocking the first training batch.
+        // The expensive task-family comparison runs at the reduced 2,500-update
+        // interval instead of blocking the first training batch.
         evaluateAsync().then(async () => {
           if (stopRequested) {
             if (activeTrainingBackend === "webgpu") {
