@@ -114,8 +114,8 @@ def main() -> None:
         raise AssertionError("Worker does not load the optional WebGPU compute probe")
     if 'message.type === "probe-webgpu"' not in worker:
         raise AssertionError("Worker does not expose the WebGPU readiness probe")
-    if 'importScripts("webgpu-training-backend.js?v=0.23.0-webgpu-training-v1")' not in worker:
-        raise AssertionError("Worker does not load the experimental WebGPU training backend")
+    if 'importScripts("webgpu-training-backend.js?v=0.23.2-gpu-throughput-v1")' not in worker:
+        raise AssertionError("Worker does not load the default WebGPU training backend")
     if "gpuTrainingBackend.trainBatch" not in worker or "async function runGPUTrainingBatch()" not in worker:
         raise AssertionError("Worker does not dispatch real WebGPU training batches")
     gpu_backend = (ROOT / "webgpu-training-backend.js").read_text(encoding="utf-8")
