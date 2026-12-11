@@ -123,10 +123,12 @@ def main() -> None:
         raise AssertionError("WebGPU backend does not provide a CPU numerical-parity gate")
     if "gpuTrainingBackend.verifyParity" not in worker or "parity.passed" not in worker:
         raise AssertionError("Worker does not require numerical parity before enabling WebGPU")
-    if 'id="neuralTrainingBackend"' not in html or 'value="webgpu"' not in html:
-        raise AssertionError("Neural Lab does not expose the opt-in WebGPU training selector")
-    if 'value="cpu" selected' not in html:
-        raise AssertionError("CPU must remain the default training backend until device parity is proven")
+    if 'id="neuralTrainingBackend"' not in html or 'value="webgpu" selected' not in html:
+        raise AssertionError("Neural Lab does not select WebGPU as the default training backend")
+    if 'value="cpu"' not in html:
+        raise AssertionError("Neural Lab must retain a manual CPU fallback option")
+    if "const requestedBackend = message.backend === \"cpu\" ? \"cpu\" : \"webgpu\";" not in worker:
+        raise AssertionError("Worker does not default omitted backend selections to WebGPU")
     if "const DEFAULT_LEARNING_RATE = 0.0005;" not in worker:
         raise AssertionError("Worker default learning rate is not 0.0005")
     if "bestMacroValidationLoss" not in worker or "bestCheckpointSteps" not in worker:
