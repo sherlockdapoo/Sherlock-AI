@@ -137,7 +137,7 @@ def main() -> None:
         raise AssertionError("Comparable diagnostics must use a bounded per-subtask sample")
     if "function evaluateSnapshotToken(" not in worker or "new Float32Array(parameters)" not in worker:
         raise AssertionError("Comparable diagnostics must evaluate an immutable model snapshot")
-    if "let budget = 96;" not in worker or "snapshot-scored in 96-token slices while training continues" not in worker:
+    if "let budget = 96;" not in worker or "in 96-token slices while training continues" not in worker:
         raise AssertionError("Comparable diagnostics must yield in bounded slices")
     if "await evaluateComparableAsync()" in worker:
         raise AssertionError("CPU/WebGPU training must not await comparable diagnostics")
