@@ -3771,7 +3771,7 @@ function updateNeuralTrainingConfigSummary() {
   summary.textContent = 'Next run: ' + targetText +
     ' · batch size ' + selectedNeuralBatchSize() +
     ' · learning rate ' + String(selectedNeuralLearningRate()) +
-    ' · backend ' + (selectedNeuralBackend() === 'webgpu' ? 'WebGPU experimental' : 'CPU') + '.';
+    ' · backend ' + (selectedNeuralBackend() === 'webgpu' ? 'WebGPU default' : 'CPU') + '.';
 }
 function postNeuralTrainingStart(targetWorker = neuralWorker) {
   targetWorker.postMessage({
