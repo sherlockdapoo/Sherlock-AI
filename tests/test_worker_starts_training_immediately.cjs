@@ -551,3 +551,31 @@ test("restoring a checkpoint without a measured training loss does not emit a fa
   assert.equal(loaded.loss, null,
     "a checkpoint with no valid GPU loss readback must keep training loss unmeasured after restore");
 });
+
+
+test("worker attempts WebGPU by default when the start message omits a backend", async () => {
+  const worker = createWorker();
+  const ready = await send(worker, {
+    type: "init",
+    trainBuffer: bytes(corpus),
+    validationBuffer: bytes(corpus)
+  });
+  assert.equal(ready.type, "ready");
+  await send(worker, {
+    type: "start",
+    optimizer: "adamw",
+    learningRate: 0.0005,
+    maxSteps: 1
+  });
+  const backendStatus = worker.messages.find(message => message.type === "training-backend-status");
+  assert.ok(backendStatus, "worker must report which backend was selected");
+  assert.equal(backendStatus.fallback, true,
+    "test worker has no GPU module, so the default WebGPU request must explicitly fall back");
+  assert.equal(backendStatus.reason, "webgpu-module-unavailable");
+});
+
+test("Neural Lab selects WebGPU as the default backend", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /<option value="webgpu" selected>/);
+  assert.doesNotMatch(html, /<option value="cpu" selected>/);
+});
