@@ -69,43 +69,33 @@
     s.gradEmbedding=h+[
       "@group(0) @binding(0) var<storage,read> x:array<u32>;",
       "@group(0) @binding(1) var<storage,read> dx:array<f32>;",
-      "@group(0) @binding(2) var<storage,read_write> eg:array<f32>;",
+      "@group(0) @binding(2) var<storage,read_write> grad:array<f32>;",
       "@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3<u32>){",
-      "let i=g.x;if(i>=BATCH*VOCAB_SIZE*EMBED){return;}let b=i/(VOCAB_SIZE*EMBED);let q=i%(VOCAB_SIZE*EMBED);",
-      "let token=q/EMBED;let dim=q%EMBED;var sum=0.0;",
-      "for(var slot=0u;slot<CONTEXT;slot=slot+1u){if(x[b*CONTEXT+slot]==token){sum=sum+dx[b*INPUT+slot*EMBED+dim];}}",
-      "eg[b*PARAMS+token*EMBED+dim]=sum;}"
+      "let i=g.x;if(i>=VOCAB_SIZE*EMBED){return;}let token=i/EMBED;let dim=i%EMBED;var sum=0.0;",
+      "for(var b=0u;b<BATCH;b=b+1u){for(var slot=0u;slot<CONTEXT;slot=slot+1u){if(x[b*CONTEXT+slot]==token){sum=sum+dx[b*INPUT+slot*EMBED+dim];}}}",
+      "grad[i]=sum/f32(BATCH);}"
     ].join("\n");
     s.gradW1=h+[
       "@group(0) @binding(0) var<storage,read> p:array<f32>;",
       "@group(0) @binding(1) var<storage,read> x:array<u32>;",
       "@group(0) @binding(2) var<storage,read> deltaH:array<f32>;",
-      "@group(0) @binding(3) var<storage,read_write> eg:array<f32>;",
+      "@group(0) @binding(3) var<storage,read_write> grad:array<f32>;",
       "@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3<u32>){",
-      "let i=g.x;let width=W2-W1;if(i>=BATCH*width){return;}let b=i/width;let q=i%width;let pIndex=W1+q;var value=0.0;",
-      "if(pIndex<B1){let rel=pIndex-W1;let k=rel/INPUT;let j=rel%INPUT;let token=x[b*CONTEXT+j/EMBED];value=deltaH[b*HIDDEN+k]*p[token*EMBED+j%EMBED];}",
-      "else{let k=pIndex-B1;value=deltaH[b*HIDDEN+k];}eg[b*PARAMS+pIndex]=value;}"
+      "let i=g.x;let width=W2-W1;if(i>=width){return;}let pIndex=W1+i;var sum=0.0;",
+      "for(var b=0u;b<BATCH;b=b+1u){var value=0.0;if(pIndex<B1){let rel=pIndex-W1;let k=rel/INPUT;let j=rel%INPUT;let token=x[b*CONTEXT+j/EMBED];value=deltaH[b*HIDDEN+k]*p[token*EMBED+j%EMBED];}else{let k=pIndex-B1;value=deltaH[b*HIDDEN+k];}sum=sum+value;}",
+      "grad[pIndex]=sum/f32(BATCH);}"
     ].join("\n");
     s.gradW2=h+[
       "@group(0) @binding(0) var<storage,read> z:array<f32>;",
       "@group(0) @binding(1) var<storage,read> mask:array<f32>;",
       "@group(0) @binding(2) var<storage,read> probs:array<f32>;",
       "@group(0) @binding(3) var<storage,read> targets:array<u32>;",
-      "@group(0) @binding(4) var<storage,read_write> eg:array<f32>;",
+      "@group(0) @binding(4) var<storage,read_write> grad:array<f32>;",
       "@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3<u32>){",
-      "let i=g.x;let width=PARAMS-W2;if(i>=BATCH*width){return;}let b=i/width;let q=i%width;let pIndex=W2+q;var value=0.0;",
-      "if(pIndex<B2){let rel=pIndex-W2;let c=rel/HIDDEN;let k=rel%HIDDEN;if(c>=VOCAB_SIZE){eg[b*PARAMS+pIndex]=0.0;return;}let d=probs[b*VOCAB_SIZE+c]-select(0.0,1.0,c==targets[b]);value=d*max(z[b*HIDDEN+k],0.0)*mask[b*HIDDEN+k];}",
-      "else{let c=pIndex-B2;if(c>=VOCAB_SIZE){eg[b*PARAMS+pIndex]=0.0;return;}value=probs[b*VOCAB_SIZE+c]-select(0.0,1.0,c==targets[b]);}eg[b*PARAMS+pIndex]=value;}"
-    ].join("\n");
-    s.reduceGradient=h+[
-      "@group(0) @binding(0) var<storage,read> eg:array<f32>;",
-      "@group(0) @binding(1) var<storage,read_write> grad:array<f32>;",
-      "@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3<u32>){",
-      "let p=g.x;if(p>=PARAMS){return;}",
-      "if(p<W1&&p>=VOCAB_SIZE*EMBED){grad[p]=0.0;return;}",
-      "if(p>=W2&&p<B2){if(p-W2>=VOCAB_SIZE*HIDDEN){grad[p]=0.0;return;}}",
-      "if(p>=B2){if(p-B2>=VOCAB_SIZE){grad[p]=0.0;return;}}",
-      "var sum=0.0;for(var b=0u;b<BATCH;b=b+1u){sum=sum+eg[b*PARAMS+p];}grad[p]=sum/f32(BATCH);}"
+      "let i=g.x;let width=PARAMS-W2;if(i>=width){return;}let pIndex=W2+i;",
+      "if(pIndex<B2&&i/HIDDEN>=VOCAB_SIZE){grad[pIndex]=0.0;return;}if(pIndex>=B2&&pIndex-B2>=VOCAB_SIZE){grad[pIndex]=0.0;return;}",
+      "var sum=0.0;for(var b=0u;b<BATCH;b=b+1u){var value=0.0;if(pIndex<B2){let c=i/HIDDEN;let k=i%HIDDEN;let d=probs[b*VOCAB_SIZE+c]-select(0.0,1.0,c==targets[b]);value=d*max(z[b*HIDDEN+k],0.0)*mask[b*HIDDEN+k];}else{let c=pIndex-B2;value=probs[b*VOCAB_SIZE+c]-select(0.0,1.0,c==targets[b]);}sum=sum+value;}",
+      "grad[pIndex]=sum/f32(BATCH);}"
     ].join("\n");
     const activeFn=[
       "fn active(p:u32)->bool{",
@@ -317,7 +307,7 @@
       this._buffer("preacts",b*HIDDEN*4,storage);this._buffer("logits",b*this.vocabularySize*4,storage);
       this._buffer("probabilities",b*this.vocabularySize*4,storage);this._buffer("losses",b*4,storage);
       this._buffer("hiddenDelta",b*HIDDEN*4,storage);this._buffer("inputGradient",b*INPUT*4,storage);
-      this._buffer("perExampleGrad",b*PARAMS*4,storage);this._buffer("gradients",PARAMS*4,storage);
+      this._buffer("gradients",PARAMS*4,storage);
       this._buffer("partialSums",this._partialCount*4,storage);this._buffer("clipScale",4,storage);
       this._buffer("settings",16,storage);this._buffer("lossReadback",b*4,readback);
       this._buffer("parametersReadback",PARAMS*4,readback);this._buffer("firstMomentReadback",PARAMS*4,readback);
@@ -351,10 +341,10 @@
       this._bind("softmax",["logits","targets","probabilities","losses"]);
       this._bind("hiddenDelta",["parameters","probabilities","targets","preacts","dropout","hiddenDelta"]);
       this._bind("inputGradient",["parameters","hiddenDelta","inputGradient"]);
-      this._bind("gradEmbedding",["contexts","inputGradient","perExampleGrad"]);
-      this._bind("gradW1",["parameters","contexts","hiddenDelta","perExampleGrad"]);
-      this._bind("gradW2",["preacts","dropout","probabilities","targets","perExampleGrad"]);
-      this._bind("reduceGradient",["perExampleGrad","gradients"]);
+      this._bind("gradEmbedding",["contexts","inputGradient","gradients"]);
+      this._bind("gradW1",["parameters","contexts","hiddenDelta","gradients"]);
+      this._bind("gradW2",["preacts","dropout","probabilities","targets","gradients"]);
+      
       this._bind("normPartials",["gradients","partialSums"]);
       this._bind("normFinalize",["partialSums","clipScale"]);
       this._bind("optimizer",["parameters","firstMoment","secondMoment","gradients","clipScale","settings"]);
@@ -384,10 +374,10 @@
       this._dispatch(pass,"softmax",this.batchSize);
       this._dispatch(pass,"hiddenDelta",Math.ceil(this.batchSize*HIDDEN/WG));
       this._dispatch(pass,"inputGradient",Math.ceil(this.batchSize*INPUT/WG));
-      this._dispatch(pass,"gradEmbedding",Math.ceil(this.batchSize*this.vocabularySize*EMBED/WG));
-      this._dispatch(pass,"gradW1",Math.ceil(this.batchSize*(W2-W1)/WG));
-      this._dispatch(pass,"gradW2",Math.ceil(this.batchSize*(PARAMS-W2)/WG));
-      this._dispatch(pass,"reduceGradient",Math.ceil(PARAMS/WG));
+      this._dispatch(pass,"gradEmbedding",Math.ceil(this.vocabularySize*EMBED/WG));
+      this._dispatch(pass,"gradW1",Math.ceil((W2-W1)/WG));
+      this._dispatch(pass,"gradW2",Math.ceil((PARAMS-W2)/WG));
+      
       this._dispatch(pass,"normPartials",Math.ceil(PARAMS/NORM_WG));
       this._dispatch(pass,"normFinalize",1);
       this._dispatch(pass,"optimizer",Math.ceil(PARAMS/WG));
