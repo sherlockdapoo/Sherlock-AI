@@ -270,7 +270,11 @@
       try{
         const adapter=await this.gpu.requestAdapter({powerPreference:"high-performance"});
         if(!adapter){this._status={available:false,backend:"cpu",reason:"no-adapter"};return this.status();}
-        const bytes=this.batchSize*PARAMS*4,limits=adapter.limits||{};
+        // Check the largest individual storage buffer actually allocated.
+        // Batch gradients are now reduced directly; no batchSize * PARAMS scratch tensor exists.
+        const bytes=Math.max(PARAMS*4,this.batchSize*this.vocabularySize*4,
+          this.batchSize*CONTEXT*4,this.batchSize*INPUT*4,this.batchSize*HIDDEN*4);
+        const limits=adapter.limits||{};
         if((limits.maxStorageBufferBindingSize&&bytes>limits.maxStorageBufferBindingSize)||
           (limits.maxBufferSize&&bytes>limits.maxBufferSize)){
           this._status={available:false,backend:"cpu",reason:"buffer-limit",requiredBytes:bytes,
