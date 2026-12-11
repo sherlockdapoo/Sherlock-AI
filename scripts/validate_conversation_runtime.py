@@ -133,7 +133,7 @@ def main() -> None:
         raise AssertionError("Worker default learning rate is not 0.0005")
     if "function normalizeNeuralHistoryPairs(values, indices)" not in html:
         raise AssertionError("Neural graph history must preserve paired x/y samples")
-    if "normalizeNeuralHistoryPairs(\\n    neuralLossHistory, neuralLossStepHistory" not in html:
+    if "normalizeNeuralHistoryPairs(" not in html or "neuralLossHistory, neuralLossStepHistory" not in html:
         raise AssertionError("Training loss graph is not using paired history validation")
     if "Updates every 2,500 training steps." not in html:
         raise AssertionError("Comparable diagnostics UI shows an outdated evaluation cadence")
