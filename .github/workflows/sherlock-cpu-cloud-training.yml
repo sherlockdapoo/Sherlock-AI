@@ -43,6 +43,11 @@ jobs:
           path: ./resume-checkpoint
           run-id: ${{ inputs.resume_run_id }}
           github-token: ${{ github.token }}
+      - name: Validate runner syntax and end-to-end resume
+        run: |
+          node --check scripts/cloud-training-runner.cjs
+          node --test tests/test_cloud_training_runner.cjs
+
       - name: Validate run limits
         env:
           TRAINING_MINUTES: ${{ inputs.training_minutes }}
