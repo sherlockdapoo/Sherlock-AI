@@ -40,6 +40,19 @@ function enqueueRemote(task) {
   });
   return remoteQueue;
 }
+async function restoreRemoteReportHistory() {
+  if (!resumePath || !supabaseUrl || !supabaseServiceKey) return;
+  try {
+    const response = await supabaseRequest(
+      supabaseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=report_history",
+      {method:"GET"}
+    );
+    const rows = await response.json();
+    if (Array.isArray(rows[0]?.report_history)) reportHistory = rows[0].report_history.slice(-5000);
+  } catch (error) {
+    process.stderr.write(JSON.stringify({event:"cloud-history-restore-warning",error:error.message || String(error)}) + "\n");
+  }
+}
 async function supabaseRequest(url, options) {
   const response = await fetch(url, { ...options, headers: {
     apikey: supabaseServiceKey,
@@ -222,6 +235,7 @@ async function main(){
   if(index.dataset_revision!=="sherlock-public-conversation-v1-2026-12"||
     index.model_compatibility!=="sherlock-conversation-corpus-v1-model-2026-12")
     throw new Error("Unexpected active corpus/model compatibility.");
+  await restoreRemoteReportHistory();
   process.stdout.write(JSON.stringify({event:"runner-start",backend:"cpu",train:index.train.examples,validation:index.validation.examples,resume:!!resumePath,minutes,maxSteps})+"\n");
   const w=makeWorker(),done=new Promise((resolve,reject)=>{stoppedResolve=resolve;stoppedReject=reject;});
   activeWorker=w;
