@@ -129,6 +129,8 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     assert.equal(report.training_series_id, 777);
     assert.equal(report.dataset_revision, "sherlock-public-conversation-v1-2026-12");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "runtime_profile"), "reports should include the runtime profile field");
+    assert.ok(report.runtime_profile && report.runtime_profile.batches > 0, "final report should include measured worker batch timings");
+    assert.equal(report.runtime_profile.detailed, true, "detailed profiling setting should reach the report");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "comparable_diagnostics"), "reports should include comparable diagnostic data");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "backend_reason"), "reports should include backend fallback details");
   } finally {
