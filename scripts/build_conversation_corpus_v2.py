@@ -196,7 +196,7 @@ def simhash(value):
 def read_v1_prompts():
     prompts = set()
     if not V1.exists(): return prompts
-    for shard in V1.glob("train-*.txt"):
+    for shard in list(V1.glob("train-*.txt")) + list(V1.glob("validation-*.txt")):
         for block in re.split(r"\n{2,}", shard.read_text(encoding="utf-8", errors="replace")):
             lines = block.strip().splitlines()
             if lines and lines[0].lower().startswith("user:"):
@@ -252,6 +252,10 @@ def main():
         except Exception as exc:
             source_errors[name] = f"{type(exc).__name__}: {exc}"
             print(json.dumps({"event": "source-error", "source": name, "error": source_errors[name]}), flush=True)
+    if source_errors:
+        raise RuntimeError("Refusing partial corpus build; source errors: " + json.dumps(source_errors, sort_keys=True))
+    if any(audits[name]["rows_scanned"] == 0 or audits[name]["candidate_examples"] == 0 for name in SOURCES):
+        raise RuntimeError("Refusing partial corpus build; at least one of the five approved sources produced no candidates.")
     candidates.sort(key=lambda x: (0 if x["source_split"] == "validation" else 1,
                                    x["source"], hashlib.sha256(
                                        (x["conversation_id"] + x["prompt"]).encode()).hexdigest()))
