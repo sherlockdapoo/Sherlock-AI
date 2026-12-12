@@ -53,3 +53,13 @@ test("cloud dispatch accepts numeric input using digit validation",()=>{
  assert.ok(dispatch.includes("/^\\d{1,20}$/"));
  assert.ok(main.includes("/^\\d+$/"));
 });
+
+test("throughput chart uses robust scaling and compact y-axis labels",()=>{
+ assert.ok(main.includes('options.robustY&&all.length>=8'));
+ assert.ok(main.includes('const p95=sorted[Math.min(sorted.length-1,Math.ceil((sorted.length-1)*.95))]'));
+ assert.ok(main.includes('axisMax=Math.max(p95,0.5)*1.14'));
+ assert.ok(main.includes('options.compactAxis&&Math.abs(value)>=1000'));
+ assert.ok(main.includes('median "+fmt(median,1)'));
+ assert.ok(main.includes('{robustY:true,compactAxis:true}'));
+ assert.ok(main.includes('v0.23.13'));
+});
