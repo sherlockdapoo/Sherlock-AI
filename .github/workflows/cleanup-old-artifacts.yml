@@ -48,16 +48,13 @@ jobs:
 
             for (const artifact of artifacts) {
               const belongsToActiveRun = activeRunIds.has(artifact.workflow_run?.id);
-              if (belongsToActiveRun) {
+              const isNewestForName = !newestByName.has(artifact.name);
+              if (isNewestForName) newestByName.add(artifact.name);
+              if (isNewestForName || belongsToActiveRun) {
                 keep.add(artifact.id);
-                continue;
+              } else {
+                remove.push(artifact);
               }
-              if (!newestByName.has(artifact.name)) {
-                newestByName.add(artifact.name);
-                keep.add(artifact.id);
-                continue;
-              }
-              remove.push(artifact);
             }
 
             core.info(`Found ${artifacts.length} artifacts; preserving ${keep.size} newest/active artifacts.`);
