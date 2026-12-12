@@ -1,0 +1,75 @@
+name: Keep newest Sherlock artifacts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cleanup-old-artifacts.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_run:
+    workflows:
+      - Sherlock CPU cloud training
+      - Build public conversation corpus
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: sherlock-artifact-retention
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Keep the newest artifact of each name
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const activeRuns = await github.paginate(
+              github.rest.actions.listWorkflowRunsForRepo,
+              { owner, repo, status: "in_progress", per_page: 100 }
+            );
+            const activeRunIds = new Set(activeRuns.map(run => run.id));
+
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              { owner, repo, per_page: 100 }
+            );
+            artifacts.sort((a, b) =>
+              Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id
+            );
+
+            const newestByName = new Set();
+            const keep = new Set();
+            const remove = [];
+
+            for (const artifact of artifacts) {
+              const belongsToActiveRun = activeRunIds.has(artifact.workflow_run?.id);
+              const isNewestForName = !newestByName.has(artifact.name);
+              if (isNewestForName) newestByName.add(artifact.name);
+              if (isNewestForName || belongsToActiveRun) {
+                keep.add(artifact.id);
+              } else {
+                remove.push(artifact);
+              }
+            }
+
+            core.info(`Found ${artifacts.length} artifacts; preserving ${keep.size} newest/active artifacts.`);
+            let deletedBytes = 0;
+            for (const artifact of remove) {
+              await github.rest.actions.deleteArtifact({
+                owner,
+                repo,
+                artifact_id: artifact.id
+              });
+              deletedBytes += artifact.size_in_bytes || 0;
+              core.info(`Deleted older artifact ${artifact.name} (#${artifact.id}, ${artifact.size_in_bytes || 0} bytes).`);
+            }
+            core.notice(`Artifact cleanup complete: deleted ${remove.length} older artifacts and ${deletedBytes} bytes; kept ${keep.size} artifacts.`);

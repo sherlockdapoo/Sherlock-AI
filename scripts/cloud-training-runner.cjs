@@ -45,7 +45,23 @@ function enqueueRemote(task) {
     }
     return Promise.resolve();
   }
-  remoteQueue = remoteQueue.then(task).catch(error => {
+  remoteQueue = remoteQueue.then(async () => {
+    let lastError = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await task();
+        return;
+      } catch (error) {
+        lastError = error;
+        const message = error && error.message ? error.message : String(error);
+        const transient = /Supabase request (?:408|425|429|500|502|503|504|520|522|523|524)\\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
+        if (!transient || attempt === 3) break;
+        process.stdout.write(JSON.stringify({event:"cloud-persistence-retry",attempt,error:message.slice(0,300)}) + "\\n");
+        await new Promise(resolve => setTimeout(resolve, attempt * 750));
+      }
+    }
+    throw lastError || new Error("Cloud persistence failed.");
+  }).catch(error => {
     process.stderr.write(JSON.stringify({event:"cloud-persistence-warning",error:error.message || String(error)}) + "\\n");
   });
   return remoteQueue;
@@ -137,6 +153,21 @@ function queueCloudCheckpoint(doc) {
   });
 }
 function publishProgress(m) {
+  // Capture worker timing data before report throttling. Progress messages arrive
+  // much more frequently than cloud writes; the newest profile must survive even
+  // when its own progress message is intentionally not persisted.
+  const incomingProfile = m.runtimeProfile || m.runtime_profile || m.telemetry?.runtimeProfile;
+  if (incomingProfile && typeof incomingProfile === "object") {
+    lastRuntimeProfile = {
+      batches:Number(incomingProfile.batches)||0,totalBatchMs:Number(incomingProfile.totalBatchMs)||0,
+      selectionMs:Number(incomingProfile.selectionMs)||0,exampleComputeMs:Number(incomingProfile.exampleComputeMs)||0,
+      optimizerMs:Number(incomingProfile.optimizerMs)||0,detailed:Boolean(incomingProfile.detailed),
+      detailedExamples:Number(incomingProfile.detailedExamples)||0,forwardMs:Number(incomingProfile.forwardMs)||0,
+      inputCopyMs:Number(incomingProfile.inputCopyMs)||0,hiddenMs:Number(incomingProfile.hiddenMs)||0,
+      outputMs:Number(incomingProfile.outputMs)||0,backpropMs:Number(incomingProfile.backpropMs)||0,
+      embeddingMs:Number(incomingProfile.embeddingMs)||0
+    };
+  }
   const now = Date.now();
   if (now - lastStatusPublishAt < 10000 && m.type !== "evaluation" && m.type !== "stopped") return;
   lastStatusPublishAt = now;
@@ -151,17 +182,6 @@ function publishProgress(m) {
     }
   }
   lastThroughputSample = {at:now, examples:currentExamples};
-  if (m.runtimeProfile && typeof m.runtimeProfile === "object") {
-    lastRuntimeProfile = {
-      batches:Number(m.runtimeProfile.batches)||0,totalBatchMs:Number(m.runtimeProfile.totalBatchMs)||0,
-      selectionMs:Number(m.runtimeProfile.selectionMs)||0,exampleComputeMs:Number(m.runtimeProfile.exampleComputeMs)||0,
-      optimizerMs:Number(m.runtimeProfile.optimizerMs)||0,detailed:Boolean(m.runtimeProfile.detailed),
-      detailedExamples:Number(m.runtimeProfile.detailedExamples)||0,forwardMs:Number(m.runtimeProfile.forwardMs)||0,
-      inputCopyMs:Number(m.runtimeProfile.inputCopyMs)||0,hiddenMs:Number(m.runtimeProfile.hiddenMs)||0,
-      outputMs:Number(m.runtimeProfile.outputMs)||0,backpropMs:Number(m.runtimeProfile.backpropMs)||0,
-      embeddingMs:Number(m.runtimeProfile.embeddingMs)||0
-    };
-  }
   if (m.comparableDiagnostics && typeof m.comparableDiagnostics === "object") {
     lastComparableDiagnostics = JSON.parse(JSON.stringify(m.comparableDiagnostics));
   }

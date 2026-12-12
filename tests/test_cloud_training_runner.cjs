@@ -74,14 +74,22 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
   const seedPath = path.join(directory, "seed-checkpoint.json");
   const outputPath = path.join(directory, "checkpoint.json");
   const calls = [];
+  let reportFailuresRemaining = 1;
   const seedLog = await runSession(seedPath, "");
   assert.match(seedLog, /"event":"training-complete"/);
+  assert.match(seedLog, /"runtimeProfile":\{"batches":[1-9]/, "worker progress logs should expose measured batch timings");
   const seed = JSON.parse(fs.readFileSync(seedPath, "utf8"));
   const server = http.createServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const body = Buffer.concat(chunks);
     calls.push({method:req.method,url:req.url,authorization:req.headers.authorization,body});
+    if (req.method === "POST" && req.url.includes("/rest/v1/sherlock_cloud_training_reports") && reportFailuresRemaining > 0) {
+      reportFailuresRemaining--;
+      res.writeHead(520, {"Content-Type":"text/plain"});
+      res.end("temporary upstream failure");
+      return;
+    }
     if (req.method === "GET" && req.url.includes("sherlock_cloud_training_status")) {
       res.writeHead(200, {"Content-Type":"application/json"});
       res.end(JSON.stringify([{training_series_id:777}]));
@@ -106,16 +114,17 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
       GITHUB_REPOSITORY:"sherlockdapoo/Sherlock-AI",
       SH_CLOUD_SESSION_NUMBER:"1",
       SH_CLOUD_SESSIONS_TOTAL:"1",
-      SH_CLOUD_MAX_STEPS:"2"
+      SH_CLOUD_MAX_STEPS:"700"
     });
     assert.match(log, /"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
     assert.match(log, /"event":"cloud-checkpoint-persisted"/);
+    assert.match(log, /"event":"cloud-persistence-retry".*"attempt":1/, "temporary Supabase failures should be retried");
     const uploads = calls.filter(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json"));
     const upload = uploads.at(-1);
     assert.ok(upload, "latest checkpoint should be uploaded to the private bucket");
     assert.equal(upload.authorization, "Bearer test-service-role-key");
     const uploaded = JSON.parse(upload.body.toString("utf8"));
-    assert.equal(uploaded.metadata.steps, 3, "automatic resume must continue from the saved update and perform two new updates");
+    assert.equal(uploaded.metadata.steps, 701, "automatic resume must continue from the saved update and perform the requested new updates");
     const status = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_status"));
     assert.ok(status.length >= 1, "runner should publish at least one status report");
     const finalStatus = JSON.parse(status.at(-1).body.toString("utf8"));
@@ -134,8 +143,10 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     assert.equal(report.runtime_profile.detailed, true, "detailed profiling setting should reach the report");
     const firstProfileIndex = reportRows.findIndex(row => row.runtime_profile && row.runtime_profile.batches > 0);
     assert.notEqual(firstProfileIndex, -1, "at least one report should publish worker timings");
+    assert.ok(firstProfileIndex < reportRows.length - 1,
+      "worker timings should be published during training, not only in the final stop message");
     assert.ok(reportRows.slice(firstProfileIndex).every(row => row.runtime_profile && row.runtime_profile.batches > 0),
-      "evaluation and stop samples must retain the latest worker profile instead of clearing the dashboard");
+      "evaluation reports must retain timings from throttled progress messages");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "comparable_diagnostics"), "reports should include comparable diagnostic data");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "backend_reason"), "reports should include backend fallback details");
   } finally {
