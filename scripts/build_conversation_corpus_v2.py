@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Sherlock AI corpus v2 from pinned human-to-human English dialogue sources."""
 from __future__ import annotations
-import hashlib, json, re, time
+import hashlib, heapq, json, re, time
 from collections import Counter, defaultdict
 from pathlib import Path
 from datasets import load_dataset
@@ -122,25 +122,54 @@ def load_rows(repo, config, split, revision):
     return load_dataset(repo, config, split=split, streaming=True,
                         revision=revision, trust_remote_code=True)
 
+class CandidateReservoir:
+    """Bound memory while still scanning every upstream conversation."""
+    def __init__(self, cfg, multiplier=3):
+        self.limits = {"train": cfg["cap_train"] * multiplier,
+                       "validation": cfg["cap_validation"] * multiplier}
+        self.heaps = {"train": [], "validation": []}
+        self.total = 0
+        self.serial = 0
+
+    def add_many(self, rows):
+        for item in rows:
+            self.total += 1
+            split = item["split"]
+            priority = int(hashlib.sha256(
+                (item["conversation_id"] + item["prompt"]).encode()).hexdigest()[:16], 16)
+            heap = self.heaps[split]
+            entry = (-priority, self.serial, item)
+            self.serial += 1
+            if len(heap) < self.limits[split]:
+                heapq.heappush(heap, entry)
+            elif -priority > heap[0][0]:
+                heapq.heapreplace(heap, entry)
+
+    def items(self):
+        return [entry[2] for split in ("train", "validation") for entry in self.heaps[split]]
+
+    def __len__(self):
+        return sum(len(heap) for heap in self.heaps.values())
+
 def process_taskmaster(source, cfg, audit):
-    out = []
+    out = CandidateReservoir(cfg)
     for config in cfg["configs"]:
         for row in load_rows(cfg["repo"], config, "train", cfg["revision"]):
             audit["rows_scanned"] += 1
             cid = clean(row.get("conversation_id")) or hashlib.sha256(
                 json.dumps(row, sort_keys=True, default=str).encode()).hexdigest()
             split = conversation_split(cid)
-            out.extend(pairs_from_turns(row.get("utterances") or [], source, cfg["repo"],
-                                        cfg["license"], cid, split, audit))
+            out.add_many(pairs_from_turns(row.get("utterances") or [], source, cfg["repo"],
+                                           cfg["license"], cid, split, audit))
     return out
 
 def process_redial(source, cfg, audit):
-    out = []
+    out = CandidateReservoir(cfg)
     for row in load_rows(cfg["repo"], "default", "train", cfg["revision"]):
         audit["rows_scanned"] += 1
         cid = str(row.get("conversationId", ""))
         turns = sorted(row.get("messages") or [], key=lambda x: int(x.get("timeOffset", 0)))
-        out.extend(pairs_from_turns(
+        out.add_many(pairs_from_turns(
             [{"speaker": str(t.get("senderWorkerId")), "text": t.get("text")} for t in turns],
             source, cfg["repo"], cfg["license"], cid, conversation_split(cid), audit))
     return out
@@ -153,18 +182,18 @@ def process_ami(source, cfg, audit):
         if text:
             meetings[clean(row.get("meeting_id"))].append(
                 (int(row.get("begin_cs") or 0), clean(row.get("speaker_id")), text))
-    out = []
+    out = CandidateReservoir(cfg)
     for cid, utterances in meetings.items():
         utterances.sort(key=lambda x: x[0])
         split = conversation_split(cid)
-        out.extend(pairs_from_turns(
+        out.add_many(pairs_from_turns(
             [{"speaker": speaker, "text": text} for _, speaker, text in utterances],
             source, cfg["repo"], cfg["license"], cid, split, audit))
     audit["conversations_scanned"] += len(meetings)
     return out
 
 def process_claire(source, cfg, audit):
-    out = []
+    out = CandidateReservoir(cfg)
     for row in load_rows(cfg["repo"], "default", "train", cfg["revision"]):
         audit["rows_scanned"] += 1
         transcript = str(row.get("text") or "")
@@ -179,8 +208,8 @@ def process_claire(source, cfg, audit):
             audit["malformed_transcripts"] += 1
             continue
         cid = hashlib.sha256(transcript.encode("utf-8")).hexdigest()
-        out.extend(pairs_from_turns(turns, source, cfg["repo"], cfg["license"],
-                                    cid, conversation_split(cid), audit))
+        out.add_many(pairs_from_turns(turns, source, cfg["repo"], cfg["license"],
+                                      cid, conversation_split(cid), audit))
     return out
 
 def simhash(value):
@@ -247,9 +276,11 @@ def main():
     for name, cfg in SOURCES.items():
         try:
             print(json.dumps({"event": "source-start", "source": name, "revision": cfg["revision"]}), flush=True)
-            rows = processors[name](name, cfg, audits[name])
-            audits[name]["candidate_examples"] = len(rows)
-            candidates.extend(rows)
+            reservoir = processors[name](name, cfg, audits[name])
+            audits[name]["candidate_examples"] = reservoir.total
+            audits[name]["reservoir_kept"] = len(reservoir)
+            audits[name]["reservoir_dropped"] = reservoir.total - len(reservoir)
+            candidates.extend(reservoir.items())
             print(json.dumps({"event": "source-finished", "source": name,
                               "rows_scanned": audits[name]["rows_scanned"], "candidate_examples": len(rows)}), flush=True)
         except Exception as exc:
@@ -328,7 +359,8 @@ def main():
         "shard_max_bytes": SHARD_MAX_BYTES, "train_shards": train_shards,
         "validation_shards": val_shards,
         "source_rows_scanned": sum(a["rows_scanned"] for a in audits.values()),
-        "candidate_examples": len(candidates), "kept_before_caps": len(kept),
+        "candidate_examples": sum(a["candidate_examples"] for a in audits.values()),
+        "reservoir_candidates": len(candidates), "kept_before_caps": len(kept),
         "source_errors": source_errors, "sources": source_report,
         "train_validation_prompt_overlap": 0,
         "licensing": "Mixed-source compilation. Per-row source licences are retained; no blanket licence is asserted. Claire-derived records retain CC BY-SA obligations.",
