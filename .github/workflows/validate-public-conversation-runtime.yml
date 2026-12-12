@@ -7,6 +7,8 @@ on:
     paths:
       - 'index.html'
       - 'playground/index.html'
+      - 'supabase/functions/playground-model-checkpoint/**'
+      - 'tests/test_cloud_playground_connect.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
       - 'dataset-range-loader.js'
@@ -31,6 +33,8 @@ on:
     paths:
       - 'index.html'
       - 'playground/index.html'
+      - 'supabase/functions/playground-model-checkpoint/**'
+      - 'tests/test_cloud_playground_connect.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
       - 'dataset-range-loader.js'
@@ -81,5 +85,7 @@ jobs:
           node --check task-family-classifier-v1.js
           python scripts/build_conversation_range_index.py --output "$RUNNER_TEMP/range-index.json"
           python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index.json" data/public-conversation-v1/range-index.json
+      - name: Verify cloud graph and Playground checkpoint integration
+        run: node --test tests/test_cloud_playground_connect.cjs
       - name: Verify corpus shards and active runtime wiring
         run: python scripts/validate_conversation_runtime.py
