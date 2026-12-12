@@ -272,7 +272,9 @@ async function main(){
     const doc=JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"));
     const loaded=await send(w,restorePayload(doc),"model-loaded");
     resumeLearningRate=loaded.learningRate;
-    process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps,learningRate:resumeLearningRate})+"\n");
+    queueCloudCheckpoint(doc);
+    await remoteQueue;
+    process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:!!(supabaseUrl&&supabaseServiceKey)})+"\n");
   }
   const requestSafeStop=(reason)=>{if(stopRequestedBySignal)return;stopRequestedBySignal=true;process.stdout.write(JSON.stringify({event:"safe-stop-requested",reason})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);};
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));
