@@ -197,18 +197,20 @@ function saveCheckpoint(m) {
 }
 function makeWorker() {
   const messages=[]; let handler;
+  let activeBackendReason = null;
   let context;
   const self={
     addEventListener(type,fn){if(type==="message")handler=fn;},
     postMessage(m){
       if(m.type==="latest-checkpoint")saveCheckpoint(m);
       if(["stream-started","stream-block-accepted","stream-tokenizer-ready","ready","model-loaded","started","stopped","error"].includes(m.type))messages.push(m);
-      if(["started","progress","evaluation"].includes(m.type))publishProgress(m);
       if(m.type==="training-backend-status"){
+        activeBackendReason=String(m.reason||m.message||"").slice(0,500)||null;
         queueCloudStatus({...lastTelemetry,status:"running",backend:m.backend||"cpu",
-          backend_reason:String(m.reason||m.message||"").slice(0,500)||null,
+          backend_reason:activeBackendReason,
           message:m.fallback?"Worker changed backend: "+String(m.reason||"fallback").slice(0,240):"Worker backend confirmed: "+String(m.backend||"cpu")});
       }
+      if(["started","progress","evaluation"].includes(m.type))publishProgress({...m,backendReason:activeBackendReason});
       if(m.type==="started")queueCloudStatus({...lastTelemetry,status:"running",message:"Cloud worker started training."});
       if(m.type==="stopped")queueCloudStatus({...lastTelemetry,status:"completed",message:"Training session stopped at a safe checkpoint boundary.",steps:Number(m.steps)||lastTelemetry.steps||0});
       if(m.type==="error")queueCloudStatus({...lastTelemetry,status:"failed",message:String(m.message||"Cloud worker error").slice(0,500)});
