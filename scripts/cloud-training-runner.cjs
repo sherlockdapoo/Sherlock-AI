@@ -129,10 +129,10 @@ async function main(){
     resumeLearningRate=loaded.learningRate;
     process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps,learningRate:resumeLearningRate})+"\n");
   }
-  const requestSafeStop=(reason)=>{if(stopRequestedBySignal)return;stopRequestedBySignal=true;process.stdout.write(JSON.stringify({event:"safe-stop-requested",reason})+"\\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);};
+  const requestSafeStop=(reason)=>{if(stopRequestedBySignal)return;stopRequestedBySignal=true;process.stdout.write(JSON.stringify({event:"safe-stop-requested",reason})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);};
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));
   process.once("SIGTERM",()=>requestSafeStop("SIGTERM"));
-  const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\\n");requestSafeStop("time-budget");},minutes*60000);
+  const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\n");requestSafeStop("time-budget");},minutes*60000);
   await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps},"started");
   const result=await done;clearTimeout(stopTimer);activeWorker=null;
   if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
