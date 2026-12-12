@@ -56,7 +56,7 @@ function enqueueRemote(task) {
         const message = error && error.message ? error.message : String(error);
         const transient = /Supabase request (?:408|425|429|500|502|503|504|520|522|523|524)\\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
         if (!transient || attempt === 3) break;
-        process.stderr.write(JSON.stringify({event:"cloud-persistence-retry",attempt,error:message.slice(0,300)}) + "\\n");
+        process.stdout.write(JSON.stringify({event:"cloud-persistence-retry",attempt,error:message.slice(0,300)}) + "\\n");
         await new Promise(resolve => setTimeout(resolve, attempt * 750));
       }
     }
