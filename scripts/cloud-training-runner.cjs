@@ -156,10 +156,21 @@ function publishProgress(m) {
     best_accuracy:Number.isFinite(m.bestAccuracy)?m.bestAccuracy:null,
     learning_rate:Number.isFinite(m.learningRate)?m.learningRate:null,
     optimizer:m.optimizer||"adamw", backend:m.backend||"cpu",
+    backend_reason:typeof m.backendReason==="string"?m.backendReason.slice(0,500):null,
+    runtime_profile:m.runtimeProfile&&typeof m.runtimeProfile==="object"?{
+      batches:Number(m.runtimeProfile.batches)||0,totalBatchMs:Number(m.runtimeProfile.totalBatchMs)||0,
+      selectionMs:Number(m.runtimeProfile.selectionMs)||0,exampleComputeMs:Number(m.runtimeProfile.exampleComputeMs)||0,
+      optimizerMs:Number(m.runtimeProfile.optimizerMs)||0,detailed:Boolean(m.runtimeProfile.detailed),
+      detailedExamples:Number(m.runtimeProfile.detailedExamples)||0,forwardMs:Number(m.runtimeProfile.forwardMs)||0,
+      inputCopyMs:Number(m.runtimeProfile.inputCopyMs)||0,hiddenMs:Number(m.runtimeProfile.hiddenMs)||0,
+      outputMs:Number(m.runtimeProfile.outputMs)||0,backpropMs:Number(m.runtimeProfile.backpropMs)||0,
+      embeddingMs:Number(m.runtimeProfile.embeddingMs)||0
+    }:null,
+    comparable_diagnostics:m.comparableDiagnostics&&typeof m.comparableDiagnostics==="object"?JSON.parse(JSON.stringify(m.comparableDiagnostics)):null,
     message:"Training is active on the GitHub-hosted CPU runner."
   };
   lastTelemetry = row;
-  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,recorded_at:new Date().toISOString()};
+  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,backend_reason:row.backend_reason,runtime_profile:row.runtime_profile,comparable_diagnostics:row.comparable_diagnostics,recorded_at:new Date().toISOString()};
   queueCloudReport(sample);
   queueCloudStatus(row);
 }
@@ -193,6 +204,11 @@ function makeWorker() {
       if(m.type==="latest-checkpoint")saveCheckpoint(m);
       if(["stream-started","stream-block-accepted","stream-tokenizer-ready","ready","model-loaded","started","stopped","error"].includes(m.type))messages.push(m);
       if(["started","progress","evaluation"].includes(m.type))publishProgress(m);
+      if(m.type==="training-backend-status"){
+        queueCloudStatus({...lastTelemetry,status:"running",backend:m.backend||"cpu",
+          backend_reason:String(m.reason||m.message||"").slice(0,500)||null,
+          message:m.fallback?"Worker changed backend: "+String(m.reason||"fallback").slice(0,240):"Worker backend confirmed: "+String(m.backend||"cpu")});
+      }
       if(m.type==="started")queueCloudStatus({...lastTelemetry,status:"running",message:"Cloud worker started training."});
       if(m.type==="stopped")queueCloudStatus({...lastTelemetry,status:"completed",message:"Training session stopped at a safe checkpoint boundary.",steps:Number(m.steps)||lastTelemetry.steps||0});
       if(m.type==="error")queueCloudStatus({...lastTelemetry,status:"failed",message:String(m.message||"Cloud worker error").slice(0,500)});
