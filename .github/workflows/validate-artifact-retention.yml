@@ -1,0 +1,19 @@
+name: Validate artifact retention workflow
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/cleanup-old-artifacts.yml'
+      - '.github/workflows/validate-artifact-retention.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate artifact retention workflow YAML
+        run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
