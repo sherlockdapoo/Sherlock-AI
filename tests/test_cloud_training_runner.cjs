@@ -125,7 +125,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     assert.equal(finalStatus.training_series_id, 777);
     const reports = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_reports"));
     assert.ok(reports.length >= 1, "runner should append periodic metric reports");
-    const report = JSON.parse(reports[0].body.toString("utf8"));
+    const report = JSON.parse(reports.at(-1).body.toString("utf8"));
     assert.equal(report.training_series_id, 777);
     assert.equal(report.dataset_revision, "sherlock-public-conversation-v1-2026-12");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "runtime_profile"), "reports should include the runtime profile field");
