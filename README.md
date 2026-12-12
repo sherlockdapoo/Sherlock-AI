@@ -1,8 +1,15 @@
-# Sherlock AI website v0.23.2
+# Sherlock AI website v0.23.6
 
-## Current release — public conversation corpus v1
+## Current release — cloud training dashboard and public conversation corpus v1
 
-- Website: **v0.23.2**
+- Website: **v0.23.6**
+- Default home: **Cloud Training command centre**. The former Neural Lab remains available as a local fallback under `Local Lab (legacy)`.
+- Cloud trainer: the existing 167,008-parameter JavaScript neural worker runs headlessly on GitHub-hosted CPU runners; the approved v1 dataset and AdamW configuration are unchanged.
+- Training sessions: up to **345 minutes each**, with up to **three automatically chained sessions**. The workflow is manual-only and does not start on pushes.
+- Cloud telemetry: the runner publishes training/validation loss, accuracy, examples/sec, optimizer step and checkpoint metadata to Supabase. The website polls status every five seconds; report samples are recorded approximately every ten seconds and at evaluation events.
+- Persistent model weights: private Supabase Storage bucket `sherlock-model-checkpoints`, with latest and previous checkpoint objects. GitHub Actions artifacts remain a 30-day recovery/transfer fallback.
+- Cloud storage setup: add the Supabase project’s **legacy `service_role` key** as the GitHub Actions repository secret `SUPABASE_SERVICE_ROLE_KEY`. Never add it to website JavaScript, the repository, or a chat message. Until this secret is configured, the runner still trains and saves GitHub artifacts, but private cloud weight uploads and live Supabase reports remain disabled.
+- Dashboard controls link to the GitHub Actions workflow. To pause, cancel the active run in GitHub Actions so the runner can stop at a checkpoint boundary; resume using that workflow run ID and checkpoint session.
 - Active Neural Lab dataset: **Sherlock AI public conversation corpus v1**
 - Training: **19,150 conversations** across 34 shards.
 - Held-out validation: **1,783 conversations** across 3 separate shards.
@@ -19,13 +26,21 @@
 - Auxiliary worker-message failures no longer terminate an active training run; training-loop failures still report an explicit error and preserve the latest checkpoint.
 - WebGPU is the default Neural Lab backend. Each run must pass a deterministic CPU/GPU numerical parity check (absolute tolerance 0.0001) before GPU training starts; unsupported devices, parity failures and device loss fall back to CPU.
 - WebGPU now reduces batch gradients directly into the parameter-gradient buffer, removing the ~21.4 MiB per-example gradient scratch allocation. Unsampled batches submit without a blocking CPU loss readback; loss is sampled every five updates. Model and AdamW state still synchronize every 10 updates.
-- Cloud training is not deployed or provisioned in v0.23.2. The cloud-training contract remains a separate follow-up; no cloud billing or data transfer is started by this release.
+- The Supabase project used for checkpoint storage is on the Free plan. Cloud weight uploads use a private bucket; no paid GPU provider is provisioned.
 - The conversation-corpus dataset revision and model compatibility namespace keep older incompatible checkpoints preserved rather than loading them into this model.
 
 
-## Training
+## Cloud training
 
-Open https://sherlockdapoo.github.io/Sherlock-AI/, choose Neural Lab, and press Start neural training. Training runs locally in a background Web Worker until Stop is pressed. Keep the page open during long runs; mobile browsers may pause background tabs or suspend work when the device sleeps.
+Open the [Sherlock AI Cloud Training workflow](https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/sherlock-cpu-cloud-training.yml) and select **Run workflow**. Choose one to three sessions. For a fresh run, leave the previous run ID blank; to resume, enter the previous workflow run ID and the session that contains its latest checkpoint.
+
+The dashboard at https://sherlockdapoo.github.io/Sherlock-AI/ opens on Cloud Training. It shows the latest GitHub Actions state and, after the storage secret is configured, live metrics and persistent checkpoint metadata. Use **Manage active run** to open the GitHub Actions run. Cancelling a run requests a safe worker stop and latest checkpoint; resume from the uploaded artifact or private cloud checkpoint.
+
+### Enable private cloud storage and telemetry
+
+In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `SUPABASE_SERVICE_ROLE_KEY` and paste the project's legacy `service_role` key from the Supabase Dashboard API settings. Do not put this key in `index.html`, commit it, or share it in chat. The website uses only the public publishable key for read-only status; the runner uses the secret to write status and private checkpoint objects.
+
+The Supabase project and private bucket have already been prepared. Until the repository secret is added, GitHub Actions artifacts continue to work as the checkpoint fallback, but persistent private uploads and detailed live reports are unavailable.
 
 ## Historical releases and experiments
 
