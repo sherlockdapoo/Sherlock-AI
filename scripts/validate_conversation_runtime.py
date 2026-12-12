@@ -181,8 +181,8 @@ def main() -> None:
         raise AssertionError("Macro validation status must describe the families actually represented in both splits")
     if "Check that neural-worker.js deployed correctly." in html:
         raise AssertionError("Worker error guidance points to the obsolete worker filename")
-    if 'v0.23.5</span>' not in html:
-        raise AssertionError("Main website version was not incremented to v0.23.5")
+    if 'v0.23.6</span>' not in html:
+        raise AssertionError("Main website version was not incremented to v0.23.6")
     start_marker = '} else if (message.type === "start") {'
     stop_marker = '} else if (message.type === "stop") {'
     if start_marker not in worker or stop_marker not in worker:

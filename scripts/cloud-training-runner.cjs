@@ -15,7 +15,137 @@ const resumePath = process.env.SH_CLOUD_RESUME || "";
 const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_MINUTES) || 345));
 const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
 const parameterCount = 167008;
+const supabaseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const githubRunId = Number(process.env.GITHUB_RUN_ID) || null;
+const githubRunUrl = githubRunId && process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY
+  ? process.env.GITHUB_SERVER_URL + "/" + process.env.GITHUB_REPOSITORY + "/actions/runs/" + githubRunId : null;
+const sessionNumber = Math.max(1, Number(process.env.SH_CLOUD_SESSION_NUMBER) || 1);
+const sessionsTotal = Math.max(1, Number(process.env.SH_CLOUD_SESSIONS_TOTAL) || 1);
+let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false;
+let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, lastStatusPublishAt = 0;
+let lastTelemetry = {};
+let remoteWarningShown = false;
+
+function enqueueRemote(task) {
+  if (!supabaseUrl || !supabaseServiceKey) {
+    if (!remoteWarningShown) {
+      remoteWarningShown = true;
+      process.stdout.write(JSON.stringify({event:"cloud-storage-not-configured",message:"Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets to enable persistent cloud weights and live reports."}) + "\\n");
+    }
+    return Promise.resolve();
+  }
+  remoteQueue = remoteQueue.then(task).catch(error => {
+    process.stderr.write(JSON.stringify({event:"cloud-persistence-warning",error:error.message || String(error)}) + "\\n");
+  });
+  return remoteQueue;
+}
+async function restoreTrainingSeriesId() {
+  if (!resumePath || !supabaseUrl || !supabaseServiceKey) return;
+  try {
+    const response = await supabaseRequest(
+      supabaseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=training_series_id",
+      {method:"GET"}
+    );
+    const rows = await response.json();
+    if (rows[0]?.training_series_id) trainingSeriesId = Number(rows[0].training_series_id);
+    try {
+      const previous = await supabaseRequest(
+        supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json",
+        {method:"GET"}
+      );
+      previousRemoteCheckpoint = await previous.json();
+    } catch (_) {
+      // A fresh storage setup or an artifact-only earlier run has no remote checkpoint yet.
+    }
+  } catch (error) {
+    process.stderr.write(JSON.stringify({event:"cloud-series-restore-warning",error:error.message || String(error)}) + "\n");
+  }
+}
+async function supabaseRequest(url, options) {
+  const response = await fetch(url, { ...options, headers: {
+    apikey: supabaseServiceKey,
+    Authorization: "Bearer " + supabaseServiceKey,
+    ...(options.headers || {})
+  }});
+  if (!response.ok) throw new Error("Supabase request " + response.status + ": " + (await response.text()).slice(0, 500));
+  return response;
+}
+function queueCloudStatus(values) {
+  const snapshot = {
+    singleton: true, run_id: githubRunId, workflow_run_url: githubRunUrl, training_series_id: trainingSeriesId,
+    session_number: sessionNumber, sessions_total: sessionsTotal,
+    dataset_revision: index.dataset_revision, model_compatibility: index.model_compatibility,
+    updated_at: new Date().toISOString(), ...values
+  };
+  return enqueueRemote(async () => {
+    await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_status?on_conflict=singleton", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", Prefer:"resolution=merge-duplicates,return=minimal"},
+      body: JSON.stringify(snapshot)
+    });
+  });
+}
+function queueCloudReport(sample) {
+  return enqueueRemote(async () => {
+    await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_reports", {
+      method:"POST",
+      headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({
+        training_series_id:trainingSeriesId,run_id:githubRunId,session_number:sessionNumber,
+        dataset_revision:index.dataset_revision,...sample
+      })
+    });
+  });
+}
+function queueCloudCheckpoint(doc) {
+  return enqueueRemote(async () => {
+    const bytes = Buffer.from(JSON.stringify(doc));
+    if (previousRemoteCheckpoint) {
+      await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/previous/checkpoint.json", {
+        method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: Buffer.from(JSON.stringify(previousRemoteCheckpoint))
+      });
+    }
+    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json", {
+      method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: bytes
+    });
+    previousRemoteCheckpoint = doc;
+    await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_status?on_conflict=singleton", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", Prefer:"resolution=merge-duplicates,return=minimal"},
+      body: JSON.stringify({
+        singleton:true,run_id:githubRunId,workflow_run_url:githubRunUrl,training_series_id:trainingSeriesId,
+        session_number:sessionNumber,sessions_total:sessionsTotal,status:"running",
+        dataset_revision:index.dataset_revision,model_compatibility:index.model_compatibility,
+        checkpoint_sha256:doc.model_buffer_sha256,checkpoint_bytes:bytes.length,
+        checkpoint_saved_at:doc.saved_at,updated_at:new Date().toISOString(),
+        message:"Latest checkpoint saved to private cloud storage."
+      })
+    });
+    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\\n");
+  });
+}
+function publishProgress(m) {
+  const now = Date.now();
+  if (now - lastStatusPublishAt < 10000 && m.type !== "evaluation") return;
+  lastStatusPublishAt = now;
+  const row = {
+    status:"running", steps:Number(m.steps)||0, examples:Number(m.examples)||0,
+    examples_per_second:Number.isFinite(m.examplesPerSecond)?m.examplesPerSecond:null,
+    loss:Number.isFinite(m.loss)?m.loss:null,
+    validation_loss:Number.isFinite(m.validationLoss)?m.validationLoss:null,
+    accuracy:Number.isFinite(m.accuracy)?m.accuracy:null,
+    best_accuracy:Number.isFinite(m.bestAccuracy)?m.bestAccuracy:null,
+    learning_rate:Number.isFinite(m.learningRate)?m.learningRate:null,
+    optimizer:m.optimizer||"adamw", backend:m.backend||"cpu",
+    message:"Training is active on the GitHub-hosted CPU runner."
+  };
+  lastTelemetry = row;
+  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,recorded_at:new Date().toISOString()};
+  queueCloudReport(sample);
+  queueCloudStatus(row);
+}
 
 function hash(bytes) { return crypto.createHash("sha256").update(bytes).digest("hex"); }
 function writeAtomic(file, value) {
@@ -35,7 +165,7 @@ function saveCheckpoint(m) {
     model_buffer_bytes:bytes.length,model_buffer_sha256:hash(bytes),
     metadata,model_buffer_base64:bytes.toString("base64"),saved_at:new Date().toISOString()
   };
-  writeAtomic(checkpointPath,JSON.stringify(doc)); latest=doc;
+  writeAtomic(checkpointPath,JSON.stringify(doc)); latest=doc; queueCloudCheckpoint(doc);
 }
 function makeWorker() {
   const messages=[]; let handler;
@@ -45,6 +175,10 @@ function makeWorker() {
     postMessage(m){
       if(m.type==="latest-checkpoint")saveCheckpoint(m);
       if(["stream-started","stream-block-accepted","stream-tokenizer-ready","ready","model-loaded","started","stopped","error"].includes(m.type))messages.push(m);
+      if(["started","progress","evaluation"].includes(m.type))publishProgress(m);
+      if(m.type==="started")queueCloudStatus({...lastTelemetry,status:"running",message:"Cloud worker started training."});
+      if(m.type==="stopped")queueCloudStatus({...lastTelemetry,status:"completed",message:"Training session stopped at a safe checkpoint boundary.",steps:Number(m.steps)||lastTelemetry.steps||0});
+      if(m.type==="error")queueCloudStatus({...lastTelemetry,status:"failed",message:String(m.message||"Cloud worker error").slice(0,500)});
       if(["started","progress","evaluation","training-backend-status","stopped","error"].includes(m.type)){
         const safe={...m};delete safe.modelBuffer;
         process.stdout.write(JSON.stringify({time:new Date().toISOString(),...safe})+"\n");
@@ -121,6 +255,7 @@ async function main(){
   if(index.dataset_revision!=="sherlock-public-conversation-v1-2026-12"||
     index.model_compatibility!=="sherlock-conversation-corpus-v1-model-2026-12")
     throw new Error("Unexpected active corpus/model compatibility.");
+  await restoreTrainingSeriesId();
   process.stdout.write(JSON.stringify({event:"runner-start",backend:"cpu",train:index.train.examples,validation:index.validation.examples,resume:!!resumePath,minutes,maxSteps})+"\n");
   const w=makeWorker(),done=new Promise((resolve,reject)=>{stoppedResolve=resolve;stoppedReject=reject;});
   activeWorker=w;
@@ -137,7 +272,9 @@ async function main(){
     const doc=JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"));
     const loaded=await send(w,restorePayload(doc),"model-loaded");
     resumeLearningRate=loaded.learningRate;
-    process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps,learningRate:resumeLearningRate})+"\n");
+    queueCloudCheckpoint(doc);
+    await remoteQueue;
+    process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:!!(supabaseUrl&&supabaseServiceKey)})+"\n");
   }
   const requestSafeStop=(reason)=>{if(stopRequestedBySignal)return;stopRequestedBySignal=true;process.stdout.write(JSON.stringify({event:"safe-stop-requested",reason})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);};
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));
@@ -146,6 +283,7 @@ async function main(){
   await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps},"started");
   const result=await done;clearTimeout(stopTimer);activeWorker=null;
   if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
+  await remoteQueue;
   process.stdout.write(JSON.stringify({event:"training-complete",steps:result.steps,stopReason:result.stopReason,checkpointSha256:latest.model_buffer_sha256})+"\n");
 }
 main().catch(e=>{process.stderr.write(JSON.stringify({event:"training-failed",error:e.stack||String(e)})+"\n");process.exitCode=1;});

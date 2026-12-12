@@ -5,18 +5,20 @@ const os = require("node:os");
 const path = require("node:path");
 const {spawn} = require("node:child_process");
 const crypto = require("node:crypto");
+const http = require("node:http");
 
 const root = path.join(__dirname, "..");
 const runner = path.join(root, "scripts", "cloud-training-runner.cjs");
 
-function runSession(checkpointPath, resumePath) {
+function runSession(checkpointPath, resumePath, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const env = {
       ...process.env,
       SH_CLOUD_CHECKPOINT: checkpointPath,
       SH_CLOUD_TRAINING_MINUTES: "1",
       SH_CLOUD_MAX_STEPS: "1",
-      SH_CLOUD_RESUME: resumePath || ""
+      SH_CLOUD_RESUME: resumePath || "",
+      ...extraEnv
     };
     const child = spawn(process.execPath, [runner], {cwd: root, env, stdio: ["ignore", "pipe", "pipe"]});
     let stdout = "", stderr = "";
@@ -62,5 +64,56 @@ test("CPU cloud runner trains on full v1 corpus and resumes its latest checkpoin
     assert.equal(second.metadata.learningRate, 0.00025);
   } finally {
     fs.rmSync(directory, {recursive: true, force: true});
+  }
+});
+
+test("CPU runner uploads latest weights privately and publishes cloud status", {timeout: 1000000}, async () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-storage-"));
+  const checkpoint = path.join(directory, "checkpoint.json");
+  const calls = [];
+  const server = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = Buffer.concat(chunks);
+    calls.push({method:req.method,url:req.url,authorization:req.headers.authorization,body});
+    if (req.method === "GET" && req.url.includes("sherlock_cloud_training_status")) {
+      res.writeHead(200, {"Content-Type":"application/json"});
+      res.end(JSON.stringify([{report_history:[]}]));
+      return;
+    }
+    res.writeHead(200, {"Content-Type":"application/json"});
+    res.end(JSON.stringify({ok:true}));
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const base = "http://127.0.0.1:" + server.address().port;
+  try {
+    const log = await runSession(checkpoint, "", {
+      SUPABASE_URL:base,
+      SUPABASE_SERVICE_ROLE_KEY:"test-service-role-key",
+      GITHUB_RUN_ID:"12345",
+      GITHUB_SERVER_URL:"https://github.com",
+      GITHUB_REPOSITORY:"sherlockdapoo/Sherlock-AI",
+      SH_CLOUD_SESSION_NUMBER:"1",
+      SH_CLOUD_SESSIONS_TOTAL:"1"
+    });
+    assert.match(log, /"event":"cloud-checkpoint-persisted"/);
+    const upload = calls.find(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json"));
+    assert.ok(upload, "latest checkpoint should be uploaded to the private bucket");
+    assert.equal(upload.authorization, "Bearer test-service-role-key");
+    const status = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_status"));
+    assert.ok(status.length >= 1, "runner should publish at least one status report");
+    const finalStatus = JSON.parse(status.at(-1).body.toString("utf8"));
+    assert.equal(finalStatus.run_id, 12345);
+    assert.equal(finalStatus.status, "completed");
+    assert.equal(finalStatus.dataset_revision, "sherlock-public-conversation-v1-2026-12");
+    assert.equal(finalStatus.training_series_id, 12345);
+    const reports = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_reports"));
+    assert.ok(reports.length >= 1, "runner should append periodic metric reports");
+    const report = JSON.parse(reports[0].body.toString("utf8"));
+    assert.equal(report.training_series_id, 12345);
+    assert.equal(report.dataset_revision, "sherlock-public-conversation-v1-2026-12");
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    fs.rmSync(directory, {recursive:true, force:true});
   }
 });
