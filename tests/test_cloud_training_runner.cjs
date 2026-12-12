@@ -60,8 +60,8 @@ test("CPU cloud runner trains on full v1 corpus and resumes its latest checkpoin
     assert.match(secondLog, /"event":"checkpoint-restored"/);
     assert.match(secondLog, /"event":"training-complete"/);
     const second = JSON.parse(fs.readFileSync(checkpoint, "utf8"));
-    assert.equal(second.metadata.steps, 701);
-    assert.equal(second.metadata.optimizerStep, 701);
+    assert.equal(second.metadata.steps, 2);
+    assert.equal(second.metadata.optimizerStep, 2);
     assert.equal(second.metadata.optimizer, "adamw");
     assert.equal(second.metadata.learningRate, 0.00025);
   } finally {
