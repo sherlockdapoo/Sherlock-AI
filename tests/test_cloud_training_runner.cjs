@@ -128,6 +128,9 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     const report = JSON.parse(reports[0].body.toString("utf8"));
     assert.equal(report.training_series_id, 777);
     assert.equal(report.dataset_revision, "sherlock-public-conversation-v1-2026-12");
+    assert.ok(Object.prototype.hasOwnProperty.call(report, "runtime_profile"), "reports should include the runtime profile field");
+    assert.ok(Object.prototype.hasOwnProperty.call(report, "comparable_diagnostics"), "reports should include comparable diagnostic data");
+    assert.ok(Object.prototype.hasOwnProperty.call(report, "backend_reason"), "reports should include backend fallback details");
   } finally {
     await new Promise(resolve => server.close(resolve));
     fs.rmSync(directory, {recursive:true, force:true});
