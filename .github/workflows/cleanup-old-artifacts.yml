@@ -12,6 +12,7 @@ on:
     workflows:
       - Sherlock CPU cloud training
       - Build public conversation corpus
+      - pages build and deployment
     types: [completed]
 
 permissions:
