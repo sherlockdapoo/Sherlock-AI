@@ -1750,6 +1750,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
 
 /* v0.23.12 cloud controls and embedded Playground */
 /* v0.23.13 robust throughput scaling and compact axis labels */
+/* v0.23.14 fill missing throughput samples from adjacent worker reports */
 .cloud-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.cloud-settings-grid>label{display:flex;flex-direction:column;gap:6px;color:var(--text);font-size:12px;font-weight:650}.cloud-settings-grid small{display:inline;color:var(--muted);font-size:10px;font-weight:400}.cloud-setting{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#091321;color:var(--text);font:inherit}.cloud-resume-field{grid-column:1/-1}.cloud-profile-setting{grid-column:1/-1;display:grid!important;grid-template-columns:18px 1fr;align-items:center;column-gap:8px}.cloud-profile-setting input{grid-row:span 2;accent-color:#83adff}.cloud-profile-setting small{grid-column:2}.cloud-playground-embed{margin-top:16px;padding:18px;overflow:hidden}.cloud-playground-embed iframe{display:block;width:100%;height:clamp(760px,110vh,1150px);border:1px solid var(--line);border-radius:13px;background:#080d19}@media(max-width:600px){.cloud-settings-grid{grid-template-columns:1fr}.cloud-resume-field,.cloud-profile-setting{grid-column:1}.cloud-playground-embed{padding:12px}.cloud-playground-embed iframe{height:850px}}
 </style>
 </head>
@@ -1759,7 +1760,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.13, cloud training dashboard">v0.23.13</span></h1><p class="brand-sub">Cloud training · live telemetry, checkpoints and model evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.14, cloud training dashboard">v0.23.14</span></h1><p class="brand-sub">Cloud training · live telemetry, checkpoints and model evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -6686,16 +6687,29 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     if(unitLabel){ctx.save();ctx.translate(13,p.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillStyle="#a9bdd5";ctx.fillText(unitLabel,0,0);ctx.restore();}
     if(options.robustY&&clippedCount){ctx.fillStyle="#9aafcc";ctx.textAlign="right";ctx.fillText(clippedCount+" high outlier"+(clippedCount===1?"":"s")+" clipped to keep normal speeds readable",w-p.r,h-36);}
   }
+  function buildThroughputValues(rows){
+    return rows.map((row,index)=>{
+      const direct=Number(row.examples_per_second);
+      if(row.examples_per_second!==null&&row.examples_per_second!==undefined&&row.examples_per_second!==""&&Number.isFinite(direct)&&direct>0)return direct;
+      const previous=rows[index-1];
+      if(!previous)return NaN;
+      const sameRun=String(row.run_id??"")===String(previous.run_id??"");
+      const sameSession=String(row.session_number??"")===String(previous.session_number??"");
+      if(!sameRun||!sameSession)return NaN;
+      const currentExamples=Number(row.examples),previousExamples=Number(previous.examples);
+      const currentAt=Date.parse(row.recorded_at),previousAt=Date.parse(previous.recorded_at);
+      const exampleDelta=currentExamples-previousExamples,timeDelta=(currentAt-previousAt)/1000;
+      if(!Number.isFinite(exampleDelta)||exampleDelta<=0||!Number.isFinite(timeDelta)||timeDelta<=0)return NaN;
+      return exampleDelta/timeDelta;
+    });
+  }
   function renderCharts(){
     const sample=history.length>900?history.filter((_,i)=>i===0||i===history.length-1||i%Math.ceil(history.length/900)===0):history;
     drawChart("cloudLossChart",[
       {values:sample.map(x=>x.loss!==null&&x.loss!==undefined&&Number.isFinite(Number(x.loss))?Number(x.loss):NaN),color:"#477ce3"},
       {values:sample.map(x=>x.validation_loss!==null&&x.validation_loss!==undefined&&Number.isFinite(Number(x.validation_loss))?Number(x.validation_loss):NaN),color:"#36a981"}
     ],"Loss");
-    const speedValues=sample.map(x=>{
-      const direct=Number(x.examples_per_second);
-      return x.examples_per_second!==null&&x.examples_per_second!==undefined&&x.examples_per_second!==""&&Number.isFinite(direct)&&direct>0?direct:NaN;
-    });
+    const speedValues=buildThroughputValues(sample);
     const validSpeeds=speedValues.filter(Number.isFinite);
     const latest=validSpeeds.length?validSpeeds[validSpeeds.length-1]:null;
     const average=validSpeeds.length?validSpeeds.reduce((sum,value)=>sum+value,0)/validSpeeds.length:null;
