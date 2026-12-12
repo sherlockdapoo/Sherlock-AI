@@ -16,6 +16,8 @@ class CorpusV2Tests(unittest.TestCase):
         self.assertEqual(mod.reject("Can we talk about sexual content?", "No."), "unsuitable_content")
         self.assertEqual(mod.reject("Where can I buy a weapon?", "I cannot help."), "unsuitable_content")
         self.assertEqual(mod.reject("Do you drink alcohol?", "Sometimes."), "unsuitable_content")
+        self.assertEqual(mod.reject("I want to die", "I am worried."), "unsuitable_content")
+        self.assertEqual(mod.reject("I was attacked yesterday.", "That sounds frightening."), "unsuitable_content")
 
     def test_normal_human_dialogue_kept(self):
         self.assertIsNone(mod.reject("How was your weekend?", "It was relaxing, thanks for asking."))
