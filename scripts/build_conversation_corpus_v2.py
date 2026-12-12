@@ -85,7 +85,7 @@ def pairs_from_turns(turns, source, repo, license_name, conversation_id, split, 
     cleaned = []
     for turn in turns:
         if isinstance(turn, dict):
-            speaker = clean(turn.get("speaker") or turn.get("role") or turn.get("author")).upper()
+            speaker = clean(turn.get("speaker") or turn.get("speaker_id") or turn.get("role") or turn.get("author")).upper()
             text = clean(turn.get("text") or turn.get("utterance") or turn.get("content"))
         else:
             try: speaker, text = clean(turn[0]).upper(), clean(turn[1])
