@@ -206,11 +206,7 @@ const DATA_STORE='datasets';
 const SHARD_STORE='conversation-shards-v2';
 const CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v2-latest';
 const BEST_CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v2-best';
-const LEGACY_CHECKPOINT_KEYS=[
- 'sherlock-gpt-neural-experiment-v0205-v1',
- 'sherlock-gpt-neural-experiment-v0205-best-v1',
- 'sherlock-gpt-neural-experiment-v0191-archive-v1'
-];
+const LEGACY_CHECKPOINT_KEYS=[]; // v2 never falls back to checkpoints trained on another corpus.
 const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';
 const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2-model-2026-12';
 const PARAMETER_COUNT=167008;
@@ -358,7 +354,7 @@ async function loadDatasets(){
     !Array.isArray(manifest.train_shards)||manifest.train_shards.length===0||
     !Array.isArray(manifest.validation_shards)||manifest.validation_shards.length===0||
     Object.keys(manifest.sources||{}).length!==5||manifest.source_errors&&Object.keys(manifest.source_errors).length)
-  throw new Error('The conversation corpus manifest does not match the expected v1 dataset.');
+  throw new Error('The conversation corpus manifest does not match the expected v2 dataset.');
  let receivedBytes=0,lastProgressAt=0;
  const totalCorpusBytes=manifest.train_bytes+manifest.validation_bytes;
  const reportReceiveProgress=(force=false)=>{
@@ -433,7 +429,7 @@ async function loadDatasets(){
 
  const train=await loadShards(manifest.train_shards,'Training');
  const validation=await loadShards(manifest.validation_shards,'Validation');
- setHint('Verified 19,150 training and 1,783 separate validation conversations.');
+ setHint('Verified '+manifest.train_examples.toLocaleString()+' training and '+manifest.validation_examples.toLocaleString()+' separate validation conversations.');
  return {train,validation,source:'Sherlock conversation corpus v2'};
 }
 async function findSavedCheckpoint(){
