@@ -125,12 +125,17 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     assert.equal(finalStatus.training_series_id, 777);
     const reports = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_reports"));
     assert.ok(reports.length >= 1, "runner should append periodic metric reports");
-    const report = JSON.parse(reports.at(-1).body.toString("utf8"));
+    const reportRows = reports.map(x => JSON.parse(x.body.toString("utf8")));
+    const report = reportRows.at(-1);
     assert.equal(report.training_series_id, 777);
     assert.equal(report.dataset_revision, "sherlock-public-conversation-v1-2026-12");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "runtime_profile"), "reports should include the runtime profile field");
     assert.ok(report.runtime_profile && report.runtime_profile.batches > 0, "final report should include measured worker batch timings");
     assert.equal(report.runtime_profile.detailed, true, "detailed profiling setting should reach the report");
+    const firstProfileIndex = reportRows.findIndex(row => row.runtime_profile && row.runtime_profile.batches > 0);
+    assert.notEqual(firstProfileIndex, -1, "at least one report should publish worker timings");
+    assert.ok(reportRows.slice(firstProfileIndex).every(row => row.runtime_profile && row.runtime_profile.batches > 0),
+      "evaluation and stop samples must retain the latest worker profile instead of clearing the dashboard");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "comparable_diagnostics"), "reports should include comparable diagnostic data");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "backend_reason"), "reports should include backend fallback details");
   } finally {

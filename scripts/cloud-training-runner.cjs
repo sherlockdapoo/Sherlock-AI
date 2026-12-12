@@ -31,6 +31,10 @@ let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopReque
 let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0;
 let lastTelemetry = {};
 let lastThroughputSample = null;
+// Evaluation messages do not carry runtime timings. Preserve the latest worker
+// profile so evaluation/checkpoint samples do not blank the live bottleneck panel.
+let lastRuntimeProfile = null;
+let lastComparableDiagnostics = null;
 let remoteWarningShown = false;
 
 function enqueueRemote(task) {
@@ -147,6 +151,20 @@ function publishProgress(m) {
     }
   }
   lastThroughputSample = {at:now, examples:currentExamples};
+  if (m.runtimeProfile && typeof m.runtimeProfile === "object") {
+    lastRuntimeProfile = {
+      batches:Number(m.runtimeProfile.batches)||0,totalBatchMs:Number(m.runtimeProfile.totalBatchMs)||0,
+      selectionMs:Number(m.runtimeProfile.selectionMs)||0,exampleComputeMs:Number(m.runtimeProfile.exampleComputeMs)||0,
+      optimizerMs:Number(m.runtimeProfile.optimizerMs)||0,detailed:Boolean(m.runtimeProfile.detailed),
+      detailedExamples:Number(m.runtimeProfile.detailedExamples)||0,forwardMs:Number(m.runtimeProfile.forwardMs)||0,
+      inputCopyMs:Number(m.runtimeProfile.inputCopyMs)||0,hiddenMs:Number(m.runtimeProfile.hiddenMs)||0,
+      outputMs:Number(m.runtimeProfile.outputMs)||0,backpropMs:Number(m.runtimeProfile.backpropMs)||0,
+      embeddingMs:Number(m.runtimeProfile.embeddingMs)||0
+    };
+  }
+  if (m.comparableDiagnostics && typeof m.comparableDiagnostics === "object") {
+    lastComparableDiagnostics = JSON.parse(JSON.stringify(m.comparableDiagnostics));
+  }
   const row = {
     status:"running", steps:Number(m.steps)||0, examples:currentExamples,
     examples_per_second:measuredExamplesPerSecond,
@@ -157,16 +175,8 @@ function publishProgress(m) {
     learning_rate:Number.isFinite(m.learningRate)?m.learningRate:null,
     optimizer:m.optimizer||"adamw", backend:m.backend||"cpu",
     backend_reason:typeof m.backendReason==="string"?m.backendReason.slice(0,500):null,
-    runtime_profile:m.runtimeProfile&&typeof m.runtimeProfile==="object"?{
-      batches:Number(m.runtimeProfile.batches)||0,totalBatchMs:Number(m.runtimeProfile.totalBatchMs)||0,
-      selectionMs:Number(m.runtimeProfile.selectionMs)||0,exampleComputeMs:Number(m.runtimeProfile.exampleComputeMs)||0,
-      optimizerMs:Number(m.runtimeProfile.optimizerMs)||0,detailed:Boolean(m.runtimeProfile.detailed),
-      detailedExamples:Number(m.runtimeProfile.detailedExamples)||0,forwardMs:Number(m.runtimeProfile.forwardMs)||0,
-      inputCopyMs:Number(m.runtimeProfile.inputCopyMs)||0,hiddenMs:Number(m.runtimeProfile.hiddenMs)||0,
-      outputMs:Number(m.runtimeProfile.outputMs)||0,backpropMs:Number(m.runtimeProfile.backpropMs)||0,
-      embeddingMs:Number(m.runtimeProfile.embeddingMs)||0
-    }:null,
-    comparable_diagnostics:m.comparableDiagnostics&&typeof m.comparableDiagnostics==="object"?JSON.parse(JSON.stringify(m.comparableDiagnostics)):null,
+    runtime_profile:lastRuntimeProfile,
+    comparable_diagnostics:lastComparableDiagnostics,
     message:"Training is active on the GitHub-hosted CPU runner."
   };
   lastTelemetry = row;
