@@ -14,6 +14,7 @@ const checkpointPath = path.resolve(process.env.SH_CLOUD_CHECKPOINT || "cloud-ch
 const resumePath = process.env.SH_CLOUD_RESUME || "";
 const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_MINUTES) || 345));
 const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
+const detailedProfiling = process.env.SH_CLOUD_DETAILED_PROFILE === "1";
 const parameterCount = 167008;
 const supabaseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -292,7 +293,7 @@ async function main(){
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));
   process.once("SIGTERM",()=>requestSafeStop("SIGTERM"));
   const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\n");requestSafeStop("time-budget");},minutes*60000);
-  await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps},"started");
+  await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps,detailedProfiling},"started");
   const result=await done;clearTimeout(stopTimer);activeWorker=null;
   if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
   await remoteQueue;
