@@ -43,6 +43,22 @@ class CorpusV2Tests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["response"], "Yes, I am here.")
 
+    def test_candidate_reservoir_bounds_memory_and_counts_all_candidates(self):
+        reservoir = mod.CandidateReservoir({"cap_train": 2, "cap_validation": 1}, multiplier=1)
+        audit = Counter()
+        rows = []
+        for index in range(20):
+            split = "validation" if index % 5 == 0 else "train"
+            rows.append({"source":"sample","dataset":"sample/source","license":"CC-BY-4.0",
+                         "source_split":"train","split":split,"conversation_id":str(index),
+                         "prompt":"How are you doing today number "+str(index)+"?",
+                         "response":"I am doing well, thank you."})
+        reservoir.add_many(rows)
+        self.assertEqual(reservoir.total, 20)
+        self.assertLessEqual(len(reservoir), 3)
+        self.assertEqual(sum(row["split"] == "train" for row in reservoir.items()), 2)
+        self.assertEqual(sum(row["split"] == "validation" for row in reservoir.items()), 1)
+
     def test_claire_speaker_line_parser(self):
         transcript = "[speaker001:] Hello there.\n[speaker002:] Hi, how are you?"
         lines = [mod.SPEAKER_LINE.match(line) for line in transcript.splitlines()]
