@@ -42,6 +42,11 @@ jobs:
   train-1:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    env:
+      SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SH_CLOUD_SESSION_NUMBER: "1"
+      SH_CLOUD_SESSIONS_TOTAL: ${{ inputs.sessions }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,6 +87,11 @@ jobs:
     if: ${{ inputs.sessions == '2' || inputs.sessions == '3' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    env:
+      SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SH_CLOUD_SESSION_NUMBER: "2"
+      SH_CLOUD_SESSIONS_TOTAL: ${{ inputs.sessions }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -113,6 +123,11 @@ jobs:
     if: ${{ inputs.sessions == '3' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    env:
+      SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SH_CLOUD_SESSION_NUMBER: "3"
+      SH_CLOUD_SESSIONS_TOTAL: ${{ inputs.sessions }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
