@@ -34,11 +34,11 @@
 
 Open the [Sherlock AI Cloud Training workflow](https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/sherlock-cpu-cloud-training.yml) and select **Run workflow**. Choose one to three sessions. For a fresh run, leave the previous run ID blank; to resume, enter the previous workflow run ID and the session that contains its latest checkpoint.
 
-The dashboard at https://sherlockdapoo.github.io/Sherlock-AI/ opens on Cloud Training. It shows the latest GitHub Actions state and, after the storage secret is configured, live metrics and persistent checkpoint metadata. Use **Manage active run** to open the GitHub Actions run. Cancelling a run requests a safe worker stop and latest checkpoint; resume from the uploaded artifact or private cloud checkpoint.
+The dashboard at https://sherlockdapoo.github.io/Sherlock-AI/ opens on Cloud Training. It shows the latest GitHub Actions state and, after the storage secret is configured, live metrics and persistent checkpoint metadata. Use **Pause / stop safely** to open the GitHub Actions run. Cancelling a run requests a safe worker stop and latest checkpoint; resume from the uploaded artifact or private cloud checkpoint.
 
 ### Enable private cloud storage and telemetry
 
-In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `SUPABASE_SERVICE_ROLE_KEY` and paste the project's legacy `service_role` key from the Supabase Dashboard API settings. Do not put this key in `index.html`, commit it, or share it in chat. The website uses only the public publishable key for read-only status; the runner uses the secret to write status and private checkpoint objects.
+In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `SUPABASE_SERVICE_ROLE_KEY` and paste the project's legacy `service_role` key from the Supabase Dashboard API settings. Do not put this key in `index.html`, commit it, or share it in chat. The website uses only the public legacy anon key for read-only status; the runner uses the secret to write status and private checkpoint objects.
 
 The Supabase project and private bucket have already been prepared. Until the repository secret is added, GitHub Actions artifacts continue to work as the checkpoint fallback, but persistent private uploads and detailed live reports are unavailable.
 
