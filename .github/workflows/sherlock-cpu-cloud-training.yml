@@ -1,10 +1,6 @@
 name: Sherlock CPU cloud training
 
 on:
-  # Keep push runs visible and successful without ever starting a training job.
-  # Actual training remains manual-dispatch only.
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       sessions:
@@ -49,7 +45,6 @@ concurrency:
 
 jobs:
   train-1:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -116,7 +111,7 @@ jobs:
 
   train-2:
     needs: train-1
-    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.sessions == '2' || inputs.sessions == '3') }}
+    if: ${{ inputs.sessions == '2' || inputs.sessions == '3' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -153,7 +148,7 @@ jobs:
 
   train-3:
     needs: train-2
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.sessions == '3' }}
+    if: ${{ inputs.sessions == '3' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
