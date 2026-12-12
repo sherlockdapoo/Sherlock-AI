@@ -33,6 +33,13 @@ class CorpusV2Tests(unittest.TestCase):
         self.assertIn("Hi, how are you? How was your day?", rows[0]["prompt"])
         self.assertEqual(rows[0]["response"], "It was good, thanks.")
 
+    def test_taskmaster_speaker_id_field(self):
+        audit = Counter()
+        turns = [{"speaker_id":"USER","text":"Hello, are you there?"},{"speaker_id":"ASSISTANT","text":"Yes, I am here."}]
+        rows = mod.pairs_from_turns(turns, "taskmaster", "source", "CC-BY-4.0", "c2", "train", audit)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["response"], "Yes, I am here.")
+
     def test_claire_speaker_line_parser(self):
         transcript = "[speaker001:] Hello there.\n[speaker002:] Hi, how are you?"
         lines = [mod.SPEAKER_LINE.match(line) for line in transcript.splitlines()]
