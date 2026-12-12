@@ -10,6 +10,7 @@ on:
       - 'task-family-classifier-v1.js'
       - 'data/public-conversation-v1/**'
       - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
+      - '.github/workflows/sherlock-cpu-cloud-training.yml'
   pull_request:
     paths:
       - 'scripts/cloud-training-runner.cjs'
@@ -35,6 +36,8 @@ jobs:
         run: |
           node --check scripts/cloud-training-runner.cjs
           node --check neural-worker-v02149.js
+      - name: Validate manual training workflow YAML syntax
+        run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml')"
       - name: Full v1 corpus CPU runner and checkpoint resume integration
         run: node --test tests/test_cloud_training_runner.cjs
       - name: Existing full corpus stream parity regression
