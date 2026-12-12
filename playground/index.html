@@ -200,21 +200,21 @@ button:not(:disabled):hover{filter:brightness(1.08)}
 </main>
 <script>
 'use strict';
-const DB_NAME='sherlock-gpt-v0170-experiment-cache';
+const DB_NAME='sherlock-gpt-v0170-experiment-cache-v2';
 const CHECKPOINT_STORE='checkpoints';
 const DATA_STORE='datasets';
-const SHARD_STORE='conversation-shards-v1';
-const CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v1-latest';
-const BEST_CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v1-best';
+const SHARD_STORE='conversation-shards-v2';
+const CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v2-latest';
+const BEST_CHECKPOINT_KEY='sherlock-gpt-neural-conversation-v2-best';
 const LEGACY_CHECKPOINT_KEYS=[
  'sherlock-gpt-neural-experiment-v0205-v1',
  'sherlock-gpt-neural-experiment-v0205-best-v1',
  'sherlock-gpt-neural-experiment-v0191-archive-v1'
 ];
-const DATASET_REVISION='sherlock-public-conversation-v1-2026-12';
-const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v1-model-2026-12';
+const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';
+const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2-model-2026-12';
 const PARAMETER_COUNT=167008;
-const WORKER_URL='../neural-worker-v02149.js?v=0.23.5-gpu-throughput-v1';
+const WORKER_URL='../neural-worker-v02149.js?v=0.23.6-human-corpus-v2';
 const SUPABASE_URL='https://ittbyagkbhwmhrgzdkwr.supabase.co';
 const SUPABASE_PUBLIC_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0dGJ5YWdrYmh3bWhyZ3pka3dyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzYwNDEsImV4cCI6MjExMjQxMjA0MX0.WO9rOH9zav-0bj7PNU9Fgg-HAMESfwaaXs6FlKM9veg';
 const CLOUD_CHECKPOINT_FUNCTION=SUPABASE_URL+'/functions/v1/playground-model-checkpoint';
@@ -340,21 +340,24 @@ async function loadDatasets(){
  let cached=null;
  try{cached=await readRecord(DATA_STORE,DATASET_REVISION);}catch(error){console.warn('Dataset cache unavailable:',error);}
  if(cached&&cached.revision===DATASET_REVISION&&cached.trainBytes&&cached.validationBytes&&
-    cached.datasetName==='Sherlock conversation corpus v1'&&
-    Number(cached.trainConversations)===19150&&Number(cached.validationConversations)===1783){
+    cached.datasetName==='Sherlock conversation corpus v2'&&
+    Number(cached.trainConversations)>0&&Number(cached.validationConversations)>0){
   const train=asArrayBuffer(cached.trainBytes),validation=asArrayBuffer(cached.validationBytes);
   if(train.byteLength>1000000&&validation.byteLength>100000)
-   return {train,validation,source:'cached Sherlock conversation corpus v1'};
+   return {train,validation,source:'cached Sherlock conversation corpus v2'};
  }
- const base=new URL('https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/');
- setHint('Reading the Sherlock conversation corpus v1 manifest…');
+ const base=new URL('https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/main/');
+ setHint('Reading the Sherlock human conversation corpus v2 manifest…');
  const manifestResponse=await fetch(new URL('manifest.json',base),{cache:'no-store'});
  if(!manifestResponse.ok)throw new Error('Could not load the conversation corpus manifest ('+manifestResponse.status+').');
  const manifest=await manifestResponse.json();
- if(manifest.corpus!=='Sherlock AI public conversation corpus v1'||
-    manifest.train_examples!==19150||manifest.validation_examples!==1783||
-    manifest.total_examples!==20933||manifest.train_shards?.length!==34||
-    manifest.validation_shards?.length!==3)
+ if(manifest.corpus!=='Sherlock AI public human conversation corpus v2'||
+    !Number.isInteger(manifest.train_examples)||manifest.train_examples<1000||
+    !Number.isInteger(manifest.validation_examples)||manifest.validation_examples<100||
+    manifest.total_examples!==manifest.train_examples+manifest.validation_examples||
+    !Array.isArray(manifest.train_shards)||manifest.train_shards.length===0||
+    !Array.isArray(manifest.validation_shards)||manifest.validation_shards.length===0||
+    Object.keys(manifest.sources||{}).length!==5||manifest.source_errors&&Object.keys(manifest.source_errors).length)
   throw new Error('The conversation corpus manifest does not match the expected v1 dataset.');
  let receivedBytes=0,lastProgressAt=0;
  const totalCorpusBytes=manifest.train_bytes+manifest.validation_bytes;
@@ -366,7 +369,7 @@ async function loadDatasets(){
  const decoder=new TextDecoder('utf-8',{fatal:true});
  const trainManifestBytes=manifest.train_shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
  const validationManifestBytes=manifest.validation_shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
- if(trainManifestBytes!==manifest.train_bytes||validationManifestBytes!==manifest.validation_bytes||trainManifestBytes>28*1024*1024||validationManifestBytes>2*1024*1024)
+ if(trainManifestBytes!==manifest.train_bytes||validationManifestBytes!==manifest.validation_bytes||trainManifestBytes>64*1024*1024||validationManifestBytes>8*1024*1024)
   throw new Error('The corpus manifest declares invalid shard sizes.');
   const loadShards=async(shards,label)=>{
    const expectedBytes=shards.reduce((sum,shard)=>sum+Number(shard.bytes||0),0);
@@ -431,7 +434,7 @@ async function loadDatasets(){
  const train=await loadShards(manifest.train_shards,'Training');
  const validation=await loadShards(manifest.validation_shards,'Validation');
  setHint('Verified 19,150 training and 1,783 separate validation conversations.');
- return {train,validation,source:'Sherlock conversation corpus v1'};
+ return {train,validation,source:'Sherlock conversation corpus v2'};
 }
 async function findSavedCheckpoint(){
  let record=null;
