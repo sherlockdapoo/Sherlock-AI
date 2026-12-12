@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sherlock-human-conversation-corpus-v2
+  group: sherlock-human-conversation-corpus-v2-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
