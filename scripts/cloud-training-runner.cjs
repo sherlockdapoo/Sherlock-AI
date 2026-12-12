@@ -68,6 +68,7 @@ function makeWorker() {
     setTimeout,clearTimeout,setInterval,clearInterval
   });
   vm.runInContext(workerSource,context,{filename:"neural-worker-v02149.js"});
+  if(typeof self.sherlockTaskFamilyIndex!=="function")throw new Error("Production task-family classifier did not load.");
   // The context n-gram index is an inference-only optimisation and is not used by training.
   // Omitting it keeps the headless CPU trainer memory-bounded, as in the corpus parity test.
   vm.runInContext("buildCorpusContextIndex = function () {};",context);
