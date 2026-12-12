@@ -15,7 +15,7 @@ const resumePath = process.env.SH_CLOUD_RESUME || "";
 const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_MINUTES) || 345));
 const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
 const parameterCount = 167008;
-let latest = null, stoppedResolve, stoppedReject;
+let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false;
 
 function hash(bytes) { return crypto.createHash("sha256").update(bytes).digest("hex"); }
 function writeAtomic(file, value) {
@@ -113,6 +113,7 @@ async function main(){
     throw new Error("Unexpected active corpus/model compatibility.");
   process.stdout.write(JSON.stringify({event:"runner-start",backend:"cpu",train:index.train.examples,validation:index.validation.examples,resume:!!resumePath,minutes,maxSteps})+"\n");
   const w=makeWorker(),done=new Promise((resolve,reject)=>{stoppedResolve=resolve;stoppedReject=reject;});
+  activeWorker=w;
   await send(w,{type:"stream-init-start",id:1},"stream-started");
   await stream(w,"train","count");await stream(w,"validation","count");
   const counted=await send(w,{type:"stream-count-finish",id:2},"stream-tokenizer-ready");
@@ -130,7 +131,7 @@ async function main(){
   }
   const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);},minutes*60000);
   await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps},"started");
-  const result=await done;clearTimeout(stopTimer);
+  const result=await done;clearTimeout(stopTimer);activeWorker=null;
   if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
   process.stdout.write(JSON.stringify({event:"training-complete",steps:result.steps,stopReason:result.stopReason,checkpointSha256:latest.model_buffer_sha256})+"\n");
 }
