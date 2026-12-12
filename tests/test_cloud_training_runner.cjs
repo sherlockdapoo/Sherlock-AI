@@ -106,7 +106,12 @@ test("CPU runner uploads latest weights privately and publishes cloud status", {
     assert.equal(finalStatus.run_id, 12345);
     assert.equal(finalStatus.status, "completed");
     assert.equal(finalStatus.dataset_revision, "sherlock-public-conversation-v1-2026-12");
-    assert.ok(Array.isArray(finalStatus.report_history));
+    assert.equal(finalStatus.training_series_id, 12345);
+    const reports = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_reports"));
+    assert.ok(reports.length >= 1, "runner should append periodic metric reports");
+    const report = JSON.parse(reports[0].body.toString("utf8"));
+    assert.equal(report.training_series_id, 12345);
+    assert.equal(report.dataset_revision, "sherlock-public-conversation-v1-2026-12");
   } finally {
     await new Promise(resolve => server.close(resolve));
     fs.rmSync(directory, {recursive:true, force:true});
