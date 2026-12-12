@@ -74,6 +74,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
   const seedPath = path.join(directory, "seed-checkpoint.json");
   const outputPath = path.join(directory, "checkpoint.json");
   const calls = [];
+  let reportFailuresRemaining = 1;
   const seedLog = await runSession(seedPath, "");
   assert.match(seedLog, /"event":"training-complete"/);
   assert.match(seedLog, /"runtimeProfile":\{"batches":[1-9]/, "worker progress logs should expose measured batch timings");
@@ -83,6 +84,12 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     for await (const chunk of req) chunks.push(chunk);
     const body = Buffer.concat(chunks);
     calls.push({method:req.method,url:req.url,authorization:req.headers.authorization,body});
+    if (req.method === "POST" && req.url.includes("/rest/v1/sherlock_cloud_training_reports") && reportFailuresRemaining > 0) {
+      reportFailuresRemaining--;
+      res.writeHead(520, {"Content-Type":"text/plain"});
+      res.end("temporary upstream failure");
+      return;
+    }
     if (req.method === "GET" && req.url.includes("sherlock_cloud_training_status")) {
       res.writeHead(200, {"Content-Type":"application/json"});
       res.end(JSON.stringify([{training_series_id:777}]));
@@ -111,6 +118,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     });
     assert.match(log, /"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
     assert.match(log, /"event":"cloud-checkpoint-persisted"/);
+    assert.match(log, /"event":"cloud-persistence-retry".*"attempt":1/, "temporary Supabase failures should be retried");
     const uploads = calls.filter(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json"));
     const upload = uploads.at(-1);
     assert.ok(upload, "latest checkpoint should be uploaded to the private bucket");
