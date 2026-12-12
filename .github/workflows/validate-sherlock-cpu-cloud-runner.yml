@@ -44,8 +44,6 @@ jobs:
           node --check neural-worker-v02149.js
       - name: Validate manual workflow YAML
         run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml')"
-      - name: Validate manual training workflow YAML syntax
-        run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml')"
       - name: Cloud dashboard markup and JavaScript checks
         run: node --test tests/test_cloud_training_dashboard.cjs
       - name: Full v1 corpus CPU runner and checkpoint resume integration
