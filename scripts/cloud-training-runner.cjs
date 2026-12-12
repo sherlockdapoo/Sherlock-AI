@@ -133,7 +133,7 @@ function queueCloudCheckpoint(doc) {
         method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: Buffer.from(JSON.stringify(previousRemoteCheckpoint))
       });
     }
-    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json", {
+    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json", {
       method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: bytes
     });
     previousRemoteCheckpoint = doc;
