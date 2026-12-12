@@ -39,9 +39,9 @@ function saveCheckpoint(m) {
 }
 function makeWorker() {
   const messages=[]; let handler;
+  let context;
   const self={
     addEventListener(type,fn){if(type==="message")handler=fn;},
-    sherlockTaskFamilyIndex(){return 6;},
     postMessage(m){
       if(m.type==="latest-checkpoint")saveCheckpoint(m);
       if(["stream-started","stream-block-accepted","stream-tokenizer-ready","ready","model-loaded","started","stopped","error"].includes(m.type))messages.push(m);
@@ -53,8 +53,17 @@ function makeWorker() {
       if(m.type==="stopped"&&stoppedResolve)stoppedResolve(m);
     }
   };
-  const context=vm.createContext({
-    self,importScripts(){},TextDecoder,TextEncoder,Uint8Array,Uint32Array,Float32Array,
+  context=vm.createContext({
+    self,
+    importScripts(...urls){
+      for(const url of urls){
+        const file=String(url).split("?")[0];
+        if(file==="task-family-classifier-v1.js")
+          vm.runInContext(fs.readFileSync(path.join(root,file),"utf8"),context,{filename:file});
+        // WebGPU modules are intentionally not loaded in this CPU-only process.
+      }
+    },
+    TextDecoder,TextEncoder,Uint8Array,Uint32Array,Float32Array,
     ArrayBuffer,DataView,console,performance,crypto:crypto.webcrypto,
     setTimeout,clearTimeout,setInterval,clearInterval
   });
