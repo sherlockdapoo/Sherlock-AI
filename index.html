@@ -1754,7 +1754,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
 /* v0.23.15 automatically resume the latest compatible private cloud checkpoint */
 .cloud-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.cloud-settings-grid>label{display:flex;flex-direction:column;gap:6px;color:var(--text);font-size:12px;font-weight:650}.cloud-settings-grid small{display:inline;color:var(--muted);font-size:10px;font-weight:400}.cloud-setting{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#091321;color:var(--text);font:inherit}.cloud-resume-field{grid-column:1/-1}.cloud-profile-setting{grid-column:1/-1;display:grid!important;grid-template-columns:18px 1fr;align-items:center;column-gap:8px}.cloud-profile-setting input{grid-row:span 2;accent-color:#83adff}.cloud-profile-setting small{grid-column:2}.cloud-playground-embed{margin-top:16px;padding:18px;overflow:hidden}.cloud-playground-embed iframe{display:block;width:100%;height:clamp(760px,110vh,1150px);border:1px solid var(--line);border-radius:13px;background:#080d19}@media(max-width:600px){.cloud-settings-grid{grid-template-columns:1fr}.cloud-resume-field,.cloud-profile-setting{grid-column:1}.cloud-playground-embed{padding:12px}.cloud-playground-embed iframe{height:850px}}
 
-/* v0.23.16 · cloud worker profiling */
+/* v0.23.17 · cloud worker profiling */
 #cloudPanel .cloud-profile-meta{margin:0 0 10px;color:#91a6c4;font-size:10px;line-height:1.5}
 #cloudPanel .cloud-runtime-profile{margin:0;padding:13px;border:1px solid #2a405e;border-radius:10px;background:#0b1728;color:#b9d2f5;font:11px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:84px}
 @media(max-width:600px){#cloudPanel .cloud-runtime-profile{font-size:10px;padding:10px}}
@@ -1766,7 +1766,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.16, cloud training dashboard">v0.23.16</span></h1><p class="brand-sub">Cloud training · live telemetry, checkpoints and model evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.17, cloud training dashboard">v0.23.17</span></h1><p class="brand-sub">Cloud training · live telemetry, checkpoints and model evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2439,7 +2439,7 @@ const NEURAL_ARCHIVE_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-arch
 const NEURAL_DATASET_REVISION = 'sherlock-public-conversation-v2-2026-12';
 const NEURAL_MODEL_COMPATIBILITY = 'sherlock-conversation-corpus-v2-model-2026-12';
 const STANDALONE_CURRICULUM_ONLY = true;
-// Legacy curriculum files remain available for archived experiments; the main app loads public-conversation-v1 shards only.
+// Legacy curriculum files remain available for archived experiments; the main app loads public-conversation-v2 human-dialogue shards only.
 
 const PAGE_SIZE = 100;
 const TRAIN_STEP_SIZE = 65536;
@@ -3894,7 +3894,7 @@ function ensureNeuralWorker() {
   if (neuralWorker) return neuralWorker;
   logSherlockEvent('Creating neural worker.');
   if (!('Worker' in window)) throw new Error('This browser does not support background workers.');
-  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.5-gpu-throughput-v1', window.location.href);
+  const workerUrl = new URL('neural-worker-v02149.js?v=0.23.6-human-corpus-v2', window.location.href);
   neuralWorker = new Worker(workerUrl);
   neuralWorker.onmessage = event => {
     const data = event.data || {};
