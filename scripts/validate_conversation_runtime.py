@@ -181,7 +181,7 @@ def main() -> None:
         raise AssertionError("Macro validation status must describe the families actually represented in both splits")
     if "Check that neural-worker.js deployed correctly." in html:
         raise AssertionError("Worker error guidance points to the obsolete worker filename")
-    if not re.search(r"v\\d+\\.\\d+\\.\\d+</span>", html):
+    if not re.search(r"v\d+\.\d+\.\d+</span>", html):
         raise AssertionError("Main website version badge is missing or does not use semantic versioning")
     start_marker = '} else if (message.type === "start") {'
     stop_marker = '} else if (message.type === "stop") {'
