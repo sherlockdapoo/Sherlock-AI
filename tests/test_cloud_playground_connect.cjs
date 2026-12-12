@@ -64,7 +64,7 @@ test("throughput chart uses robust scaling and compact y-axis labels",()=>{
  assert.ok(main.includes('v0.23.13'));
 });
 
-\ntest("throughput history fills missing speed samples only within the same run and session",()=>{
+test("throughput history fills missing speed samples only within the same run and session",()=>{
  const vm=require("node:vm");
  const match=main.match(/function buildThroughputValues\(rows\)\s*\{[\s\S]*?\n  \}/);
  assert.ok(match,"throughput derivation helper must exist");
