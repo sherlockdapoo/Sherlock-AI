@@ -282,7 +282,7 @@ def main():
             audits[name]["reservoir_dropped"] = reservoir.total - len(reservoir)
             candidates.extend(reservoir.items())
             print(json.dumps({"event": "source-finished", "source": name,
-                              "rows_scanned": audits[name]["rows_scanned"], "candidate_examples": len(rows)}), flush=True)
+                              "rows_scanned": audits[name]["rows_scanned"], "candidate_examples": reservoir.total, "reservoir_kept": len(reservoir)}), flush=True)
         except Exception as exc:
             source_errors[name] = f"{type(exc).__name__}: {exc}"
             print(json.dumps({"event": "source-error", "source": name, "error": source_errors[name]}), flush=True)
