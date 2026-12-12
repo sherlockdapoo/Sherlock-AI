@@ -68,7 +68,7 @@ test("throughput chart uses robust scaling and compact y-axis labels",()=>{
  const vm=require("node:vm");
  const match=main.match(/function buildThroughputValues\\(rows\\)\\s*\\{[\\s\\S]*?\\n  \\}/);
  assert.ok(match,"throughput derivation helper must exist");
- const build=vm.runInNewContext("("+match[0]+"; buildThroughputValues)");
+ const build=vm.runInNewContext(match[0]+"; buildThroughputValues");
  const rows=[
   {run_id:7,session_number:1,examples_per_second:500,examples:1000,recorded_at:"2026-12-12T10:00:00Z"},
   {run_id:7,session_number:1,examples_per_second:null,examples:2200,recorded_at:"2026-12-12T10:00:02Z"},
