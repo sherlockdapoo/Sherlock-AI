@@ -115,7 +115,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     assert.ok(upload, "latest checkpoint should be uploaded to the private bucket");
     assert.equal(upload.authorization, "Bearer test-service-role-key");
     const uploaded = JSON.parse(upload.body.toString("utf8"));
-    assert.equal(uploaded.metadata.steps, 2, "automatic resume must continue from the saved update");
+    assert.equal(uploaded.metadata.steps, 3, "automatic resume must continue from the saved update and perform two new updates");
     const status = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_status"));
     assert.ok(status.length >= 1, "runner should publish at least one status report");
     const finalStatus = JSON.parse(status.at(-1).body.toString("utf8"));
