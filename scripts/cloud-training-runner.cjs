@@ -118,13 +118,14 @@ async function main(){
   if(ready.parameters!==parameterCount||ready.trainTokens!==counted.trainTokens||ready.validationTokens!==counted.validationTokens)
     throw new Error("Streamed dataset initialization mismatch.");
   process.stdout.write(JSON.stringify({event:"dataset-ready",parameters:ready.parameters,vocabulary:ready.vocabularySize,trainTokens:ready.trainTokens,validationTokens:ready.validationTokens})+"\n");
+  let resumeLearningRate=0.0005;
   if(resumePath){
     const doc=JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"));
     const loaded=await send(w,restorePayload(doc),"model-loaded");
     process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps})+"\n");
   }
   const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);},minutes*60000);
-  await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:0.0005,maxSteps},"started");
+  await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps},"started");
   const result=await done;clearTimeout(stopTimer);
   if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
   process.stdout.write(JSON.stringify({event:"training-complete",steps:result.steps,stopReason:result.stopReason,checkpointSha256:latest.model_buffer_sha256})+"\n");
