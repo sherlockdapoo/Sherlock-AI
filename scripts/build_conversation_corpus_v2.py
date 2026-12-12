@@ -52,7 +52,7 @@ SOURCES = {
 
 MATH = re.compile(r"\b(math(?:ematics)?|arithmetic|algebra|geometry|trigonometry|calculus|equation|inequality|solve for|calculate|calculation|compute|percentage|percentages|fractions?|decimals?|multiply|multiplication|division|divide by|divided by|square root|cube root|integral|derivative|probability|statistics|perimeter|area of|volume of|unit conversion|number sequence|sequence of numbers|sum of|difference between|product of|quotient|factorial|prime number|times table)\b", re.I)
 PII = re.compile(r"(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:\+?\d[\d .()/-]{7,}\d)\b|\b(?:https?://|www\.)\S+)", re.I)
-UNSUITABLE = re.compile(r"\b(suicide|self[- ]harm|sexual|pornograph|weapon|firearm|gambling|sports betting|illegal drug|explosive|violence|violent|abuse|threat|harassment|hate speech|how to kill|kill someone|human trafficking|stunt challenge)\b", re.I)
+UNSUITABLE = re.compile(r"\b(suicide|self[- ]harm|sex|sexual|nudity|nude|rape|molest|erotic|porn|explicit|weapon|firearm|gun|rifle|pistol|knife|bomb|ammunition|explosive|gambling|sports betting|betting|drug|cocaine|heroin|methamphetamine|marijuana|cannabis|alcohol|beer|wine|vodka|cigarette|vape|nicotine|violence|violent|abuse|threat|harassment|hate speech|how to kill|kill someone|human trafficking|stunt challenge)\b", re.I)
 MARKUP = re.compile(r"<(?:image|gif|audio|video|attachment|tool|function)[^>]*>|<extra_id_\d+>", re.I)
 SPEAKER_LINE = re.compile(r"^\s*\[speaker([A-Za-z0-9_-]+):\]\s*(.*?)\s*$", re.I)
 
