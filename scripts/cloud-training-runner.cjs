@@ -26,6 +26,7 @@ let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false;
 let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, lastStatusPublishAt = 0;
 let lastTelemetry = {};
+let lastThroughputSample = null;
 let remoteWarningShown = false;
 
 function enqueueRemote(task) {
@@ -130,9 +131,20 @@ function publishProgress(m) {
   const now = Date.now();
   if (now - lastStatusPublishAt < 10000 && m.type !== "evaluation") return;
   lastStatusPublishAt = now;
+  const currentExamples = Math.max(0, Number(m.examples) || 0);
+  let measuredExamplesPerSecond = Number.isFinite(m.examplesPerSecond) && m.examplesPerSecond >= 0
+    ? m.examplesPerSecond : null;
+  if (lastThroughputSample) {
+    const elapsedSeconds = (now - lastThroughputSample.at) / 1000;
+    const exampleDelta = currentExamples - lastThroughputSample.examples;
+    if (measuredExamplesPerSecond === null && elapsedSeconds > 0 && exampleDelta >= 0) {
+      measuredExamplesPerSecond = exampleDelta / elapsedSeconds;
+    }
+  }
+  lastThroughputSample = {at:now, examples:currentExamples};
   const row = {
-    status:"running", steps:Number(m.steps)||0, examples:Number(m.examples)||0,
-    examples_per_second:Number.isFinite(m.examplesPerSecond)?m.examplesPerSecond:null,
+    status:"running", steps:Number(m.steps)||0, examples:currentExamples,
+    examples_per_second:measuredExamplesPerSecond,
     loss:Number.isFinite(m.loss)?m.loss:null,
     validation_loss:Number.isFinite(m.validationLoss)?m.validationLoss:null,
     accuracy:Number.isFinite(m.accuracy)?m.accuracy:null,
