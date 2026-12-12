@@ -1,0 +1,27 @@
+name: Validate cloud training corpus connection
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/cloud-training-runner.cjs"
+      - ".github/workflows/validate-cloud-training-corpus.yml"
+      - "data/public-conversation-v1/manifest.json"
+      - "data/public-conversation-v1/range-index.json"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-huggingface-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify pinned Hugging Face shards and range-index checksums
+        env:
+          SH_CLOUD_DATASET_SYNC_ONLY: "1"
+        run: node scripts/cloud-training-runner.cjs
