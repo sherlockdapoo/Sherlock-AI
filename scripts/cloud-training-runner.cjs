@@ -8,6 +8,9 @@ const {performance} = require("node:perf_hooks");
 const root = path.resolve(__dirname, "..");
 const dataDir = path.join(root, "data/public-conversation-v1");
 const index = JSON.parse(fs.readFileSync(path.join(dataDir, "range-index.json"), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, "manifest.json"), "utf8"));
+const hfDatasetRevision = "7ef4cdb74f8b7854cfc22c90a4a2bbbf83e67b7e";
+const hfDatasetBaseUrl = "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus/resolve/" + hfDatasetRevision + "/";
 const indexHash = crypto.createHash("sha256").update(JSON.stringify(index)).digest("hex");
 const workerSource = fs.readFileSync(path.join(root, "neural-worker-v02149.js"), "utf8");
 const checkpointPath = path.resolve(process.env.SH_CLOUD_CHECKPOINT || "cloud-checkpoint/checkpoint.json");
@@ -231,6 +234,67 @@ async function send(w,data,type) {
   if(!result)throw new Error("No "+(type||"")+" acknowledgement for "+data.type);
   return result;
 }
+async function ensureHuggingFaceCorpus() {
+  const splitSpecs = [
+    ["train", manifest.train_shards, index.train.shards],
+    ["validation", manifest.validation_shards, index.validation.shards]
+  ];
+  for (const [split, manifestShards, indexedShards] of splitSpecs) {
+    if (!Array.isArray(manifestShards) || manifestShards.length !== indexedShards.length)
+      throw new Error("Hugging Face corpus manifest/index shard count mismatch: " + split);
+    for (let i = 0; i < indexedShards.length; i++) {
+      const a = manifestShards[i], b = indexedShards[i];
+      if (a.path !== b.path || a.bytes !== b.bytes || a.sha256 !== b.sha256 || a.examples !== b.examples)
+        throw new Error("Hugging Face corpus manifest/index mismatch: " + split + " shard " + (i + 1));
+    }
+  }
+  const manifestResponse = await fetch(hfDatasetBaseUrl + "manifest.json", {
+    cache: "no-store", signal: AbortSignal.timeout(60000)
+  });
+  if (!manifestResponse.ok) throw new Error("Could not read pinned Hugging Face manifest: HTTP " + manifestResponse.status);
+  const remoteManifest = await manifestResponse.json();
+  if (JSON.stringify(remoteManifest) !== JSON.stringify(manifest))
+    throw new Error("Pinned Hugging Face manifest differs from the checked-in corpus manifest.");
+
+  const shards = [...index.train.shards, ...index.validation.shards];
+  let downloaded = 0, reused = 0, totalBytes = 0;
+  process.stdout.write(JSON.stringify({event:"huggingface-corpus-sync-start",revision:hfDatasetRevision,shards:shards.length}) + "\\n");
+  for (const shard of shards) {
+    const target = path.join(dataDir, shard.path);
+    let raw = null;
+    try {
+      const existing = fs.readFileSync(target);
+      if (existing.length === shard.bytes && hash(existing) === shard.sha256) {
+        raw = existing;
+        reused++;
+      }
+    } catch (_) {}
+    if (!raw) {
+      let lastError = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const response = await fetch(hfDatasetBaseUrl + encodeURIComponent(shard.path), {
+            cache: "no-store", signal: AbortSignal.timeout(120000)
+          });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const candidate = Buffer.from(await response.arrayBuffer());
+          if (candidate.length !== shard.bytes || hash(candidate) !== shard.sha256)
+            throw new Error("size or SHA-256 mismatch");
+          writeAtomic(target, candidate);
+          raw = candidate;
+          downloaded++;
+          break;
+        } catch (error) {
+          lastError = error;
+          if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1500));
+        }
+      }
+      if (!raw) throw new Error("Could not fetch verified Hugging Face shard " + shard.path + ": " + (lastError?.message || "unknown error"));
+    }
+    totalBytes += raw.length;
+  }
+  process.stdout.write(JSON.stringify({event:"huggingface-corpus-sync-complete",revision:hfDatasetRevision,shards:shards.length,downloaded,reused,bytes:totalBytes,verified:true}) + "\\n");
+}
 async function stream(w,split,phase) {
   const shards=index[split].shards;let id=phase==="count"?(split==="train"?100:10000):(split==="train"?20000:30000);
   for(let si=0;si<shards.length;si++){
@@ -266,6 +330,7 @@ function restorePayload(doc) {
     adaptiveLearningRateReductions:m.adaptiveLearningRateReductions,optimizerStep:m.optimizerStep,randomState:m.randomState};
 }
 async function main(){
+  await ensureHuggingFaceCorpus();
   if(index.dataset_revision!=="sherlock-public-conversation-v1-2026-12"||
     index.model_compatibility!=="sherlock-conversation-corpus-v1-model-2026-12")
     throw new Error("Unexpected active corpus/model compatibility.");
