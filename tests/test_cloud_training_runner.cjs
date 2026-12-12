@@ -17,6 +17,7 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
       SH_CLOUD_CHECKPOINT: checkpointPath,
       SH_CLOUD_TRAINING_MINUTES: "1",
       SH_CLOUD_MAX_STEPS: "1",
+      SH_CLOUD_DETAILED_PROFILE: "1",
       SH_CLOUD_RESUME: resumePath || "",
       ...extraEnv
     };
@@ -39,6 +40,7 @@ test("CPU cloud runner trains on full v1 corpus and resumes its latest checkpoin
   const checkpoint = path.join(directory, "checkpoint.json");
   try {
     const firstLog = await runSession(checkpoint, "");
+    assert.match(firstLog, /"event":"runner-start".*"detailedProfiling":true/);
     assert.match(firstLog, /"event":"dataset-ready"/);
     assert.match(firstLog, /"event":"training-complete"/);
     const first = JSON.parse(fs.readFileSync(checkpoint, "utf8"));
