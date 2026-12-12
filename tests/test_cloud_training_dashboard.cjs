@@ -19,12 +19,16 @@ test("Cloud Training is the default home and local trainer remains reachable as 
 });
 
 test("Cloud dashboard includes loss, validation and throughput reporting", () => {
-  for (const id of ["cloudLossChart", "cloudSpeedChart", "cloudTrainLoss", "cloudValLoss", "cloudAccuracy", "cloudBestAccuracy", "cloudReportHistory"]) {
+  for (const id of ["cloudLossChart", "cloudSpeedChart", "cloudTrainLoss", "cloudValLoss", "cloudAccuracy", "cloudBestAccuracy", "cloudReportHistory", "cloudRuntimeProfile", "cloudProfileMeta"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(html, /setInterval\(refresh,5000\)/);
   assert.match(html, /sherlock_cloud_training_reports/);
   assert.match(html, /sherlock_cloud_training_status/);
+  assert.match(html, /runtime_profile/);
+  assert.match(html, /comparable_diagnostics/);
+  assert.match(html, /Worker Bottleneck Profile/);
+  assert.match(html, /v0\.23\.16/);
 });
 
 test("Main application JavaScript parses after the cloud dashboard integration", () => {
