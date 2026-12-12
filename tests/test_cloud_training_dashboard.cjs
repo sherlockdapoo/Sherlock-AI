@@ -23,6 +23,9 @@ test("Cloud dashboard includes loss, validation and throughput reporting", () =>
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(html, /setInterval\(refresh,5000\)/);
+  assert.match(html, /lastReportsPoll>=10000/);
+  assert.match(html, /id=gt\./);
+  assert.match(html, /lastReportId/);
   assert.match(html, /sherlock_cloud_training_reports/);
   assert.match(html, /sherlock_cloud_training_status/);
   assert.match(html, /runtime_profile/);
