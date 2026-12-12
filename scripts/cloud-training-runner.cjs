@@ -45,7 +45,23 @@ function enqueueRemote(task) {
     }
     return Promise.resolve();
   }
-  remoteQueue = remoteQueue.then(task).catch(error => {
+  remoteQueue = remoteQueue.then(async () => {
+    let lastError = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await task();
+        return;
+      } catch (error) {
+        lastError = error;
+        const message = error && error.message ? error.message : String(error);
+        const transient = /Supabase request (?:408|425|429|500|502|503|504|520|522|523|524)\\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
+        if (!transient || attempt === 3) break;
+        process.stderr.write(JSON.stringify({event:"cloud-persistence-retry",attempt,error:message.slice(0,300)}) + "\\n");
+        await new Promise(resolve => setTimeout(resolve, attempt * 750));
+      }
+    }
+    throw lastError || new Error("Cloud persistence failed.");
+  }).catch(error => {
     process.stderr.write(JSON.stringify({event:"cloud-persistence-warning",error:error.message || String(error)}) + "\\n");
   });
   return remoteQueue;
