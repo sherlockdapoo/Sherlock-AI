@@ -86,3 +86,21 @@ test("throughput history fills missing speed samples only within the same run an
 test("cloud throughput history version is incremented",()=>{
  assert.ok(main.includes("v0.23.14"));
 });
+
+
+test("cloud training automatically restores the latest compatible private checkpoint",()=>{
+ const runner=fs.readFileSync(path.join(root,"scripts/cloud-training-runner.cjs"),"utf8");
+ const workflow=fs.readFileSync(path.join(root,".github/workflows/sherlock-cpu-cloud-training.yml"),"utf8");
+ assert.match(runner,/let remoteQueue = Promise\.resolve\(\), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null/);
+ assert.match(runner,/if \(!supabaseUrl \|\| !supabaseServiceKey\) return/);
+ assert.match(runner,/latest\/checkpoint\.json/);
+ assert.match(runner,/remoteResumeCheckpoint = await previous\.json\(\)/);
+ assert.match(runner,/const resumeDocument = resumePath[\s\S]*?: remoteResumeCheckpoint/);
+ assert.match(runner,/source:resumePath\?"manual-artifact":"latest-private-cloud"/);
+ assert.doesNotMatch(workflow,/steps\.auto_resume/);
+ assert.match(workflow,/if: \$\{\{ inputs\.resume_run_id != '' \}\}/);
+ assert.match(workflow,/SH_CLOUD_RESUME: \$\{\{ inputs\.resume_run_id != ''/);
+ assert.match(workflow,/latest private cloud checkpoint automatically/);
+ assert.match(main,/automatic latest checkpoint/);
+ assert.match(main,/v0\.23\.15/);
+});

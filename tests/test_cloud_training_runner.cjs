@@ -69,10 +69,14 @@ test("CPU cloud runner trains on full v1 corpus and resumes its latest checkpoin
   }
 });
 
-test("CPU runner uploads latest weights privately and publishes cloud status", {timeout: 1000000}, async () => {
+test("CPU runner automatically resumes the latest private cloud checkpoint and publishes status", {timeout: 1000000}, async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-storage-"));
-  const checkpoint = path.join(directory, "checkpoint.json");
+  const seedPath = path.join(directory, "seed-checkpoint.json");
+  const outputPath = path.join(directory, "checkpoint.json");
   const calls = [];
+  const seedLog = await runSession(seedPath, "");
+  assert.match(seedLog, /"event":"training-complete"/);
+  const seed = JSON.parse(fs.readFileSync(seedPath, "utf8"));
   const server = http.createServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
@@ -80,7 +84,12 @@ test("CPU runner uploads latest weights privately and publishes cloud status", {
     calls.push({method:req.method,url:req.url,authorization:req.headers.authorization,body});
     if (req.method === "GET" && req.url.includes("sherlock_cloud_training_status")) {
       res.writeHead(200, {"Content-Type":"application/json"});
-      res.end(JSON.stringify([{report_history:[]}]));
+      res.end(JSON.stringify([{training_series_id:777}]));
+      return;
+    }
+    if (req.method === "GET" && req.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json")) {
+      res.writeHead(200, {"Content-Type":"application/json"});
+      res.end(JSON.stringify(seed));
       return;
     }
     res.writeHead(200, {"Content-Type":"application/json"});
@@ -89,30 +98,35 @@ test("CPU runner uploads latest weights privately and publishes cloud status", {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const base = "http://127.0.0.1:" + server.address().port;
   try {
-    const log = await runSession(checkpoint, "", {
+    const log = await runSession(outputPath, "", {
       SUPABASE_URL:base,
       SUPABASE_SERVICE_ROLE_KEY:"test-service-role-key",
       GITHUB_RUN_ID:"12345",
       GITHUB_SERVER_URL:"https://github.com",
       GITHUB_REPOSITORY:"sherlockdapoo/Sherlock-AI",
       SH_CLOUD_SESSION_NUMBER:"1",
-      SH_CLOUD_SESSIONS_TOTAL:"1"
+      SH_CLOUD_SESSIONS_TOTAL:"1",
+      SH_CLOUD_MAX_STEPS:"2"
     });
+    assert.match(log, /"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
     assert.match(log, /"event":"cloud-checkpoint-persisted"/);
-    const upload = calls.find(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json"));
+    const uploads = calls.filter(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json"));
+    const upload = uploads.at(-1);
     assert.ok(upload, "latest checkpoint should be uploaded to the private bucket");
     assert.equal(upload.authorization, "Bearer test-service-role-key");
+    const uploaded = JSON.parse(upload.body.toString("utf8"));
+    assert.equal(uploaded.metadata.steps, 3, "automatic resume must continue from the saved update and perform two new updates");
     const status = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_status"));
     assert.ok(status.length >= 1, "runner should publish at least one status report");
     const finalStatus = JSON.parse(status.at(-1).body.toString("utf8"));
     assert.equal(finalStatus.run_id, 12345);
     assert.equal(finalStatus.status, "completed");
     assert.equal(finalStatus.dataset_revision, "sherlock-public-conversation-v1-2026-12");
-    assert.equal(finalStatus.training_series_id, 12345);
+    assert.equal(finalStatus.training_series_id, 777);
     const reports = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_reports"));
     assert.ok(reports.length >= 1, "runner should append periodic metric reports");
     const report = JSON.parse(reports[0].body.toString("utf8"));
-    assert.equal(report.training_series_id, 12345);
+    assert.equal(report.training_series_id, 777);
     assert.equal(report.dataset_revision, "sherlock-public-conversation-v1-2026-12");
   } finally {
     await new Promise(resolve => server.close(resolve));

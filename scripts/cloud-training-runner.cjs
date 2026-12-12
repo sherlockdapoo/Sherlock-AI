@@ -25,7 +25,7 @@ const sessionNumber = Math.max(1, Number(process.env.SH_CLOUD_SESSION_NUMBER) ||
 const sessionsTotal = Math.max(1, Number(process.env.SH_CLOUD_SESSIONS_TOTAL) || 1);
 let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false;
-let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, lastStatusPublishAt = 0;
+let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0;
 let lastTelemetry = {};
 let lastThroughputSample = null;
 let remoteWarningShown = false;
@@ -44,7 +44,7 @@ function enqueueRemote(task) {
   return remoteQueue;
 }
 async function restoreTrainingSeriesId() {
-  if (!resumePath || !supabaseUrl || !supabaseServiceKey) return;
+  if (!supabaseUrl || !supabaseServiceKey) return;
   try {
     const response = await supabaseRequest(
       supabaseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=training_series_id",
@@ -57,7 +57,8 @@ async function restoreTrainingSeriesId() {
         supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json",
         {method:"GET"}
       );
-      previousRemoteCheckpoint = await previous.json();
+      remoteResumeCheckpoint = await previous.json();
+      previousRemoteCheckpoint = remoteResumeCheckpoint;
     } catch (_) {
       // A fresh storage setup or an artifact-only earlier run has no remote checkpoint yet.
     }
@@ -281,13 +282,17 @@ async function main(){
     throw new Error("Streamed dataset initialization mismatch.");
   process.stdout.write(JSON.stringify({event:"dataset-ready",parameters:ready.parameters,vocabulary:ready.vocabularySize,trainTokens:ready.trainTokens,validationTokens:ready.validationTokens})+"\n");
   let resumeLearningRate=0.0005;
-  if(resumePath){
-    const doc=JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"));
-    const loaded=await send(w,restorePayload(doc),"model-loaded");
+  const resumeDocument = resumePath
+    ? JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"))
+    : remoteResumeCheckpoint;
+  if(resumeDocument){
+    const loaded=await send(w,restorePayload(resumeDocument),"model-loaded");
     resumeLearningRate=loaded.learningRate;
-    queueCloudCheckpoint(doc);
+    if(resumePath)queueCloudCheckpoint(resumeDocument);
     await remoteQueue;
-    process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:!!(supabaseUrl&&supabaseServiceKey)})+"\n");
+    process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":"latest-private-cloud",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:!!(supabaseUrl&&supabaseServiceKey)})+"\n");
+  } else {
+    process.stdout.write(JSON.stringify({event:"checkpoint-not-found",message:"No compatible saved checkpoint was found; starting a fresh model."})+"\n");
   }
   const requestSafeStop=(reason)=>{if(stopRequestedBySignal)return;stopRequestedBySignal=true;process.stdout.write(JSON.stringify({event:"safe-stop-requested",reason})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);};
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));
