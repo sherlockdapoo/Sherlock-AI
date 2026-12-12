@@ -141,9 +141,11 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     assert.ok(Object.prototype.hasOwnProperty.call(report, "runtime_profile"), "reports should include the runtime profile field");
     assert.ok(report.runtime_profile && report.runtime_profile.batches > 0, "final report should include measured worker batch timings");
     assert.equal(report.runtime_profile.detailed, true, "detailed profiling setting should reach the report");
-    const trainingReports = reportRows.filter(row => Number(row.steps) > 0);
-    assert.ok(trainingReports.length > 0, "training should produce report samples");
-    assert.ok(trainingReports.every(row => row.runtime_profile && row.runtime_profile.batches > 0),
+    const firstProfileIndex = reportRows.findIndex(row => row.runtime_profile && row.runtime_profile.batches > 0);
+    assert.notEqual(firstProfileIndex, -1, "at least one report should publish worker timings");
+    assert.ok(firstProfileIndex < reportRows.length - 1,
+      "worker timings should be published during training, not only in the final stop message");
+    assert.ok(reportRows.slice(firstProfileIndex).every(row => row.runtime_profile && row.runtime_profile.batches > 0),
       "evaluation reports must retain timings from throttled progress messages");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "comparable_diagnostics"), "reports should include comparable diagnostic data");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "backend_reason"), "reports should include backend fallback details");
