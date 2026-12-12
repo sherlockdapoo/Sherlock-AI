@@ -134,7 +134,7 @@ function queueCloudCheckpoint(doc) {
 }
 function publishProgress(m) {
   const now = Date.now();
-  if (now - lastStatusPublishAt < 10000 && m.type !== "evaluation") return;
+  if (now - lastStatusPublishAt < 10000 && m.type !== "evaluation" && m.type !== "stopped") return;
   lastStatusPublishAt = now;
   const currentExamples = Math.max(0, Number(m.examples) || 0);
   let measuredExamplesPerSecond = Number.isFinite(m.examplesPerSecond) && m.examplesPerSecond >= 0
@@ -210,7 +210,7 @@ function makeWorker() {
           backend_reason:activeBackendReason,
           message:m.fallback?"Worker changed backend: "+String(m.reason||"fallback").slice(0,240):"Worker backend confirmed: "+String(m.backend||"cpu")});
       }
-      if(["started","progress","evaluation"].includes(m.type))publishProgress({...m,backendReason:activeBackendReason});
+      if(["started","progress","evaluation","stopped"].includes(m.type))publishProgress({...m,backendReason:activeBackendReason});
       if(m.type==="started")queueCloudStatus({...lastTelemetry,status:"running",message:"Cloud worker started training."});
       if(m.type==="stopped")queueCloudStatus({...lastTelemetry,status:"completed",message:"Training session stopped at a safe checkpoint boundary.",steps:Number(m.steps)||lastTelemetry.steps||0});
       if(m.type==="error")queueCloudStatus({...lastTelemetry,status:"failed",message:String(m.message||"Cloud worker error").slice(0,500)});
