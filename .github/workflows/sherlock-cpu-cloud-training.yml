@@ -1,0 +1,140 @@
+name: Sherlock CPU cloud training
+
+on:
+  workflow_dispatch:
+    inputs:
+      sessions:
+        description: "Number of automatically chained training sessions"
+        required: true
+        default: "3"
+        type: choice
+        options: ["1", "2", "3"]
+      resume_run_id:
+        description: "Previous workflow run ID to resume from (leave blank for a new model)"
+        required: false
+        type: string
+      resume_session:
+        description: "Checkpoint session number in the previous run"
+        required: true
+        default: "3"
+        type: choice
+        options: ["1", "2", "3"]
+      training_minutes:
+        description: "Training minutes per session (1–345)"
+        required: true
+        default: "345"
+        type: string
+      max_steps:
+        description: "Optional update limit for testing; 0 means time-limited"
+        required: true
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sherlock-cpu-cloud-training
+  cancel-in-progress: false
+
+jobs:
+  train-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Download checkpoint from an earlier workflow
+        if: ${{ inputs.resume_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: sherlock-checkpoint-${{ inputs.resume_session }}
+          path: ./resume-checkpoint
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+      - name: Validate run limits
+        env:
+          TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          MAX_STEPS: ${{ inputs.max_steps }}
+        run: |
+          node -e "const m=Number(process.env.TRAINING_MINUTES),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(m)||m<1||m>345)throw Error('training_minutes must be 1..345');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
+      - name: Train session 1
+        env:
+          SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
+          SH_CLOUD_RESUME: ${{ inputs.resume_run_id != '' && './resume-checkpoint/checkpoint.json' || '' }}
+          SH_CLOUD_TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          SH_CLOUD_MAX_STEPS: ${{ inputs.max_steps }}
+        run: node scripts/cloud-training-runner.cjs
+      - name: Upload session 1 checkpoint
+        if: always() && hashFiles('cloud-checkpoint/checkpoint.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sherlock-checkpoint-1
+          path: cloud-checkpoint/checkpoint.json
+          if-no-files-found: error
+          retention-days: 30
+
+  train-2:
+    needs: train-1
+    if: ${{ inputs.sessions == '2' || inputs.sessions == '3' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Download session 1 checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: sherlock-checkpoint-1
+          path: ./resume-checkpoint
+      - name: Train session 2
+        env:
+          SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
+          SH_CLOUD_RESUME: ./resume-checkpoint/checkpoint.json
+          SH_CLOUD_TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          SH_CLOUD_MAX_STEPS: ${{ inputs.max_steps }}
+        run: node scripts/cloud-training-runner.cjs
+      - name: Upload session 2 checkpoint
+        if: always() && hashFiles('cloud-checkpoint/checkpoint.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sherlock-checkpoint-2
+          path: cloud-checkpoint/checkpoint.json
+          if-no-files-found: error
+          retention-days: 30
+
+  train-3:
+    needs: train-2
+    if: ${{ inputs.sessions == '3' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Download session 2 checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: sherlock-checkpoint-2
+          path: ./resume-checkpoint
+      - name: Train session 3
+        env:
+          SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
+          SH_CLOUD_RESUME: ./resume-checkpoint/checkpoint.json
+          SH_CLOUD_TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          SH_CLOUD_MAX_STEPS: ${{ inputs.max_steps }}
+        run: node scripts/cloud-training-runner.cjs
+      - name: Upload session 3 checkpoint
+        if: always() && hashFiles('cloud-checkpoint/checkpoint.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: sherlock-checkpoint-3
+          path: cloud-checkpoint/checkpoint.json
+          if-no-files-found: error
+          retention-days: 30
