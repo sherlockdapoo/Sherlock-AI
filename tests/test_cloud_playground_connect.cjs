@@ -63,3 +63,26 @@ test("throughput chart uses robust scaling and compact y-axis labels",()=>{
  assert.ok(main.includes('{robustY:true,compactAxis:true}'));
  assert.ok(main.includes('v0.23.13'));
 });
+
+\ntest("throughput history fills missing speed samples only within the same run and session",()=>{
+ const vm=require("node:vm");
+ const match=main.match(/function buildThroughputValues\\(rows\\)\\s*\\{[\\s\\S]*?\\n  \\}/);
+ assert.ok(match,"throughput derivation helper must exist");
+ const build=vm.runInNewContext("("+match[0]+"; buildThroughputValues)");
+ const rows=[
+  {run_id:7,session_number:1,examples_per_second:500,examples:1000,recorded_at:"2026-12-12T10:00:00Z"},
+  {run_id:7,session_number:1,examples_per_second:null,examples:2200,recorded_at:"2026-12-12T10:00:02Z"},
+  {run_id:7,session_number:1,examples_per_second:0,examples:3400,recorded_at:"2026-12-12T10:00:04Z"},
+  {run_id:8,session_number:1,examples_per_second:null,examples:5000,recorded_at:"2026-12-12T10:00:06Z"},
+  {run_id:8,session_number:2,examples_per_second:null,examples:6200,recorded_at:"2026-12-12T10:00:08Z"}
+ ];
+ const values=build(rows);
+ assert.equal(values[0],500);
+ assert.equal(values[1],600);
+ assert.equal(values[2],600);
+ assert.ok(Number.isNaN(values[3]));
+ assert.ok(Number.isNaN(values[4]));
+});
+test("cloud throughput history version is incremented",()=>{
+ assert.ok(main.includes("v0.23.14"));
+});
