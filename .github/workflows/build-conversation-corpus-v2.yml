@@ -7,6 +7,7 @@ on:
       - '.github/workflows/build-conversation-corpus-v2.yml'
       - 'scripts/build_conversation_corpus_v2.py'
       - 'scripts/build_conversation_range_index.py'
+      - 'scripts/validate_conversation_corpus_v2.py'
       - 'tests/test_conversation_corpus_v2.py'
       - 'requirements-corpus.txt'
   workflow_dispatch:
@@ -47,6 +48,8 @@ jobs:
             --data-dir data/public-conversation-v2 \
             --dataset-revision sherlock-public-conversation-v2-2026-12 \
             --model-compatibility sherlock-conversation-corpus-v2-model-2026-12
+      - name: Validate every retained line, provenance record and byte range
+        run: python scripts/validate_conversation_corpus_v2.py
       - name: Publish audit summary
         if: always()
         run: |
