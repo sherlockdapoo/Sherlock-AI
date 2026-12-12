@@ -9,7 +9,7 @@ on:
         default: "3"
         type: choice
         options: ["1", "2", "3"]
-      resume_run_id:
+      resume_v2_run_id:
         description: "Optional manual override. Leave blank to resume the latest private cloud checkpoint automatically."
         required: false
         type: string
@@ -62,7 +62,7 @@ jobs:
         if: ${{ inputs.resume_run_id != '' }}
         uses: actions/download-artifact@v4
         with:
-          name: ${{ format('sherlock-checkpoint-{0}', inputs.resume_session) }}
+          name: ${{ format('sherlock-v2-checkpoint-{0}', inputs.resume_session) }}
           path: ./resume-checkpoint
           run-id: ${{ inputs.resume_run_id }}
           github-token: ${{ github.token }}
@@ -83,7 +83,7 @@ jobs:
         if: always() && hashFiles('cloud-checkpoint/checkpoint.json') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: sherlock-checkpoint-1
+          name: sherlock-v2-checkpoint-1
           path: cloud-checkpoint/checkpoint.json
           if-no-files-found: error
           retention-days: 30
@@ -107,7 +107,7 @@ jobs:
       - name: Download session 1 checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: sherlock-checkpoint-1
+          name: sherlock-v2-checkpoint-1
           path: ./resume-checkpoint
       - name: Train session 2
         env:
@@ -120,7 +120,7 @@ jobs:
         if: always() && hashFiles('cloud-checkpoint/checkpoint.json') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: sherlock-checkpoint-2
+          name: sherlock-v2-checkpoint-2
           path: cloud-checkpoint/checkpoint.json
           if-no-files-found: error
           retention-days: 30
@@ -144,7 +144,7 @@ jobs:
       - name: Download session 2 checkpoint
         uses: actions/download-artifact@v4
         with:
-          name: sherlock-checkpoint-2
+          name: sherlock-v2-checkpoint-2
           path: ./resume-checkpoint
       - name: Train session 3
         env:
@@ -157,7 +157,7 @@ jobs:
         if: always() && hashFiles('cloud-checkpoint/checkpoint.json') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: sherlock-checkpoint-3
+          name: sherlock-v2-checkpoint-3
           path: cloud-checkpoint/checkpoint.json
           if-no-files-found: error
           retention-days: 30
