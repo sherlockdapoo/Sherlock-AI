@@ -331,6 +331,10 @@ function restorePayload(doc) {
 }
 async function main(){
   await ensureHuggingFaceCorpus();
+  if (process.env.SH_CLOUD_DATASET_SYNC_ONLY === "1") {
+    process.stdout.write(JSON.stringify({event:"dataset-sync-check-passed",revision:hfDatasetRevision}) + "\\n");
+    return;
+  }
   if(index.dataset_revision!=="sherlock-public-conversation-v1-2026-12"||
     index.model_compatibility!=="sherlock-conversation-corpus-v1-model-2026-12")
     throw new Error("Unexpected active corpus/model compatibility.");
