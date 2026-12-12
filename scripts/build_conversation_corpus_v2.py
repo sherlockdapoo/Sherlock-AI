@@ -112,7 +112,7 @@ def pairs_from_turns(turns, source, repo, license_name, conversation_id, split, 
             else:
                 result.append({
                     "source": source, "dataset": repo, "license": license_name,
-                    "source_split": split, "conversation_id": str(conversation_id),
+                    "source_split": "train", "split": split, "conversation_id": str(conversation_id),
                     "prompt": prompt, "response": text,
                 })
         history.append((speaker, text))
@@ -194,14 +194,17 @@ def simhash(value):
     return sum(1 << bit for bit, weight in enumerate(weights) if weight >= 0)
 
 def read_v1_prompts():
-    prompts = set()
-    if not V1.exists(): return prompts
+    prompts, fingerprints = set(), []
+    if not V1.exists(): return prompts, fingerprints
     for shard in list(V1.glob("train-*.txt")) + list(V1.glob("validation-*.txt")):
         for block in re.split(r"\n{2,}", shard.read_text(encoding="utf-8", errors="replace")):
             lines = block.strip().splitlines()
             if lines and lines[0].lower().startswith("user:"):
-                prompts.add(hashlib.sha256(norm(lines[0][5:]).encode()).hexdigest())
-    return prompts
+                prompt = norm(lines[0][5:])
+                prompts.add(hashlib.sha256(prompt.encode()).hexdigest())
+                fingerprint = simhash(prompt)
+                if fingerprint >= 0: fingerprints.append(fingerprint)
+    return prompts, fingerprints
 
 def write_shards(split, items):
     OUT.mkdir(parents=True, exist_ok=True)
@@ -225,7 +228,7 @@ def write_shards(split, items):
             current.append(block); size += len(encoded)
             pf.write(json.dumps({
                 "row": index, "source": item["source"], "dataset": item["dataset"],
-                "license": item["license"], "source_split": item["source_split"],
+                "license": item["license"], "source_split": item["source_split"], "split": item["split"],
                 "conversation_id": item["conversation_id"],
             }, ensure_ascii=False) + "\n")
     flush()
@@ -256,11 +259,13 @@ def main():
         raise RuntimeError("Refusing partial corpus build; source errors: " + json.dumps(source_errors, sort_keys=True))
     if any(audits[name]["rows_scanned"] == 0 or audits[name]["candidate_examples"] == 0 for name in SOURCES):
         raise RuntimeError("Refusing partial corpus build; at least one of the five approved sources produced no candidates.")
-    candidates.sort(key=lambda x: (0 if x["source_split"] == "validation" else 1,
+    candidates.sort(key=lambda x: (0 if x["split"] == "validation" else 1,
                                    x["source"], hashlib.sha256(
                                        (x["conversation_id"] + x["prompt"]).encode()).hexdigest()))
-    seen_prompts = read_v1_prompts()
-    seen_pairs, bands, fingerprints = set(), [defaultdict(list) for _ in range(4)], []
+    seen_prompts, fingerprints = read_v1_prompts()
+    seen_pairs, bands = set(), [defaultdict(list) for _ in range(4)]
+    for index, fingerprint in enumerate(fingerprints):
+        for band in range(4): bands[band][(fingerprint >> (16 * band)) & 65535].append(index)
     template_counts, kept = Counter(), []
     for item in candidates:
         pn, rn = norm(item["prompt"]), norm(item["response"])
@@ -292,12 +297,12 @@ def main():
     selected, cap_drops = [], Counter()
     for name, cfg in SOURCES.items():
         for split, cap_key in (("train", "cap_train"), ("validation", "cap_validation")):
-            group = [x for x in kept if x["source"] == name and x["source_split"] == split]
+            group = [x for x in kept if x["source"] == name and x["split"] == split]
             group.sort(key=lambda x: hashlib.sha256((x["conversation_id"] + x["prompt"]).encode()).hexdigest())
             selected.extend(group[:cfg[cap_key]])
             cap_drops[name] += max(0, len(group) - cfg[cap_key])
-    train = [x for x in selected if x["source_split"] == "train"]
-    validation = [x for x in selected if x["source_split"] == "validation"]
+    train = [x for x in selected if x["split"] == "train"]
+    validation = [x for x in selected if x["split"] == "validation"]
     if len(train) < 1000 or len(validation) < 100:
         raise RuntimeError(f"Insufficient filtered corpus: train={len(train)}, validation={len(validation)}; refusing to publish.")
     train_shards, val_shards = write_shards("train", train), write_shards("validation", validation)
