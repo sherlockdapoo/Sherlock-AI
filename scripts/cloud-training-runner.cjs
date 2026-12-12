@@ -50,6 +50,15 @@ async function restoreTrainingSeriesId() {
     );
     const rows = await response.json();
     if (rows[0]?.training_series_id) trainingSeriesId = Number(rows[0].training_series_id);
+    try {
+      const previous = await supabaseRequest(
+        supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json",
+        {method:"GET"}
+      );
+      previousRemoteCheckpoint = await previous.json();
+    } catch (_) {
+      // A fresh storage setup or an artifact-only earlier run has no remote checkpoint yet.
+    }
   } catch (error) {
     process.stderr.write(JSON.stringify({event:"cloud-series-restore-warning",error:error.message || String(error)}) + "\n");
   }
