@@ -13,6 +13,7 @@ test("Cloud Training is the default home and local trainer remains reachable as 
   assert.match(html, /<section class="panel active cloud-panel" id="cloudPanel"/);
   assert.match(html, /id="neuralPanel"[^>]*hidden/);
   assert.match(html, /id="legacyNeuralLink"/);
+  assert.match(html, /<button class="tab" id="neuralTab"[^>]*hidden>/);
   assert.match(html, /id="cloudStartAction"/);
   assert.match(html, /id="cloudManageAction"/);
 });
