@@ -110,7 +110,8 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     });
     assert.match(log, /"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
     assert.match(log, /"event":"cloud-checkpoint-persisted"/);
-    const upload = calls.find(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json"));
+    const uploads = calls.filter(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json"));
+    const upload = uploads.at(-1);
     assert.ok(upload, "latest checkpoint should be uploaded to the private bucket");
     assert.equal(upload.authorization, "Bearer test-service-role-key");
     const uploaded = JSON.parse(upload.body.toString("utf8"));
