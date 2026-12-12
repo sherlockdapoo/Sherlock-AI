@@ -76,6 +76,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
   const calls = [];
   const seedLog = await runSession(seedPath, "");
   assert.match(seedLog, /"event":"training-complete"/);
+  assert.match(seedLog, /"runtimeProfile":\{"batches":[1-9]/, "worker progress logs should expose measured batch timings");
   const seed = JSON.parse(fs.readFileSync(seedPath, "utf8"));
   const server = http.createServer(async (req, res) => {
     const chunks = [];
