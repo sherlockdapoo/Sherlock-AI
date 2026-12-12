@@ -29,3 +29,19 @@ test("checkpoint signer keeps service credentials server-side and returns a shor
  assert.match(edge,/expiresIn/);
  assert.doesNotMatch(playground,/SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
 });
+
+test("Cloud Training starts the supported workflow from the dashboard and exposes its editable inputs",()=>{
+ assert.match(main,/id="cloudStartAction" type="button"/);
+ assert.doesNotMatch(main,/id="cloudStartAction" href=/);
+ assert.ok(main.includes("functions/v1/sherlock-cloud-training-dispatch"));
+ for(const id of ["cloudSessions","cloudMinutes","cloudMaxSteps","cloudResumeSession","cloudResumeRunId","cloudDetailedProfile"])assert.ok(main.includes('id="'+id+'"'));
+ assert.ok(main.includes('id="cloudPlaygroundFrame"'));
+ assert.ok(main.includes("v0.23.12"));
+});
+test("cloud training dispatch keeps the GitHub token server-side and validates workflow inputs",()=>{
+ const dispatch=fs.readFileSync(path.join(root,"supabase/functions/sherlock-cloud-training-dispatch/index.ts"),"utf8");
+ assert.ok(dispatch.includes("GITHUB_ACTIONS_TOKEN"));
+ assert.ok(dispatch.includes("actions/workflows/sherlock-cpu-cloud-training.yml/dispatches"));
+ for(const key of ["training_minutes","max_steps","detailed_profile","resume_run_id"])assert.ok(dispatch.includes(key));
+ assert.ok(!main.includes("GITHUB_ACTIONS_TOKEN"));
+});
