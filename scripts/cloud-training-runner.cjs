@@ -157,8 +157,8 @@ function makeWorker() {
       if(["stream-started","stream-block-accepted","stream-tokenizer-ready","ready","model-loaded","started","stopped","error"].includes(m.type))messages.push(m);
       if(["progress","evaluation"].includes(m.type))publishProgress(m);
       if(m.type==="started")queueCloudStatus({status:"running",message:"Cloud worker started training.",...lastTelemetry,report_history:reportHistory});
-      if(m.type==="stopped")queueCloudStatus({status:"completed",message:"Training session stopped at a safe checkpoint boundary.",steps:Number(m.steps)||lastTelemetry.steps||0,report_history:reportHistory,...lastTelemetry});
-      if(m.type==="error")queueCloudStatus({status:"failed",message:String(m.message||"Cloud worker error").slice(0,500),report_history:reportHistory,...lastTelemetry});
+      if(m.type==="stopped")queueCloudStatus({...lastTelemetry,status:"completed",message:"Training session stopped at a safe checkpoint boundary.",steps:Number(m.steps)||lastTelemetry.steps||0,report_history:reportHistory});
+      if(m.type==="error")queueCloudStatus({...lastTelemetry,status:"failed",message:String(m.message||"Cloud worker error").slice(0,500),report_history:reportHistory});
       if(["started","progress","evaluation","training-backend-status","stopped","error"].includes(m.type)){
         const safe={...m};delete safe.modelBuffer;
         process.stdout.write(JSON.stringify({time:new Date().toISOString(),...safe})+"\n");
