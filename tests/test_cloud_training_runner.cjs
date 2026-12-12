@@ -105,7 +105,8 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
       GITHUB_SERVER_URL:"https://github.com",
       GITHUB_REPOSITORY:"sherlockdapoo/Sherlock-AI",
       SH_CLOUD_SESSION_NUMBER:"1",
-      SH_CLOUD_SESSIONS_TOTAL:"1"
+      SH_CLOUD_SESSIONS_TOTAL:"1",
+      SH_CLOUD_MAX_STEPS:"2"
     });
     assert.match(log, /"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
     assert.match(log, /"event":"cloud-checkpoint-persisted"/);
