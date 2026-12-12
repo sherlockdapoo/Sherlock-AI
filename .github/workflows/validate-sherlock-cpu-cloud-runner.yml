@@ -2,7 +2,7 @@ name: Validate Sherlock CPU cloud runner
 
 on:
   push:
-    branches: [cloud-training-runner]
+    branches: [cloud-training-runner, cloud-training-dashboard]
     paths:
       - 'scripts/cloud-training-runner.cjs'
       - 'index.html'
@@ -16,6 +16,9 @@ on:
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
   pull_request:
     paths:
+      - 'index.html'
+      - '.github/workflows/sherlock-cpu-cloud-training.yml'
+      - 'tests/test_cloud_training_dashboard.cjs'
       - 'scripts/cloud-training-runner.cjs'
       - 'tests/test_cloud_training_runner.cjs'
       - 'neural-worker-v02149.js'
