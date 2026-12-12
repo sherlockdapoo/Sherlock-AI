@@ -45,3 +45,11 @@ test("cloud training dispatch keeps the GitHub token server-side and validates w
  for(const key of ["training_minutes","max_steps","detailed_profile","resume_run_id"])assert.ok(dispatch.includes(key));
  assert.ok(!main.includes("GITHUB_ACTIONS_TOKEN"));
 });
+
+test("cloud dispatch accepts numeric input using digit validation",()=>{
+ const dispatch=fs.readFileSync(path.join(root,"supabase/functions/sherlock-cloud-training-dispatch/index.ts"),"utf8");
+ assert.ok(dispatch.includes("/^\\\\d+$/")===false);
+ assert.ok(dispatch.includes("/^\\d+$/"));
+ assert.ok(dispatch.includes("/^\\d{1,20}$/"));
+ assert.ok(main.includes("/^\\d+$/"));
+});
