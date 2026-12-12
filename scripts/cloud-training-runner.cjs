@@ -122,7 +122,8 @@ async function main(){
   if(resumePath){
     const doc=JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"));
     const loaded=await send(w,restorePayload(doc),"model-loaded");
-    process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps})+"\n");
+    resumeLearningRate=loaded.learningRate;
+    process.stdout.write(JSON.stringify({event:"checkpoint-restored",steps:loaded.steps,learningRate:resumeLearningRate})+"\n");
   }
   const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);},minutes*60000);
   await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps},"started");
