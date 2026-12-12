@@ -35,7 +35,7 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
   });
 }
 
-test("CPU cloud runner trains on full v1 corpus and resumes its latest checkpoint", {timeout: 1000000}, async () => {
+test("CPU cloud runner trains on full v2 corpus and resumes its latest checkpoint", {timeout: 1000000}, async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-runner-"));
   const checkpoint = path.join(directory, "checkpoint.json");
   try {
@@ -45,8 +45,8 @@ test("CPU cloud runner trains on full v1 corpus and resumes its latest checkpoin
     assert.match(firstLog, /"event":"training-complete"/);
     const first = JSON.parse(fs.readFileSync(checkpoint, "utf8"));
     assert.equal(first.schema, "sherlock-cloud-checkpoint");
-    assert.equal(first.dataset_revision, "sherlock-public-conversation-v1-2026-12");
-    assert.equal(first.model_compatibility, "sherlock-conversation-corpus-v1-model-2026-12");
+    assert.equal(first.dataset_revision, "sherlock-public-conversation-v2-2026-12");
+    assert.equal(first.model_compatibility, "sherlock-conversation-corpus-v2-model-2026-12");
     assert.equal(first.metadata.steps, 1);
     assert.equal(first.metadata.optimizerStep, 1);
     assert.equal(first.metadata.optimizer, "adamw");
@@ -92,10 +92,10 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     }
     if (req.method === "GET" && req.url.includes("sherlock_cloud_training_status")) {
       res.writeHead(200, {"Content-Type":"application/json"});
-      res.end(JSON.stringify([{training_series_id:777}]));
+      res.end(JSON.stringify([{training_series_id:777,dataset_revision:"sherlock-public-conversation-v2-2026-12",model_compatibility:"sherlock-conversation-corpus-v2-model-2026-12"}]));
       return;
     }
-    if (req.method === "GET" && req.url.includes("/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json")) {
+    if (req.method === "GET" && req.url.includes("/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json")) {
       res.writeHead(200, {"Content-Type":"application/json"});
       res.end(JSON.stringify(seed));
       return;
