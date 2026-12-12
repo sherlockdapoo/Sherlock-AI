@@ -48,6 +48,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A real job makes push-triggered workflow runs complete successfully.
+  # It deliberately performs no training; training stays workflow_dispatch-only.
+  push-validation:
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm training is manual-only
+        run: echo "CPU cloud training is manual-dispatch only; no training was started for this push."
+
   train-1:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
