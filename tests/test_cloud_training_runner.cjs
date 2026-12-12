@@ -46,6 +46,9 @@ test("CPU cloud runner trains on full v1 corpus and resumes its latest checkpoin
     assert.equal(first.metadata.steps, 1);
     assert.equal(first.metadata.optimizerStep, 1);
     assert.equal(first.metadata.optimizer, "adamw");
+    // Simulate a validation-driven adaptive LR reduction and verify resume keeps it.
+    first.metadata.learningRate = 0.00025;
+    fs.writeFileSync(checkpoint, JSON.stringify(first));
     assert.equal(first.model_buffer_bytes, 167008 * 3 * 4);
     assert.equal(crypto.createHash("sha256").update(Buffer.from(first.model_buffer_base64, "base64")).digest("hex"), first.model_buffer_sha256);
 
@@ -56,6 +59,7 @@ test("CPU cloud runner trains on full v1 corpus and resumes its latest checkpoin
     assert.equal(second.metadata.steps, 2);
     assert.equal(second.metadata.optimizerStep, 2);
     assert.equal(second.metadata.optimizer, "adamw");
+    assert.equal(second.metadata.learningRate, 0.00025);
   } finally {
     fs.rmSync(directory, {recursive: true, force: true});
   }
