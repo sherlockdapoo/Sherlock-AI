@@ -1,46 +1,34 @@
-# Sherlock AI website v0.23.6
+# Sherlock AI — cloud training
 
-## Current release — cloud training dashboard and public conversation corpus v1
+## Current system — V2.1
 
-- Website: **v0.23.6**
-- Default home: **Cloud Training command centre**. The former Neural Lab remains available as a local fallback under `Local Lab (legacy)`.
-- Cloud trainer: the existing 167,008-parameter JavaScript neural worker runs headlessly on GitHub-hosted CPU runners; the approved v1 dataset and AdamW configuration are unchanged.
-- Training sessions: up to **345 minutes each**, with up to **three automatically chained sessions**. The workflow is manual-only and does not start on pushes.
-- Cloud telemetry: the runner publishes training/validation loss, accuracy, examples/sec, optimizer step and checkpoint metadata to Supabase. The website polls status every five seconds; report samples are recorded approximately every ten seconds and at evaluation events.
-- Persistent model weights: private Supabase Storage bucket `sherlock-model-checkpoints`, with latest and previous checkpoint objects. GitHub Actions artifacts remain a 30-day recovery/transfer fallback.
-- Cloud storage setup: add the Supabase project’s **legacy `service_role` key** as the GitHub Actions repository secret `SUPABASE_SERVICE_ROLE_KEY`. Never add it to website JavaScript, the repository, or a chat message. Until this secret is configured, the runner still trains and saves GitHub artifacts, but private cloud weight uploads and live Supabase reports remain disabled.
-- Dashboard controls link to the GitHub Actions workflow. To pause, cancel the active run in GitHub Actions so the runner can stop at a checkpoint boundary; resume using that workflow run ID and checkpoint session.
-- Active Neural Lab dataset: **Sherlock AI public conversation corpus v1**
-- Training: **19,150 conversations** across 34 shards.
-- Held-out validation: **1,783 conversations** across 3 separate shards.
-- Combined: **20,933 conversations**; the source audit scanned **387,207 rows** across five datasets.
-- Scope: English everyday conversation and instruction-following. Maths content is excluded by the corpus filtering pipeline.
-- Main Neural Lab loader: a pinned schema-v2 range index describes **470 record-aligned byte ranges** across the 37 shards. Each requested block is fetched with HTTP Range, checked for the expected length and SHA-256 digest, and checked against Content-Range when that header is exposed.
-- Main Neural Lab cache budgets: **1 MiB in-memory** and **32 MiB IndexedDB**. The loader streams blocks sequentially through a two-pass worker protocol (token counting, then encoding) with back-pressure.
-- Memory note: raw corpus blocks are not assembled into one full page buffer in the Neural Lab. The worker does retain compact typed token arrays for the complete training and validation corpus during training; this is streamed acquisition, not fully out-of-core training.
-- Standalone Playground 1.34: read-only generation page using the same corpus revision and current worker. Its separate loader still downloads and assembles the shard buffers, so it has a higher startup-memory footprint than Neural Lab.
-- Model: **167,008 parameters**, 48-token context, 12-dimensional embeddings, 96 hidden units, 1,024-token vocabulary.
-- Optimizer defaults: **AdamW**, learning rate **0.0005**, weight decay **0.0001**, batch size **32**. Training is unlimited by default.
-- The latest checkpoint is restored and saved as the current model; the best family-balanced checkpoint is stored separately and is not substituted when Stop is pressed.
-- Loss charts preserve the complete update/evaluation timeline, decimate only for display, catch up when progress messages skip sample boundaries, and ignore missing GPU loss readbacks rather than plotting them as zero.
-- Auxiliary worker-message failures no longer terminate an active training run; training-loop failures still report an explicit error and preserve the latest checkpoint.
-- WebGPU is the default Neural Lab backend. Each run must pass a deterministic CPU/GPU numerical parity check (absolute tolerance 0.0001) before GPU training starts; unsupported devices, parity failures and device loss fall back to CPU.
-- WebGPU now reduces batch gradients directly into the parameter-gradient buffer, removing the ~21.4 MiB per-example gradient scratch allocation. Unsampled batches submit without a blocking CPU loss readback; loss is sampled every five updates. Model and AdamW state still synchronize every 10 updates.
-- The Supabase project used for checkpoint storage is on the Free plan. Cloud weight uploads use a private bucket; no paid GPU provider is provisioned.
-- The conversation-corpus dataset revision and model compatibility namespace keep older incompatible checkpoints preserved rather than loading them into this model.
+- **Training runtime:** GitHub Actions hosted CPU runners. The iPad is only the website/control interface; it does not train the model. WebGPU is not used by the cloud trainer.
+- **Active dataset:** pinned Sherlock public conversation corpus V2.1 — **47,650 training records**, **3,983 validation records**, **51,633 total**, across **96 verified shards**.
+- **Model:** 167,008 parameters. Optimizer: AdamW; learning rate: **0.0005**; weight decay: **0.0001**; batch size: **32**.
+- **Sessions:** up to three chained sessions, each up to 345 minutes. The workflow is manual-dispatch only. Each session syncs and verifies the pinned dataset and runs read-only preflight before training.
+- **Checkpoint storage:** private Hugging Face model repository [Sherlockpoo/sherlock-ai-v2-1-checkpoints](https://huggingface.co/Sherlockpoo/sherlock-ai-v2-1-checkpoints). The runner restores and saves `v2.1/latest/checkpoint.json`, retaining `v2.1/previous/checkpoint.json` as the prior checkpoint. Compatibility, parameter count, buffer length and SHA-256 are checked before restore.
+- **Supabase:** stores live training status and metric history (loss, validation loss, accuracy, examples/sec, optimizer step, backend and worker profile). The website reads this data. Supabase Storage is not the canonical V2.1 model-weight store.
+- **Website:** [Sherlock AI](https://sherlockdapoo.github.io/Sherlock-AI/). It displays cloud status and links to the manual GitHub Actions workflow.
+- **Recovery:** GitHub Actions checkpoint artifacts remain a 30-day transfer/recovery fallback. The V1 checkpoint repository is separate and is not overwritten by V2.1.
 
+## Required GitHub Actions secrets
 
-## Cloud training
+In the repository, open **Settings → Secrets and variables → Actions**.
 
-Open the [Sherlock AI Cloud Training workflow](https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/sherlock-cpu-cloud-training.yml) and select **Run workflow**. Choose one to three sessions. For a fresh run, leave the previous run ID blank; to resume, enter the previous workflow run ID and the session that contains its latest checkpoint.
+1. Add `HF_TOKEN`: a Hugging Face token with read/write access to the private V2.1 checkpoint repository. It is used only by GitHub Actions; never paste it into chat, website JavaScript, or source files.
+2. Add `SUPABASE_SERVICE_ROLE_KEY`: the Supabase legacy `service_role` key. It is used by the cloud runner for status and metric writes. Never expose it in website JavaScript, source files or chat.
 
-The dashboard at https://sherlockdapoo.github.io/Sherlock-AI/ opens on Cloud Training. It shows the latest GitHub Actions state and, after the storage secret is configured, live metrics and persistent checkpoint metadata. Use **Pause / stop safely** to open the GitHub Actions run. Cancelling a run requests a safe worker stop and latest checkpoint; resume from the uploaded artifact or private cloud checkpoint.
+The read-only preflight verifies access to the private Hugging Face repository, checks whether a compatible V2.1 checkpoint exists, and cross-checks its hash against Supabase status. If no V2.1 checkpoint exists, the approved fresh V2.1 model can start from its initial weights. A mismatched or corrupted checkpoint stops preflight.
 
-### Enable private cloud storage and telemetry
+## Starting or resuming cloud training
 
-In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `SUPABASE_SERVICE_ROLE_KEY` and paste the project's legacy `service_role` key from the Supabase Dashboard API settings. Do not put this key in `index.html`, commit it, or share it in chat. The website uses only the public legacy anon key for read-only status; the runner uses the secret to write status and private checkpoint objects.
+Open the [Sherlock AI CPU cloud training workflow](https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/sherlock-cpu-cloud-training.yml) and select **Run workflow**. Choose one to three chained sessions. Leave the optional manual resume run ID blank to restore the latest compatible checkpoint from private Hugging Face storage automatically. A manual artifact override is available when recovering a specific earlier workflow run.
 
-The Supabase project and private bucket have already been prepared. Until the repository secret is added, GitHub Actions artifacts continue to work as the checkpoint fallback, but persistent private uploads and detailed live reports are unavailable.
+Each session stops at a safe checkpoint boundary. The runner saves the latest model weights to Hugging Face and publishes status/metrics to Supabase. Training is not started by website visits, dataset syncs, or preflight checks.
+
+## Legacy browser components
+
+The former local Neural Lab and standalone Playground are historical browser-based components. They are not the active V2.1 cloud training path. Their old datasets, workers, checkpoint namespaces and experiments are retained below as historical documentation.
 
 ## Historical releases and experiments
 
