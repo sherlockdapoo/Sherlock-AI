@@ -191,7 +191,9 @@ async function readCloudCheckpoint() {
 }
 async function readSupabaseStatus() {
   const baseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, ""), key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (!baseUrl || !key) return null;
+  if (!baseUrl && !key) return null;
+  assert(baseUrl.length > 0, "SUPABASE_URL is missing.");
+  assert(key.length >= 20, "SUPABASE_SERVICE_ROLE_KEY is missing or too short.");
   const parsed = new URL(baseUrl), local = process.env.SH_CLOUD_PREFLIGHT_TEST_ALLOW_HTTP === "1" && ["127.0.0.1","localhost"].includes(parsed.hostname);
   assert(parsed.protocol === "https:" || (parsed.protocol === "http:" && local), "SUPABASE_URL must use HTTPS outside loopback-only tests.");
   assert(key.length >= 20, "SUPABASE_SERVICE_ROLE_KEY is missing or too short.");
