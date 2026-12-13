@@ -103,6 +103,10 @@ def main() -> None:
         "stream-encode-chunk",
         "sherlock-public-conversation-v2.1-2026-12",
         "sherlock-conversation-corpus-v2.1-model-2026-12",
+        "const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2.1-latest';",
+        "const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2.1-best';",
+        "const NEURAL_PREVIOUS_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2-latest';",
+        "const NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2-best';",
         "neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1",
     ]
     for needle in required_html:
