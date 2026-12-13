@@ -1,0 +1,5304 @@
+{
+  "schema": "sherlock-conversation-byte-range-index",
+  "schema_version": 2,
+  "corpus": "Sherlock AI public conversation corpus v2.1",
+  "dataset_revision": "sherlock-public-conversation-v2.1-2026-12",
+  "model_compatibility": "sherlock-conversation-corpus-v2.1-model-2026-12",
+  "range_block_max_bytes": 65536,
+  "train": {
+    "examples": 47650,
+    "shards": [
+      {
+        "path": "train-0001.txt",
+        "bytes": 261979,
+        "sha256": "74bf7e8bdc230bf5a763361a19f845024b73ae9efd323f11dd8f60306bfc90e1",
+        "examples": 534,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65358,
+            "record_count": 136,
+            "sha256": "7b8c3bd3c2f0e646871fba23192bf150cb5742bcad130d3df1e2fffa27c8cba8"
+          },
+          {
+            "start": 65358,
+            "end": 130421,
+            "record_count": 133,
+            "sha256": "39591fa39bec6cf9805fd2f72c6366c7bd05905b75f9c590c1919af04d9fcab7"
+          },
+          {
+            "start": 130421,
+            "end": 195445,
+            "record_count": 134,
+            "sha256": "a912a92f4d1fb1229e7a72a466f082dd43e52b864e7ad9aa5084e35cd2e540cd"
+          },
+          {
+            "start": 195445,
+            "end": 260904,
+            "record_count": 129,
+            "sha256": "9050ff4e1497a2eac7c266686311fc856c6a384489b614eb1e2808aa461aa740"
+          },
+          {
+            "start": 260904,
+            "end": 261979,
+            "record_count": 2,
+            "sha256": "7e337266be4c5bb1cd40edb0dcdad77527a9f38469108785a8d86654a98f1f1a"
+          }
+        ]
+      },
+      {
+        "path": "train-0002.txt",
+        "bytes": 261601,
+        "sha256": "b59ce5001d43aa0ed02eb3301c6fd2bdc11d5b821d7f4d42ac15acc898f26672",
+        "examples": 563,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65286,
+            "record_count": 139,
+            "sha256": "ac7a9b980ea4eb8146cd8578ab5fd18a4b252685b761ed0f97597af7c17b067b"
+          },
+          {
+            "start": 65286,
+            "end": 130801,
+            "record_count": 147,
+            "sha256": "5163274207cb5ae596e62a162f947cb21e175e35fcf9ee445859202a4fb807df"
+          },
+          {
+            "start": 130801,
+            "end": 196224,
+            "record_count": 140,
+            "sha256": "7e4ea610d87c6ab5484d7a52ff01463cf95543ddc6474597bb4a4c11fadcab91"
+          },
+          {
+            "start": 196224,
+            "end": 261601,
+            "record_count": 137,
+            "sha256": "3ac8e695f66d992d093b961b8309948ce57970fa5287084e68a2e69b787ec538"
+          }
+        ]
+      },
+      {
+        "path": "train-0003.txt",
+        "bytes": 261709,
+        "sha256": "6c21c9a410e31065fe022b0d8099a883c2697091eb3fb05da89d573c92e2e161",
+        "examples": 533,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65181,
+            "record_count": 138,
+            "sha256": "3bfdd6d69f8a2559d5a70e095dd36bb2d4f1e9a8bac215b9cdb0578be6b5a0bd"
+          },
+          {
+            "start": 65181,
+            "end": 130411,
+            "record_count": 134,
+            "sha256": "97aaddc48f4fdd3c6dab9052fe465ab59b7cd9f4fb89e1faefbac47d9ac9b08d"
+          },
+          {
+            "start": 130411,
+            "end": 195527,
+            "record_count": 125,
+            "sha256": "380f9ec50d63007bba2d64eb01dd806dabc2923ef26bf0c609433aa5347aaeaa"
+          },
+          {
+            "start": 195527,
+            "end": 260793,
+            "record_count": 135,
+            "sha256": "5b1201c13f5d9618192a3c614eb6bab5a1d4af7016b5d3823e6bdd0464503899"
+          },
+          {
+            "start": 260793,
+            "end": 261709,
+            "record_count": 1,
+            "sha256": "294ab5e4bf0cc2d54d5f62a3fda98fc546758921a9e5777bfa4dd52dbe656ca8"
+          }
+        ]
+      },
+      {
+        "path": "train-0004.txt",
+        "bytes": 261859,
+        "sha256": "d4f080ef3d8ddacf01105b9b985298cb07214b089a0b4300569b59cc38e91b90",
+        "examples": 545,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65181,
+            "record_count": 132,
+            "sha256": "348b6044cb51cc6e6276ed6b879e5c4dbe5fd01411f063d96d4af6e9ed28495c"
+          },
+          {
+            "start": 65181,
+            "end": 130312,
+            "record_count": 135,
+            "sha256": "48c10f1930b0a6b9ee723ece23c6afadafac02fe19b88a66af359f411cb1e707"
+          },
+          {
+            "start": 130312,
+            "end": 195701,
+            "record_count": 140,
+            "sha256": "e4149e2f485be2e041a473135909af2e2347a46386f0d35e9869ebf8166b56fd"
+          },
+          {
+            "start": 195701,
+            "end": 260978,
+            "record_count": 136,
+            "sha256": "d18140e5837744496a6c55306ecaf26d9f11cbcb9c2f8ea14bf4196e0cce3de1"
+          },
+          {
+            "start": 260978,
+            "end": 261859,
+            "record_count": 2,
+            "sha256": "fd842ffd2651f657422648d50be6870add7cf7f7d086efc6cc2d303adb42bae3"
+          }
+        ]
+      },
+      {
+        "path": "train-0005.txt",
+        "bytes": 261936,
+        "sha256": "c056138251d794d13b884dac6fcd4ebf90a41ba6a7fa69989fcf30d72f2fdd5d",
+        "examples": 539,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65442,
+            "record_count": 136,
+            "sha256": "6f00c38049aab04a8215d7285e437410ebfcce4202c7cbf442d4d8df9e2007b5"
+          },
+          {
+            "start": 65442,
+            "end": 130748,
+            "record_count": 133,
+            "sha256": "63dbc2dbb221c7322efb55c4ef04695a793fbbaf153abd400b2eafb08aa4aef6"
+          },
+          {
+            "start": 130748,
+            "end": 196019,
+            "record_count": 137,
+            "sha256": "b96ec6f7427c07644e20361542902521ed601af14a04338dc853fca7b466120d"
+          },
+          {
+            "start": 196019,
+            "end": 261307,
+            "record_count": 132,
+            "sha256": "44ca31aed326ab40e7adaa8c0ec44f42ff6d0c2f40aaa8aae27161a8e8484a99"
+          },
+          {
+            "start": 261307,
+            "end": 261936,
+            "record_count": 1,
+            "sha256": "bd1fffe8839acdbef459f801f148a79eded6f732e74b522a46c6a1d4f92a6d47"
+          }
+        ]
+      },
+      {
+        "path": "train-0006.txt",
+        "bytes": 261479,
+        "sha256": "b88a63a44c5a312de47aa136c1b78fa7f19835764773d6c407371ae2b0d30494",
+        "examples": 536,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65122,
+            "record_count": 134,
+            "sha256": "a0bb5098a2082bd9ec82de1ba68e96bdb682e04845dfce3d232c7084bb3f2732"
+          },
+          {
+            "start": 65122,
+            "end": 130318,
+            "record_count": 132,
+            "sha256": "7955db9692a713b9763d83c99d6a3ab941cff3d37dab57ce4470b15fc1b665a5"
+          },
+          {
+            "start": 130318,
+            "end": 195386,
+            "record_count": 135,
+            "sha256": "8dd6f6b12b7bf6c4089bbdbfe4224ae62f67d8fb3d26921d17a96ea311e5e3ab"
+          },
+          {
+            "start": 195386,
+            "end": 260728,
+            "record_count": 133,
+            "sha256": "d7edd356b93a8c475d6d4291d1b7e2b9c693e0b80a5385140cf2fd30c91ec3ee"
+          },
+          {
+            "start": 260728,
+            "end": 261479,
+            "record_count": 2,
+            "sha256": "bc082dcbe11e888454905a2cffad6c9dd354435e3481373142b7cb381b87e29a"
+          }
+        ]
+      },
+      {
+        "path": "train-0007.txt",
+        "bytes": 261947,
+        "sha256": "83e0bc9509b95f11b0f0f31acab1c6cff2c30ef134f69d6d77833b64408e560c",
+        "examples": 538,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64983,
+            "record_count": 145,
+            "sha256": "965583016bf721418ceb853a42f25df335b04d3f735431f8e0785df538d8f92b"
+          },
+          {
+            "start": 64983,
+            "end": 130030,
+            "record_count": 125,
+            "sha256": "161b7590920fb1058969adcfcb91f7360dca1de6bdc7b3c7d8dc0b71249d315a"
+          },
+          {
+            "start": 130030,
+            "end": 195468,
+            "record_count": 131,
+            "sha256": "ae37c599302ce9d7b561cd863ec8347989bdbaa4c1702fee716bea303962e831"
+          },
+          {
+            "start": 195468,
+            "end": 260925,
+            "record_count": 135,
+            "sha256": "f0c49d0221a89a3d11dd025e910a69c0887886db1ebd851e55a8d9b926a30e27"
+          },
+          {
+            "start": 260925,
+            "end": 261947,
+            "record_count": 2,
+            "sha256": "c41b15d01f338199e5536792e23611ba6bdd1c46dbe90bff18b173b9dd93c04a"
+          }
+        ]
+      },
+      {
+        "path": "train-0008.txt",
+        "bytes": 261582,
+        "sha256": "fa143a63c0f0af8231c861a7b33d1111944dab58712f24e303ede7a8cae9e675",
+        "examples": 550,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65468,
+            "record_count": 137,
+            "sha256": "9a6e95ac93bd6a48fcdcdfccc70d052e2a5382355b91e707e95be1f3ee4190ea"
+          },
+          {
+            "start": 65468,
+            "end": 130541,
+            "record_count": 141,
+            "sha256": "a016f13a822af1f587c7bdac2eca652df12e858389fedb7b734f1735d939d74c"
+          },
+          {
+            "start": 130541,
+            "end": 195933,
+            "record_count": 135,
+            "sha256": "4848e0000527bc37351887e5b15f7b558eed5187a4928beb93f72e7dcf26474f"
+          },
+          {
+            "start": 195933,
+            "end": 261284,
+            "record_count": 136,
+            "sha256": "b3ae6b4119da3a4a870d9a6848e5ed14425dbe93368a9bfa30d10b9282f08ab8"
+          },
+          {
+            "start": 261284,
+            "end": 261582,
+            "record_count": 1,
+            "sha256": "fff6c202d3787424ab16fb0fb3340f689b77554d7e65635f36bed91272bf6e00"
+          }
+        ]
+      },
+      {
+        "path": "train-0009.txt",
+        "bytes": 261570,
+        "sha256": "474ca5d98ddc5623aeae5f99c1dcd487cb3472da17df9f3c22405ebaa6fbff0b",
+        "examples": 528,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65099,
+            "record_count": 127,
+            "sha256": "1dda6c6971c061fd6ccce0382f83dc3d16ae1a941c93b738cd182ef6aff53053"
+          },
+          {
+            "start": 65099,
+            "end": 130039,
+            "record_count": 131,
+            "sha256": "f70599eb721510aa4efbd4d59149500baaa0bded373ddac5b062f39ee50d5798"
+          },
+          {
+            "start": 130039,
+            "end": 195503,
+            "record_count": 134,
+            "sha256": "21d823137dc963a92c28ae9a68c9e7914734a69f57bc16c410e1f5d1e557a5ec"
+          },
+          {
+            "start": 195503,
+            "end": 260132,
+            "record_count": 134,
+            "sha256": "570062d41f188b02b4ec8ec6829ae6ae57af753ab059b7d78964a19bb753406d"
+          },
+          {
+            "start": 260132,
+            "end": 261570,
+            "record_count": 2,
+            "sha256": "a55af68c0bac39810989e1a91cd8640715c8479754359c9d1565fe9aa08fd34f"
+          }
+        ]
+      },
+      {
+        "path": "train-0010.txt",
+        "bytes": 261643,
+        "sha256": "edf414cb2ec046389b6522fc386f9b6b2166677239bb0451f511cbb525d82165",
+        "examples": 548,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65382,
+            "record_count": 142,
+            "sha256": "3dc42eb9c58d78f5a4bd4de66111ea11cdd33853166d2a5dc7878af53e60c793"
+          },
+          {
+            "start": 65382,
+            "end": 130282,
+            "record_count": 128,
+            "sha256": "8c67b11b6d58f63b92cbf806dd0fba84d9cea18c985cc04c3b7f775d106ad274"
+          },
+          {
+            "start": 130282,
+            "end": 195547,
+            "record_count": 140,
+            "sha256": "cd72129d4a3baf4da57ab48904c8a41977c2f446f39415ecc6cd61093cfc7a81"
+          },
+          {
+            "start": 195547,
+            "end": 260950,
+            "record_count": 137,
+            "sha256": "0f341bddb19761cd477b715394c79aab208ca14174382165ef5707dc3bec2590"
+          },
+          {
+            "start": 260950,
+            "end": 261643,
+            "record_count": 1,
+            "sha256": "6921fd81bda42a77ce11f8ee04390dd2a5d844e7f0667519f1b870dd6c633483"
+          }
+        ]
+      },
+      {
+        "path": "train-0011.txt",
+        "bytes": 262009,
+        "sha256": "a569b7666bcb12294fc50df32261299e9be08944c901e10e93809ce74fb559b3",
+        "examples": 546,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65365,
+            "record_count": 142,
+            "sha256": "beda3808b8e1bafd79b8f065e27cebc1f29d89d462a3b66d2dc8bd503dcb2229"
+          },
+          {
+            "start": 65365,
+            "end": 130387,
+            "record_count": 131,
+            "sha256": "82dc01370d2e614dad4a958610b3a081aeee20650ca19f4f942791bd2deeb5c9"
+          },
+          {
+            "start": 130387,
+            "end": 195854,
+            "record_count": 134,
+            "sha256": "7d06e2177fe3967bf34e94c2b969ff864ffd693da5320b461c04a566c21c2af2"
+          },
+          {
+            "start": 195854,
+            "end": 260996,
+            "record_count": 137,
+            "sha256": "352c9c7acfb3cc00efe5a3f2c910a7cafd7f2e75bb0e80393915a1533b664627"
+          },
+          {
+            "start": 260996,
+            "end": 262009,
+            "record_count": 2,
+            "sha256": "51e88f3c1b61d8732d0e079b15e644144325d8277ae06be0909383d60bffedd9"
+          }
+        ]
+      },
+      {
+        "path": "train-0012.txt",
+        "bytes": 262057,
+        "sha256": "895f08bb5dfb8fc511c9a38a6a95b9fc6acaff23eef10fe0445c2db324ebc54a",
+        "examples": 564,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65079,
+            "record_count": 137,
+            "sha256": "db65bc617a344d8eb7ad86c75da95b0e8a2c19e8df2f0b282488234d4df3b41f"
+          },
+          {
+            "start": 65079,
+            "end": 130532,
+            "record_count": 143,
+            "sha256": "a0541726a559a2a2cdbc0c7526d2fd84d6a2596569c06b9a025b36ada00432b1"
+          },
+          {
+            "start": 130532,
+            "end": 195956,
+            "record_count": 139,
+            "sha256": "c5371a66546bd35a863613cf40792f4eb7416103a50e08b0cd9bc08244e934d5"
+          },
+          {
+            "start": 195956,
+            "end": 261209,
+            "record_count": 142,
+            "sha256": "e0848c173d4db457ea736cf1f2b9a7840ae9ba42012723470570511de590c200"
+          },
+          {
+            "start": 261209,
+            "end": 262057,
+            "record_count": 3,
+            "sha256": "76dbe30a87bf72e8c8046780b5669ccb000b9cbf97db3f1c38625811bcf0ce50"
+          }
+        ]
+      },
+      {
+        "path": "train-0013.txt",
+        "bytes": 261936,
+        "sha256": "baaad5cc59307810a4a1c9fc658f38da81d777080326bdf7e087aedf4c89869b",
+        "examples": 560,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65252,
+            "record_count": 139,
+            "sha256": "6e7fdcfb84260041f4957a81b7f0f5ff6c27371bf4aa32c195c1db9cbb87008d"
+          },
+          {
+            "start": 65252,
+            "end": 130768,
+            "record_count": 136,
+            "sha256": "f32f5ca05770ee1279d6b72c4679eb0bb7e76307248abcc1fd8a76c93704076d"
+          },
+          {
+            "start": 130768,
+            "end": 196075,
+            "record_count": 143,
+            "sha256": "cf44971be3da46f5e344c7a700f455d6bd12cca5b52ffba70003f5d31e399a50"
+          },
+          {
+            "start": 196075,
+            "end": 261439,
+            "record_count": 140,
+            "sha256": "997cf8bedb17523b7dae02261e5c68fbfa33327b2245d3529ea5f69392348694"
+          },
+          {
+            "start": 261439,
+            "end": 261936,
+            "record_count": 2,
+            "sha256": "6571b35f48f48a480b81e999d4f159eb06843662e89c5a3306fb17fdf383a16b"
+          }
+        ]
+      },
+      {
+        "path": "train-0014.txt",
+        "bytes": 262016,
+        "sha256": "772efc7ca0022b95999ccf649fa030d166f61af4070126173f536b644851825a",
+        "examples": 552,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65397,
+            "record_count": 137,
+            "sha256": "36ce33c66691ae714e9ffa25b918d0f911a1ba81ce21993b4084e47b1be252d7"
+          },
+          {
+            "start": 65397,
+            "end": 130581,
+            "record_count": 141,
+            "sha256": "962b9c2bb1d404646816bb1bad836ec9a231e5d74d0d24ab269e124d3a84e55d"
+          },
+          {
+            "start": 130581,
+            "end": 195985,
+            "record_count": 137,
+            "sha256": "7983b6a8fc089a6a259e8a1cc0e433de520df7c29315b8a1e6474b1cc4685f2b"
+          },
+          {
+            "start": 195985,
+            "end": 261431,
+            "record_count": 136,
+            "sha256": "004d613b2cf23ce96325daa2bd24b41fa5858eb5f980d3d11ce73b36e1d2522f"
+          },
+          {
+            "start": 261431,
+            "end": 262016,
+            "record_count": 1,
+            "sha256": "d8482a5ffe35520cf9d532b1ab1aec308c7e7e2f4f9b0e2e53b292b8a0890182"
+          }
+        ]
+      },
+      {
+        "path": "train-0015.txt",
+        "bytes": 261728,
+        "sha256": "38beee24178adc2993620e43f1df79b267ecfe8f74423275bb7b8d36e7f55d0d",
+        "examples": 536,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65490,
+            "record_count": 134,
+            "sha256": "171bab2d626148b04e4fba2bb4d1080b2bc5cba8ff9820fc223bd49f089c4330"
+          },
+          {
+            "start": 65490,
+            "end": 130844,
+            "record_count": 136,
+            "sha256": "fba60277a38ef5a21dff3c271e1e884ef71b825c0c5ca4d36041a62ca3cc4275"
+          },
+          {
+            "start": 130844,
+            "end": 196120,
+            "record_count": 134,
+            "sha256": "4d2b05143988deafb81ae791eab2d8c4e1e6f9c69232d290a756d324cbfc94f4"
+          },
+          {
+            "start": 196120,
+            "end": 261321,
+            "record_count": 131,
+            "sha256": "fba3996038052908ce54709dc2df7b4027383be60221722de445f3731f85ae9a"
+          },
+          {
+            "start": 261321,
+            "end": 261728,
+            "record_count": 1,
+            "sha256": "483a6a46221e67d310898c7d7383b66ef0a6208124e2196ce8a0d86cc65879f2"
+          }
+        ]
+      },
+      {
+        "path": "train-0016.txt",
+        "bytes": 261826,
+        "sha256": "131d45900e09afd0114d2d8f647b699fae9deb0c7cf69f8f3f43455c4e1ddc9c",
+        "examples": 539,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65128,
+            "record_count": 131,
+            "sha256": "e7b6448b425a4d1ce600eb81d6d6669079f21a688a1102510541b4f4edfc8d72"
+          },
+          {
+            "start": 65128,
+            "end": 130479,
+            "record_count": 137,
+            "sha256": "6d9457578a0a8b491296dfedb73371c87551066e5b8007d88db0a61c018ffca8"
+          },
+          {
+            "start": 130479,
+            "end": 195581,
+            "record_count": 132,
+            "sha256": "60b119cf7af589f4b2063d54d9f920966851d648601385f6d2cc5f4d4a4f7c35"
+          },
+          {
+            "start": 195581,
+            "end": 260607,
+            "record_count": 137,
+            "sha256": "38f46e71a18a2e297a460260df86fbe8117dfbccecb1daa99ef5c19abb30f6e7"
+          },
+          {
+            "start": 260607,
+            "end": 261826,
+            "record_count": 2,
+            "sha256": "aff0ba4ae15e1a8a39e0a11afbb2fe28059171ee4e5cec11e77e2e4e7d357274"
+          }
+        ]
+      },
+      {
+        "path": "train-0017.txt",
+        "bytes": 261864,
+        "sha256": "a66da8569fb86cb50d368f8b0da3c84648e1831a1b533fcaff10979d9380e5a1",
+        "examples": 557,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65374,
+            "record_count": 141,
+            "sha256": "72fe8739257c7f6749b1869755d73f8c50ee859f540f558c17af4839edc56826"
+          },
+          {
+            "start": 65374,
+            "end": 130754,
+            "record_count": 141,
+            "sha256": "b77fecb2772bb0ab7a008b65f7b89dadb972b00a5f7c1ea30edfc0886256a57e"
+          },
+          {
+            "start": 130754,
+            "end": 196114,
+            "record_count": 139,
+            "sha256": "3ee081896114a9a63f5848af7d487647f5b1dee2114730e07a27401ac0a6dc9c"
+          },
+          {
+            "start": 196114,
+            "end": 261528,
+            "record_count": 135,
+            "sha256": "26934a27133132c15cc0d60426461e3ea0c30be3aa8d96c1733a828d8557eb0f"
+          },
+          {
+            "start": 261528,
+            "end": 261864,
+            "record_count": 1,
+            "sha256": "5a616f7860ad58c8687ecadeafd243df33e43603e83c8ed81a8b5314211dd743"
+          }
+        ]
+      },
+      {
+        "path": "train-0018.txt",
+        "bytes": 261954,
+        "sha256": "4aaf16a4a83fa94c96667aefb9298651fb67790560ab201616159e9f217b261b",
+        "examples": 555,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65192,
+            "record_count": 132,
+            "sha256": "71981b6bee136de9318826b3492269130a10b01611b791dcfc9eece6fb98f502"
+          },
+          {
+            "start": 65192,
+            "end": 130633,
+            "record_count": 140,
+            "sha256": "6080aec0753c780370fc6b4c545358885dd8ef8dfb3b5bb9c463bb3ec132797f"
+          },
+          {
+            "start": 130633,
+            "end": 196158,
+            "record_count": 140,
+            "sha256": "4bc034e8e4a1eb4b321166023ff3ebe28d9225275db58bb1fbb2837eb5f7e379"
+          },
+          {
+            "start": 196158,
+            "end": 261169,
+            "record_count": 142,
+            "sha256": "0eb64fa958fbf8b92feea5db423327cdeb711d6a64483a23e0ff04cc153fdba2"
+          },
+          {
+            "start": 261169,
+            "end": 261954,
+            "record_count": 1,
+            "sha256": "936ff48afd4050d37ac8f16e046d8cc70d39b24fa19072993b9e359cedce0250"
+          }
+        ]
+      },
+      {
+        "path": "train-0019.txt",
+        "bytes": 262024,
+        "sha256": "ff8da32fc39cc35d5a45365a9053583888dfc421f8589d2288b6f1b1f4e24f15",
+        "examples": 558,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65105,
+            "record_count": 140,
+            "sha256": "ee23404c315c0f61774093791ebd57ba22c5215f709e0244b86707f416ea2996"
+          },
+          {
+            "start": 65105,
+            "end": 130323,
+            "record_count": 141,
+            "sha256": "5e3487389a7bf3846882afb63f325a6acb3362404895486c1f5867b2fc4df0e7"
+          },
+          {
+            "start": 130323,
+            "end": 195815,
+            "record_count": 135,
+            "sha256": "93766c6ac9cd5ad55912a5ae78742f5e3bf1a55f879279be6ec9a4abf7efe0ad"
+          },
+          {
+            "start": 195815,
+            "end": 260749,
+            "record_count": 141,
+            "sha256": "7ded38b3efba46baba9add38f395ee960b923923954053445f733b8095555937"
+          },
+          {
+            "start": 260749,
+            "end": 262024,
+            "record_count": 1,
+            "sha256": "9b4b02911e4e184eee35b8192843e961030dd21af031b0e345ce2502d165287c"
+          }
+        ]
+      },
+      {
+        "path": "train-0020.txt",
+        "bytes": 261876,
+        "sha256": "7abc2630796c4e05552a8e99ac3b95223e5a1abd4c56b5adb8dde704d2e34a60",
+        "examples": 552,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65139,
+            "record_count": 134,
+            "sha256": "d4db43812089fa03cffe17c607c8aa7dfa74e0e949c5e1e24cf86ac00065beff"
+          },
+          {
+            "start": 65139,
+            "end": 130524,
+            "record_count": 138,
+            "sha256": "68792ea50ae33d19691f4e973cfe1c6162aa8e376e5c688b2a024058bea34c40"
+          },
+          {
+            "start": 130524,
+            "end": 195872,
+            "record_count": 132,
+            "sha256": "d24df90b546bbf2d7dd0b017d758a263f7c3e8cd5ebf524c4a5cdcfae2c2c423"
+          },
+          {
+            "start": 195872,
+            "end": 261273,
+            "record_count": 147,
+            "sha256": "903f62fa2c9b9730a6355b9c93f3b6c6d619ea298df37a0f5ba4b0d732cbb313"
+          },
+          {
+            "start": 261273,
+            "end": 261876,
+            "record_count": 1,
+            "sha256": "515c87856a6c157b3fbe1888ccb806bf7c330635daae2d7646e5c5b618c3d367"
+          }
+        ]
+      },
+      {
+        "path": "train-0021.txt",
+        "bytes": 261992,
+        "sha256": "b86506c0bf4309558627d5c61a080759802033fecd002ffcbe3cd3d61a072564",
+        "examples": 562,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65128,
+            "record_count": 131,
+            "sha256": "c0e80998aa4167e8526ca30ab1c6bb964fea13f724f3b57fed2ef0905d4ad738"
+          },
+          {
+            "start": 65128,
+            "end": 130339,
+            "record_count": 142,
+            "sha256": "3d233d9d6b97f074e817218749948c7106b6a2cd438a45788bb263b693346219"
+          },
+          {
+            "start": 130339,
+            "end": 195232,
+            "record_count": 137,
+            "sha256": "8bcf63a3f592353ff25b411da14c60fec138bbcffc28f5132b8f2bb50f78f78a"
+          },
+          {
+            "start": 195232,
+            "end": 260404,
+            "record_count": 148,
+            "sha256": "4c3d360d89a15fc36714e83a86b58bf4abcc54d81cc4c192543c5236a8a40027"
+          },
+          {
+            "start": 260404,
+            "end": 261992,
+            "record_count": 4,
+            "sha256": "0d3e5452587e65f29520612448fab2f967ac9cebeafa553a6ac00ddb08db7261"
+          }
+        ]
+      },
+      {
+        "path": "train-0022.txt",
+        "bytes": 261683,
+        "sha256": "273034a039ac7475a133aae3cad00cf033231d462df43cbffa5ee71eee994eb1",
+        "examples": 541,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65215,
+            "record_count": 131,
+            "sha256": "24e7f5c2a88d3345a7d21eee7b60de849d210dfbecc4e59d65ab96a018a3d717"
+          },
+          {
+            "start": 65215,
+            "end": 130498,
+            "record_count": 135,
+            "sha256": "d3868af189f7c9adf5f34bb6a3489305fda8be9679b216a1f8abdcca042892a0"
+          },
+          {
+            "start": 130498,
+            "end": 195999,
+            "record_count": 136,
+            "sha256": "e4aef2344e4694b41e90cc03f786fa6cf3e583a6a41db7873f73432f63cdde8a"
+          },
+          {
+            "start": 195999,
+            "end": 261055,
+            "record_count": 137,
+            "sha256": "88ff9ad956ebbcef60a6ea756eddb7005c30b11e0ca4cc7e25bfa5f824375a33"
+          },
+          {
+            "start": 261055,
+            "end": 261683,
+            "record_count": 2,
+            "sha256": "41fbf47764131633c221c461cf8812ea9fb7e69d2ebcbc92c7959391ae140bbf"
+          }
+        ]
+      },
+      {
+        "path": "train-0023.txt",
+        "bytes": 261766,
+        "sha256": "f0750127262a51db5e48e75cdf2175d55a3504b6181590392f55ace730d5f995",
+        "examples": 558,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65042,
+            "record_count": 136,
+            "sha256": "e0f690eb2ec5c9c93ec01baab567c9bf037bcfe3e648d2b9e79a0d367ce10da6"
+          },
+          {
+            "start": 65042,
+            "end": 130534,
+            "record_count": 136,
+            "sha256": "fef95a19a197448c4a2957934572609257308309b098da14616ca241df423018"
+          },
+          {
+            "start": 130534,
+            "end": 195711,
+            "record_count": 144,
+            "sha256": "e058ef37d4c6d3bdf1280e0fc59784777c06cde474d4566e58256027ce1c63b6"
+          },
+          {
+            "start": 195711,
+            "end": 260939,
+            "record_count": 140,
+            "sha256": "39a19e2dc23cfbfde27df64d800c3f95c5e0da4dedc7ac5d79a39d74dfe2df05"
+          },
+          {
+            "start": 260939,
+            "end": 261766,
+            "record_count": 2,
+            "sha256": "98ba2d69ad82ab4787b07285d9b8814cb3eb2c4b08b878ab6c4aa79c1f65e8f2"
+          }
+        ]
+      },
+      {
+        "path": "train-0024.txt",
+        "bytes": 262124,
+        "sha256": "8de660a8b25b97e3aff23474debfb22b6d9b9eb45d0cfb8b62bfdfd4495adc63",
+        "examples": 554,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65042,
+            "record_count": 133,
+            "sha256": "dafe87bc3dc2b32f32e8f43d8dfefb02284a9526dac85e7588315f9fde1cca5b"
+          },
+          {
+            "start": 65042,
+            "end": 130185,
+            "record_count": 137,
+            "sha256": "9c1db7043b024cc9ed0c8f91b85be9bacc78a86adc88c360baec99eeefb2cae7"
+          },
+          {
+            "start": 130185,
+            "end": 195302,
+            "record_count": 137,
+            "sha256": "1343bc744e4f15d5c9f326deab8a52452c9ca7f963db218a0eeb496305c56e6d"
+          },
+          {
+            "start": 195302,
+            "end": 260574,
+            "record_count": 142,
+            "sha256": "f0e1b0060648f5fc8cfddf78e284947ebac0f5eb611888a58aa9e7de1bef5783"
+          },
+          {
+            "start": 260574,
+            "end": 262124,
+            "record_count": 5,
+            "sha256": "55ece59f6c11cf6e170236b04fd41ebceb1ca2b60f268edd08f00fec29046cf5"
+          }
+        ]
+      },
+      {
+        "path": "train-0025.txt",
+        "bytes": 261870,
+        "sha256": "fb410e39a4e0233e9dda5307c9e68030fa416f0644ef57381bdeba32a29c0fdb",
+        "examples": 590,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65095,
+            "record_count": 151,
+            "sha256": "e8c1c79d551d4fac641defa0c42e607f2f5bde25d6a661ef8df40c455e216104"
+          },
+          {
+            "start": 65095,
+            "end": 130491,
+            "record_count": 145,
+            "sha256": "f3160168652f5966a6610ac3fbf1f06afe1f4148d23ca845006fdac9697a1df1"
+          },
+          {
+            "start": 130491,
+            "end": 195817,
+            "record_count": 155,
+            "sha256": "3fafc8a64c2a027fc88d20a8c09cbe09420539768527ffef612077810a5ec208"
+          },
+          {
+            "start": 195817,
+            "end": 261322,
+            "record_count": 137,
+            "sha256": "92c11063f8901e9170db1da95b19d2e96cc9e7ba3dffb0311701269457535fab"
+          },
+          {
+            "start": 261322,
+            "end": 261870,
+            "record_count": 2,
+            "sha256": "84a91c4166a7aec11222b58ae8eb79dd14d0739eb4d6025acde1f62b5401d23f"
+          }
+        ]
+      },
+      {
+        "path": "train-0026.txt",
+        "bytes": 261815,
+        "sha256": "d151961a649f9347a0891985ef89cb23eeb7f78305a0c6c0e1180e1913abb7c4",
+        "examples": 605,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65449,
+            "record_count": 150,
+            "sha256": "7f434db9dcf309c90f7ae9a83e4982005e993a788e4e5266f5865459d592c6dc"
+          },
+          {
+            "start": 65449,
+            "end": 130905,
+            "record_count": 149,
+            "sha256": "32130d89c60dcc1a25990843605f5ba18a57fa291a7ae7d4d314c3f80ce59169"
+          },
+          {
+            "start": 130905,
+            "end": 196327,
+            "record_count": 150,
+            "sha256": "b607df5a0067305de0653d107787ff9beae18523ee41a27ff2f96569ab5cbfe3"
+          },
+          {
+            "start": 196327,
+            "end": 261815,
+            "record_count": 156,
+            "sha256": "8e450a337bbc9454b75cb3ad724afedf2c1c5538da66708092e2e4745bb269aa"
+          }
+        ]
+      },
+      {
+        "path": "train-0027.txt",
+        "bytes": 261781,
+        "sha256": "233240bf091507d3ab3bd115de958e911c50d8f4e1ececdba36776eb6fde649e",
+        "examples": 552,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65496,
+            "record_count": 139,
+            "sha256": "ff4a7fae2d548258fb827bf7bb5ff04b056b591f68cf0cb7d04ad183bc76f0bf"
+          },
+          {
+            "start": 65496,
+            "end": 130845,
+            "record_count": 139,
+            "sha256": "6e42bfb6ab04b69c10e2cb8df8c9ec12d861777073f344675ad68163173ff87e"
+          },
+          {
+            "start": 130845,
+            "end": 196287,
+            "record_count": 142,
+            "sha256": "956791d7babc621fb45458d9af22acb343509600197c5a780756c1bb5dcb3065"
+          },
+          {
+            "start": 196287,
+            "end": 261781,
+            "record_count": 132,
+            "sha256": "4a0b64aba79d2dd5fabc1ec7596a6497ff0000a5c2707c3ee5f5499869c2c78c"
+          }
+        ]
+      },
+      {
+        "path": "train-0028.txt",
+        "bytes": 261928,
+        "sha256": "4221ba9420ac71e202b60af34bc56b366dcfba48b7148e30b67eaf832c89b46b",
+        "examples": 572,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65480,
+            "record_count": 144,
+            "sha256": "c94ac13bdbaed29b876c568c4bacc4cfea57ec640f3b22c1c45e313f6d0eebb6"
+          },
+          {
+            "start": 65480,
+            "end": 130821,
+            "record_count": 149,
+            "sha256": "8e3e24d163548c231612d1f17a86986d1cf887d67cec0f22b2f4836943234575"
+          },
+          {
+            "start": 130821,
+            "end": 195871,
+            "record_count": 135,
+            "sha256": "8a6d7bb2ec153a198e4cfdf7566f5e0e68e5680c4f2b14e3ce2972f003e2e8cc"
+          },
+          {
+            "start": 195871,
+            "end": 261296,
+            "record_count": 142,
+            "sha256": "d6c0cb65a23a77676f4690eb0678c719ab81f05d553dbb22dfb4d90bdf3c4845"
+          },
+          {
+            "start": 261296,
+            "end": 261928,
+            "record_count": 2,
+            "sha256": "90398d0931f37db226485fe01610700cf14119484e41ec33b51e90df960dc4c9"
+          }
+        ]
+      },
+      {
+        "path": "train-0029.txt",
+        "bytes": 261957,
+        "sha256": "30d7d5ec8473e47fc33a745ac8d68ce6df85c556b1b77a45dafab4021e743105",
+        "examples": 586,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65105,
+            "record_count": 146,
+            "sha256": "49e24934547e15043b0f1ec9963f408d9685ae5f07f3d1feb56f7b46aadb8a1f"
+          },
+          {
+            "start": 65105,
+            "end": 130155,
+            "record_count": 141,
+            "sha256": "5b416842bafd0fe3d351726ee9a58c2180d632e17568444bb29aa591e16920bd"
+          },
+          {
+            "start": 130155,
+            "end": 195589,
+            "record_count": 141,
+            "sha256": "f326a4f994d2a64ebe50f805f94706757c73f52c2765ee6a46e7acb8b08de7b4"
+          },
+          {
+            "start": 195589,
+            "end": 260700,
+            "record_count": 155,
+            "sha256": "378dad25e6327d2512653b933711277b3ec0edbb4235ab76bf3aeaa12aa380f8"
+          },
+          {
+            "start": 260700,
+            "end": 261957,
+            "record_count": 3,
+            "sha256": "8d237f9a6af1eebd4629970eb1fb31f70856453462d74324e342d8601fc20397"
+          }
+        ]
+      },
+      {
+        "path": "train-0030.txt",
+        "bytes": 262030,
+        "sha256": "ee13a8a7b81b0a3d15816ea64e62a1230417ea820de0d6ccfa1464fe94c89f69",
+        "examples": 536,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64983,
+            "record_count": 144,
+            "sha256": "2795c6409c8977bc491ca37c3442cc623928255324abd987a222126daec625d2"
+          },
+          {
+            "start": 64983,
+            "end": 130338,
+            "record_count": 141,
+            "sha256": "209e48bda6e0d3cb397d276a45119d26734032f815dba9f80fc5bee5b6877fdf"
+          },
+          {
+            "start": 130338,
+            "end": 195324,
+            "record_count": 143,
+            "sha256": "cd966658657f63919c23f01fdd0741fa4138d7998441d22a13a402369375944a"
+          },
+          {
+            "start": 195324,
+            "end": 260536,
+            "record_count": 106,
+            "sha256": "aa7e9f53192c0fbf056590c19a45428c3dcc6b6d4caf213459bc010baf86b38c"
+          },
+          {
+            "start": 260536,
+            "end": 262030,
+            "record_count": 2,
+            "sha256": "7f9dbde0c1c283baa93748499853009dd404c007f1762724166cfb492f569922"
+          }
+        ]
+      },
+      {
+        "path": "train-0031.txt",
+        "bytes": 261862,
+        "sha256": "31b96a1e75f7a95a15873dea61d7a976013b5bd3beef2c55bc5c3f8372bd7b76",
+        "examples": 412,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65295,
+            "record_count": 103,
+            "sha256": "bb6702a963a646da916645e0544650498e45f614f8c01c41509f11cf8448224b"
+          },
+          {
+            "start": 65295,
+            "end": 129912,
+            "record_count": 96,
+            "sha256": "fc74eb3db444776c463f48b15fba2af974d328eecfeb1467e73490f682d6204c"
+          },
+          {
+            "start": 129912,
+            "end": 195394,
+            "record_count": 106,
+            "sha256": "e88567f222af3b90fe050e469021e374cdd7a1dbd854f433ec0c96ec8fb78a78"
+          },
+          {
+            "start": 195394,
+            "end": 260874,
+            "record_count": 105,
+            "sha256": "7835be36800b0327ed74fbaea424bcfe0fdc78576a5ba3a507fa4ae2c3e51212"
+          },
+          {
+            "start": 260874,
+            "end": 261862,
+            "record_count": 2,
+            "sha256": "d0577db77185aeace4a661d6e071ecd94e1dac8f7b91f27015b4c501473869fe"
+          }
+        ]
+      },
+      {
+        "path": "train-0032.txt",
+        "bytes": 261505,
+        "sha256": "1340203bf4682135fd72096b2c8854252c99a1da85c37c81a21e9f6e196aa2e8",
+        "examples": 431,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65057,
+            "record_count": 104,
+            "sha256": "b34dfb163de148bde45ffc000ca56befe049e4ff722fc0c38777cbf0890eb6d5"
+          },
+          {
+            "start": 65057,
+            "end": 130287,
+            "record_count": 115,
+            "sha256": "d977ed6d2154a76396fd6603f810ead4bbedab3163f56c3a68f552acf30fde99"
+          },
+          {
+            "start": 130287,
+            "end": 195536,
+            "record_count": 104,
+            "sha256": "9b408b2680f3e960f4ef860065e19577ab748f32f8247660beded829cc845f0d"
+          },
+          {
+            "start": 195536,
+            "end": 260784,
+            "record_count": 106,
+            "sha256": "5a91098c7d43857317e89b92011bec4fb7c683e71ad93340b7a18bfcb33e5a68"
+          },
+          {
+            "start": 260784,
+            "end": 261505,
+            "record_count": 2,
+            "sha256": "774f3c1308b6a98f4d781fd2b07660ef91a48703860a21be21e28c449b1bc809"
+          }
+        ]
+      },
+      {
+        "path": "train-0033.txt",
+        "bytes": 261908,
+        "sha256": "6f9e0efbf5a7e04c2056c2efcace22c9afc5fc435cde9b57084675aede3f1c87",
+        "examples": 443,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65106,
+            "record_count": 109,
+            "sha256": "f5fb8b3579738cdf9a537f5206dc6365ef34aba1c321949c7af69eb4746151b4"
+          },
+          {
+            "start": 65106,
+            "end": 129916,
+            "record_count": 106,
+            "sha256": "fcc95319c8a0c0fe8bbe8d7f79ddb44efa49fc1447f12548f8400a77409cdb6d"
+          },
+          {
+            "start": 129916,
+            "end": 195293,
+            "record_count": 116,
+            "sha256": "8e270314913a306ba3170aadf911a8ba05a1e5664ef6769edacc6cf16067bc08"
+          },
+          {
+            "start": 195293,
+            "end": 259866,
+            "record_count": 111,
+            "sha256": "f771ead2278e9933669c23e3569671a94efff8a21568de883713085096e830c4"
+          },
+          {
+            "start": 259866,
+            "end": 261908,
+            "record_count": 1,
+            "sha256": "81cd91426350992ac21cc9fd8d5cb1c9be0c7280441e4dfab86e7e8d5a8df667"
+          }
+        ]
+      },
+      {
+        "path": "train-0034.txt",
+        "bytes": 261989,
+        "sha256": "7ad2ba735d5cd5600479ab58d789d8e8ece9c0cf1ce08339056c48debe02035a",
+        "examples": 414,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64996,
+            "record_count": 96,
+            "sha256": "43ad7163e1404f010cc5a5a763d88a13474916cce0bfb869dccbdde5a4aeb199"
+          },
+          {
+            "start": 64996,
+            "end": 130115,
+            "record_count": 111,
+            "sha256": "648958b769ee588b2a5142dd7ecf070f20e5f3cc1e6b7a561794809de245f8af"
+          },
+          {
+            "start": 130115,
+            "end": 195504,
+            "record_count": 102,
+            "sha256": "e2e63be779f86b33fe1a1abc0b7dcbe2f54bf4c5b49a48b63e12fbfbc9054afc"
+          },
+          {
+            "start": 195504,
+            "end": 260373,
+            "record_count": 103,
+            "sha256": "05ea5c3a14fd011dbe9478a37a2f82784f82419b257d17fccad8d3dafc3892dd"
+          },
+          {
+            "start": 260373,
+            "end": 261989,
+            "record_count": 2,
+            "sha256": "e08a78050d7914409ebb86efdc22a54fc426b43094dcc21199f74ec20587b8ef"
+          }
+        ]
+      },
+      {
+        "path": "train-0035.txt",
+        "bytes": 261764,
+        "sha256": "49c36355daf2ffa97f9cbc5cc1c5101776c1dad74cc94dba3d7e4fbf268e9ce9",
+        "examples": 436,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65302,
+            "record_count": 112,
+            "sha256": "d68ee0514e3a33b4497f543cc1955cfb865b30caa5525441487f412086d085c2"
+          },
+          {
+            "start": 65302,
+            "end": 130583,
+            "record_count": 105,
+            "sha256": "10ebee5b7323142802e01fc0e09d5eb0f774d2573b8455fcd139b2d486bf537a"
+          },
+          {
+            "start": 130583,
+            "end": 195254,
+            "record_count": 111,
+            "sha256": "dbb61eb53b4431597cc701b5cbb2aaf632cee8d7cf8faa675404731cd07de42f"
+          },
+          {
+            "start": 195254,
+            "end": 260501,
+            "record_count": 105,
+            "sha256": "4efc7e0a6d7d67fe5c1d8a8c9447cd6888ddc24dc2185e9975ce9b2e3c63ea57"
+          },
+          {
+            "start": 260501,
+            "end": 261764,
+            "record_count": 3,
+            "sha256": "7ff8c8bd5dd863930b3d72e777b13e2e21e3e2294ca7496431fc6864ca18def0"
+          }
+        ]
+      },
+      {
+        "path": "train-0036.txt",
+        "bytes": 261814,
+        "sha256": "6d1158cf16b609db6b1f8fbbf1905d662184ba15fc4aa842561d0edfabba904a",
+        "examples": 434,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65232,
+            "record_count": 111,
+            "sha256": "a897954ab3e4b8020c3f1a8556fcd2aa7f9901dc192ca412db77cb59ccdb011c"
+          },
+          {
+            "start": 65232,
+            "end": 130504,
+            "record_count": 111,
+            "sha256": "abb7aac8339fabda83e4e2ec526de487f9494cf6307511b96ddf8ae5622122ee"
+          },
+          {
+            "start": 130504,
+            "end": 196032,
+            "record_count": 112,
+            "sha256": "1700f346b388dddb6be0ebfd54c3400facfea6fbf0ba4f36b0cae70409d9bcbf"
+          },
+          {
+            "start": 196032,
+            "end": 261313,
+            "record_count": 99,
+            "sha256": "977bfdfa375d1444ae19f1f50bf15ad0186435c406cb01a8caccbc41be1e38d5"
+          },
+          {
+            "start": 261313,
+            "end": 261814,
+            "record_count": 1,
+            "sha256": "1c25584dcd432c4311e4db84ea27edc6f7610d3cfffdeb397680e4b01d0e1b8a"
+          }
+        ]
+      },
+      {
+        "path": "train-0037.txt",
+        "bytes": 261554,
+        "sha256": "2370a5ecbff183f372b45afd5899466103e71a4035caa1455910e2dccd18e66e",
+        "examples": 440,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65512,
+            "record_count": 104,
+            "sha256": "23d9e7a0c2da3439a04e20d18f4640d857c41317fa566ed50e876784c02a5b75"
+          },
+          {
+            "start": 65512,
+            "end": 130880,
+            "record_count": 111,
+            "sha256": "ad6edfa8036e6d04ceb454a861feaa7a287f9858f9dc4250319569937be02a83"
+          },
+          {
+            "start": 130880,
+            "end": 196100,
+            "record_count": 120,
+            "sha256": "73c8e348c95792417bc1fc217d962e9e89502099532935d09a91f2102e165b25"
+          },
+          {
+            "start": 196100,
+            "end": 261554,
+            "record_count": 105,
+            "sha256": "42b3c233b115377c9fd2148f6b565d9f60e6aea251a876d6435a5611155f921b"
+          }
+        ]
+      },
+      {
+        "path": "train-0038.txt",
+        "bytes": 261832,
+        "sha256": "a23459259951e7b94fade7652c27d7dc997a47f0d763695fb0a0143fa9638f19",
+        "examples": 417,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65248,
+            "record_count": 105,
+            "sha256": "cee25c1fa8c57f5235ae94b54efbe90d15daf478e6e92d3241949d6953150939"
+          },
+          {
+            "start": 65248,
+            "end": 130586,
+            "record_count": 104,
+            "sha256": "301ad49959d5ef8169261b84d3685c300f2c1e983b02ed2e954d4172af54e70b"
+          },
+          {
+            "start": 130586,
+            "end": 196004,
+            "record_count": 104,
+            "sha256": "75b280f9fc0447f8098c69c4314825ae24a09e3f3e81d4b37a7d25d6ed384845"
+          },
+          {
+            "start": 196004,
+            "end": 260855,
+            "record_count": 102,
+            "sha256": "2086c4bcd5d3086ef7ddb84c918ed578f67c2119765bf6933956f926c2800726"
+          },
+          {
+            "start": 260855,
+            "end": 261832,
+            "record_count": 2,
+            "sha256": "19b5a9d63abf82ed97f63061d839b0d9eeaa9eb4d9b62a6f8658fc9cef86f70c"
+          }
+        ]
+      },
+      {
+        "path": "train-0039.txt",
+        "bytes": 261741,
+        "sha256": "0c3b07a5c0b3729d64ce82b085de83c6851720acdb2da731ec87ed74f58097d4",
+        "examples": 416,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65439,
+            "record_count": 97,
+            "sha256": "5dc76045410605e026ec06e48da18258d8b43d44525f9ed203ded9f5e31ddd91"
+          },
+          {
+            "start": 65439,
+            "end": 130853,
+            "record_count": 93,
+            "sha256": "d36ba609e9207fd2cbb6118354fdab3b8e11b646b079c909497887ce7486b0ed"
+          },
+          {
+            "start": 130853,
+            "end": 195847,
+            "record_count": 115,
+            "sha256": "cc8704ccadc558c2d25125fa17fc8135b633622d0666f1c5a48e7e6bf489e5d0"
+          },
+          {
+            "start": 195847,
+            "end": 260936,
+            "record_count": 110,
+            "sha256": "f8454dee983119398872fde0edc6b27e0e066fcdb468904f88e6cfa82f4f545b"
+          },
+          {
+            "start": 260936,
+            "end": 261741,
+            "record_count": 1,
+            "sha256": "4716d24065718739787e6f1ff4bd6caa1853adb6493004d0ddbe38b964c7b65e"
+          }
+        ]
+      },
+      {
+        "path": "train-0040.txt",
+        "bytes": 261750,
+        "sha256": "d78a8d24990cd5a27ca95f87f34e4b6524d3eecee6d78e12aa5100a9960c0f50",
+        "examples": 420,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65214,
+            "record_count": 102,
+            "sha256": "7106639d8d97f1719a7db1202d6d3fb9ad59bcb2dc9d7d86a52f75a043e163d8"
+          },
+          {
+            "start": 65214,
+            "end": 130491,
+            "record_count": 111,
+            "sha256": "ea0a807da92e86b44b884fd3802285e3a0412e3dba7499c965ebaccf6b4fc58b"
+          },
+          {
+            "start": 130491,
+            "end": 195759,
+            "record_count": 113,
+            "sha256": "7cdeb198493a60d55a4d05df3079edfb2613d29cd0e2d656ed1aad3c1fbeb34d"
+          },
+          {
+            "start": 195759,
+            "end": 261076,
+            "record_count": 92,
+            "sha256": "b049bfd17922e4ecfd7e54b17dd04091c2d8dbd67f70b87dc50d859873b0afcd"
+          },
+          {
+            "start": 261076,
+            "end": 261750,
+            "record_count": 2,
+            "sha256": "4bf7f06d8c70a7afe7e1401001aad43b6f17c789cb5a4829a7074e50169585b2"
+          }
+        ]
+      },
+      {
+        "path": "train-0041.txt",
+        "bytes": 261833,
+        "sha256": "e3c07fc051d6bd7608b01707e0fe4f70283032fe7bb7017824cc3a1839e4d7d2",
+        "examples": 424,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65368,
+            "record_count": 109,
+            "sha256": "5ef1befc4fcc3d30e84a5e8c1257a5445a80eede9fa6e7a75bf55c0e0c9ee57e"
+          },
+          {
+            "start": 65368,
+            "end": 129433,
+            "record_count": 104,
+            "sha256": "4be1b94c34bdc8e68708887c8ef7d1a73160f22abd51e7fa8a0d19e09e159e68"
+          },
+          {
+            "start": 129433,
+            "end": 194866,
+            "record_count": 110,
+            "sha256": "143384db3e2c1690de4898333bc1cee55977fbdbccb163c99700fc3efbaecb38"
+          },
+          {
+            "start": 194866,
+            "end": 260232,
+            "record_count": 98,
+            "sha256": "195557a5a98d1f7cf4d84fe7f9571f534328ccae08f1b83c9024332d3d4371df"
+          },
+          {
+            "start": 260232,
+            "end": 261833,
+            "record_count": 3,
+            "sha256": "c672c0a14ac6b2c3e0ad2974e4ab7d40b4271ad8c4db2a2dcc95733aec3aa4dd"
+          }
+        ]
+      },
+      {
+        "path": "train-0042.txt",
+        "bytes": 261932,
+        "sha256": "4e3c110cc545d6b654a1ae59859495a8e5a37366dea4f6aa415b86767a5e92da",
+        "examples": 516,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65424,
+            "record_count": 103,
+            "sha256": "6b56b4b67e22534f3435f6cfb43eb6e2396467b57f0acf4e569b9c313efd6e34"
+          },
+          {
+            "start": 65424,
+            "end": 130585,
+            "record_count": 113,
+            "sha256": "6b1e956355b30210c527ba97a2adf456317ffb1a1c8fbfb9d8c95f65dbd5b82b"
+          },
+          {
+            "start": 130585,
+            "end": 196101,
+            "record_count": 150,
+            "sha256": "0c25bb66ce432c5b391c69211bcc0e9e49f1ed9d1fd261ed2c217e03f50f0233"
+          },
+          {
+            "start": 196101,
+            "end": 261511,
+            "record_count": 149,
+            "sha256": "4f1893a266eba8014e18b6f79ccda5d7d6faa1dc5bd62725390b34d0549587b6"
+          },
+          {
+            "start": 261511,
+            "end": 261932,
+            "record_count": 1,
+            "sha256": "1bba910b00f62207bff303f9e42ec4af4c42a4c7c074fedc44fd5078f897e42a"
+          }
+        ]
+      },
+      {
+        "path": "train-0043.txt",
+        "bytes": 261718,
+        "sha256": "1ae8f8891bc97fd293b0c2a3c2338b122b361141531abbee2c82133510b5a988",
+        "examples": 553,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65286,
+            "record_count": 139,
+            "sha256": "532599ca812cf1f71fc1dbdd2677070160d9f34da67ffc48407c29098672bdd7"
+          },
+          {
+            "start": 65286,
+            "end": 130260,
+            "record_count": 135,
+            "sha256": "6c0b58dfdda61046ca975668b6d96aa675759d27a645d95c881cd1ebd7defbc0"
+          },
+          {
+            "start": 130260,
+            "end": 195635,
+            "record_count": 136,
+            "sha256": "b0b73ae68d75d883b117184d56d2ee2d58e334c93849ecae0d60373595ce480f"
+          },
+          {
+            "start": 195635,
+            "end": 260950,
+            "record_count": 141,
+            "sha256": "3135922bb9c5d8ee353b210028b58ee11777fdb7f7c76addddca8e878ec7566c"
+          },
+          {
+            "start": 260950,
+            "end": 261718,
+            "record_count": 2,
+            "sha256": "cceaad9a90488ded06fa31b833539576b0a864d6fe29a72de02e8bfd53c51865"
+          }
+        ]
+      },
+      {
+        "path": "train-0044.txt",
+        "bytes": 262120,
+        "sha256": "998eb9e6c235799ab694df6ea48de5cd4aabef99a111ef01c36656e7eb802545",
+        "examples": 587,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65423,
+            "record_count": 150,
+            "sha256": "3425632a5056b8ed04aa9b913161ff2f538bad7ba9acfea5267edb1aa1e02e36"
+          },
+          {
+            "start": 65423,
+            "end": 130799,
+            "record_count": 140,
+            "sha256": "30f153cab4f187ba9442093f537107ca6b42ddeb0a980f9acf5b23e408160e39"
+          },
+          {
+            "start": 130799,
+            "end": 196202,
+            "record_count": 148,
+            "sha256": "4dae8eb82ea1df24935874feb28ee83d9c6ef9ce77fac82f9e1e31ba71626b16"
+          },
+          {
+            "start": 196202,
+            "end": 261526,
+            "record_count": 148,
+            "sha256": "e16e66aa1df8c967d4d0800d041ed025946f0dcbd413c4d84d6e2d5bab0fcaed"
+          },
+          {
+            "start": 261526,
+            "end": 262120,
+            "record_count": 1,
+            "sha256": "a01eaffd77f25a8df249963fda645d6fba0134ffce80fcfd2d15041e7739aed9"
+          }
+        ]
+      },
+      {
+        "path": "train-0045.txt",
+        "bytes": 261613,
+        "sha256": "09e6dd673d1e3fe0115db7cc0b9eac945e4d896603be4f03d4d5c372ae0b4a85",
+        "examples": 584,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65237,
+            "record_count": 143,
+            "sha256": "a7d618a8b73a7705ee3d065121d5bb4e095d63c3e3ccd19a13f62d5f9caa04fd"
+          },
+          {
+            "start": 65237,
+            "end": 130506,
+            "record_count": 142,
+            "sha256": "88c2508e1f507442a46bd7514afaca915307915f192556bff2405b106923acc1"
+          },
+          {
+            "start": 130506,
+            "end": 195631,
+            "record_count": 147,
+            "sha256": "114ade551ab5a7050bdc5e9abcf27461352b9ba6aefbfe6ed207ae4d21b13515"
+          },
+          {
+            "start": 195631,
+            "end": 261130,
+            "record_count": 151,
+            "sha256": "af62e269998dc787744da0f497244bfe168e9939b5b711a62225abacadecff54"
+          },
+          {
+            "start": 261130,
+            "end": 261613,
+            "record_count": 1,
+            "sha256": "ba5f6908f75ac520be064408bc99261c609097cc5da5aed142cc3d01f1ff05c9"
+          }
+        ]
+      },
+      {
+        "path": "train-0046.txt",
+        "bytes": 262019,
+        "sha256": "9133a383adecce36a5258b74ee26a546f2c9ff73432283322b9ff66a3b9912e4",
+        "examples": 577,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65413,
+            "record_count": 144,
+            "sha256": "1155bbb12e61ef2f0ecbf388d584b5cd1b0ed2e0959688b357a51402500dd1e4"
+          },
+          {
+            "start": 65413,
+            "end": 130836,
+            "record_count": 142,
+            "sha256": "07851e30aa52a256c909f53bd3e20308958fcd1268c2f8b96aee2d912eab22c7"
+          },
+          {
+            "start": 130836,
+            "end": 196213,
+            "record_count": 145,
+            "sha256": "66cccd281cf253921676d434595ccf48905d4b386e6360e1000ad090e0b80362"
+          },
+          {
+            "start": 196213,
+            "end": 261596,
+            "record_count": 145,
+            "sha256": "82d0a00c834c6b8f49a7d1a553fb0ecae5dbe15099f908cd554a34babc99ff32"
+          },
+          {
+            "start": 261596,
+            "end": 262019,
+            "record_count": 1,
+            "sha256": "74f8c77cb10f72c644f748288fd48c07e584ff0abb3c9026ccbab9dab13cd773"
+          }
+        ]
+      },
+      {
+        "path": "train-0047.txt",
+        "bytes": 261964,
+        "sha256": "649b7f60bbfb076356ffdb58c6c41e0d07be30a16fd3581fdde9935c11f519f1",
+        "examples": 575,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65135,
+            "record_count": 136,
+            "sha256": "7699c1dd74d11b37662d916434c490d80ae8047a3ec54593d9ef5037a1947123"
+          },
+          {
+            "start": 65135,
+            "end": 130214,
+            "record_count": 151,
+            "sha256": "50aee7bb30c71cc66d27a92d45306ec7da4216934e204b4ea55f2fde297c25e5"
+          },
+          {
+            "start": 130214,
+            "end": 195525,
+            "record_count": 143,
+            "sha256": "6fc3d73928b48ab8b958b9239b7a650d2a5f48b5e3be8ec519df99eb8e1e2fb0"
+          },
+          {
+            "start": 195525,
+            "end": 260693,
+            "record_count": 143,
+            "sha256": "baea3ade76b6bce09b8e76edf929dfd13407caa9a627256aa93c7087c8717e08"
+          },
+          {
+            "start": 260693,
+            "end": 261964,
+            "record_count": 2,
+            "sha256": "7696dcb2f257f8175798b832f61f65bebbaca270214e392e653a2233e5e60c9b"
+          }
+        ]
+      },
+      {
+        "path": "train-0048.txt",
+        "bytes": 262088,
+        "sha256": "73d4883f750ef9628f90f01de92906276333c42461f2961167cd5f9a627c26ca",
+        "examples": 599,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65415,
+            "record_count": 150,
+            "sha256": "bf4e72a16211220e1bdcc17160fc28b366aa249cdfea60020acb33ae9c4c34e0"
+          },
+          {
+            "start": 65415,
+            "end": 130697,
+            "record_count": 155,
+            "sha256": "918e25bc186c9de955be78a36735275193704b852857b549738724d03f63d160"
+          },
+          {
+            "start": 130697,
+            "end": 195885,
+            "record_count": 143,
+            "sha256": "c212a5a5164e4dd818ece6b2e1822e262a21c0820f956e4481d08084569082d5"
+          },
+          {
+            "start": 195885,
+            "end": 261206,
+            "record_count": 148,
+            "sha256": "dd783d33aa13b6568f72b6563820d7fa2c1b9be3fb84285037c7d2e0b76b0152"
+          },
+          {
+            "start": 261206,
+            "end": 262088,
+            "record_count": 3,
+            "sha256": "f35935a73eb8eabb873b7ef457da049942c0d36d1d802b0ee824d00bda8ab2a4"
+          }
+        ]
+      },
+      {
+        "path": "train-0049.txt",
+        "bytes": 262126,
+        "sha256": "6d3173325be3076a40ef06d2885be134dd967c1e63cc60c051de7c7537f6e320",
+        "examples": 582,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65485,
+            "record_count": 152,
+            "sha256": "c502267495711b42f4b4db755a26c61fb5a3e81517112a68ff167e2bb7afc8c9"
+          },
+          {
+            "start": 65485,
+            "end": 131004,
+            "record_count": 138,
+            "sha256": "a9e8c423a335567fd22e7427d46289cfa15f9194e572c5120fb263105afca0a6"
+          },
+          {
+            "start": 131004,
+            "end": 196225,
+            "record_count": 139,
+            "sha256": "9b6026e49dd3405b1380156c171fa91be89396426d361e246655cf101bfdbd4e"
+          },
+          {
+            "start": 196225,
+            "end": 261628,
+            "record_count": 152,
+            "sha256": "04dbd9be40dad7cf8908e9dda1222b8d325828fbdbca7964af5815482495b150"
+          },
+          {
+            "start": 261628,
+            "end": 262126,
+            "record_count": 1,
+            "sha256": "013f17e534089b535d32bbf6a2ec221cc4deb93b58f68e355db461898f167fe8"
+          }
+        ]
+      },
+      {
+        "path": "train-0050.txt",
+        "bytes": 261672,
+        "sha256": "9fcc42df39dd6879adb9bc7cb325ef4e0840359ccce5f4a96d19c98034982b83",
+        "examples": 588,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65433,
+            "record_count": 153,
+            "sha256": "4b7919265f02cd415626857ff05272df7899e4810d2ddcb211903f7e2ead230e"
+          },
+          {
+            "start": 65433,
+            "end": 130740,
+            "record_count": 147,
+            "sha256": "0693e691d0c93ef7157c144c09bfd2d7d4ebe9187a25d11b810e0d74328f8a9b"
+          },
+          {
+            "start": 130740,
+            "end": 196159,
+            "record_count": 148,
+            "sha256": "ce5fb7be79ae74d100fb2cdfac81a6b796fff9c6962a893a67e6e134c4a2a509"
+          },
+          {
+            "start": 196159,
+            "end": 261672,
+            "record_count": 140,
+            "sha256": "90a311dda78117d99a4bb2dfb4322bfe1629d47afc85624d07413ff13c239130"
+          }
+        ]
+      },
+      {
+        "path": "train-0051.txt",
+        "bytes": 262080,
+        "sha256": "12a4731e4d78be4ab172a931824de07fca38a8b81cd1b5f9afa7c36cd945e8f8",
+        "examples": 595,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65471,
+            "record_count": 152,
+            "sha256": "65b9a603f2deaef29d672b043df8e67540e4a94b41e677f95ef8eda2dae4c4ec"
+          },
+          {
+            "start": 65471,
+            "end": 130665,
+            "record_count": 147,
+            "sha256": "c09f28af8175ce64384ffa98820853454bd0143f7c938b28f85e1e762c175d11"
+          },
+          {
+            "start": 130665,
+            "end": 195961,
+            "record_count": 138,
+            "sha256": "4a411eb23edf711e4ed685165a5712b639c5f1406021cae29dfcc0977dd630d8"
+          },
+          {
+            "start": 195961,
+            "end": 261057,
+            "record_count": 156,
+            "sha256": "7e85cb599b87fe640ba8c0537439e06de675a8f7bc45b959bac52106f40d3d3a"
+          },
+          {
+            "start": 261057,
+            "end": 262080,
+            "record_count": 2,
+            "sha256": "6e254cf35a8c5d5b615f706b5ade6a00e5dce5d07d147d947610b9e24a430430"
+          }
+        ]
+      },
+      {
+        "path": "train-0052.txt",
+        "bytes": 261856,
+        "sha256": "fb515396c3bc43be5418377d73808d77414b4f97a53182d125973b90ba6ba7a1",
+        "examples": 590,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65178,
+            "record_count": 138,
+            "sha256": "8e555ac6c0a57f580460ee2f9decf68285a21181695283d12033da4b5602d9f1"
+          },
+          {
+            "start": 65178,
+            "end": 130623,
+            "record_count": 148,
+            "sha256": "4ebe3acdeeed5a7dd517654d2322426b711f39a610da6604b8b0c720a7ae3f63"
+          },
+          {
+            "start": 130623,
+            "end": 196143,
+            "record_count": 150,
+            "sha256": "5640db13f1bfddf7cd6ba6380a9cf326ee48a09f10ae65af5643a449dd9f87ac"
+          },
+          {
+            "start": 196143,
+            "end": 261370,
+            "record_count": 153,
+            "sha256": "28bc24b91fe78123131ac831dd6cb84853da6e755f34cf364651f7ec14a54a18"
+          },
+          {
+            "start": 261370,
+            "end": 261856,
+            "record_count": 1,
+            "sha256": "10a6a85df2b6f5343732fb236a3a0eea488b69a7fd474dd98caee5f189586159"
+          }
+        ]
+      },
+      {
+        "path": "train-0053.txt",
+        "bytes": 262130,
+        "sha256": "8506bba9af3bc66da5e241f8e02a0c000a1673177faaa1d90059bb71ec427225",
+        "examples": 583,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65445,
+            "record_count": 149,
+            "sha256": "fd882b3c1803264b83ae4b83e1e136a03ce7887be6ac44bc824dec3f317b6571"
+          },
+          {
+            "start": 65445,
+            "end": 130589,
+            "record_count": 144,
+            "sha256": "f8383bcb6da4e13209b79a6a64a46b5bb553ae0ccb1fd2703e4064072e9eb253"
+          },
+          {
+            "start": 130589,
+            "end": 196087,
+            "record_count": 140,
+            "sha256": "b9322b62f9938ecee9bbb4cc21aa4a372cea5739c4e6157f803b7102d0fc8e11"
+          },
+          {
+            "start": 196087,
+            "end": 261330,
+            "record_count": 148,
+            "sha256": "02f9b92da0e63bcd6522091120cae4a179a8ee3a18e48a3b985649abe2f39e75"
+          },
+          {
+            "start": 261330,
+            "end": 262130,
+            "record_count": 2,
+            "sha256": "689ba3d1a3d2857dfcd63a9ec16a705af05a0a2f50250c80f049344ce642b9d6"
+          }
+        ]
+      },
+      {
+        "path": "train-0054.txt",
+        "bytes": 130869,
+        "sha256": "bbc96a33d8356bb8298611334086ebdf7e0def7b60f20cf5744a5c4afe2bc9f1",
+        "examples": 295,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65205,
+            "record_count": 147,
+            "sha256": "7ef3e181fce2002c68174001c4b5c22a4da7df946d1330965d404dd3d1d93621"
+          },
+          {
+            "start": 65205,
+            "end": 130578,
+            "record_count": 147,
+            "sha256": "561c9f1db284e609fa2111c202c7449004cf9d510838342f6724e6ac36507383"
+          },
+          {
+            "start": 130578,
+            "end": 130869,
+            "record_count": 1,
+            "sha256": "75e762e3dbe67b70654028a6479f90f53813ffd3cce93c9338168f57e0cb930a"
+          }
+        ]
+      },
+      {
+        "path": "train-0055.txt",
+        "bytes": 784757,
+        "sha256": "4630b28f5091f2036a7ac9c530372dfa8d81181b0e345b303dd607bd566a8804",
+        "examples": 568,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65080,
+            "sha256": "d70cd1a66eccc8ab6f4f8c42a5e00f840915c4e2513b689917a1465053b246c2",
+            "record_count": 42
+          },
+          {
+            "start": 65080,
+            "end": 129660,
+            "sha256": "b7d5e64dcc9eca8f61aa48b07264b9d2e09eff3c130f6e4839221c74ac6f06c4",
+            "record_count": 53
+          },
+          {
+            "start": 129660,
+            "end": 190089,
+            "sha256": "01d6274dab80ad186ab6ee4ef964aa4ef1ca23e5f8e72b34e6187865e2037c81",
+            "record_count": 41
+          },
+          {
+            "start": 190089,
+            "end": 254535,
+            "sha256": "cfae30c141bc5c15c140108f98d4277af7e3d9363cfe24be0b4ea5a791f51959",
+            "record_count": 41
+          },
+          {
+            "start": 254535,
+            "end": 319961,
+            "sha256": "b938e74cc8be4f1fc82ef6f044c2ef2b184adfdc7d8dc10a825509552bc49751",
+            "record_count": 46
+          },
+          {
+            "start": 319961,
+            "end": 384314,
+            "sha256": "54aea76bb6b0fa786ce2a4e28689877dac04f479e91888bd5311630032a4a608",
+            "record_count": 39
+          },
+          {
+            "start": 384314,
+            "end": 449845,
+            "sha256": "b629148885fe6769af91c5d2e1bbbeb1871c00e214b7572b065383e62fe08258",
+            "record_count": 49
+          },
+          {
+            "start": 449845,
+            "end": 514800,
+            "sha256": "5b8913472381d78ecca342fd89dd688f861ab95f263aff4376903e6b8a988ad8",
+            "record_count": 51
+          },
+          {
+            "start": 514800,
+            "end": 580316,
+            "sha256": "7335b61a862f713e8447b4158b69ec4f18651cd436343e70cef2dd4f5858e948",
+            "record_count": 54
+          },
+          {
+            "start": 580316,
+            "end": 644780,
+            "sha256": "9041357d6e05e5a6e32c682163c7d454635aa66eac491167b3ce018df0cab6e3",
+            "record_count": 49
+          },
+          {
+            "start": 644780,
+            "end": 707884,
+            "sha256": "03e8e715fbde1d3da9438e535e28d1d051fefecbea136021a53ec9fe413e8e7f",
+            "record_count": 43
+          },
+          {
+            "start": 707884,
+            "end": 772275,
+            "sha256": "8588e10b10348afa47d77553356846a02bb24b11422b3654f4872e2ec455684d",
+            "record_count": 51
+          },
+          {
+            "start": 772275,
+            "end": 784757,
+            "sha256": "add4c276d65de620db51d3971132b924791c4e0d5c6252aa8b0b9fc12ef67acc",
+            "record_count": 9
+          }
+        ]
+      },
+      {
+        "path": "train-0056.txt",
+        "bytes": 785761,
+        "sha256": "d585c27b4028b7ef268d6c257b8cca387c1944f6f034819de0509fe3c8597e6e",
+        "examples": 572,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65015,
+            "sha256": "d95d158e32bc7ae6c40ee87dff0dbaf31ccd9c6462ce1ed5e34bac251edca72c",
+            "record_count": 40
+          },
+          {
+            "start": 65015,
+            "end": 130193,
+            "sha256": "c1719db8c0a355648a3fde10b2455e201c12db7d6f13f198d6be51be14dbdd96",
+            "record_count": 49
+          },
+          {
+            "start": 130193,
+            "end": 193620,
+            "sha256": "0f3c39767f9cedd396cfb61757d4084e52e21f9f64ec01b334ed2cf53629f9fe",
+            "record_count": 53
+          },
+          {
+            "start": 193620,
+            "end": 258608,
+            "sha256": "4e9abe7aa82a0b0d27372d2ebc071cee20bc40ea528d7faec04e35a9aebd3a90",
+            "record_count": 44
+          },
+          {
+            "start": 258608,
+            "end": 323903,
+            "sha256": "823f5a37a07f366d595ee2e4db324fc12451885cf3884cd5cea543c65ec55a6a",
+            "record_count": 47
+          },
+          {
+            "start": 323903,
+            "end": 389040,
+            "sha256": "ad0ba7316b3e0e3304878af439fd2673924f7e6841d0dfca619f154a359b67a0",
+            "record_count": 44
+          },
+          {
+            "start": 389040,
+            "end": 454506,
+            "sha256": "92a20de9b7866b007cab50b0529ece6a50282b9490c73bcc5c1ca56fec0e8cd1",
+            "record_count": 49
+          },
+          {
+            "start": 454506,
+            "end": 519795,
+            "sha256": "46cbd9be9b21143d6e57fbc735251820f7303fe68474a2c32449dbe24c6978ef",
+            "record_count": 46
+          },
+          {
+            "start": 519795,
+            "end": 584334,
+            "sha256": "b9a64cbfe1790e7820474d8323a51268cba25cf5e97a958c62eed64331197c1d",
+            "record_count": 51
+          },
+          {
+            "start": 584334,
+            "end": 649510,
+            "sha256": "46cfb7f73532b48c676dbdd704eab8fdfc13c6c37c6c1880066f984e1b9eb5d9",
+            "record_count": 46
+          },
+          {
+            "start": 649510,
+            "end": 712743,
+            "sha256": "72a208003de8da44e6f8772ba408161a10437f21174d4e7ca83f857f3ba33983",
+            "record_count": 47
+          },
+          {
+            "start": 712743,
+            "end": 777088,
+            "sha256": "15b24b6422963d83ec9c1efdb7974d713eb8a5aa8593336d46910291ca44cdee",
+            "record_count": 51
+          },
+          {
+            "start": 777088,
+            "end": 785761,
+            "sha256": "0135a34b9db574aea5848bcb800c082463686d864455ca0e4af6eaddb9079d4a",
+            "record_count": 5
+          }
+        ]
+      },
+      {
+        "path": "train-0057.txt",
+        "bytes": 784233,
+        "sha256": "a307d2c597b7553f53d26fbc319f5c9d45f2b02febdd4f4cecb0ea4a62e00717",
+        "examples": 573,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65238,
+            "sha256": "a28a6578ca3149298329d8ccac073a68859126aefe31ac5595112662dc2bd2e5",
+            "record_count": 46
+          },
+          {
+            "start": 65238,
+            "end": 130696,
+            "sha256": "865aed1258db545f3ec2f65cb921f860e22e2f120c871b7956471c3597e9f9ba",
+            "record_count": 54
+          },
+          {
+            "start": 130696,
+            "end": 194589,
+            "sha256": "dd3f99fea341432bb0d026563cd67094716ce24ed69faba679cd91f27365bcc3",
+            "record_count": 45
+          },
+          {
+            "start": 194589,
+            "end": 260026,
+            "sha256": "d3bd60dc00bb7342f29946a10b61f3cc34f878f8256dff0ce94ef5ca916c5a3f",
+            "record_count": 47
+          },
+          {
+            "start": 260026,
+            "end": 325536,
+            "sha256": "74802a335a0eebdfd94d7783db672a9d47658593f8cd702a56a1a27b820400be",
+            "record_count": 58
+          },
+          {
+            "start": 325536,
+            "end": 390689,
+            "sha256": "834353478ab43bfc3e0fb11035756756418e9cdf8bcebc67d7d4ae5be44edda1",
+            "record_count": 46
+          },
+          {
+            "start": 390689,
+            "end": 456197,
+            "sha256": "944621606b74982e88beaae17cf0ead7532b3fc4ce6824787b8d7bb9beda71a3",
+            "record_count": 35
+          },
+          {
+            "start": 456197,
+            "end": 521587,
+            "sha256": "56021e9be92425c53bd7ac0ac427be8a8955e2193117da94b354a2124390b7c8",
+            "record_count": 54
+          },
+          {
+            "start": 521587,
+            "end": 585584,
+            "sha256": "562a1eacf910fc72b09f09e749d2ee77c973d8b661fbf09d97a15c291880ef93",
+            "record_count": 48
+          },
+          {
+            "start": 585584,
+            "end": 648871,
+            "sha256": "c11e303aac108001613497713d6004b01a2595e8233194f2f6108e4bb18fb802",
+            "record_count": 45
+          },
+          {
+            "start": 648871,
+            "end": 713608,
+            "sha256": "bc87cbb23cd9ae660186b46753057854730db07915870343f6c6d23e431350d3",
+            "record_count": 41
+          },
+          {
+            "start": 713608,
+            "end": 778071,
+            "sha256": "07af7f2a5024827554e7fb7a021230946d471a5fd23779f547ef01334e17e9c4",
+            "record_count": 51
+          },
+          {
+            "start": 778071,
+            "end": 784233,
+            "sha256": "e19f10a568d2f42fc73d59a0cc5929a02cfdb0764d2ae7c939baf17ad20a1081",
+            "record_count": 3
+          }
+        ]
+      },
+      {
+        "path": "train-0058.txt",
+        "bytes": 786283,
+        "sha256": "53502fc336f8581c0c6979bd23b22177b9b3a64e6e9788e22a91cdd7537a4cc8",
+        "examples": 553,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65226,
+            "sha256": "cb93194746b15fb2953ea5c2f9deb56f59abe556f7824dad5fac7e474a28e5cd",
+            "record_count": 49
+          },
+          {
+            "start": 65226,
+            "end": 130396,
+            "sha256": "90164c856e7826b052a51945c5b6554f038de0ffce736e56bae22ad30a87f4ff",
+            "record_count": 37
+          },
+          {
+            "start": 130396,
+            "end": 195880,
+            "sha256": "072075b26c19fe7cad9494e94c1e4e272d3173fb8e64307d957ba93748d1b6e5",
+            "record_count": 39
+          },
+          {
+            "start": 195880,
+            "end": 261160,
+            "sha256": "c9a0d3db2238d1e5624c56a3b51d95cdf08fd6f7cc9d7acb8113aebf17910e6e",
+            "record_count": 51
+          },
+          {
+            "start": 261160,
+            "end": 325506,
+            "sha256": "eb7344e32d9b36ed680eb11c0cab7488c9c4dcdceef51e4922fa45505baf7410",
+            "record_count": 41
+          },
+          {
+            "start": 325506,
+            "end": 390792,
+            "sha256": "935ec26421075b2e57d3f8928b12307444e889233940b3ffcdbff8a9b2b7332a",
+            "record_count": 45
+          },
+          {
+            "start": 390792,
+            "end": 456060,
+            "sha256": "f7514df2de83c7e815082f9a40a47bd546bec7849cf9265f679940e32750e932",
+            "record_count": 53
+          },
+          {
+            "start": 456060,
+            "end": 521288,
+            "sha256": "8087934662af59794ace2d145882970b7261878aa93e5b7422330c7dc1933d9f",
+            "record_count": 45
+          },
+          {
+            "start": 521288,
+            "end": 585782,
+            "sha256": "638642c61110a9f892f5e24e110632b3705195a098a9b96f12b67f35ca0d7a32",
+            "record_count": 51
+          },
+          {
+            "start": 585782,
+            "end": 649743,
+            "sha256": "a25229d7a3333306fb392e573a99d9f2344d9fd7098656dc0219abe44c43ab4c",
+            "record_count": 43
+          },
+          {
+            "start": 649743,
+            "end": 714946,
+            "sha256": "9a407dbde5fb301c74c7243556f9e880e2194c38f0c3a5b52317dcd08beba087",
+            "record_count": 42
+          },
+          {
+            "start": 714946,
+            "end": 780067,
+            "sha256": "86dd752cd1d603c6509a0e8d8e8562522f35eeb866a2f12883a01eb873be7218",
+            "record_count": 53
+          },
+          {
+            "start": 780067,
+            "end": 786283,
+            "sha256": "9be973015dad89c641b8f0c9d9e0618d78ba322fe842570fae0f15a9a86dd659",
+            "record_count": 4
+          }
+        ]
+      },
+      {
+        "path": "train-0059.txt",
+        "bytes": 785877,
+        "sha256": "878b75cd464401a2745160f32b03073dfbe7062f2fd5339744461f45f5415244",
+        "examples": 623,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65354,
+            "sha256": "0a5e5010a6145a4fc487af3f632b908dfcc55f287248542f5084d3989a2cccc1",
+            "record_count": 52
+          },
+          {
+            "start": 65354,
+            "end": 130082,
+            "sha256": "cdd30b56861a33ed3e0c40d4d90c79906d836bb8d0dcd4e51d8317ac2d9720d5",
+            "record_count": 56
+          },
+          {
+            "start": 130082,
+            "end": 194220,
+            "sha256": "8bef23f5e681e7a47228370c85ecce587a797d346d406bd9f3f6a501c2806808",
+            "record_count": 60
+          },
+          {
+            "start": 194220,
+            "end": 259175,
+            "sha256": "66a0cafe511aa052c7f812b7c425ec45c00ebfcc913af6c7a73b0a41bc05ade1",
+            "record_count": 48
+          },
+          {
+            "start": 259175,
+            "end": 323390,
+            "sha256": "59d91c3dbf34f43f3f74eaae73127df887396da86e84ea902df11f662704e798",
+            "record_count": 54
+          },
+          {
+            "start": 323390,
+            "end": 387065,
+            "sha256": "a99865e997105a3a88d71aeb59feaf0914746c18ca2f9a34db6c4a2fd1d059e5",
+            "record_count": 40
+          },
+          {
+            "start": 387065,
+            "end": 449160,
+            "sha256": "297970bb1e1b29e9068c69ac2cb11e0e615ef83792cc721dc25a797db4e5d6ed",
+            "record_count": 48
+          },
+          {
+            "start": 449160,
+            "end": 514355,
+            "sha256": "d783c7784d6ba01ad0ba147ae0bacc34fc3ac95746259be5471c7f72a2bfcf88",
+            "record_count": 48
+          },
+          {
+            "start": 514355,
+            "end": 579667,
+            "sha256": "e2ec372468f5c4f55870688dce6532dbee38b415d8c249fa9de774a4e14801b4",
+            "record_count": 46
+          },
+          {
+            "start": 579667,
+            "end": 644755,
+            "sha256": "78c2bdea650d2082d42c0246b1dffe3fb48bd77c64b868ddc0c56f97a6958a61",
+            "record_count": 54
+          },
+          {
+            "start": 644755,
+            "end": 709853,
+            "sha256": "12c6a41c1716d0c8b09f9efe4765e76c9334c957a0ee7c6b64c1bce4c226a478",
+            "record_count": 61
+          },
+          {
+            "start": 709853,
+            "end": 775050,
+            "sha256": "4f7a97fbb97860b1cb13134ffbdef3b20193e47960b22251465e9b93ddf8f576",
+            "record_count": 49
+          },
+          {
+            "start": 775050,
+            "end": 785877,
+            "sha256": "1ca33c918d27c6871dd2df085cbc62a158ceabb042e84c0658fda2cbdcc9b465",
+            "record_count": 7
+          }
+        ]
+      },
+      {
+        "path": "train-0060.txt",
+        "bytes": 782876,
+        "sha256": "abcefa0b8f8045623e677a4215974276ed67302369c5de1cb2da4a3719d2dd17",
+        "examples": 588,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65464,
+            "sha256": "b2f1431a91c37c973b626985ee2861c600fedf39a34488c0092a3ff5e528edcf",
+            "record_count": 47
+          },
+          {
+            "start": 65464,
+            "end": 130652,
+            "sha256": "c42ae6774af3cd77b6f53b101e03fb68699e19e75239605fd6ca4359bfc8ab1d",
+            "record_count": 50
+          },
+          {
+            "start": 130652,
+            "end": 195195,
+            "sha256": "1d3d445786fa3926bd8cbc8b8c0f61fbe8d0e02f49bdf5c6f60255702226062d",
+            "record_count": 49
+          },
+          {
+            "start": 195195,
+            "end": 257173,
+            "sha256": "5367968bd835b7b9b21b812b2ea33415218f7d2157d32470be890a3418421f91",
+            "record_count": 56
+          },
+          {
+            "start": 257173,
+            "end": 322002,
+            "sha256": "288004d23e8052934778fab6adc74d384f459f7d1b969dc706c2449f9409ce4c",
+            "record_count": 46
+          },
+          {
+            "start": 322002,
+            "end": 386948,
+            "sha256": "c788eb63f501d7e25a09ff4daab6ecc12773f86fb7e700de0fa571df1773fa29",
+            "record_count": 47
+          },
+          {
+            "start": 386948,
+            "end": 450757,
+            "sha256": "7f2b19af5f4a5ae55263cef92b78ef9c246a291922666209f4afe033f8387a88",
+            "record_count": 39
+          },
+          {
+            "start": 450757,
+            "end": 515066,
+            "sha256": "58b43846d8e9a3b84cc3aaeeadfeaf1acb11ffe387e58b34ed2a7651fad67efb",
+            "record_count": 45
+          },
+          {
+            "start": 515066,
+            "end": 579935,
+            "sha256": "a9a0a391e1acfc471fc3b6b205363f3f8edeca3dbf08757f9ee114f285326adf",
+            "record_count": 54
+          },
+          {
+            "start": 579935,
+            "end": 644912,
+            "sha256": "c3bcaf9897818d13af72904894f150be60d23ee85e2439a85894a0c067885849",
+            "record_count": 53
+          },
+          {
+            "start": 644912,
+            "end": 708997,
+            "sha256": "de052d849bed08419cdea1fa43dbfb0c3827bda70a933e67cf5168c36b666d6d",
+            "record_count": 49
+          },
+          {
+            "start": 708997,
+            "end": 770759,
+            "sha256": "0e679f06c31eacea7967e67da6e252bafd38827c55c6faf8ecd4e4a838402ccf",
+            "record_count": 48
+          },
+          {
+            "start": 770759,
+            "end": 782876,
+            "sha256": "c5a509a1a5ef14f6339544ef664fb5788ef32410513c139a999a25c56ce2806f",
+            "record_count": 5
+          }
+        ]
+      },
+      {
+        "path": "train-0061.txt",
+        "bytes": 784521,
+        "sha256": "e80dfc612b8770d7b7b3cc64aaa2ac52647a9be6fcc5c627d7fa52fde8d2999d",
+        "examples": 590,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64557,
+            "sha256": "10fd2ce655e58b944a8679fb98553d1507fd94af9380672f2ea04f1e71e4d04d",
+            "record_count": 53
+          },
+          {
+            "start": 64557,
+            "end": 130063,
+            "sha256": "1fd356d68370d24a5a04d40e5bb90b89d0d87388ee4348b0516488ab8d59dbd4",
+            "record_count": 42
+          },
+          {
+            "start": 130063,
+            "end": 195341,
+            "sha256": "c5eb7c7b0bf2c2b11c3b48c64c99710f4a992e1663d2d8bad8d38641b0fe182b",
+            "record_count": 42
+          },
+          {
+            "start": 195341,
+            "end": 260252,
+            "sha256": "ea647f36df9f7434a68a8043861298c161832e26e129d6fb691edade93377a3d",
+            "record_count": 45
+          },
+          {
+            "start": 260252,
+            "end": 325635,
+            "sha256": "06d5b81cd6f745441ad17f9452b562c60ec45e23495a76df2e435f7b58e2e471",
+            "record_count": 53
+          },
+          {
+            "start": 325635,
+            "end": 390457,
+            "sha256": "f0d8835c4fe471b3e886a65438161242408f6658089c90d02a359e3e6de8aa05",
+            "record_count": 45
+          },
+          {
+            "start": 390457,
+            "end": 455232,
+            "sha256": "1ea511041156e1e7ccb1b29ae295bd98abb946721be29a9f1a395c26a5068b20",
+            "record_count": 52
+          },
+          {
+            "start": 455232,
+            "end": 519768,
+            "sha256": "c82b7cf459685df0cc6ccf59cb016d6d7ccca89d3689d9f88497e18808719f6f",
+            "record_count": 52
+          },
+          {
+            "start": 519768,
+            "end": 584657,
+            "sha256": "f88143d1c6cc51c036f44b4a0bcb44606fd84b48321a60d2a64c5c5f71044296",
+            "record_count": 55
+          },
+          {
+            "start": 584657,
+            "end": 650116,
+            "sha256": "8a06fd41ae6494e097044a3c84062a132897073288ea26face10658cac958523",
+            "record_count": 55
+          },
+          {
+            "start": 650116,
+            "end": 713136,
+            "sha256": "633370106c83f9b365c94bbfdd70ca7b32932206bc88cd55e37a59f0eff18e4d",
+            "record_count": 49
+          },
+          {
+            "start": 713136,
+            "end": 778637,
+            "sha256": "9a976d6c0ef51d1fef5750d8ae416d265ce63d1252b7706d230b9a09c136354a",
+            "record_count": 43
+          },
+          {
+            "start": 778637,
+            "end": 784521,
+            "sha256": "d0e4a5435735be1af89c332ea316e25de7e71ff111ca75f52b29831d570c9272",
+            "record_count": 4
+          }
+        ]
+      },
+      {
+        "path": "train-0062.txt",
+        "bytes": 784809,
+        "sha256": "069f08836032fcf9a0d545bbb473bf93079d966118d6d478cb389b141bc75f7e",
+        "examples": 601,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 61895,
+            "sha256": "2399be8f59de96c47116ff04a982f5cf212b90dde4fd2120f64314ca9de436b2",
+            "record_count": 47
+          },
+          {
+            "start": 61895,
+            "end": 125300,
+            "sha256": "927b43a3efb2ff6d1ea9a6b8bd77b680d30549316f7015dabd43e79f10c7e527",
+            "record_count": 47
+          },
+          {
+            "start": 125300,
+            "end": 188158,
+            "sha256": "d86be606b0f40233c178fb27629fb5240b487b223a55e9fb6864cde12cee1aaa",
+            "record_count": 50
+          },
+          {
+            "start": 188158,
+            "end": 253028,
+            "sha256": "12f1e854da246a02c68dc42cbbd46afa167bf2fba126006071441a840d52673d",
+            "record_count": 45
+          },
+          {
+            "start": 253028,
+            "end": 317040,
+            "sha256": "f8e0590e57ed69fd7829b69c571a00030b19fd2a89582132494d50c7f5add23c",
+            "record_count": 54
+          },
+          {
+            "start": 317040,
+            "end": 380437,
+            "sha256": "8cd49ab9b18b3f1b536f7f8aaddcf684cfa1f96694a76cf61333409b1173bc55",
+            "record_count": 49
+          },
+          {
+            "start": 380437,
+            "end": 445722,
+            "sha256": "9f8bd3d98c6594c546bf3e366c693186af989c17f430fb7f483b6c4c020dc98a",
+            "record_count": 45
+          },
+          {
+            "start": 445722,
+            "end": 509330,
+            "sha256": "c7ebe450881d1bfc3d162480d8c4bb74165cd8c30671bf77555b6abc1c114ea5",
+            "record_count": 56
+          },
+          {
+            "start": 509330,
+            "end": 573851,
+            "sha256": "dff90773e767c0eb26e62b7b9bd8d091da115a2e0031e86964cbbfee2cbd72ec",
+            "record_count": 55
+          },
+          {
+            "start": 573851,
+            "end": 639354,
+            "sha256": "168572f294c9c6eba95debb15d43ceefcf26ed0637e7fa9e844c0585dec400a8",
+            "record_count": 48
+          },
+          {
+            "start": 639354,
+            "end": 703295,
+            "sha256": "b54963c88599b0a3ad90ef5df1a037c8705e73d00f206853baa3a8701fa3e0ec",
+            "record_count": 42
+          },
+          {
+            "start": 703295,
+            "end": 768663,
+            "sha256": "7b66e425a70ec7a54e1db32ed4482d86d37e9c1dfcbe03093be8eb0d31c1dc99",
+            "record_count": 52
+          },
+          {
+            "start": 768663,
+            "end": 784809,
+            "sha256": "0c1bf51f9cdb5872816e8aebbb441c5b1ade2e102fd3642e76d66da3dd49a1bd",
+            "record_count": 11
+          }
+        ]
+      },
+      {
+        "path": "train-0063.txt",
+        "bytes": 784994,
+        "sha256": "1d8a048e797e52c7e62b443a1200c92ba956ec23258ddcb75af95dbf16bc5b4c",
+        "examples": 453,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64224,
+            "sha256": "c9aae4e1d20b420bd4bf6630f4e752d8b81f1265168933ddf3c651bdfe0649b2",
+            "record_count": 41
+          },
+          {
+            "start": 64224,
+            "end": 129745,
+            "sha256": "f2976ec2d38f425c99b00ef31efa1b78e1cf822b27baf2936451054c19e40cc2",
+            "record_count": 39
+          },
+          {
+            "start": 129745,
+            "end": 193396,
+            "sha256": "048196c8e3b3324d2c38e0e04adf676867dc7f505f4761bcb1b913c057a0f3cd",
+            "record_count": 40
+          },
+          {
+            "start": 193396,
+            "end": 257043,
+            "sha256": "76eedb0556b24a9c67fa1bf9615489e76b4da3ea6db82a07fe2822b37c5857ee",
+            "record_count": 38
+          },
+          {
+            "start": 257043,
+            "end": 321187,
+            "sha256": "b8c593d255fcbf623ecbc5936cc4dc6111c3f58ba86b120112007fa407a5af80",
+            "record_count": 37
+          },
+          {
+            "start": 321187,
+            "end": 384579,
+            "sha256": "2197f6c4b7ea8f45a6fcc05ff693f0df9481ec3d7c66e941926473d9d36d0df6",
+            "record_count": 39
+          },
+          {
+            "start": 384579,
+            "end": 446947,
+            "sha256": "c7db70fe6a610bcf0b57ae746ad47c8c381ce9bc430d658d89bbe6faa0ac6b3f",
+            "record_count": 34
+          },
+          {
+            "start": 446947,
+            "end": 511657,
+            "sha256": "8167077cca28269778f27187e350fad054890342148fd12d42eb0264a014fa12",
+            "record_count": 34
+          },
+          {
+            "start": 511657,
+            "end": 576624,
+            "sha256": "070ad0b53716f8cd375935df552be07936ab88cb040b63dc06d3224d71fe3b5a",
+            "record_count": 48
+          },
+          {
+            "start": 576624,
+            "end": 639402,
+            "sha256": "0f46ae5b57c1ed4fed5fe3941e739271ea12701a640dfdd82f213a2e8c5f74f8",
+            "record_count": 31
+          },
+          {
+            "start": 639402,
+            "end": 702440,
+            "sha256": "5574dd7320d361a080b34e2f313fdc9fe3201c250865edee832b4c75e06d32e8",
+            "record_count": 35
+          },
+          {
+            "start": 702440,
+            "end": 764226,
+            "sha256": "14dff3897978bafed5839c293ea9b6a230308f28438d02c46bb36b6e615b4532",
+            "record_count": 28
+          },
+          {
+            "start": 764226,
+            "end": 784994,
+            "sha256": "0e2156b8fa7ebcc908cc13682b6876c45dab00b02e48fca1740f49bc380e5643",
+            "record_count": 9
+          }
+        ]
+      },
+      {
+        "path": "train-0064.txt",
+        "bytes": 785524,
+        "sha256": "034f29586b03b38aa3b69510b2f5c722e5169ca937029d206d286b820dd127a7",
+        "examples": 504,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 62927,
+            "sha256": "7452713f776d669a7fbdc08cabe8b5be01a99916ae8affcfe9a0f14603f15c5d",
+            "record_count": 46
+          },
+          {
+            "start": 62927,
+            "end": 127623,
+            "sha256": "caafdbcf1aadeab757e35759caa60fd1bf48691fe777bc7e32a4bee9a587128f",
+            "record_count": 44
+          },
+          {
+            "start": 127623,
+            "end": 191911,
+            "sha256": "34be7f6c2c2efbe93ee6f1e704b464cba296d925a28c2edde06ce0a8731fff13",
+            "record_count": 34
+          },
+          {
+            "start": 191911,
+            "end": 254923,
+            "sha256": "6bdfa62d6411ba9f78165a3caacc725cb186b69768c8382049a3adc6f7ee12e3",
+            "record_count": 42
+          },
+          {
+            "start": 254923,
+            "end": 317896,
+            "sha256": "452175c4a4ef71e8aabc92f282b7923164da7b7133f5ae90e5a24ff52532c5f3",
+            "record_count": 56
+          },
+          {
+            "start": 317896,
+            "end": 382432,
+            "sha256": "65bc767436f3920f2036f8375951460d4e0ca411e5b9e9fb86ba2884bdd905c8",
+            "record_count": 39
+          },
+          {
+            "start": 382432,
+            "end": 444238,
+            "sha256": "e20c801746bdd7c887ba7df1e3a63efcc070843c9c6b5b43ec43b79abef5c795",
+            "record_count": 35
+          },
+          {
+            "start": 444238,
+            "end": 508650,
+            "sha256": "789b4971288fcb31ae06590eca5a7e8b21579027a50e45f6ad701fda55d73b23",
+            "record_count": 37
+          },
+          {
+            "start": 508650,
+            "end": 573552,
+            "sha256": "4cf0f9ff34d6a5bd83e972b536e455573f62ed1f25f04fb43b9d0fd7c52c63df",
+            "record_count": 40
+          },
+          {
+            "start": 573552,
+            "end": 637691,
+            "sha256": "083465c5b2d57c9aae2f099c9b7d7b2b178bcfcf3fb355ee2f76505dcdef5e0a",
+            "record_count": 33
+          },
+          {
+            "start": 637691,
+            "end": 700898,
+            "sha256": "51b55df80b01ec8aa6cf7798314c89c7661dded038c0da5cfc0c1aa000124c45",
+            "record_count": 42
+          },
+          {
+            "start": 700898,
+            "end": 764214,
+            "sha256": "3f9a99c65771113ded59e7bb5f9295117d0ad95ff291b0c9383e2f4da3e04f24",
+            "record_count": 47
+          },
+          {
+            "start": 764214,
+            "end": 785524,
+            "sha256": "fc7733486b68de813147a5285af338490cf3411930ec1780c98c2204afeab008",
+            "record_count": 9
+          }
+        ]
+      },
+      {
+        "path": "train-0065.txt",
+        "bytes": 783506,
+        "sha256": "52e2bb36d8d60053ec3551cb6079f19ca8b7aa2cdf53015ada3d84918724244f",
+        "examples": 503,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 63048,
+            "sha256": "0eb55616e4b794fe2d0e5f50b6707d3d09651a5e6d85aa3e05183b5f60169ba0",
+            "record_count": 40
+          },
+          {
+            "start": 63048,
+            "end": 127849,
+            "sha256": "ae679ea718a5ab406da073edb56532db106f8d877819d94c57aaede24d95ad7b",
+            "record_count": 49
+          },
+          {
+            "start": 127849,
+            "end": 190613,
+            "sha256": "5d31d6657f3422f44f08fce2418fae21b9aa5dc2f9a58a56d03f58f4632172b6",
+            "record_count": 39
+          },
+          {
+            "start": 190613,
+            "end": 253266,
+            "sha256": "e6b167772316466ac33f5c2181633b89cad3922da3e0dafb10759951545b2416",
+            "record_count": 37
+          },
+          {
+            "start": 253266,
+            "end": 315993,
+            "sha256": "e38edb8f4b0f185945944ecb521174f879afce62bf22f94208d701960786595f",
+            "record_count": 37
+          },
+          {
+            "start": 315993,
+            "end": 381248,
+            "sha256": "1767c3b80f4bd6bcd22621d164297c24b3b0de93906b34ef0580998be1df8f6c",
+            "record_count": 36
+          },
+          {
+            "start": 381248,
+            "end": 445142,
+            "sha256": "61a80e6b73c2402015b40036fba3279c8fee86be53f873b0bb565af250b32443",
+            "record_count": 40
+          },
+          {
+            "start": 445142,
+            "end": 510658,
+            "sha256": "567b69506f5d0288e34eae08df89c530a0c90d916c2bdb8d08e9197e6ec5c6b1",
+            "record_count": 47
+          },
+          {
+            "start": 510658,
+            "end": 574490,
+            "sha256": "ddb01e90279dd126e0addbb0232b46cbde5dde3076c393f31df21dddce2da584",
+            "record_count": 43
+          },
+          {
+            "start": 574490,
+            "end": 639659,
+            "sha256": "5a1baea68cd93cdbdd095584f66694990c37e32de4ccf7a0470c994d029a0ebc",
+            "record_count": 38
+          },
+          {
+            "start": 639659,
+            "end": 703193,
+            "sha256": "326bca57880434be65a510ba323b9fd57e3bb9f198e5fec3d84d448af62409e6",
+            "record_count": 45
+          },
+          {
+            "start": 703193,
+            "end": 767033,
+            "sha256": "323e18f570538dfd74f586fca964b9a65a4166ede3565e62a91d33c0a0b5918e",
+            "record_count": 45
+          },
+          {
+            "start": 767033,
+            "end": 783506,
+            "sha256": "672385eb593878b7d51562a937d1352bb16c06b26a0b5bfdb77ee2ef31c2f10f",
+            "record_count": 7
+          }
+        ]
+      },
+      {
+        "path": "train-0066.txt",
+        "bytes": 786337,
+        "sha256": "7fb297b1c0556166ad7a49e7eac947f964233480df809e8ff06a394353fec7c8",
+        "examples": 509,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 61157,
+            "sha256": "84711d0577d0aee7b71639e7504225f29df75eb80731f6d6212b05ddaf966e94",
+            "record_count": 37
+          },
+          {
+            "start": 61157,
+            "end": 125724,
+            "sha256": "4ba3763b94fce13109f005c726d9d51e95d113c070d4948981b6504278df3a27",
+            "record_count": 42
+          },
+          {
+            "start": 125724,
+            "end": 189218,
+            "sha256": "5e87afa342f6e7cb07a497efe6a7cda32fffaf2528f8acfe2c82491c8e7320dd",
+            "record_count": 40
+          },
+          {
+            "start": 189218,
+            "end": 252910,
+            "sha256": "70b2f38a9ecfdb561a476363de24b4d14780165865969d56418600f48f6c0dcd",
+            "record_count": 33
+          },
+          {
+            "start": 252910,
+            "end": 318232,
+            "sha256": "b8139a3a4e3364556f8da1eadd98ae8698316d0784666270fb053a6b6602e77c",
+            "record_count": 38
+          },
+          {
+            "start": 318232,
+            "end": 382596,
+            "sha256": "d1e46afaf9d88e09d280b0b96e8239101ed5d98223001300c89770b1151b9061",
+            "record_count": 41
+          },
+          {
+            "start": 382596,
+            "end": 447896,
+            "sha256": "f95b48063d40f7261c62893ac34a792adb8290d5bde6fcc93d8501e640b13013",
+            "record_count": 36
+          },
+          {
+            "start": 447896,
+            "end": 512735,
+            "sha256": "d49f8c35fe74bc2897211e95fbc5f929be59640d5d1a16955dc5b0878ef184ab",
+            "record_count": 47
+          },
+          {
+            "start": 512735,
+            "end": 577058,
+            "sha256": "60f7b91a9446edf340fb3b23022c0151122f552dd9c90292735fdc6bd0356570",
+            "record_count": 41
+          },
+          {
+            "start": 577058,
+            "end": 641515,
+            "sha256": "27b6fc262c0fdf16a9b7eb110673c1af5b4aebd6154ecc845510d6d939eae191",
+            "record_count": 33
+          },
+          {
+            "start": 641515,
+            "end": 705784,
+            "sha256": "362e56114566bc919faf55bf87bb81c04bbb4fc1a82e0c636e4f2fb3a2906ec9",
+            "record_count": 37
+          },
+          {
+            "start": 705784,
+            "end": 771311,
+            "sha256": "231e5e0e07fcf9e7177eb8bf79cbd90d541e5c54f9c3ba520c29732f330ab2b0",
+            "record_count": 42
+          },
+          {
+            "start": 771311,
+            "end": 786337,
+            "sha256": "63c57eaeb09d622ac0bafd0b6b8140e5b93aee44d04aa03f7e73e082ae01aff4",
+            "record_count": 42
+          }
+        ]
+      },
+      {
+        "path": "train-0067.txt",
+        "bytes": 786261,
+        "sha256": "839d0628330a6954b874ad39d3b66ddb3d7c6b9227cb2598cce3fec0a4b0048e",
+        "examples": 3998,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65524,
+            "sha256": "f985993897610518379b06c378d6c05ca64e06a2694c8ece844d443f8c042ec0",
+            "record_count": 341
+          },
+          {
+            "start": 65524,
+            "end": 130992,
+            "sha256": "a67899d18db8e3236325672a54243065b70fa4717d59d5367b965a26a34c077c",
+            "record_count": 332
+          },
+          {
+            "start": 130992,
+            "end": 196440,
+            "sha256": "cb8ef9d0b00cf1c5335c282e134752ace408da4cdf1c658552bc3ac87908feeb",
+            "record_count": 327
+          },
+          {
+            "start": 196440,
+            "end": 261881,
+            "sha256": "5fa06aabc6f6b9896b92c4a09d7563b6c1ab70e595ad20d88053458fae998f30",
+            "record_count": 330
+          },
+          {
+            "start": 261881,
+            "end": 327292,
+            "sha256": "a4dfe2f4c388b3eabf68a2db0d48aae2531ea1326dbd30647382f1eb619b5ea6",
+            "record_count": 335
+          },
+          {
+            "start": 327292,
+            "end": 392822,
+            "sha256": "34a7f47d76fbf49c758e2a8902b92563abd31c7cab40fcc95f67dd3839d94a0a",
+            "record_count": 342
+          },
+          {
+            "start": 392822,
+            "end": 458268,
+            "sha256": "dbb97ae3a9ab702c2b3c5a77ff94c4fe57cf73916923ee2d5e051b06dbc429f7",
+            "record_count": 324
+          },
+          {
+            "start": 458268,
+            "end": 523663,
+            "sha256": "3bfb7d5cf173c874a4b0fbf61000b664859d255a80236ec3ed2a5c238f8c5096",
+            "record_count": 328
+          },
+          {
+            "start": 523663,
+            "end": 589110,
+            "sha256": "2d8329dcfb19f4f80add3e3f6e4eae29f2cac768e112432d32feb1bbd7473388",
+            "record_count": 336
+          },
+          {
+            "start": 589110,
+            "end": 654517,
+            "sha256": "225cb48278d700c86d0691abdbdb4b531ed7dc76d995969934c232f2bf3d5d84",
+            "record_count": 333
+          },
+          {
+            "start": 654517,
+            "end": 719972,
+            "sha256": "07f125d0fe614b5f736dbad1a2ddef0ef71870a9cb34c586590d9c7f48cf5acb",
+            "record_count": 331
+          },
+          {
+            "start": 719972,
+            "end": 785294,
+            "sha256": "79343ac62b779ee1a76ebf28d4fe8f1a386c55c08274022b32f2b32a80dd0ab7",
+            "record_count": 333
+          },
+          {
+            "start": 785294,
+            "end": 786261,
+            "sha256": "cd71208bc825dfd97c43a1e2b1b3def5c38541b7b8c80b0ec91f96d3563b120e",
+            "record_count": 6
+          }
+        ]
+      },
+      {
+        "path": "train-0068.txt",
+        "bytes": 784997,
+        "sha256": "13dce61f00bf9fdc7c10eadc9355f2f097f9793b049ea6d1c495b64b2122bd6c",
+        "examples": 791,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65460,
+            "sha256": "f6a7683aef68f18c2c86abf882de9f8d644e6031abe3655053044aa2d78f776b",
+            "record_count": 346
+          },
+          {
+            "start": 65460,
+            "end": 130301,
+            "sha256": "4af828836744cbe192c066e91fd137f1acbba4073b37c869d7fb2c2b441816c8",
+            "record_count": 137
+          },
+          {
+            "start": 130301,
+            "end": 195211,
+            "sha256": "5a21273341a10c79a30fbfca22aae06963420f69835d94191b55062b15a8973d",
+            "record_count": 31
+          },
+          {
+            "start": 195211,
+            "end": 260718,
+            "sha256": "fa5d3cd36407075c66404ee40e9d87072f265fd424c92c13cf19895c1791c6a5",
+            "record_count": 37
+          },
+          {
+            "start": 260718,
+            "end": 323262,
+            "sha256": "eeb2f67af8818dd0f7cd3b72bf83b67250f40fcc928b05e5c243df17a559540f",
+            "record_count": 27
+          },
+          {
+            "start": 323262,
+            "end": 386141,
+            "sha256": "02d73f1f8ab61f181f9a3fcfb8395302f827208197dc6cd2b897a22862a807da",
+            "record_count": 30
+          },
+          {
+            "start": 386141,
+            "end": 450940,
+            "sha256": "6ef63e886638dc6a110d587d91b9ab6ee29242e8515d66d9e6411c7dadf75489",
+            "record_count": 31
+          },
+          {
+            "start": 450940,
+            "end": 516303,
+            "sha256": "8b0bb48eda589e28e6e8b8119e87dfa0ed64b0c0503e71ec63f4adb99170e058",
+            "record_count": 30
+          },
+          {
+            "start": 516303,
+            "end": 580966,
+            "sha256": "b21002c4a9b4ea43f43b8902ee25bbd67bf3e6d31bcac00bbb5b81b3d3a1d468",
+            "record_count": 30
+          },
+          {
+            "start": 580966,
+            "end": 645976,
+            "sha256": "04264a620a4ce6550a0fa79b44e8828e3fffd127971b8c6dbe47321e9946a42f",
+            "record_count": 28
+          },
+          {
+            "start": 645976,
+            "end": 709978,
+            "sha256": "680ca5b33a7b421cc0b23b9a04e0e06aee764efbf8177c96be4e48c9e76dd187",
+            "record_count": 29
+          },
+          {
+            "start": 709978,
+            "end": 775159,
+            "sha256": "2282337673fe3cd8f340d2aae4a1ec84f3003f9ca72791b115871597bb26b545",
+            "record_count": 30
+          },
+          {
+            "start": 775159,
+            "end": 784997,
+            "sha256": "82a05bcef79753ca026a12fd74f7aa101914d4ca50408b478e9abc1b307fad6e",
+            "record_count": 5
+          }
+        ]
+      },
+      {
+        "path": "train-0069.txt",
+        "bytes": 783308,
+        "sha256": "c32d687cfbc6759e19fcdb4ca509b277c1d30e9db3a3aae45310fd08b0ebb4d4",
+        "examples": 369,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64952,
+            "sha256": "f8f52f0e6c057a87c7c75771c864c64cc2b70e63478c81a7568f26b5ebc7af76",
+            "record_count": 26
+          },
+          {
+            "start": 64952,
+            "end": 128490,
+            "sha256": "281b8d1ea1a60906fe326375f38aed09d7a42a18287eff212cb53aa05aeac827",
+            "record_count": 33
+          },
+          {
+            "start": 128490,
+            "end": 189263,
+            "sha256": "e070d318728b3d1ac715dade7a6739c70c999d78c7adc5436a7c1fa6c2fa0abc",
+            "record_count": 27
+          },
+          {
+            "start": 189263,
+            "end": 254432,
+            "sha256": "ddf1fe9f46cdbe10e5762906ab144a0e6db52824c8c6732f02ef17e110c3ad2d",
+            "record_count": 36
+          },
+          {
+            "start": 254432,
+            "end": 319310,
+            "sha256": "3112af0298d84ce88f7a65d9dfed6e7b6002571994351ab1bfb031bcfedf5acf",
+            "record_count": 27
+          },
+          {
+            "start": 319310,
+            "end": 382641,
+            "sha256": "d6abac9e20f4884fd4b215a6c6a73d1157329cc2b75b3a32691cee96d5806ecd",
+            "record_count": 28
+          },
+          {
+            "start": 382641,
+            "end": 446103,
+            "sha256": "12e9131e0806a9ecf5876f45c102291e0fa88499ae8e6aba2589c6b1d0333c3a",
+            "record_count": 29
+          },
+          {
+            "start": 446103,
+            "end": 509686,
+            "sha256": "6bf623c9d041fd238ff302aecb59e118e58479e85da0149527bc1545315f71dc",
+            "record_count": 29
+          },
+          {
+            "start": 509686,
+            "end": 574573,
+            "sha256": "eec3d27ad3f00aa1d42632efdc9fec2fb8b975a38bb94f01b78805896d2e7590",
+            "record_count": 29
+          },
+          {
+            "start": 574573,
+            "end": 638531,
+            "sha256": "a1bdbc7d0a3f8726909e32d9f6c3c97bbaf372d5d939d7982fa71a203185df53",
+            "record_count": 32
+          },
+          {
+            "start": 638531,
+            "end": 703036,
+            "sha256": "94a3d175a647a14a0e8b16d3d45f0f4d39f9250b388454f21631b461744049cb",
+            "record_count": 33
+          },
+          {
+            "start": 703036,
+            "end": 768042,
+            "sha256": "47caebfcd0850908eabfe749ca78576ae0c0bf6c01ff1f9599fe349388b5301b",
+            "record_count": 32
+          },
+          {
+            "start": 768042,
+            "end": 783308,
+            "sha256": "f61c459f55898c9ac72ea1ee8bfaf4dbcb2533649f2953c01e96538c709c8557",
+            "record_count": 8
+          }
+        ]
+      },
+      {
+        "path": "train-0070.txt",
+        "bytes": 785203,
+        "sha256": "f8381705a3db64c4b71558216e9c0b546fbf674fec8b5b64d904587318570938",
+        "examples": 362,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 62964,
+            "sha256": "24b4546f48948d373b72abf5a3463e4b3932db4c7c0e71055f9d09e6071530e4",
+            "record_count": 25
+          },
+          {
+            "start": 62964,
+            "end": 126143,
+            "sha256": "a69903bdbd9ef8dc261866d51d915867ab0aafc7482954f493c83a159b4f33ba",
+            "record_count": 28
+          },
+          {
+            "start": 126143,
+            "end": 187469,
+            "sha256": "242a0c4d2d737a7ac37a3a14401796454a49fa3577cbfb8b562de3671d991d59",
+            "record_count": 25
+          },
+          {
+            "start": 187469,
+            "end": 249665,
+            "sha256": "1dab2b6ba7ec021438710155be0f2f2916f904ecfd549231dd506f2849d4ec5f",
+            "record_count": 31
+          },
+          {
+            "start": 249665,
+            "end": 314894,
+            "sha256": "41d9dbceb302929572a140eb81c28c3d8c21af45506266deb26197a76e1b6c6e",
+            "record_count": 28
+          },
+          {
+            "start": 314894,
+            "end": 377379,
+            "sha256": "24680876fc64184fe490cb1c435c85e110023dd42a51b689743b29b82e297fbc",
+            "record_count": 35
+          },
+          {
+            "start": 377379,
+            "end": 442115,
+            "sha256": "e8be790e92659a4e11c47d1cc12733c22248443e3d39f998d635b507d4110e1f",
+            "record_count": 26
+          },
+          {
+            "start": 442115,
+            "end": 507109,
+            "sha256": "98ae4b041f71aae19a5420ba253b7951ed257cf14e1ad449f36162a41687c3aa",
+            "record_count": 30
+          },
+          {
+            "start": 507109,
+            "end": 570240,
+            "sha256": "c746f2774cc3faf6045d8e47cd6001d76f53f070f38f3d40108723be70c1de9d",
+            "record_count": 33
+          },
+          {
+            "start": 570240,
+            "end": 634815,
+            "sha256": "d7f4823a3edcf78f810d9488eb3f139755555cbaafb869538bb7402bd5d6a6c1",
+            "record_count": 28
+          },
+          {
+            "start": 634815,
+            "end": 698117,
+            "sha256": "de60f9a7d9cc6a4aa2304a3ba0dc742569c19809eb22c4edce4ffc669b03e016",
+            "record_count": 34
+          },
+          {
+            "start": 698117,
+            "end": 760350,
+            "sha256": "34e238afbf61f0e0457cca51b9b8b6eb225b16dab775ef8a916601774af81966",
+            "record_count": 29
+          },
+          {
+            "start": 760350,
+            "end": 785203,
+            "sha256": "733415d3bd68c55e6fbb6dfdb8380891b43f3f8e798b4f7a4d28038980a8ff40",
+            "record_count": 10
+          }
+        ]
+      },
+      {
+        "path": "train-0071.txt",
+        "bytes": 783121,
+        "sha256": "d190103b9b0d25074730030dcc17b459ce22e36df204ceb8a30d85160ac67e53",
+        "examples": 365,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 61505,
+            "sha256": "079397fa8623c9b4f6838ed816f16f4e2a3e3bedc9cc482b7011f9ea735fd4be",
+            "record_count": 27
+          },
+          {
+            "start": 61505,
+            "end": 126708,
+            "sha256": "ec4aaad3eb84f10ff4f336ddc717a8102683336a8f53535220cba2218037340c",
+            "record_count": 31
+          },
+          {
+            "start": 126708,
+            "end": 192120,
+            "sha256": "87fd838eee4dee12ff43e8b0c52342992dafa81c604155028db70c670718f3bb",
+            "record_count": 32
+          },
+          {
+            "start": 192120,
+            "end": 255672,
+            "sha256": "423c8b9db2ace34bba78c8d879c866819216d08d9ddd172a8f43b6b8fd94901c",
+            "record_count": 27
+          },
+          {
+            "start": 255672,
+            "end": 320304,
+            "sha256": "f79c6fb1a1e2af4760dbe7f9e6d6d1ef75323b591540c6b3c9713b4d0b5eae65",
+            "record_count": 25
+          },
+          {
+            "start": 320304,
+            "end": 383403,
+            "sha256": "72387f56028f91d9e92adcc3dfc003e7f1a33d2d70431a81dd94de75f45c07a9",
+            "record_count": 30
+          },
+          {
+            "start": 383403,
+            "end": 448281,
+            "sha256": "cf5650b4da07355aceeea6f5a840880f55de2a12fc6c9b96637811a52346cf9f",
+            "record_count": 30
+          },
+          {
+            "start": 448281,
+            "end": 513742,
+            "sha256": "2b7819445c55a51c025b6ea96eb9a87e051743374d7ad825471967440fb5368a",
+            "record_count": 36
+          },
+          {
+            "start": 513742,
+            "end": 579153,
+            "sha256": "97f0a879e2b3bf0ae98a9dc54e20361efd65d52e55880f44f5b7039dc930d653",
+            "record_count": 30
+          },
+          {
+            "start": 579153,
+            "end": 644448,
+            "sha256": "332e1c0f8ed56fd3e470d0c0e57442ebeb54f95395c48e2de9854d8ebcbd226b",
+            "record_count": 32
+          },
+          {
+            "start": 644448,
+            "end": 707332,
+            "sha256": "216c0b6c091ec1ac86ef7d5c8c5e3faaa2de1e25741497d9dc9960df8709f49f",
+            "record_count": 31
+          },
+          {
+            "start": 707332,
+            "end": 770714,
+            "sha256": "462a0ac6b4e7f535f5af64518dd64b6104f1890d67524d4b754114951dfb98b9",
+            "record_count": 29
+          },
+          {
+            "start": 770714,
+            "end": 783121,
+            "sha256": "0015ba09fe1839fb5fef9ba5b3bd3b60b353728a893e85ca3caabc2b244a1627",
+            "record_count": 5
+          }
+        ]
+      },
+      {
+        "path": "train-0072.txt",
+        "bytes": 785125,
+        "sha256": "26bf6d076f93107cacaa0f702141922be4d6ea781d248ac7d95004237ab183c1",
+        "examples": 355,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 62045,
+            "sha256": "fe859d7a5047565f607b7a7612ce1d01649aa7fbd7f7dc96c71243a755c11b3b",
+            "record_count": 26
+          },
+          {
+            "start": 62045,
+            "end": 126406,
+            "sha256": "94756abed9295cd46612ac4f3687d672c0b46637c1058250418d86fec014b5bc",
+            "record_count": 32
+          },
+          {
+            "start": 126406,
+            "end": 190870,
+            "sha256": "87c169ed047e052baf43a98092bfd0a50c98c5c67f736f6961ef343d23f002dd",
+            "record_count": 28
+          },
+          {
+            "start": 190870,
+            "end": 256155,
+            "sha256": "c562f02c29a63efa2cadec3618f8a21d5aaf1de3336f6d71a17ad762ce859cb1",
+            "record_count": 31
+          },
+          {
+            "start": 256155,
+            "end": 320196,
+            "sha256": "8d8bb6db9315b137d2fca4f18afeaed75c39354d763a9c21ace173d2df0ca5d9",
+            "record_count": 29
+          },
+          {
+            "start": 320196,
+            "end": 385528,
+            "sha256": "f5136da0d47ae64102cdb08781d9329bf4d9c4fa9a04ae5e8906a2361e051cf3",
+            "record_count": 27
+          },
+          {
+            "start": 385528,
+            "end": 450873,
+            "sha256": "acc45d376180e71c8d32e8dba3ac711aa1313dd02a4d652b111005aadd6150f3",
+            "record_count": 25
+          },
+          {
+            "start": 450873,
+            "end": 515914,
+            "sha256": "182c62001b9a82ebc4ee130bf95f020cc19fa8460caa5bbf6bcdd5568b902483",
+            "record_count": 31
+          },
+          {
+            "start": 515914,
+            "end": 581020,
+            "sha256": "a0ee9b7310f5c64b194b71627d7894e65f04d3aec4fab7e2210b44de3ad11d3d",
+            "record_count": 31
+          },
+          {
+            "start": 581020,
+            "end": 646208,
+            "sha256": "e7de816b37d24d29fdb48cce3dac3b51ab44f3c7af540984307d3f94c33850c8",
+            "record_count": 30
+          },
+          {
+            "start": 646208,
+            "end": 711308,
+            "sha256": "9ba50fb2ca739f487832c5909fcb5c937107010ca37761170f3c754301023c78",
+            "record_count": 31
+          },
+          {
+            "start": 711308,
+            "end": 772725,
+            "sha256": "851217802506c475c96fca7877e3f581e9071ed345c8f469015c288100d885ff",
+            "record_count": 28
+          },
+          {
+            "start": 772725,
+            "end": 785125,
+            "sha256": "62e2557c6a88b1331f4905f799feb82d7cc17798774c8b6703ee40d75abc6b05",
+            "record_count": 6
+          }
+        ]
+      },
+      {
+        "path": "train-0073.txt",
+        "bytes": 784347,
+        "sha256": "df4f38f88d7b10a19ac965cdb5f1e365f77d1caee5db647085aa53ab14f62d34",
+        "examples": 374,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 63577,
+            "sha256": "1850eca3dff4d3e8923f65bfe9262332aaba69c645bd1ba55aa5d3171d0088d8",
+            "record_count": 31
+          },
+          {
+            "start": 63577,
+            "end": 127809,
+            "sha256": "f012fce617790b2a8eab1d50a7f1bb54728f92c3ed598ea82912f238a05644ee",
+            "record_count": 36
+          },
+          {
+            "start": 127809,
+            "end": 193314,
+            "sha256": "0f384a8330f5d389949b731cbf3d10b6eca0fe0aaaa3c021e7b75f921168e010",
+            "record_count": 29
+          },
+          {
+            "start": 193314,
+            "end": 256877,
+            "sha256": "8766a8ce7e7c908bd58098691f864a33cbe13dad1ff1665de27ac1c1b518bcb5",
+            "record_count": 27
+          },
+          {
+            "start": 256877,
+            "end": 321961,
+            "sha256": "6f1d4703be91b6e448e4a31fa5b76ea6643ca2aea530790d8dfba12e4e48e5f8",
+            "record_count": 27
+          },
+          {
+            "start": 321961,
+            "end": 387021,
+            "sha256": "89104c871bcd6afe23e1c40af60f6baa969da2b472ed300156b13a55116f5236",
+            "record_count": 36
+          },
+          {
+            "start": 387021,
+            "end": 451673,
+            "sha256": "19f18bd1b1239bc2f4c1dff110b13a6926efed8d908fc413fd368da3916e3173",
+            "record_count": 33
+          },
+          {
+            "start": 451673,
+            "end": 516486,
+            "sha256": "85325977925cb0b64012b2c3441b404690ba3410b0a474b5d62edde576310792",
+            "record_count": 35
+          },
+          {
+            "start": 516486,
+            "end": 578413,
+            "sha256": "ad24cddd075c07ee75e128c5337f86e8f9e90588082c4b8a333ba9f1ab15878d",
+            "record_count": 29
+          },
+          {
+            "start": 578413,
+            "end": 643726,
+            "sha256": "e331a348401dfddea7ce123ba197e4984c54f3d75fd0300b1c957484d2abf1fc",
+            "record_count": 25
+          },
+          {
+            "start": 643726,
+            "end": 707409,
+            "sha256": "ed86853a1c02199e47cb21ea007cc4c302adf685393dd3e511c09173caeb5031",
+            "record_count": 33
+          },
+          {
+            "start": 707409,
+            "end": 772379,
+            "sha256": "75da592de74324d6edfea9722bcb6754297c2a248b1bd06a45727650df181949",
+            "record_count": 27
+          },
+          {
+            "start": 772379,
+            "end": 784347,
+            "sha256": "bb7bc5bcd8d864f8308469d0620d7e9f19bee94450b56bc91ec65d0d0052645d",
+            "record_count": 6
+          }
+        ]
+      },
+      {
+        "path": "train-0074.txt",
+        "bytes": 786272,
+        "sha256": "3a869c2967a2562d858c79d38083bffa11a1ff766752983b316686192ed55df7",
+        "examples": 368,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64616,
+            "sha256": "afc0222b250df80b739801e63e5116130cf48c19bafcfd2b9654220b013c6729",
+            "record_count": 23
+          },
+          {
+            "start": 64616,
+            "end": 129519,
+            "sha256": "1398c4e1940fa3c39edada0f6b92330fa6088755f8fa47f829c2fc6bea3e2327",
+            "record_count": 32
+          },
+          {
+            "start": 129519,
+            "end": 193865,
+            "sha256": "13380fcc47b3f76ed117f41d436b235d262ca9f3a1940090afee1c1eb929faa0",
+            "record_count": 29
+          },
+          {
+            "start": 193865,
+            "end": 258356,
+            "sha256": "e835e268dac828bce0773fd378e6fde38aef1eddfc5f098e6360768d47aa1365",
+            "record_count": 35
+          },
+          {
+            "start": 258356,
+            "end": 322763,
+            "sha256": "65f73e34802543a6bfc807600f99f49170910ebdcd7bd78015a46d5e3fa4272f",
+            "record_count": 33
+          },
+          {
+            "start": 322763,
+            "end": 387623,
+            "sha256": "9932f235001b91639237d8e49d5e6b5c8f74d3bb8d07df4eec22d056dfcd6a51",
+            "record_count": 26
+          },
+          {
+            "start": 387623,
+            "end": 451325,
+            "sha256": "d2e000a3c017512654d894716176fb7f615e5299a9e968b3fcaa80de53d4355a",
+            "record_count": 28
+          },
+          {
+            "start": 451325,
+            "end": 514657,
+            "sha256": "f334c895892df967d20c64da741b8249485f37d46a4ef82ba302dce418a42b23",
+            "record_count": 35
+          },
+          {
+            "start": 514657,
+            "end": 579583,
+            "sha256": "f005bd0089492c11f27e830bf872738704523cd517174fe1a4276af180aaca00",
+            "record_count": 27
+          },
+          {
+            "start": 579583,
+            "end": 644437,
+            "sha256": "14eddb30772eca169c1caf6d96387031873125a510e4b1679299b5aa9ebbed70",
+            "record_count": 29
+          },
+          {
+            "start": 644437,
+            "end": 708632,
+            "sha256": "7c88a65ccd8619f9dc5d6e43004e5738085e0263b72b7c4984ddc582f8a7ac83",
+            "record_count": 31
+          },
+          {
+            "start": 708632,
+            "end": 773713,
+            "sha256": "fbb054ca6baffaada9b65563d0828731f858b2096b92803d0b4397b6bd31312a",
+            "record_count": 32
+          },
+          {
+            "start": 773713,
+            "end": 786272,
+            "sha256": "c467308a7a343d09894ce850ea8caf374c049a218a2352f617084929d8df4b8a",
+            "record_count": 8
+          }
+        ]
+      },
+      {
+        "path": "train-0075.txt",
+        "bytes": 784628,
+        "sha256": "263dd537920e8c3ade8a7cec202a44542203670c037871b2f9f36341ca5f5190",
+        "examples": 377,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 62803,
+            "sha256": "dc66d69890cf643e5cca80cb0d1f9343e2035f70dd91cacac58f0ebfbd0fc913",
+            "record_count": 36
+          },
+          {
+            "start": 62803,
+            "end": 126089,
+            "sha256": "81e949ccdadd09192f85e53c16f555a4dd5b2be18386e5a54be8e4acb3d7d6b7",
+            "record_count": 33
+          },
+          {
+            "start": 126089,
+            "end": 189753,
+            "sha256": "deb100931c109b131549bb1f2a01de5421f42c77f0ec35e5a8ac30f5b6b2a22a",
+            "record_count": 32
+          },
+          {
+            "start": 189753,
+            "end": 251199,
+            "sha256": "13a84ee1333f008844449b0916df373263f25411936653277a11ef771ba00711",
+            "record_count": 32
+          },
+          {
+            "start": 251199,
+            "end": 311723,
+            "sha256": "5f578278185f732552ba1644299861000edd99e3f43866bfafc479181e73995f",
+            "record_count": 29
+          },
+          {
+            "start": 311723,
+            "end": 376903,
+            "sha256": "60af0e2d55dd742a9cddf497611c2e13c928e4ac4889a8529e65b196a0ea7ea7",
+            "record_count": 27
+          },
+          {
+            "start": 376903,
+            "end": 442322,
+            "sha256": "8a8dd2042e1f976dc77b23b8d436305f71cb17759ed81209730a8cd0c1cc38a8",
+            "record_count": 29
+          },
+          {
+            "start": 442322,
+            "end": 506024,
+            "sha256": "cdf8f462789b8ea7fe3cdec25cd9727061048528bc13a4259377d48ae8029e1f",
+            "record_count": 30
+          },
+          {
+            "start": 506024,
+            "end": 569253,
+            "sha256": "eca4ae0d39d758d5ef70539dd6cc7602e02c3e7b426dd046b1d2da578f29bfbd",
+            "record_count": 35
+          },
+          {
+            "start": 569253,
+            "end": 633345,
+            "sha256": "7c807e771748eed904ec2f8ba9f17e6ee6bc114869b5665407dac4768e3d0dec",
+            "record_count": 29
+          },
+          {
+            "start": 633345,
+            "end": 697527,
+            "sha256": "75ee626229e9aab1156d79e3a566a990fc529bb2a05aeed08b8d62009e1242e1",
+            "record_count": 28
+          },
+          {
+            "start": 697527,
+            "end": 762756,
+            "sha256": "e43991b8ba49356531f0df34f777ae2f079fb031fe98af8c704f7f2625c09701",
+            "record_count": 27
+          },
+          {
+            "start": 762756,
+            "end": 784628,
+            "sha256": "a3437c2ad648c726a5cf90c35e46ca7b63f4c9b8bf08c499d04f757c5c235c0a",
+            "record_count": 10
+          }
+        ]
+      },
+      {
+        "path": "train-0076.txt",
+        "bytes": 785252,
+        "sha256": "dd73b40d4bf487eb4f5adf98338c61cb59498901bffef6c7ae94a660d6123b08",
+        "examples": 397,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 62608,
+            "sha256": "21af1f537d82fc0061d610867373b4efd4e112f9cb8fc84cba288d60eb4ea9af",
+            "record_count": 29
+          },
+          {
+            "start": 62608,
+            "end": 127172,
+            "sha256": "a728b045d03eb86f5b3c2c56f789ae0483ccd1766c7df30f29cc89616e0eedc4",
+            "record_count": 31
+          },
+          {
+            "start": 127172,
+            "end": 190439,
+            "sha256": "85cf487490ea58be6f5360659499df84fe0403d652dc7bdf22d1feecdd27958e",
+            "record_count": 31
+          },
+          {
+            "start": 190439,
+            "end": 254602,
+            "sha256": "52da95c56c9076701338c6fdc0583a064fed8a117b2963332fd362c32f0b07ed",
+            "record_count": 32
+          },
+          {
+            "start": 254602,
+            "end": 319857,
+            "sha256": "1e0af4f1fb004cd179feae0170bdd4181832414ffa76abcbd8448f59028f92e8",
+            "record_count": 32
+          },
+          {
+            "start": 319857,
+            "end": 382793,
+            "sha256": "bc7d036fa53333a1bc7c9e94616c8e5524c8d1d9161fc14a0c63a9ae5ab5eeab",
+            "record_count": 30
+          },
+          {
+            "start": 382793,
+            "end": 448012,
+            "sha256": "fa4c7dd63ac46a35bfb485a08a4dcd0c19fddc088bab8e645adac36eb5181ca9",
+            "record_count": 35
+          },
+          {
+            "start": 448012,
+            "end": 513403,
+            "sha256": "4048b83cef6468bc3198f0acb139e77547e342f3483f09cae6a0a3d75f70c841",
+            "record_count": 43
+          },
+          {
+            "start": 513403,
+            "end": 577968,
+            "sha256": "b95e490240a1225eb5a8a7c628899a653efcce052d9891f8e93a916e24e04b06",
+            "record_count": 36
+          },
+          {
+            "start": 577968,
+            "end": 642686,
+            "sha256": "4e783c66b465f2ca337627d5dfadced8bcba8d3aab329bb002815ee1198f9db2",
+            "record_count": 32
+          },
+          {
+            "start": 642686,
+            "end": 706449,
+            "sha256": "519bc72abe1fd7d4f95690790fd986e76fd34fdecf878d9c173081e869aeecbc",
+            "record_count": 27
+          },
+          {
+            "start": 706449,
+            "end": 771634,
+            "sha256": "fa9ceecd9b9e367c43e1dda3d7a52d1399c07b3c76a261680fb11c54c9d13b34",
+            "record_count": 34
+          },
+          {
+            "start": 771634,
+            "end": 785252,
+            "sha256": "f1fbc815e16e8ddbe308072ec7970ad691075ba12e2869792e7d62ee294edb09",
+            "record_count": 5
+          }
+        ]
+      },
+      {
+        "path": "train-0077.txt",
+        "bytes": 786022,
+        "sha256": "51faabaa7b6c43ddb6d4f57d8777cb7f597eeaed1db278d1abe7a87b4455f867",
+        "examples": 364,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 63781,
+            "sha256": "efbde793e7bb98b759de4b15c7cbb3a8f9523a0a2c37ea54810c10740915f7a4",
+            "record_count": 27
+          },
+          {
+            "start": 63781,
+            "end": 129271,
+            "sha256": "c6d7d71267885df90bdc7d1b7460d8639bf967366d2ae0616cb3676dda5c8a0c",
+            "record_count": 29
+          },
+          {
+            "start": 129271,
+            "end": 194071,
+            "sha256": "ea71d934935920969511891e4e9900d536e9a6809cbaaa52a9e846d570a881d5",
+            "record_count": 30
+          },
+          {
+            "start": 194071,
+            "end": 257637,
+            "sha256": "4291d4a498337f392dee2bb48b3adb1fc0b699fe7afc3b49ba9a009ed215279f",
+            "record_count": 30
+          },
+          {
+            "start": 257637,
+            "end": 321172,
+            "sha256": "29ff44aa9870f8aea5c8d453ea5b736685160335c4451ec65ec92033a055adfe",
+            "record_count": 30
+          },
+          {
+            "start": 321172,
+            "end": 384081,
+            "sha256": "3c0d0ce3ca49aff783956811ef5963e07a5627dac646ef3da1e71a2cd60e3b94",
+            "record_count": 28
+          },
+          {
+            "start": 384081,
+            "end": 446806,
+            "sha256": "54b77f017ed09ace63c8e74baf4df66c51727f17eb23119a0eb4324926688efb",
+            "record_count": 32
+          },
+          {
+            "start": 446806,
+            "end": 512087,
+            "sha256": "2e28a15cfd1928a2502e4b5c74021a5a5905e766aed000f32c5f48c109ad6939",
+            "record_count": 34
+          },
+          {
+            "start": 512087,
+            "end": 575913,
+            "sha256": "b90ca757bf009b280764aa34b5942e7ca848bf34ea866899d31b9a9d89b1d1af",
+            "record_count": 30
+          },
+          {
+            "start": 575913,
+            "end": 641354,
+            "sha256": "16734de350519085097123511d2734dde76bed0640de5bf8331e94fda6329a5f",
+            "record_count": 27
+          },
+          {
+            "start": 641354,
+            "end": 705478,
+            "sha256": "725f936be4fe5a0e9dcdef2a53d949cc62af1704b134286be0721857b499a223",
+            "record_count": 30
+          },
+          {
+            "start": 705478,
+            "end": 769630,
+            "sha256": "f11cd0dbd1dc7e9e2a04fc76b8dfc4f5d90d0ddd0eb5f99d81631904dbc84eaa",
+            "record_count": 29
+          },
+          {
+            "start": 769630,
+            "end": 786022,
+            "sha256": "9e606b7323406a74b70bad9de5533752aecd105044991162aa154187c3dc9cf2",
+            "record_count": 8
+          }
+        ]
+      },
+      {
+        "path": "train-0078.txt",
+        "bytes": 786009,
+        "sha256": "42a87b6db7b5d746f7fe53d79a1706895cd223a9e834d864ff412df75c331663",
+        "examples": 385,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65300,
+            "sha256": "96f99aa31044d8d0630e5a90eb19342607359012201917a5a12aa1c64f11df2f",
+            "record_count": 31
+          },
+          {
+            "start": 65300,
+            "end": 127264,
+            "sha256": "a22c67f2b554ad76ab046fa0e2260d60760de7eed25a49fc32c3b38f16ab1bf7",
+            "record_count": 26
+          },
+          {
+            "start": 127264,
+            "end": 190059,
+            "sha256": "b9c7b689c8f1901ffec2fa73bff7c85785d07e18d54bf12024d3f0ef810741e9",
+            "record_count": 28
+          },
+          {
+            "start": 190059,
+            "end": 253455,
+            "sha256": "07ac8bd42ce671c3e9153a44b51a351a89cf6f0e0826aafc3f060b654e718490",
+            "record_count": 33
+          },
+          {
+            "start": 253455,
+            "end": 318847,
+            "sha256": "204baeee21c258a495fe58d3b3ad62ae4e0ec469343c58d01516122ccb4f91a7",
+            "record_count": 30
+          },
+          {
+            "start": 318847,
+            "end": 383573,
+            "sha256": "15c9760e5e1c16575e6b532de7080bf988172a25e2034b695a775cf85e7dd019",
+            "record_count": 30
+          },
+          {
+            "start": 383573,
+            "end": 449046,
+            "sha256": "dd8c30b38c94dc72cdef67b80264db0925c8926257ad2d4eb94c9bf96408a239",
+            "record_count": 37
+          },
+          {
+            "start": 449046,
+            "end": 513374,
+            "sha256": "2f10a079cf68fcfe4fa70a2c455678de8f5dd287c59607660999472d6545087c",
+            "record_count": 34
+          },
+          {
+            "start": 513374,
+            "end": 572547,
+            "sha256": "62b1eb3f82b987391173df8d858531a281b741eb07a43ea0fc803189d9b8321e",
+            "record_count": 31
+          },
+          {
+            "start": 572547,
+            "end": 636863,
+            "sha256": "2b890179333bbfc68415a73944cdd52535e844ee71d15dd1d5937339abb1ca13",
+            "record_count": 33
+          },
+          {
+            "start": 636863,
+            "end": 701454,
+            "sha256": "3133544801a40cb6a2e33039f65009af02f09a07854d521bbd1e5e64432216af",
+            "record_count": 30
+          },
+          {
+            "start": 701454,
+            "end": 764620,
+            "sha256": "bbbb1363a65fa7c7c9e440376e0850197ee6127c779a4936b4209ce854d457b8",
+            "record_count": 30
+          },
+          {
+            "start": 764620,
+            "end": 786009,
+            "sha256": "7d07d6cad931f5ca05646cd23d6d6e69cb3d52941d4da4b38dd3821fabda74dc",
+            "record_count": 12
+          }
+        ]
+      },
+      {
+        "path": "train-0079.txt",
+        "bytes": 780635,
+        "sha256": "f778944e8e6912f219a7a9f1c4dee924f4a3366915af47375351f5668a7bfeeb",
+        "examples": 388,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64577,
+            "sha256": "7fe4442ad4005d27a94620acd9c0c8808a7c49aba1178059a4d5e39ec8273ba4",
+            "record_count": 32
+          },
+          {
+            "start": 64577,
+            "end": 129385,
+            "sha256": "a853afd3ab9b0316a10543b48929d40300a49f1ed894a11be3a8fc291f2f8547",
+            "record_count": 35
+          },
+          {
+            "start": 129385,
+            "end": 194660,
+            "sha256": "192d07f887cd9e47088822a1ca26b030c91fe882ad49bd331fe1edb49fdff8ff",
+            "record_count": 31
+          },
+          {
+            "start": 194660,
+            "end": 256185,
+            "sha256": "604759d4ccbc84f994a8fe4b4e71d7f9a560e754ce8e5e9f4d9a29a386877589",
+            "record_count": 31
+          },
+          {
+            "start": 256185,
+            "end": 320718,
+            "sha256": "4059ea314b78aa912425d0392c9c26f48f8939fca12fc2a8daf2d6457d1f3ddf",
+            "record_count": 31
+          },
+          {
+            "start": 320718,
+            "end": 386116,
+            "sha256": "a77483b506f516779887519b446991fb1c3a2d5c68273fe4c5b70015fc1212ee",
+            "record_count": 33
+          },
+          {
+            "start": 386116,
+            "end": 449840,
+            "sha256": "cadceecb98d9ad1e795cf7862d619bfa110313538427e0b3bf01554890640621",
+            "record_count": 31
+          },
+          {
+            "start": 449840,
+            "end": 512135,
+            "sha256": "1045fa8aff1699eadd86aa5d62f74bfe46131ad0cfd60071dbb1501d982cb6e2",
+            "record_count": 33
+          },
+          {
+            "start": 512135,
+            "end": 576269,
+            "sha256": "c00853358f86e956c1baaf5f6786c6bf0178b6f4f3dcf930111e2887c8dc111a",
+            "record_count": 35
+          },
+          {
+            "start": 576269,
+            "end": 640775,
+            "sha256": "188031040ddd9fff1e5e22a03c4774729857ecf61713ce0dd1d1f4d7b3d93aae",
+            "record_count": 32
+          },
+          {
+            "start": 640775,
+            "end": 705295,
+            "sha256": "088dbe9f028c0836fdec5fe9bd4a8306c699a2a289ff00ba579e685dc034bd66",
+            "record_count": 29
+          },
+          {
+            "start": 705295,
+            "end": 768262,
+            "sha256": "05d3c29b1b6da8d1d0e0e785c8b7434e8d7049d5f291cc4d3e7fc04320550c19",
+            "record_count": 30
+          },
+          {
+            "start": 768262,
+            "end": 780635,
+            "sha256": "bae5862daaec9bd4487caba2787de3a725517fdf71c19e1f0e67ea6663dd8547",
+            "record_count": 5
+          }
+        ]
+      },
+      {
+        "path": "train-0080.txt",
+        "bytes": 784029,
+        "sha256": "fdec258b86150ef0eafa23c3cd09d5b50a726d0dcf27eb06e9419c6327e2ee58",
+        "examples": 375,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 63075,
+            "sha256": "6bda31a6f8d3b3a728ca6bc144a6d7da507de8157ff80ed90cd191c39014797c",
+            "record_count": 25
+          },
+          {
+            "start": 63075,
+            "end": 127482,
+            "sha256": "b818e40fa48f776aa7eecb36d3c6d1f3da12c4ffaf9f24a4d6e9c7c5d8546958",
+            "record_count": 31
+          },
+          {
+            "start": 127482,
+            "end": 192944,
+            "sha256": "175f8eefb38001d99e738ae167d85a80f25c832dce9c4be02f2497a6a3caefb2",
+            "record_count": 33
+          },
+          {
+            "start": 192944,
+            "end": 258155,
+            "sha256": "c10016d64ac84feb0cb73bb4407f4eb8e6f4ddf1866f1354ecee76bba610b7dd",
+            "record_count": 30
+          },
+          {
+            "start": 258155,
+            "end": 323594,
+            "sha256": "946f3d4c88c624cf42a37c8c451c273ec45026b1310f78b3fd4469543d5e39f8",
+            "record_count": 32
+          },
+          {
+            "start": 323594,
+            "end": 387836,
+            "sha256": "5b344678fda170068a2491b91d4a1a8f694c7c1f60949fce91c7c17f0f8ca128",
+            "record_count": 31
+          },
+          {
+            "start": 387836,
+            "end": 451537,
+            "sha256": "97b1843c8347b3e7d06a1caeece4bd315312e538892be100fe79b870514b0127",
+            "record_count": 33
+          },
+          {
+            "start": 451537,
+            "end": 517035,
+            "sha256": "176dc63b318ee27be24260877b8b401c843995506908b80cf210613afa948b54",
+            "record_count": 30
+          },
+          {
+            "start": 517035,
+            "end": 581887,
+            "sha256": "f6abe4591d36977374b98bb02e2e48dc0d0a27bfca8f84797b2183cb3c19b7ca",
+            "record_count": 32
+          },
+          {
+            "start": 581887,
+            "end": 643970,
+            "sha256": "7212488b6d2d14eda1a905652133719d37d7cb521e5cf87dc75885d83cdaa348",
+            "record_count": 29
+          },
+          {
+            "start": 643970,
+            "end": 707943,
+            "sha256": "057f49709ea6589add6f2b8f95c30c4efac139f99b38762d52816b51aa840b8e",
+            "record_count": 28
+          },
+          {
+            "start": 707943,
+            "end": 772714,
+            "sha256": "d8079485cb0aba17b159204ba4970f8379a16b8848d65895a55505e3e0c33e85",
+            "record_count": 35
+          },
+          {
+            "start": 772714,
+            "end": 784029,
+            "sha256": "5f1e474c0715ab1bdfb324274545c78317341191c718a467c65ebe6b8b25717b",
+            "record_count": 6
+          }
+        ]
+      },
+      {
+        "path": "train-0081.txt",
+        "bytes": 785921,
+        "sha256": "e84ce81d39face4806a7fbc7f6410d588132cb298a03d5fd624063df4d339cfd",
+        "examples": 377,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64508,
+            "sha256": "483053fd79ed7d191ff2e157691a178df7eaed73668b612669a6c5b0947ad70a",
+            "record_count": 28
+          },
+          {
+            "start": 64508,
+            "end": 125958,
+            "sha256": "8ec6fe40c5a49a70a30014d94af38baf921f8406a50a4e02164500bb94424cd0",
+            "record_count": 30
+          },
+          {
+            "start": 125958,
+            "end": 189183,
+            "sha256": "d8b96944738ebeb645e853e13ab72f422d9c0d17710c2ff79b2d27fa3c883dc5",
+            "record_count": 29
+          },
+          {
+            "start": 189183,
+            "end": 252698,
+            "sha256": "c7b6c7af3393163cb60faa4862118b80f47f53781040e2121d68c54caaa2fb97",
+            "record_count": 30
+          },
+          {
+            "start": 252698,
+            "end": 316303,
+            "sha256": "c77013635834c395dad929f0f0f70dbba2bbac5d01abfeba8bf87c686c423a14",
+            "record_count": 30
+          },
+          {
+            "start": 316303,
+            "end": 381492,
+            "sha256": "543a951804eeb697ff86befafaa4c05877bb4b2158e691bef1df000cca479aac",
+            "record_count": 33
+          },
+          {
+            "start": 381492,
+            "end": 445738,
+            "sha256": "c11184cf6f764ba38b3bef81919d1b81abda40a2f421daccab4c66a5ffe71f77",
+            "record_count": 31
+          },
+          {
+            "start": 445738,
+            "end": 508986,
+            "sha256": "c6deda9a6b628ab556abf943b701d3e90df624a6fc2af6ac8dfd46e047c91ee1",
+            "record_count": 29
+          },
+          {
+            "start": 508986,
+            "end": 572150,
+            "sha256": "7f254d6c404f57ea73189949255e4ab6e1e24fa5f44ce6696819b3f7bb011f75",
+            "record_count": 29
+          },
+          {
+            "start": 572150,
+            "end": 635277,
+            "sha256": "eecce4e4490c615bc0078b4d23a943784c17cfc193cc822650037bcc3b3a23b7",
+            "record_count": 37
+          },
+          {
+            "start": 635277,
+            "end": 700370,
+            "sha256": "e14c5898b72a003399b44e4f9f24debbc2be754188f83b97ece573a6ba6ba893",
+            "record_count": 30
+          },
+          {
+            "start": 700370,
+            "end": 765618,
+            "sha256": "80583b0493ba40f89d4c7e9f99d2c6aa5a29347774d2ca479ff50845268871ad",
+            "record_count": 31
+          },
+          {
+            "start": 765618,
+            "end": 785921,
+            "sha256": "572b9307ddae968199e79d39879fee35deb1142457d7f247f6d78f3ca25d79e8",
+            "record_count": 10
+          }
+        ]
+      },
+      {
+        "path": "train-0082.txt",
+        "bytes": 783667,
+        "sha256": "51d1779e5c7d81daa9c8c8c661796cbf116ab890803af7971ca4855600a54119",
+        "examples": 390,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 60995,
+            "sha256": "491c0d14e56a87fe696e00a142a26a44be5b09c8c7e3caa4f262b376e63cd1f6",
+            "record_count": 33
+          },
+          {
+            "start": 60995,
+            "end": 125602,
+            "sha256": "11c85e6211819fac45689b656cf8a46f480a9dbe492f55635f3ac041da4809e3",
+            "record_count": 35
+          },
+          {
+            "start": 125602,
+            "end": 188209,
+            "sha256": "0cd86358de55dd8591a29e50556736bbbf2e575373bfc70948128ccf33b1ba1d",
+            "record_count": 37
+          },
+          {
+            "start": 188209,
+            "end": 253744,
+            "sha256": "746f6ad37f21afaddaff2f90ade2b60550a3e3a6c6af375d50e47846ff85dc56",
+            "record_count": 34
+          },
+          {
+            "start": 253744,
+            "end": 316595,
+            "sha256": "9ade77f4a1b15152133e7597effe972af8ad4fb111bc584517989262969e3e86",
+            "record_count": 31
+          },
+          {
+            "start": 316595,
+            "end": 381866,
+            "sha256": "5740d59e012efc91454077bf1872f871b2c592596e70fc2f0843a7d78912a9b8",
+            "record_count": 29
+          },
+          {
+            "start": 381866,
+            "end": 444680,
+            "sha256": "690932734e2342c02c89d01e6f36af2e2d44365d17e78343787998cfd3693224",
+            "record_count": 33
+          },
+          {
+            "start": 444680,
+            "end": 506512,
+            "sha256": "ad806471424c5e88cc19649da6ba4c89a6521f057f7654ac76951c5bede62f97",
+            "record_count": 28
+          },
+          {
+            "start": 506512,
+            "end": 570791,
+            "sha256": "96e74ca33854764df958555aef0ccc53901747dc639db9f34f8c6c9e4bf39576",
+            "record_count": 29
+          },
+          {
+            "start": 570791,
+            "end": 634983,
+            "sha256": "1d58cd664df1d71e77e848790daa0806901241c3c166bca65aa4504f374423ce",
+            "record_count": 30
+          },
+          {
+            "start": 634983,
+            "end": 699156,
+            "sha256": "6dfa5f1f5ac1370237c5a6a40bd1f131961b855f4f7a2b0372e692f833181994",
+            "record_count": 31
+          },
+          {
+            "start": 699156,
+            "end": 761350,
+            "sha256": "7381cf4101312d7b977f57fd7d17e2ccae45db0b50dc612bcd34fb08cf3180e8",
+            "record_count": 28
+          },
+          {
+            "start": 761350,
+            "end": 783667,
+            "sha256": "7dacafd24f8d3cd520ebf12cfc3685c8c93088b44c188e87c8fb81ea0ab626c2",
+            "record_count": 12
+          }
+        ]
+      },
+      {
+        "path": "train-0083.txt",
+        "bytes": 785677,
+        "sha256": "45e9bc2f3ceb02cb31dbf0a78e8728f3a81912fd3e48c2ad3736ec54cc72d784",
+        "examples": 369,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64303,
+            "sha256": "77b7ae0b3eaf7b4f77270f02fbbfd82721d3230a572c7bfa7d6e10657ad4b93c",
+            "record_count": 32
+          },
+          {
+            "start": 64303,
+            "end": 129444,
+            "sha256": "ac5401ff4585c5e497d4457b3df9d58ee45b424b934aefd7a9b8263daafb18de",
+            "record_count": 30
+          },
+          {
+            "start": 129444,
+            "end": 194224,
+            "sha256": "0220ff97171d0c4723fb2e09b0cbf78fef765d64c3e643389f9dc2c2678b5822",
+            "record_count": 30
+          },
+          {
+            "start": 194224,
+            "end": 259672,
+            "sha256": "287eb381f94ee4cf7da74e93281655770d36f89f134310f7e751b49b206340b4",
+            "record_count": 30
+          },
+          {
+            "start": 259672,
+            "end": 322398,
+            "sha256": "f040f0deb6a1a93c269edd242b658414d44a43c7b1bb1fb573c78ff58830bca9",
+            "record_count": 27
+          },
+          {
+            "start": 322398,
+            "end": 386770,
+            "sha256": "886f107b0d7d90eaab7b44d41dc1faa92101e00346dbfa8e74c51f305bc5cba9",
+            "record_count": 28
+          },
+          {
+            "start": 386770,
+            "end": 449478,
+            "sha256": "304b01df4be3e42a070de196e7ed8a1828999f073fb1f3485e0f6adcf726cdb6",
+            "record_count": 30
+          },
+          {
+            "start": 449478,
+            "end": 514415,
+            "sha256": "28a168fa688cf16fae41d2e94a8a0d7e57647185617c99911a57eed0df16dbf9",
+            "record_count": 32
+          },
+          {
+            "start": 514415,
+            "end": 577065,
+            "sha256": "af785c86cd382fb56fef6f54cc7ded919c7902003f18450e83522d573c7ae6a2",
+            "record_count": 29
+          },
+          {
+            "start": 577065,
+            "end": 640164,
+            "sha256": "84941255f5f78d95f48527636b6f717055b007eedd5c184c28f9adf0789bb2a8",
+            "record_count": 30
+          },
+          {
+            "start": 640164,
+            "end": 704611,
+            "sha256": "c51005f3756bebb71802cfa6ff741b57adb1ba028d5bdf61da4cf678ac4b2765",
+            "record_count": 29
+          },
+          {
+            "start": 704611,
+            "end": 769749,
+            "sha256": "206d8af2e6aac1b371a7557312d9134964865976945b9f216b929baf5a496242",
+            "record_count": 34
+          },
+          {
+            "start": 769749,
+            "end": 785677,
+            "sha256": "2cc5696d4a1868e2aa3dc50bf52ce494d4142581065a25fa9f863e323df8092e",
+            "record_count": 8
+          }
+        ]
+      },
+      {
+        "path": "train-0084.txt",
+        "bytes": 785685,
+        "sha256": "ddd59fc9389e0f3e6626e906532d123335f4593069ea1665d620562cc32dceb7",
+        "examples": 375,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 63300,
+            "sha256": "044a12af64c18f740a3af1b96f809fbdeed7b26b89e4ec946f0d4bc997eded20",
+            "record_count": 28
+          },
+          {
+            "start": 63300,
+            "end": 127623,
+            "sha256": "dd895b1c8794d4a4d3725823c18118d03e05e441e34fc1f350e64a44e881ca91",
+            "record_count": 29
+          },
+          {
+            "start": 127623,
+            "end": 190794,
+            "sha256": "efa3e84cbd8232b8a263afb01e3b0cc979730e73d279c5193128d3d39a8d13bc",
+            "record_count": 31
+          },
+          {
+            "start": 190794,
+            "end": 255387,
+            "sha256": "62f2eb01c053a8e3cb0d442b0b310259f02b16756c1b81945423e53cbc8090f2",
+            "record_count": 34
+          },
+          {
+            "start": 255387,
+            "end": 318965,
+            "sha256": "7fe46bef74308e3bedb92e2304e5e201e89d1c05ae50815820d564a5b50428fd",
+            "record_count": 26
+          },
+          {
+            "start": 318965,
+            "end": 384071,
+            "sha256": "a5bc69a1886d44cf0296babe5678785594f73a3a1748d18175b8ad614f24b4c6",
+            "record_count": 28
+          },
+          {
+            "start": 384071,
+            "end": 446597,
+            "sha256": "80fd150c426217f59a80084dc12b21a9604f5e83f6eb75eed283905a9958d2c7",
+            "record_count": 33
+          },
+          {
+            "start": 446597,
+            "end": 511584,
+            "sha256": "080827db48ccd59260d8d2c15fada8352ffa4beb7bfd75a0f98b6857b61c7fce",
+            "record_count": 27
+          },
+          {
+            "start": 511584,
+            "end": 574262,
+            "sha256": "3d596054c93e2c499532c8cad89bad4aa168b41c9a6d214d72b59938d7270515",
+            "record_count": 32
+          },
+          {
+            "start": 574262,
+            "end": 636823,
+            "sha256": "1fb59f58edae06893858e5bd4c65a11dd3f2e1d6b7466c3ff7afff86765b9b7b",
+            "record_count": 29
+          },
+          {
+            "start": 636823,
+            "end": 700271,
+            "sha256": "ccfda4b22893952ad83ef99d52194ba251de6c62cb0e982671d25a7f1279b70a",
+            "record_count": 35
+          },
+          {
+            "start": 700271,
+            "end": 763469,
+            "sha256": "4502827a9480395ddc0f807fc7ea2d0553d5917148f37f668494b019f9e2b048",
+            "record_count": 32
+          },
+          {
+            "start": 763469,
+            "end": 785685,
+            "sha256": "39f1a9818bb0692782c9af1a12256cab49b144a183620330716e40070fab3f7c",
+            "record_count": 11
+          }
+        ]
+      },
+      {
+        "path": "train-0085.txt",
+        "bytes": 786097,
+        "sha256": "902a87487fa1b484fe47c5681b67f7835b4a0bc3050e700e261f8b158b18d0a5",
+        "examples": 347,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 63545,
+            "sha256": "17cbc4e20d4f5c608f3e0b18b520a78727f618501169a1cffced7580a2447e2d",
+            "record_count": 28
+          },
+          {
+            "start": 63545,
+            "end": 127920,
+            "sha256": "0bd1014f7959dd1314fd69ddf0949af684d3d7ffed22fd869cfe670ad56f860a",
+            "record_count": 31
+          },
+          {
+            "start": 127920,
+            "end": 192569,
+            "sha256": "762022d6777790820712f497a8e24c7007e476994066cc9aa6cd6b9dc209b8b9",
+            "record_count": 25
+          },
+          {
+            "start": 192569,
+            "end": 256023,
+            "sha256": "3e9d524242733f8583827a14c749bcbd6e8e25a3417d1e4966c920a5f52d3cbf",
+            "record_count": 25
+          },
+          {
+            "start": 256023,
+            "end": 320731,
+            "sha256": "4c9eb4c10265ef34279df23f7dd31b7181377f899b3d23d6e3a7b8d3900441ec",
+            "record_count": 27
+          },
+          {
+            "start": 320731,
+            "end": 383093,
+            "sha256": "16f043e7067066f53aa817f867f1eb17d4ac5cf382a2d2f5c5a012b47abde62c",
+            "record_count": 32
+          },
+          {
+            "start": 383093,
+            "end": 445282,
+            "sha256": "f79350c428db6b1935fd2a994a848af71b20d3b8916e3efcc9207efe131d565a",
+            "record_count": 29
+          },
+          {
+            "start": 445282,
+            "end": 510534,
+            "sha256": "63f77b4d1d1b9f449892c2e2009b834a67d9a9eb07f6773e4963c22b478debde",
+            "record_count": 34
+          },
+          {
+            "start": 510534,
+            "end": 574748,
+            "sha256": "8beca6c7a8d6737c2175fe4a324ae508cb9a16ffdfdbd1dff315e9ece0d80e07",
+            "record_count": 28
+          },
+          {
+            "start": 574748,
+            "end": 639682,
+            "sha256": "36e7fa95216cbdb33400eed1f4fc3281190c8fc8add4f45051f522b4c95a2198",
+            "record_count": 28
+          },
+          {
+            "start": 639682,
+            "end": 703871,
+            "sha256": "cc5a79094bfb6f29f30e99733b5fa1252eaeb13e8c595c4773dc7a33a303d129",
+            "record_count": 26
+          },
+          {
+            "start": 703871,
+            "end": 767712,
+            "sha256": "272a92cfd3dcba28681b997e4bb332f1925db76ad290fe0c5674fa5cce6ba8ac",
+            "record_count": 27
+          },
+          {
+            "start": 767712,
+            "end": 786097,
+            "sha256": "9056a115de26518f433a8d403d9dd1d0bd71f3e9f6744d61cb2027d9ccb9c2b7",
+            "record_count": 7
+          }
+        ]
+      },
+      {
+        "path": "train-0086.txt",
+        "bytes": 784506,
+        "sha256": "560867770a5d85678bfbab4aeb9a5cc6178ff8b055d99408be474dfb37b3f5d7",
+        "examples": 379,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64006,
+            "sha256": "a13cba4f3516292c2d7cf33749ab715463fbc3034b7c52df82f0e93c32b04376",
+            "record_count": 37
+          },
+          {
+            "start": 64006,
+            "end": 127372,
+            "sha256": "46cc87a6e676d5dfbed92eef59af2f2db7269c120eaa58b295bae9847078d08a",
+            "record_count": 32
+          },
+          {
+            "start": 127372,
+            "end": 192146,
+            "sha256": "3cb5dbdf70080016c11d982132c32a0a4335a52a5f9a277d8713f1dbcdb74d9f",
+            "record_count": 32
+          },
+          {
+            "start": 192146,
+            "end": 257673,
+            "sha256": "e87e8f75c7ceab9ecf472fbb9fb9006b95d6812ce3940b01cbaff3803e0da4e2",
+            "record_count": 34
+          },
+          {
+            "start": 257673,
+            "end": 322762,
+            "sha256": "da1c5a85811cb537c6598116d5e9f0b0da3afbf1d0d11330f40e3ad4dc5bf6ab",
+            "record_count": 35
+          },
+          {
+            "start": 322762,
+            "end": 388066,
+            "sha256": "ca42c3f07243374d22a441b16e7be669f45fb858df9372998d36208f06ecc573",
+            "record_count": 35
+          },
+          {
+            "start": 388066,
+            "end": 451297,
+            "sha256": "7ace358436804bf90ddf6d73affe2920fc05837198db883746ad8386fcf18a53",
+            "record_count": 34
+          },
+          {
+            "start": 451297,
+            "end": 516705,
+            "sha256": "5f3012c037cbc256b486e376d230ff8ad4673ee6fbb047c699b39d35de6002e1",
+            "record_count": 23
+          },
+          {
+            "start": 516705,
+            "end": 582028,
+            "sha256": "ccbaeb99750a16efa87dd1b60b310d9b6b1137b8d6247f654f1bf73ad5aad15e",
+            "record_count": 29
+          },
+          {
+            "start": 582028,
+            "end": 645226,
+            "sha256": "04c0574fa9907cd0390221fa2ed5f041c78430470b5098e82bed2f369dc34577",
+            "record_count": 27
+          },
+          {
+            "start": 645226,
+            "end": 710664,
+            "sha256": "a5ffed0ed348f64ca0c6081657892e73288615d4f532155705d4311bc18ad149",
+            "record_count": 31
+          },
+          {
+            "start": 710664,
+            "end": 775419,
+            "sha256": "02fd077298017004c9535401c6c0d5c4987673aef135e694f3cb8ca878aee69f",
+            "record_count": 27
+          },
+          {
+            "start": 775419,
+            "end": 784506,
+            "sha256": "d2da75096d79e925d08ce2f8da78d3ad245e17a91f19d8425d47e042668fd6a2",
+            "record_count": 3
+          }
+        ]
+      },
+      {
+        "path": "train-0087.txt",
+        "bytes": 785910,
+        "sha256": "0d65a27e98cd025da6c516f06a575df167fdc21b38063de7d04cbe94b1453a6a",
+        "examples": 379,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65073,
+            "sha256": "a47182faee6edf44683db55dd5fd25950a1f10b12c7d717147b881574b62ccf6",
+            "record_count": 30
+          },
+          {
+            "start": 65073,
+            "end": 129333,
+            "sha256": "1a4516bc5a0163db2851fb2702e9527e1f7aea8622393eea63277ea7c4142d50",
+            "record_count": 35
+          },
+          {
+            "start": 129333,
+            "end": 193064,
+            "sha256": "5dc94a1916a7807af6e87350fdec665a6bab565ffbe33e3d7cf486ca6ce6e8b4",
+            "record_count": 30
+          },
+          {
+            "start": 193064,
+            "end": 255667,
+            "sha256": "392adedddb1573aaac5d81154f6c9f43c008f08bf7837c856f42a541035da6a9",
+            "record_count": 30
+          },
+          {
+            "start": 255667,
+            "end": 319875,
+            "sha256": "408bc2f4f04e44570e99c8100edb08d960b1e60570cbd4b7d319a998e3a16b47",
+            "record_count": 31
+          },
+          {
+            "start": 319875,
+            "end": 384599,
+            "sha256": "7569054ba53098fea396b83d6c9dd10f6bf6d29069c0832ceb266ac8aa23eba7",
+            "record_count": 25
+          },
+          {
+            "start": 384599,
+            "end": 449616,
+            "sha256": "3a216574b582378be842eab1b200249d1fcdeb58e9956d3038a7383c64ccaf49",
+            "record_count": 35
+          },
+          {
+            "start": 449616,
+            "end": 514171,
+            "sha256": "7e2ce3adfb46ec83bc14d39b52266ff988e13e34624fa8dd75125c9f62253b9b",
+            "record_count": 33
+          },
+          {
+            "start": 514171,
+            "end": 578575,
+            "sha256": "781125abb47348de1efec637d18f73d2fd59c62096cd3c0ec630494ecf437d82",
+            "record_count": 29
+          },
+          {
+            "start": 578575,
+            "end": 642675,
+            "sha256": "b38bcbc475bf134b56397cb73c5be04eddbddbced0c1687f2a06747d48794530",
+            "record_count": 34
+          },
+          {
+            "start": 642675,
+            "end": 707741,
+            "sha256": "ca7940c7765fc5df06a23597f8dbc4689cf512767b8aabaab52a6d53a7dd7a6f",
+            "record_count": 23
+          },
+          {
+            "start": 707741,
+            "end": 771101,
+            "sha256": "85d8b844b8070dfb054c1818d1afedea826ec476612b3b3ad22a0cd20dcfeaee",
+            "record_count": 30
+          },
+          {
+            "start": 771101,
+            "end": 785910,
+            "sha256": "522098439c8a63464085ed344525c27e314436afec57d92a1eacb024de9c017d",
+            "record_count": 14
+          }
+        ]
+      },
+      {
+        "path": "train-0088.txt",
+        "bytes": 589227,
+        "sha256": "dfd15049bd9639a27c37cbe32a56b957ef4d2b34904d5ae9d39b03665ea9e45e",
+        "examples": 629,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65298,
+            "sha256": "6360d695b8363f3e521914effc10d52ff757b4dbc870805bd12b33fcca6831b1",
+            "record_count": 65
+          },
+          {
+            "start": 65298,
+            "end": 130306,
+            "sha256": "46da543b77c94fc985823a9a44657d8ad50b8cbadacc0b5b3ce91d0a1856a19e",
+            "record_count": 71
+          },
+          {
+            "start": 130306,
+            "end": 195238,
+            "sha256": "dd7e1e54d377034ac54771dae7cfa9f3a086af2baa084bb26aeec4c8b36fa43f",
+            "record_count": 63
+          },
+          {
+            "start": 195238,
+            "end": 260269,
+            "sha256": "81b9052d52e9edba1b128bc58ca8e7736f5f54efc27fc00c1a3aa517b592caa3",
+            "record_count": 68
+          },
+          {
+            "start": 260269,
+            "end": 324954,
+            "sha256": "2a80a9102276b56e6e334a9cfcadd70a9693d221e7b31812bc1252934fed0de6",
+            "record_count": 75
+          },
+          {
+            "start": 324954,
+            "end": 389465,
+            "sha256": "bea93200bd0a068e87111c7be3e3326277314431f6e971252fda7f799c2a3ff1",
+            "record_count": 67
+          },
+          {
+            "start": 389465,
+            "end": 453805,
+            "sha256": "ebd162618c2ef34c8ae488d30f28a2671a397b47234899d4f7d04b7a7e607978",
+            "record_count": 78
+          },
+          {
+            "start": 453805,
+            "end": 518509,
+            "sha256": "e1dbff9666f242b16eed58a02c92a78051ba76b1eb610572aa87808cee71bcd8",
+            "record_count": 70
+          },
+          {
+            "start": 518509,
+            "end": 583797,
+            "sha256": "b9d804582039c510d299d8a20d73675f010ef5b695310ba423cf3243ffadd236",
+            "record_count": 67
+          },
+          {
+            "start": 583797,
+            "end": 589227,
+            "sha256": "2d2c8e6ac16522a4b31aefcb46c1b3b6e0764789885b2ddb6e9cdecdd65968c2",
+            "record_count": 5
+          }
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "examples": 3983,
+    "shards": [
+      {
+        "path": "validation-0001.txt",
+        "bytes": 261779,
+        "sha256": "8977d65e1001708c461755a65cea5420a26013e81fa26c278c42f68ac863dbdc",
+        "examples": 560,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64960,
+            "record_count": 140,
+            "sha256": "0003e24a49dffc8fd936d85b8877ca8781f9795bb153563987dd5dd6db4063fa"
+          },
+          {
+            "start": 64960,
+            "end": 130189,
+            "record_count": 132,
+            "sha256": "cd7e1d7dda01500ef4ca0df63605f088051b562989da89fd6b2133db415116c6"
+          },
+          {
+            "start": 130189,
+            "end": 195724,
+            "record_count": 139,
+            "sha256": "4a88293fa6d373c6261463bc5d34c12fa673e293f9cfa50778232a79ee50a97d"
+          },
+          {
+            "start": 195724,
+            "end": 260941,
+            "record_count": 146,
+            "sha256": "7dee856034c4b5d5de5c7bd50c8589e5cb51a735b6bb5ec6bdd27fd26c1eabbc"
+          },
+          {
+            "start": 260941,
+            "end": 261779,
+            "record_count": 3,
+            "sha256": "83a910b8dcf30ffd86be5af73b0685622b5d8c0bf62428a23c258996bb4c60cc"
+          }
+        ]
+      },
+      {
+        "path": "validation-0002.txt",
+        "bytes": 261493,
+        "sha256": "48a5c9d2451abc42c9a97392aedba9ef5033a11ce3233c37dce19b1a25f4e2a4",
+        "examples": 563,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65383,
+            "record_count": 143,
+            "sha256": "8edee70be8bdca47c4ed934bb55a08bb3c604a2149e4fb623a46055ded92fe04"
+          },
+          {
+            "start": 65383,
+            "end": 130615,
+            "record_count": 138,
+            "sha256": "4249f69631880fce0e7d2ff6ee4bd5dcb0f652d93bdf5b86e67128ced38144a2"
+          },
+          {
+            "start": 130615,
+            "end": 196119,
+            "record_count": 129,
+            "sha256": "abb255264b3f96bea6111e84abec2714d021b737b97a759f0bd7fd059fc9c963"
+          },
+          {
+            "start": 196119,
+            "end": 261493,
+            "record_count": 153,
+            "sha256": "9b8512497fd735f4c2f190bad0b5f3c45a13b2d10148b2015cd80de3cc6fff72"
+          }
+        ]
+      },
+      {
+        "path": "validation-0003.txt",
+        "bytes": 261949,
+        "sha256": "1a02f79e8d0637b215876a5198c3f9ed6bcc8ceeadd162d587e42124b612bfae",
+        "examples": 484,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65393,
+            "record_count": 144,
+            "sha256": "f092120aee4d45c949c46f46050fed4d84e8e5110af7018dd8f542600cc24300"
+          },
+          {
+            "start": 65393,
+            "end": 130304,
+            "record_count": 125,
+            "sha256": "d9348f507e0b2bd1031149b493921e76cf31bb5541800fe61204da7c1b0447cd"
+          },
+          {
+            "start": 130304,
+            "end": 195570,
+            "record_count": 110,
+            "sha256": "76e13f18208552c5387768bf3c16e58fe9fc31bcbedfa8b68e5f09125f9a7629"
+          },
+          {
+            "start": 195570,
+            "end": 260265,
+            "record_count": 102,
+            "sha256": "0a354d06f36f9ef127d900c131d03a820ffbaed7948d64c410f36ffbc26418a9"
+          },
+          {
+            "start": 260265,
+            "end": 261949,
+            "record_count": 3,
+            "sha256": "8121c825e980732d4c3748f80c96c200ae5baa9147b477879d88dc3df1893abe"
+          }
+        ]
+      },
+      {
+        "path": "validation-0004.txt",
+        "bytes": 261948,
+        "sha256": "35d92af23c91326f89cca09ebb93ef1dfb5871899b04c3a26862d496871cc0db",
+        "examples": 562,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65149,
+            "record_count": 99,
+            "sha256": "a800c2dbe879f6d3d83d0615feae591c9648b5d43936369b96a1d762f25f9a7e"
+          },
+          {
+            "start": 65149,
+            "end": 130355,
+            "record_count": 150,
+            "sha256": "d296d005bd218e54192043505d6fe5692f7561a732500b9fb291014bf1a1dfed"
+          },
+          {
+            "start": 130355,
+            "end": 195137,
+            "record_count": 148,
+            "sha256": "dbef1edd4e3ad9d495d4bbbc91f3b5cf9fefbffc147f2804acb55aaf344f48c0"
+          },
+          {
+            "start": 195137,
+            "end": 260545,
+            "record_count": 162,
+            "sha256": "62e47056a7e51ca317514d2244dabad5c5f333a7f597cf37b6d2ebb89606dedd"
+          },
+          {
+            "start": 260545,
+            "end": 261948,
+            "record_count": 3,
+            "sha256": "62ceb31fd27ae5be2b2d83fb4cbe772267000b1936cba93e98fbaa41ae4c81d3"
+          }
+        ]
+      },
+      {
+        "path": "validation-0005.txt",
+        "bytes": 13368,
+        "sha256": "f5405549b506ee17bae7293dccea571446df2a9d5a72ec3e0777a9642276d864",
+        "examples": 31,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 13368,
+            "record_count": 31,
+            "sha256": "f5405549b506ee17bae7293dccea571446df2a9d5a72ec3e0777a9642276d864"
+          }
+        ]
+      },
+      {
+        "path": "validation-0006.txt",
+        "bytes": 785093,
+        "sha256": "35178f42947595860ae9ee9710a3b46adb66e141ea821441c32dde3527689377",
+        "examples": 562,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 63961,
+            "sha256": "825664a8f319131ff87bce83fe8153ebd8541e5fe5e76378eff05fcdd6262a9a",
+            "record_count": 45
+          },
+          {
+            "start": 63961,
+            "end": 128240,
+            "sha256": "c744ed9f03d8a385c513f0ab93db9a0ebde6b405220b3e64970ddc6afe009e48",
+            "record_count": 42
+          },
+          {
+            "start": 128240,
+            "end": 192730,
+            "sha256": "3bda869ff25740330e4ed6fb79ed3fccb604eaa1e159094293e3a3af6128c50f",
+            "record_count": 51
+          },
+          {
+            "start": 192730,
+            "end": 257904,
+            "sha256": "66c0e47adac854ca35a4f95ed9cd6cdbeaf7e02342ad4af47b8c34498ee34f5c",
+            "record_count": 47
+          },
+          {
+            "start": 257904,
+            "end": 323224,
+            "sha256": "843a65f6807c90ab511282e65475924795ef6c58014683d3f9f2a33fb272e51b",
+            "record_count": 44
+          },
+          {
+            "start": 323224,
+            "end": 387796,
+            "sha256": "0ea576fcdb33a099762d900e8113ec6ded2e3b0a6b6a0d476b844fe5b8f61a85",
+            "record_count": 39
+          },
+          {
+            "start": 387796,
+            "end": 452873,
+            "sha256": "61b60d1de2d6ba7f63abb58b4598b1efbb670d1e01cd1933279e87d7a9d4fbf4",
+            "record_count": 47
+          },
+          {
+            "start": 452873,
+            "end": 516550,
+            "sha256": "cb8e7c8ed279a0944af3a66502ddcf6162935b984162f01fc3c0a4e94d4ec068",
+            "record_count": 55
+          },
+          {
+            "start": 516550,
+            "end": 580437,
+            "sha256": "069caaab74849eb74aeedc4eb73e583abb4491578e1b7c19af536f871b624eb3",
+            "record_count": 46
+          },
+          {
+            "start": 580437,
+            "end": 645865,
+            "sha256": "31b101da340c0a9e845178c74907e03c3c7c739dbdc25b3cbf1cd04201cef9cd",
+            "record_count": 45
+          },
+          {
+            "start": 645865,
+            "end": 710327,
+            "sha256": "efb634fc38994a07ddb5a35d52b43bec8fa51bd0eafd54ea31dd48687815be11",
+            "record_count": 44
+          },
+          {
+            "start": 710327,
+            "end": 774290,
+            "sha256": "85f11aad56ec72fc02ef91c21dcfead00334a62d897e9422aa532fcd8879bae2",
+            "record_count": 47
+          },
+          {
+            "start": 774290,
+            "end": 785093,
+            "sha256": "73cedb274f99ee9d929eb2de0d4352e6a510bde0d791d1c6162252ed9696d2ea",
+            "record_count": 10
+          }
+        ]
+      },
+      {
+        "path": "validation-0007.txt",
+        "bytes": 785351,
+        "sha256": "244e173eaaa569fd72a393c6a14282a745ec6cba6f09f291522fa1dc288b87d8",
+        "examples": 999,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65521,
+            "sha256": "45fb77f0cebe5af80f0ae400e92fbfadfe32a89d8aaf90b872d992bc0dae7bbf",
+            "record_count": 148
+          },
+          {
+            "start": 65521,
+            "end": 130843,
+            "sha256": "4f97f846c03963fc2e067790ec79b51ab5b3d0dc48c457215a51172af6ba2f91",
+            "record_count": 345
+          },
+          {
+            "start": 130843,
+            "end": 192451,
+            "sha256": "23fa3fede8aa4dcb4ed56c9705f468e65aeb6446ba3964dc1b4058384434a20c",
+            "record_count": 241
+          },
+          {
+            "start": 192451,
+            "end": 256046,
+            "sha256": "2eb71b6be2dcf241a83c7e8b607f9c8adcd351d9ba4a36996edc106cfb5e4624",
+            "record_count": 30
+          },
+          {
+            "start": 256046,
+            "end": 320921,
+            "sha256": "9a8eab464848e977ca04ba450723e6cc837d03dd94a06dd4507e6abc9f600667",
+            "record_count": 30
+          },
+          {
+            "start": 320921,
+            "end": 385259,
+            "sha256": "b5c474b3b4f732dfc1ac102106e5b1e314e0197f072a3cf5713c93fc93bb1c8e",
+            "record_count": 32
+          },
+          {
+            "start": 385259,
+            "end": 450731,
+            "sha256": "e8bce0349de5947a5314d2cb09af94d9e951221d96ceeefc4c359489abb5881b",
+            "record_count": 30
+          },
+          {
+            "start": 450731,
+            "end": 516106,
+            "sha256": "06912554cc4701310df4c68702fdee7830a7d04e04995a2d41d35e17e4cc0b27",
+            "record_count": 35
+          },
+          {
+            "start": 516106,
+            "end": 581172,
+            "sha256": "fc71ea17b2e83d63d70c10642606ecd7c8147179cfc966f24bef9ad7574070b3",
+            "record_count": 25
+          },
+          {
+            "start": 581172,
+            "end": 644554,
+            "sha256": "3313ac9dec293c0acdd9e8d81a8f9b2ea2023454dcc5b4734f1bad42305d016e",
+            "record_count": 31
+          },
+          {
+            "start": 644554,
+            "end": 707709,
+            "sha256": "12202dbc151c4f6c055fe3574c67fd7b818c36b8445a9db65f61355b971f3506",
+            "record_count": 23
+          },
+          {
+            "start": 707709,
+            "end": 771016,
+            "sha256": "f4a37cac3718aa252a59bf6e475b643a064254d4f976bb5861839870fb721ad7",
+            "record_count": 24
+          },
+          {
+            "start": 771016,
+            "end": 785351,
+            "sha256": "39053cce28370599fdc07e9dd0445321b91b5ede5f97d06919798c8f40a59187",
+            "record_count": 5
+          }
+        ]
+      },
+      {
+        "path": "validation-0008.txt",
+        "bytes": 300731,
+        "sha256": "4eb92e99cd7aa3130e9ee8af9d202d7df6ca38445211e4160b93cb57212c0e48",
+        "examples": 222,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64774,
+            "sha256": "968a373d6ccb813c2e53c7f87ab70be3420da04e96ae8a6d26c658d5144a0786",
+            "record_count": 35
+          },
+          {
+            "start": 64774,
+            "end": 130095,
+            "sha256": "01580acb44d29017605e2d6d67744725c876d1986a531e4075403e4b685a1797",
+            "record_count": 30
+          },
+          {
+            "start": 130095,
+            "end": 195559,
+            "sha256": "e210bc314db95c6dba68ce848fa3da857291946fa2f875a4218419249fbb4241",
+            "record_count": 33
+          },
+          {
+            "start": 195559,
+            "end": 261041,
+            "sha256": "7bd69b235eb2c320d2d4f8cea1c4e05f6a1162423858dcf0ed861dd6c7ff85c0",
+            "record_count": 55
+          },
+          {
+            "start": 261041,
+            "end": 300731,
+            "sha256": "3f6a39047df6d91f4508bbda06da308787da923e64a2bbcd508ac16e757bd818",
+            "record_count": 69
+          }
+        ]
+      }
+    ]
+  }
+}
