@@ -77,11 +77,11 @@ class InlineScriptParser(HTMLParser):
 
 def main() -> None:
     if MANIFEST.get("train_examples") != 28500 or MANIFEST.get("validation_examples") != 2200:
-        raise AssertionError("Manifest example totals do not match corpus v1")
+        raise AssertionError("Manifest example totals do not match corpus v2")
     if MANIFEST.get("total_examples") != 30700:
-        raise AssertionError("Manifest combined total does not match corpus v1")
+        raise AssertionError("Manifest combined total does not match corpus v2")
     if len(MANIFEST.get("train_shards", [])) != 54 or len(MANIFEST.get("validation_shards", [])) != 5:
-        raise AssertionError("Manifest shard counts do not match corpus v1")
+        raise AssertionError("Manifest shard counts do not match corpus v2")
     train_prompts = validate_split("train", MANIFEST["train_shards"], 28500)
     validation_prompts = validate_split("validation", MANIFEST["validation_shards"], 2200)
     overlap = train_prompts & validation_prompts
@@ -101,7 +101,7 @@ def main() -> None:
         "neuralRequestBusy = false",
         "stream-count-chunk",
         "stream-encode-chunk",
-        "sherlock-public-conversation-v1-2026-12",
+        "sherlock-public-conversation-v2-2026-12",
         "sherlock-conversation-corpus-v2-model-2026-12",
         "neural-worker-v02149.js?v=0.23.6-human-corpus-v2",
     ]
