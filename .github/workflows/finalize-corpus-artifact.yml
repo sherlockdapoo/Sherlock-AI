@@ -31,6 +31,28 @@ jobs:
           run-id: 49042302240
           path: data/public-conversation-v2
 
+      - name: Verify downloaded corpus files
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("data/public-conversation-v2")
+          manifest = json.loads((root / "manifest.json").read_text())
+          index = json.loads((root / "range-index.json").read_text())
+          assert manifest["schema_version"] == 2
+          assert manifest["train_examples"] == sum(x["examples"] for x in manifest["train_shards"])
+          assert manifest["validation_examples"] == sum(x["examples"] for x in manifest["validation_shards"])
+          for split in ("train", "validation"):
+              sidecar = root / f"{split}.provenance.jsonl"
+              assert sum(1 for _ in sidecar.open(encoding="utf-8")) == manifest[f"{split}_examples"]
+              for shard in manifest[f"{split}_shards"]:
+                  data = (root / shard["path"]).read_bytes()
+                  assert len(data) == shard["bytes"]
+                  assert hashlib.sha256(data).hexdigest() == shard["sha256"]
+          assert index["schema_version"] == 2
+          print("Corpus artifact checks passed.")
+          PY
+
       - name: Commit artifact files to the isolated branch
         run: |
           git config user.name "github-actions[bot]"
