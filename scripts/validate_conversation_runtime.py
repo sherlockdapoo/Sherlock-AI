@@ -91,7 +91,7 @@ def main() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     worker = (ROOT / "neural-worker-v02149.js").read_text(encoding="utf-8")
     required_html = [
-        "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/cb51043b3f625d8224ad9c09377fb96cde1de31f/",
+        "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/a0ff16df26d50eb53f0ade468471c917678250b7/",
         "dataset-range-loader.js?v=0.22.31-human-corpus-v2",
         "range-index.json",
         "new DatasetRangeLoader(",
