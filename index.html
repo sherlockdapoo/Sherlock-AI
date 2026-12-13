@@ -1759,7 +1759,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
 #cloudPanel .cloud-runtime-profile{margin:0;padding:13px;border:1px solid #2a405e;border-radius:10px;background:#0b1728;color:#b9d2f5;font:11px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:84px}
 @media(max-width:600px){#cloudPanel .cloud-runtime-profile{font-size:10px;padding:10px}}
 
-/* v0.23.19 · human conversation corpus welcome refresh */
+/* v0.23.20 · human conversation corpus welcome refresh */
 .dataset-welcome{position:relative;overflow:hidden;margin:0 0 17px;padding:clamp(18px,2.3vw,27px);border:1px solid #285273;border-radius:18px;background:radial-gradient(ellipse at 92% 0,rgba(40,191,206,.16),transparent 38%),linear-gradient(125deg,#102b42,#102039 62%,#10283a);box-shadow:0 16px 38px rgba(0,0,0,.18)}
 .dataset-welcome:after{content:"";position:absolute;right:-75px;top:-150px;width:300px;height:300px;border:1px solid rgba(90,199,221,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(90,199,221,.025),0 0 0 58px rgba(90,199,221,.02);pointer-events:none}
 .dataset-welcome-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
@@ -1784,6 +1784,9 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
 @media(max-width:850px){.dataset-welcome-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.dataset-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.dataset-welcome{padding:16px;border-radius:14px}.dataset-welcome-head{flex-direction:column;gap:12px}.dataset-source-link{width:100%}.dataset-welcome-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dataset-welcome-stats>div{padding:9px}.dataset-source-grid{grid-template-columns:1fr 1fr;gap:7px}.dataset-source-grid article{padding:9px}.dataset-welcome-foot{gap:7px 11px}}
 
+
+/* v0.23.20 · retire the Playground and Benchmark sections from the workspace UI. */
+#chatPanel[hidden],#benchmarkPanel[hidden]{display:none!important}
 </style>
 </head>
 <body class="cloud-home">
@@ -1792,7 +1795,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.19, human conversation corpus refresh">v0.23.19</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.19, human conversation corpus refresh">v0.23.20</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1809,21 +1812,20 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
       <div class="tabs-wrap">
         <nav class="tabs" role="tablist" aria-label="Sherlock AI sections">
           <button class="tab" id="cloudTab" type="button" role="tab" data-tab="cloud" aria-selected="true" aria-controls="cloudPanel"><span class="tab-icon">☁</span> Cloud Training</button>
-          <button class="tab" id="chatTab" type="button" role="tab" data-tab="chat" aria-selected="false" aria-controls="chatPanel"><span class="tab-icon">⌕</span> Playground</button>
-          <button class="tab" id="benchmarkTab" type="button" role="tab" data-tab="benchmark" aria-selected="false" aria-controls="benchmarkPanel"><span class="tab-icon">◉</span> Benchmark</button>
+          
+          
           <button class="tab" id="settingsTab" type="button" role="tab" data-tab="settings" aria-selected="false" aria-controls="settingsPanel"><span class="tab-icon">⚙</span> Settings</button>
         </nav>
       </div>
       <div class="sidebar-footer">
         <button class="tab" id="neuralTab" type="button" role="tab" data-tab="neural" aria-selected="false" aria-controls="neuralPanel" hidden>Local Lab fallback</button>
-        <a href="playground/">Open standalone Playground <span aria-hidden="true">↗</span></a>
         <small>Cloud-first workspace</small><a href="#" id="legacyNeuralLink">Local Lab (legacy) <span aria-hidden="true">↗</span></a>
       </div>
     </aside>
     <div class="workspace-content">
   <section class="panel active cloud-panel" id="cloudPanel" role="tabpanel" aria-labelledby="cloudTab">
     <div class="cloud-page">
-      <div class="cloud-heading"><div><div class="cloud-eyebrow">SHERLOCK / REMOTE COMPUTE</div><div class="cloud-title-row"><h2>Cloud training command centre</h2><a class="cloud-action primary cloud-playground-link" href="playground/">Open cloud Playground <span aria-hidden="true">↗</span></a></div><p>Live training telemetry, validation reports and persistent model checkpoints.</p></div><div class="cloud-live-pill" id="cloudLivePill"><i></i><span id="cloudLiveText">Connecting…</span></div></div>
+      <div class="cloud-heading"><div><div class="cloud-eyebrow">SHERLOCK / REMOTE COMPUTE</div><div class="cloud-title-row"><h2>Cloud training command centre</h2></div><p>Live training telemetry, validation reports and persistent model checkpoints.</p></div><div class="cloud-live-pill" id="cloudLivePill"><i></i><span id="cloudLiveText">Connecting…</span></div></div>
       <section class="dataset-welcome" aria-labelledby="datasetWelcomeTitle"><div class="dataset-welcome-head"><div><span class="dataset-welcome-kicker"><i></i> NEW DATASET · ACTIVE</span><h2 id="datasetWelcomeTitle">A bigger foundation. Real human conversations.</h2><p>Sherlock now trains on a curated human-dialogue corpus, built from five public datasets. The training and held-out validation splits stay separate, and every shard is checked before it is accepted.</p></div><a class="dataset-source-link" href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2" target="_blank" rel="noopener noreferrer">Dataset & attribution ↗</a></div><div class="dataset-welcome-stats"><div><strong>30,700</strong><span>Total conversations</span></div><div><strong>28,500</strong><span>Training</span></div><div><strong>2,200</strong><span>Held-out validation</span></div><div><strong>59</strong><span>Verified shards</span></div><div><strong>605,867</strong><span>Source rows scanned</span></div></div><div class="dataset-source-grid"><article><b>Taskmaster-1 + 2</b><span>13,000 train · 1,000 validation</span><small>CC BY 4.0</small></article><article><b>ReDial</b><span>3,500 train · 300 validation</span><small>CC BY 4.0</small></article><article><b>AMI Meeting Corpus</b><span>5,000 train · 400 validation</span><small>CC BY 4.0</small></article><article><b>Claire English Dialogue</b><span>7,000 train · 500 validation</span><small>CC BY-SA 4.0 · share-alike</small></article></div><div class="dataset-welcome-foot"><span>Duplicate-screened</span><span>Maths content excluded by corpus filters</span><span>SHA-256 checked shards</span><span>Source-level licence provenance</span></div></section><section class="cloud-hero"><div class="cloud-hero-main"><div class="cloud-hero-kicker"><span class="cloud-pulse"></span> CPU WORKER <span>·</span> HUMAN CORPUS V2</div><h3 id="cloudHeroStatus">Waiting for cloud telemetry</h3><p id="cloudHeroMessage">The dashboard checks GitHub Actions and the cloud status store automatically.</p><div class="cloud-hero-meta"><span id="cloudRunMeta">No run detected</span><span id="cloudUpdatedMeta">Awaiting first update</span></div></div><div class="cloud-hero-side"><span class="cloud-session-label">SESSION</span><strong id="cloudSessionValue">—</strong><small id="cloudSessionCaption">No active session</small><div class="cloud-progress"><i id="cloudProgressFill"></i></div><small id="cloudProgressLabel">Waiting for worker</small></div></section>
       <div class="cloud-kpis"><article class="cloud-kpi"><span>Training updates</span><strong id="cloudSteps">—</strong><small>Optimizer steps</small></article><article class="cloud-kpi"><span>Training throughput</span><strong id="cloudSpeed">—</strong><small>Examples per second</small></article><article class="cloud-kpi"><span>Training loss</span><strong id="cloudTrainLoss">—</strong><small>Moving training loss</small></article><article class="cloud-kpi"><span>Validation loss</span><strong id="cloudValLoss">—</strong><small>Held-out evaluation</small></article><article class="cloud-kpi"><span>Validation accuracy</span><strong id="cloudAccuracy">—</strong><small>Current measured accuracy</small></article><article class="cloud-kpi"><span>Best accuracy</span><strong id="cloudBestAccuracy">—</strong><small>Best held-out result</small></article></div>
       <div class="cloud-chart-grid"><article class="cloud-card cloud-chart-card"><div class="cloud-card-head"><div><h3>Loss history</h3><p>Training and validation · full run timeline</p></div><span id="cloudLossRange">Update 1 → live</span></div><canvas id="cloudLossChart" aria-label="Training and validation loss history"></canvas><div class="cloud-legend"><span><i class="legend-train"></i> Training loss</span><span><i class="legend-validation"></i> Validation loss</span></div></article><article class="cloud-card cloud-chart-card"><div class="cloud-card-head"><div><h3>Throughput history</h3><p>Worker speed across the current run</p></div><span id="cloudSpeedRange">Examples / sec</span></div><canvas id="cloudSpeedChart" aria-label="Cloud training throughput history"></canvas><div class="cloud-legend"><span><i class="legend-speed"></i> Examples / second</span></div></article></div>
