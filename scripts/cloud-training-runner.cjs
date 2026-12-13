@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
+const {execFileSync} = require("node:child_process");
 const {performance} = require("node:perf_hooks");
 const root = path.resolve(__dirname, "..");
 const dataDir = path.join(root, "data/public-conversation-v2.1");
@@ -19,6 +20,12 @@ const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_M
 const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
 const detailedProfiling = process.env.SH_CLOUD_DETAILED_PROFILE === "1";
 const parameterCount = 167008;
+const hfCheckpointScript = path.join(root, "scripts/hf-checkpoint-store.py");
+function runHfCheckpointStore(action, file) {
+  if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for private V2.1 checkpoint storage.");
+  try { return execFileSync(process.env.PYTHON || "python3", [hfCheckpointScript, action, file], {cwd:root, env:process.env, encoding:"utf8", stdio:["ignore","pipe","pipe"]}); }
+  catch (error) { if (action === "download" && error.status === 3) return ""; throw new Error("Hugging Face checkpoint " + action + " failed: " + String(error.stderr || error.message).slice(0,500)); }
+}
 const supabaseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const githubRunId = Number(process.env.GITHUB_RUN_ID) || null;
@@ -67,27 +74,22 @@ function enqueueRemote(task) {
   return remoteQueue;
 }
 async function restoreTrainingSeriesId() {
-  if (!supabaseUrl || !supabaseServiceKey) return;
-  try {
-    const response = await supabaseRequest(
-      supabaseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=training_series_id,dataset_revision,model_compatibility",
-      {method:"GET"}
-    );
-    const rows = await response.json();
-    const status = rows[0];
-    if (status?.dataset_revision === index.dataset_revision &&
-        status?.model_compatibility === index.model_compatibility &&
-        status?.training_series_id) trainingSeriesId = Number(status.training_series_id);
-    const previous = await supabaseRequest(
-      supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json",
-      {method:"GET"}
-    );
-    remoteResumeCheckpoint = await previous.json();
-    previousRemoteCheckpoint = remoteResumeCheckpoint;
-  } catch (error) {
-    // A v1 status row or absent v2.1 checkpoint is not a v2.1 resume candidate.
-    process.stderr.write(JSON.stringify({event:"cloud-series-restore-warning",error:error.message || String(error)}) + "\n");
+  if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is missing; refusing to train without durable private checkpoint storage.");
+  if (supabaseUrl && supabaseServiceKey) {
+    try {
+      const response = await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=training_series_id,dataset_revision,model_compatibility", {method:"GET"});
+      const status = (await response.json())[0];
+      if (status?.dataset_revision === index.dataset_revision && status?.model_compatibility === index.model_compatibility && status?.training_series_id)
+        trainingSeriesId = Number(status.training_series_id);
+    } catch (error) { process.stderr.write(JSON.stringify({event:"cloud-series-restore-warning",error:error.message || String(error)}) + "\n"); }
   }
+  const remotePath = checkpointPath + ".hf-download";
+  const downloaded = runHfCheckpointStore("download", remotePath);
+  if (!downloaded) { remoteResumeCheckpoint = null; previousRemoteCheckpoint = null; return; }
+  const doc = JSON.parse(fs.readFileSync(remotePath, "utf8"));
+  restorePayload(doc);
+  remoteResumeCheckpoint = doc; previousRemoteCheckpoint = doc;
+  fs.rmSync(remotePath, {force:true});
 }
 async function supabaseRequest(url, options) {
   const response = await fetch(url, { ...options, headers: {
@@ -126,31 +128,30 @@ function queueCloudReport(sample) {
   });
 }
 function queueCloudCheckpoint(doc) {
-  return enqueueRemote(async () => {
-    const bytes = Buffer.from(JSON.stringify(doc));
+  const bytes = Buffer.from(JSON.stringify(doc));
+  remoteQueue = remoteQueue.then(async () => {
+    const currentFile = checkpointPath + ".hf-current", previousFile = checkpointPath + ".hf-previous";
     if (previousRemoteCheckpoint) {
-      await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/previous/checkpoint.json", {
-        method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: Buffer.from(JSON.stringify(previousRemoteCheckpoint))
+      writeAtomic(previousFile, JSON.stringify(previousRemoteCheckpoint));
+      runHfCheckpointStore("upload-previous", previousFile);
+      fs.rmSync(previousFile, {force:true});
+    }
+    writeAtomic(currentFile, JSON.stringify(doc));
+    runHfCheckpointStore("upload", currentFile);
+    fs.rmSync(currentFile, {force:true});
+    previousRemoteCheckpoint = doc;
+    if (supabaseUrl && supabaseServiceKey) {
+      await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_status?on_conflict=singleton", {
+        method:"POST", headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+        body:JSON.stringify({singleton:true,run_id:githubRunId,workflow_run_url:githubRunUrl,training_series_id:trainingSeriesId,
+          session_number:sessionNumber,sessions_total:sessionsTotal,status:"running",dataset_revision:index.dataset_revision,
+          model_compatibility:index.model_compatibility,checkpoint_sha256:doc.model_buffer_sha256,checkpoint_bytes:bytes.length,
+          checkpoint_saved_at:doc.saved_at,updated_at:new Date().toISOString(),message:"Latest checkpoint saved to private Hugging Face storage."})
       });
     }
-    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json", {
-      method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: bytes
-    });
-    previousRemoteCheckpoint = doc;
-    await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_status?on_conflict=singleton", {
-      method: "POST",
-      headers: {"Content-Type":"application/json", Prefer:"resolution=merge-duplicates,return=minimal"},
-      body: JSON.stringify({
-        singleton:true,run_id:githubRunId,workflow_run_url:githubRunUrl,training_series_id:trainingSeriesId,
-        session_number:sessionNumber,sessions_total:sessionsTotal,status:"running",
-        dataset_revision:index.dataset_revision,model_compatibility:index.model_compatibility,
-        checkpoint_sha256:doc.model_buffer_sha256,checkpoint_bytes:bytes.length,
-        checkpoint_saved_at:doc.saved_at,updated_at:new Date().toISOString(),
-        message:"Latest checkpoint saved to private cloud storage."
-      })
-    });
-    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\\n");
-  });
+    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\n");
+  }).catch(error => { process.stderr.write(JSON.stringify({event:"cloud-checkpoint-persistence-failed",error:error.message || String(error)}) + "\n"); throw error; });
+  return remoteQueue;
 }
 function publishProgress(m) {
   // Capture worker timing data before report throttling. Progress messages arrive
@@ -461,7 +462,7 @@ async function main(){
     resumeLearningRate=loaded.learningRate;
     if(resumePath)queueCloudCheckpoint(resumeDocument);
     await remoteQueue;
-    process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":"latest-private-cloud",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:!!(supabaseUrl&&supabaseServiceKey)})+"\n");
+    process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":"latest-private-cloud",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:true,checkpointStore:"huggingface-private"})+"\n");
   } else {
     process.stdout.write(JSON.stringify({event:"checkpoint-not-found",message:"No compatible saved checkpoint was found; starting a fresh model."})+"\n");
   }
