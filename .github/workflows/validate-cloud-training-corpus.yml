@@ -1,6 +1,14 @@
 name: Validate cloud training corpus connection
 
 on:
+  push:
+    branches: [conversation-corpus-v2]
+    paths:
+      - "scripts/cloud-training-runner.cjs"
+      - ".github/workflows/validate-cloud-training-corpus.yml"
+      - "tests/test_cloud_training_runner.cjs"
+      - "data/public-conversation-v2/manifest.json"
+      - "data/public-conversation-v2/range-index.json"
   pull_request:
     branches: [main]
     paths:
