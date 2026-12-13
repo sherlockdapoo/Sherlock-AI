@@ -282,7 +282,7 @@ def main() -> None:
                 if checked.returncode:
                     raise AssertionError(f"{page_name} inline script {index} failed syntax check:\\n{checked.stderr}")
     print("PASS: 96 shard checksums, sizes, UTF-8, conversation structure and split separation")
-    print("PASS: main and standalone Playground both use conversation corpus v2.1")
+    print("PASS: main runtime uses conversation corpus v2.1; separate Playground compatibility checks remain isolated")
     print("PASS: active loader, dataset revision, checkpoint namespace and worker wiring")
     print("PASS: worker and both pages' inline JavaScript syntax checks")
 
