@@ -3,7 +3,7 @@ name: Validate public conversation runtime
 
 on:
   push:
-    branches: [main, conversation-corpus-chunked-main-v1]
+    branches: [main, conversation-corpus-chunked-main-v1, conversation-corpus-v2]
     paths:
       - 'index.html'
       - 'playground/index.html'
