@@ -180,8 +180,8 @@ async function readCloudCheckpoint() {
     headers, signal: AbortSignal.timeout(30000)
   });
   if (checkpointResponse.status === 404) {
-    assert(!status || !status.checkpoint_sha256,
-      "Supabase status advertises a checkpoint, but the V2.1 latest checkpoint object is missing.");
+    assert(!status || status.dataset_revision !== index.dataset_revision || !status.checkpoint_sha256,
+      "Supabase status advertises a V2.1 checkpoint, but the latest checkpoint object is missing.");
     return {available: false, status: status ? status.status || "unknown" : "no-status-row"};
   }
   assert(checkpointResponse.ok, "Supabase checkpoint read failed: HTTP " + checkpointResponse.status);
