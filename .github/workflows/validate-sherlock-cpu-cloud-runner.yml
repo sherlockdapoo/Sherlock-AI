@@ -11,6 +11,8 @@ on:
       - 'tests/test_cloud_training_dashboard.cjs'
       - 'tests/test_cloud_training_runner.cjs'
       - 'tests/test_adamw_optimizer_kernel.cjs'
+      - 'tests/test_v2_1_streamed_worker_parity.cjs'
+      - 'data/public-conversation-v2.1/**'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
       - 'data/public-conversation-v2/**'
@@ -23,6 +25,8 @@ on:
       - 'tests/test_cloud_training_dashboard.cjs'
       - 'scripts/cloud-training-runner.cjs'
       - 'tests/test_cloud_training_runner.cjs'
+      - 'tests/test_v2_1_streamed_worker_parity.cjs'
+      - 'data/public-conversation-v2.1/**'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
       - 'data/public-conversation-v2/**'
@@ -52,5 +56,7 @@ jobs:
         run: node --test tests/test_adamw_optimizer_kernel.cjs
       - name: Full v2 corpus CPU runner and checkpoint resume integration
         run: node --test tests/test_cloud_training_runner.cjs
-      - name: Existing full corpus stream parity regression
+      - name: Existing full v1 corpus stream parity regression
         run: node --test tests/test_full_corpus_streamed_worker.cjs
+      - name: Full v2.1 corpus streamed worker parity regression
+        run: node --test tests/test_v2_1_streamed_worker_parity.cjs
