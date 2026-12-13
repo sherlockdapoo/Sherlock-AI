@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "public-conversation-v2"
+DATA = ROOT / "data" / "public-conversation-v2.1"
 MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
 
 
@@ -76,14 +76,14 @@ class InlineScriptParser(HTMLParser):
 
 
 def main() -> None:
-    if MANIFEST.get("train_examples") != 28500 or MANIFEST.get("validation_examples") != 2200:
+    if MANIFEST.get("train_examples") != 47650 or MANIFEST.get("validation_examples") != 3983:
         raise AssertionError("Manifest example totals do not match corpus v2")
-    if MANIFEST.get("total_examples") != 30700:
+    if MANIFEST.get("total_examples") != 51633:
         raise AssertionError("Manifest combined total does not match corpus v2")
-    if len(MANIFEST.get("train_shards", [])) != 54 or len(MANIFEST.get("validation_shards", [])) != 5:
+    if len(MANIFEST.get("train_shards", [])) != 88 or len(MANIFEST.get("validation_shards", [])) != 8:
         raise AssertionError("Manifest shard counts do not match corpus v2")
-    train_prompts = validate_split("train", MANIFEST["train_shards"], 28500)
-    validation_prompts = validate_split("validation", MANIFEST["validation_shards"], 2200)
+    train_prompts = validate_split("train", MANIFEST["train_shards"], 47650)
+    validation_prompts = validate_split("validation", MANIFEST["validation_shards"], 3983)
     overlap = train_prompts & validation_prompts
     if overlap:
         raise AssertionError(f"Found {len(overlap)} prompt(s) shared by training and validation")
@@ -91,8 +91,8 @@ def main() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     worker = (ROOT / "neural-worker-v02149.js").read_text(encoding="utf-8")
     required_html = [
-        "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/a0ff16df26d50eb53f0ade468471c917678250b7/",
-        "dataset-range-loader.js?v=0.22.31-human-corpus-v2",
+        "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2-1/resolve/a50ec348e09160f44d0a4a01ef39c6f6855df4f2/",
+        "dataset-range-loader.js?v=0.22.32-human-corpus-v2.1",
         "range-index.json",
         "new DatasetRangeLoader(",
         "streamDatasetIntoWorker",
@@ -101,8 +101,12 @@ def main() -> None:
         "neuralRequestBusy = false",
         "stream-count-chunk",
         "stream-encode-chunk",
-        "sherlock-public-conversation-v2-2026-12",
-        "sherlock-conversation-corpus-v2-model-2026-12",
+        "sherlock-public-conversation-v2.1-2026-12",
+        "sherlock-conversation-corpus-v2.1-model-2026-12",
+        "const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2.1-latest';",
+        "const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2.1-best';",
+        "const NEURAL_PREVIOUS_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2-latest';",
+        "const NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2-best';",
         "neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1",
     ]
     for needle in required_html:
@@ -219,7 +223,7 @@ def main() -> None:
     range_index = json.loads((DATA / "range-index.json").read_text(encoding="utf-8"))
     if range_index.get("schema") != "sherlock-conversation-byte-range-index" or range_index.get("schema_version") != 2:
         raise AssertionError("Committed byte-range index schema is invalid")
-    for split_name, expected in (("train", 28500), ("validation", 2200)):
+    for split_name, expected in (("train", 47650), ("validation", 3983)):
         split = range_index.get(split_name, {})
         if split.get("examples") != expected:
             raise AssertionError(f"{split_name}: range index example count mismatch")
@@ -281,8 +285,8 @@ def main() -> None:
                 checked = subprocess.run(["node", "--check", str(script_path)], text=True, capture_output=True)
                 if checked.returncode:
                     raise AssertionError(f"{page_name} inline script {index} failed syntax check:\\n{checked.stderr}")
-    print("PASS: 59 shard checksums, sizes, UTF-8, conversation structure and split separation")
-    print("PASS: main and standalone Playground both use conversation corpus v2")
+    print("PASS: 96 shard checksums, sizes, UTF-8, conversation structure and split separation")
+    print("PASS: main runtime uses conversation corpus v2.1; separate Playground compatibility checks remain isolated")
     print("PASS: active loader, dataset revision, checkpoint namespace and worker wiring")
     print("PASS: worker and both pages' inline JavaScript syntax checks")
 

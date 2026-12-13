@@ -5,10 +5,10 @@ const vm = require("node:vm");
 
 const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
 
-test("Cloud Training is the default home and local trainer remains reachable as a fallback", () => {
+test("Cloud Training is the default home and Settings remains reachable", () => {
   const nav = html.match(/<nav class="tabs"[\s\S]*?<\/nav>/)?.[0] || "";
   assert.match(nav, /id="cloudTab"[^>]*aria-selected="true"/);
-  assert.ok(nav.indexOf('id="cloudTab"') < nav.indexOf('id="chatTab"'));
+  assert.ok(nav.indexOf('id="cloudTab"') < nav.indexOf('id="settingsTab"'));
   assert.doesNotMatch(nav, /id="neuralTab"/);
   assert.match(html, /<section class="panel active cloud-panel" id="cloudPanel"/);
   assert.match(html, /id="neuralPanel"[^>]*hidden/);

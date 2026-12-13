@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d19">
-<title>Sherlock AI · Human Corpus V2</title>
+<title>Sherlock AI · Human Corpus V2.1</title>
 <style>
 :root{
   color-scheme:dark;
@@ -1759,7 +1759,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
 #cloudPanel .cloud-runtime-profile{margin:0;padding:13px;border:1px solid #2a405e;border-radius:10px;background:#0b1728;color:#b9d2f5;font:11px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:84px}
 @media(max-width:600px){#cloudPanel .cloud-runtime-profile{font-size:10px;padding:10px}}
 
-/* v0.23.20 · human conversation corpus welcome refresh */
+/* v0.23.21 · human conversation corpus welcome refresh */
 .dataset-welcome{position:relative;overflow:hidden;margin:0 0 17px;padding:clamp(18px,2.3vw,27px);border:1px solid #285273;border-radius:18px;background:radial-gradient(ellipse at 92% 0,rgba(40,191,206,.16),transparent 38%),linear-gradient(125deg,#102b42,#102039 62%,#10283a);box-shadow:0 16px 38px rgba(0,0,0,.18)}
 .dataset-welcome:after{content:"";position:absolute;right:-75px;top:-150px;width:300px;height:300px;border:1px solid rgba(90,199,221,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(90,199,221,.025),0 0 0 58px rgba(90,199,221,.02);pointer-events:none}
 .dataset-welcome-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
@@ -1785,7 +1785,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
 @media(max-width:560px){.dataset-welcome{padding:16px;border-radius:14px}.dataset-welcome-head{flex-direction:column;gap:12px}.dataset-source-link{width:100%}.dataset-welcome-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dataset-welcome-stats>div{padding:9px}.dataset-source-grid{grid-template-columns:1fr 1fr;gap:7px}.dataset-source-grid article{padding:9px}.dataset-welcome-foot{gap:7px 11px}}
 
 
-/* v0.23.20 · retire the Playground and Benchmark sections from the workspace UI. */
+/* v0.23.21 · retire the Playground and Benchmark sections from the workspace UI. */
 #chatPanel[hidden],#benchmarkPanel[hidden]{display:none!important}
 </style>
 </head>
@@ -1795,7 +1795,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.19, human conversation corpus refresh">v0.23.20</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.21, human conversation corpus v2.1">v0.23.21</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1826,12 +1826,12 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <section class="panel active cloud-panel" id="cloudPanel" role="tabpanel" aria-labelledby="cloudTab">
     <div class="cloud-page">
       <div class="cloud-heading"><div><div class="cloud-eyebrow">SHERLOCK / REMOTE COMPUTE</div><div class="cloud-title-row"><h2>Cloud training command centre</h2></div><p>Live training telemetry, validation reports and persistent model checkpoints.</p></div><div class="cloud-live-pill" id="cloudLivePill"><i></i><span id="cloudLiveText">Connecting…</span></div></div>
-      <section class="dataset-welcome" aria-labelledby="datasetWelcomeTitle"><div class="dataset-welcome-head"><div><span class="dataset-welcome-kicker"><i></i> NEW DATASET · ACTIVE</span><h2 id="datasetWelcomeTitle">A bigger foundation. Real human conversations.</h2><p>Sherlock now trains on a curated human-dialogue corpus, built from five public datasets. The training and held-out validation splits stay separate, and every shard is checked before it is accepted.</p></div><a class="dataset-source-link" href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2" target="_blank" rel="noopener noreferrer">Dataset & attribution ↗</a></div><div class="dataset-welcome-stats"><div><strong>30,700</strong><span>Total conversations</span></div><div><strong>28,500</strong><span>Training</span></div><div><strong>2,200</strong><span>Held-out validation</span></div><div><strong>59</strong><span>Verified shards</span></div><div><strong>605,867</strong><span>Source rows scanned</span></div></div><div class="dataset-source-grid"><article><b>Taskmaster-1 + 2</b><span>13,000 train · 1,000 validation</span><small>CC BY 4.0</small></article><article><b>ReDial</b><span>3,500 train · 300 validation</span><small>CC BY 4.0</small></article><article><b>AMI Meeting Corpus</b><span>5,000 train · 400 validation</span><small>CC BY 4.0</small></article><article><b>Claire English Dialogue</b><span>7,000 train · 500 validation</span><small>CC BY-SA 4.0 · share-alike</small></article></div><div class="dataset-welcome-foot"><span>Duplicate-screened</span><span>Maths content excluded by corpus filters</span><span>SHA-256 checked shards</span><span>Source-level licence provenance</span></div></section><section class="cloud-hero"><div class="cloud-hero-main"><div class="cloud-hero-kicker"><span class="cloud-pulse"></span> CPU WORKER <span>·</span> HUMAN CORPUS V2</div><h3 id="cloudHeroStatus">Waiting for cloud telemetry</h3><p id="cloudHeroMessage">The dashboard checks GitHub Actions and the cloud status store automatically.</p><div class="cloud-hero-meta"><span id="cloudRunMeta">No run detected</span><span id="cloudUpdatedMeta">Awaiting first update</span></div></div><div class="cloud-hero-side"><span class="cloud-session-label">SESSION</span><strong id="cloudSessionValue">—</strong><small id="cloudSessionCaption">No active session</small><div class="cloud-progress"><i id="cloudProgressFill"></i></div><small id="cloudProgressLabel">Waiting for worker</small></div></section>
+      <section class="dataset-welcome" aria-labelledby="datasetWelcomeTitle"><div class="dataset-welcome-head"><div><span class="dataset-welcome-kicker"><i></i> NEW DATASET · ACTIVE</span><h2 id="datasetWelcomeTitle">A bigger foundation. Real human conversations.</h2><p>Sherlock now trains on a curated human-dialogue corpus, built from ten public datasets. The training and held-out validation splits stay separate, and every shard is checked before it is accepted.</p></div><a class="dataset-source-link" href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2.1" target="_blank" rel="noopener noreferrer">Dataset & attribution ↗</a></div><div class="dataset-welcome-stats"><div><strong>51,633</strong><span>Total conversations</span></div><div><strong>47,650</strong><span>Training</span></div><div><strong>3,983</strong><span>Held-out validation</span></div><div><strong>96</strong><span>Verified shards</span></div><div><strong>993,074</strong><span>Source rows scanned</span></div></div><div class="dataset-source-grid"><article><b>OpenAssistant 1</b><span>4,667 train · 237 validation</span><small>Apache 2.0</small></article><article><b>OpenAssistant 2</b><span>1,930 train · 353 validation</span><small>Apache 2.0</small></article><article><b>ProsocialDialog</b><span>4,500 train · 700 validation</span><small>CC BY 4.0</small></article><article><b>HelpSteer2</b><span>7,412 train · 393 validation</span><small>CC BY 4.0</small></article><article><b>SOC-2508</b><span>641 train · 100 validation</span><small>CC BY 4.0 · synthetic source</small></article><article><b>Taskmaster-1 + 2</b><span>13,000 train · 1,000 validation</span><small>CC BY 4.0</small></article><article><b>ReDial</b><span>3,500 train · 300 validation</span><small>CC BY 4.0</small></article><article><b>AMI Meeting Corpus</b><span>5,000 train · 400 validation</span><small>CC BY 4.0</small></article><article><b>Claire English Dialogue</b><span>7,000 train · 500 validation</span><small>CC BY-SA 4.0 · share-alike</small></article></div><div class="dataset-welcome-foot"><span>Duplicate-screened</span><span>Maths content excluded by corpus filters</span><span>SHA-256 checked shards</span><span>Source-level licence provenance</span></div></section><section class="cloud-hero"><div class="cloud-hero-main"><div class="cloud-hero-kicker"><span class="cloud-pulse"></span> CPU WORKER <span>·</span> HUMAN CORPUS V2.1</div><h3 id="cloudHeroStatus">Waiting for cloud telemetry</h3><p id="cloudHeroMessage">The dashboard checks GitHub Actions and the cloud status store automatically.</p><div class="cloud-hero-meta"><span id="cloudRunMeta">No run detected</span><span id="cloudUpdatedMeta">Awaiting first update</span></div></div><div class="cloud-hero-side"><span class="cloud-session-label">SESSION</span><strong id="cloudSessionValue">—</strong><small id="cloudSessionCaption">No active session</small><div class="cloud-progress"><i id="cloudProgressFill"></i></div><small id="cloudProgressLabel">Waiting for worker</small></div></section>
       <div class="cloud-kpis"><article class="cloud-kpi"><span>Training updates</span><strong id="cloudSteps">—</strong><small>Optimizer steps</small></article><article class="cloud-kpi"><span>Training throughput</span><strong id="cloudSpeed">—</strong><small>Examples per second</small></article><article class="cloud-kpi"><span>Training loss</span><strong id="cloudTrainLoss">—</strong><small>Moving training loss</small></article><article class="cloud-kpi"><span>Validation loss</span><strong id="cloudValLoss">—</strong><small>Held-out evaluation</small></article><article class="cloud-kpi"><span>Validation accuracy</span><strong id="cloudAccuracy">—</strong><small>Current measured accuracy</small></article><article class="cloud-kpi"><span>Best accuracy</span><strong id="cloudBestAccuracy">—</strong><small>Best held-out result</small></article></div>
       <div class="cloud-chart-grid"><article class="cloud-card cloud-chart-card"><div class="cloud-card-head"><div><h3>Loss history</h3><p>Training and validation · full run timeline</p></div><span id="cloudLossRange">Update 1 → live</span></div><canvas id="cloudLossChart" aria-label="Training and validation loss history"></canvas><div class="cloud-legend"><span><i class="legend-train"></i> Training loss</span><span><i class="legend-validation"></i> Validation loss</span></div></article><article class="cloud-card cloud-chart-card"><div class="cloud-card-head"><div><h3>Throughput history</h3><p>Worker speed across the current run</p></div><span id="cloudSpeedRange">Examples / sec</span></div><canvas id="cloudSpeedChart" aria-label="Cloud training throughput history"></canvas><div class="cloud-legend"><span><i class="legend-speed"></i> Examples / second</span></div></article></div>
       <div class="cloud-lower-grid"><article class="cloud-card cloud-control-card"><div class="cloud-card-head"><div><h3>Cloud training controls</h3><p>Start or resume a cloud run here without leaving Sherlock AI.</p></div><span class="cloud-secure-tag">DIRECT START</span></div><div class="cloud-settings-grid"><label>Chained sessions<select class="cloud-setting" id="cloudSessions"><option value="1">1 session</option><option value="2">2 sessions</option><option value="3" selected>3 sessions</option></select></label><label>Minutes per session<input class="cloud-setting" id="cloudMinutes" type="number" min="1" max="345" step="1" value="345"></label><label>Maximum updates <small>(0 = time-limited)</small><input class="cloud-setting" id="cloudMaxSteps" type="number" min="0" step="1" value="0"></label><label>Manual checkpoint session <small>(only with a manual run ID)</small><select class="cloud-setting" id="cloudResumeSession"><option value="1">Session 1</option><option value="2">Session 2</option><option value="3" selected>Session 3</option></select></label><label class="cloud-resume-field">Previous workflow run ID <small>(optional override · blank = automatic latest checkpoint)</small><input class="cloud-setting" id="cloudResumeRunId" type="text" inputmode="numeric" placeholder="Optional run ID"></label><label class="cloud-profile-setting"><input id="cloudDetailedProfile" type="checkbox"> Collect detailed CPU bottleneck timings <small>Small measurement overhead</small></label></div><div class="cloud-control-grid"><button class="cloud-action primary" id="cloudStartAction" type="button">▶ Start / auto-resume training</button><a class="cloud-action" id="cloudManageAction" href="https://github.com/sherlockdapoo/Sherlock-AI/actions" target="_blank" rel="noopener">View / stop active run ↗</a><button class="cloud-action" id="cloudCopyResume" type="button" disabled>Copy manual resume details</button><button class="cloud-action" id="cloudRefresh" type="button">Refresh telemetry</button></div><p class="cloud-control-note" id="cloudControlNote" role="status" aria-live="polite">Defaults: 3 chained sessions, 345 minutes each, no update cap, and automatic latest-checkpoint resume. Optimizer and model settings are not changed by these controls.</p></article>
       <article class="cloud-card cloud-weight-card"><div class="cloud-card-head"><div><h3>Cloud model weights</h3><p>Private, persistent checkpoint storage</p></div><span class="cloud-lock">PRIVATE</span></div><div class="cloud-weight-state"><span class="cloud-weight-icon">◈</span><div><strong id="cloudWeightStatus">Storage setup required</strong><small id="cloudWeightDetail">Waiting for the first cloud checkpoint.</small></div></div><div class="cloud-weight-meta"><div><span>Checkpoint checksum</span><strong id="cloudWeightHash">Not saved</strong></div><div><span>Last saved</span><strong id="cloudWeightTime">—</strong></div><div><span>Storage</span><strong>Supabase private bucket</strong></div></div><p class="cloud-storage-note" id="cloudStorageNote">One repository secret is required before the worker can save weights to private cloud storage.</p><div class="cloud-setup-links"><a href="https://supabase.com/dashboard/project/ittbyagkbhwmhrgzdkwr/settings/api" target="_blank" rel="noopener">Supabase API keys ↗</a><a href="https://github.com/sherlockdapoo/Sherlock-AI/settings/secrets/actions" target="_blank" rel="noopener">GitHub Actions secrets ↗</a></div></article></div>
-      <article class="cloud-card cloud-report-card"><div class="cloud-card-head"><div><h3>Live training report</h3><p>Automatically refreshed from the cloud worker</p></div><span id="cloudReportTimestamp">No report yet</span></div><div class="cloud-report-grid"><div><span>Dataset</span><strong>30,700 conversations</strong></div><div><span>Training split</span><strong>28,500</strong></div><div><span>Validation split</span><strong>2,200</strong></div><div><span>Optimizer</span><strong id="cloudOptimizer">AdamW</strong></div><div><span>Learning rate</span><strong id="cloudLearningRate">0.0005</strong></div><div><span>Backend</span><strong id="cloudBackend">CPU</strong></div></div><div class="cloud-report-history" id="cloudReportHistory">Waiting for the first periodic report…</div></article>
+      <article class="cloud-card cloud-report-card"><div class="cloud-card-head"><div><h3>Live training report</h3><p>Automatically refreshed from the cloud worker</p></div><span id="cloudReportTimestamp">No report yet</span></div><div class="cloud-report-grid"><div><span>Dataset</span><strong>51,633 conversations</strong></div><div><span>Training split</span><strong>47,650</strong></div><div><span>Validation split</span><strong>3,983</strong></div><div><span>Optimizer</span><strong id="cloudOptimizer">AdamW</strong></div><div><span>Learning rate</span><strong id="cloudLearningRate">0.0005</strong></div><div><span>Backend</span><strong id="cloudBackend">CPU</strong></div></div><div class="cloud-report-history" id="cloudReportHistory">Waiting for the first periodic report…</div></article>
       <article class="cloud-card cloud-profile-card"><div class="cloud-card-head"><div><h3>Worker Bottleneck Profile</h3><p>Measured CPU time by training stage · refreshed with live reports</p></div><span id="cloudProfileUpdated">Waiting for profile data</span></div><div class="cloud-profile-meta" id="cloudProfileMeta">Detailed timings appear when detailed CPU profiling is enabled.</div><pre class="cloud-runtime-profile" id="cloudRuntimeProfile">Waiting for the next worker telemetry sample…</pre></article>
       <section class="cloud-card cloud-playground-embed"><div class="cloud-card-head"><div><h3>Cloud Playground</h3><p>Load the latest private cloud checkpoint and generate locally in this browser.</p></div><span class="cloud-secure-tag">EMBEDDED</span></div><iframe id="cloudPlaygroundFrame" src="playground/" title="Sherlock AI cloud Playground" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write"></iframe></section>
     </div>
@@ -2381,13 +2381,13 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <section class="panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
     <button class="btn btn-secondary" id="resetSavedModelBtn" type="button">Reset saved model</button>
   </section>
-  <footer class="footer">Sherlock AI · local neural network training · latest model saved in this browser<br>Active cloud corpus: <a href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2" target="_blank" rel="noopener noreferrer">Sherlock public human conversation corpus v2</a> · 28,500 training and 2,200 held-out validation conversations from five public sources. Mixed-source licences are retained per source; see the attribution register. Training and validation remain separate.</footer>
+  <footer class="footer">Sherlock AI · local neural network training · latest model saved in this browser<br>Active cloud corpus: <a href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2.1" target="_blank" rel="noopener noreferrer">Sherlock public conversation corpus v2.1</a> · 47,650 training and 3,983 held-out validation conversations from ten public sources. Mixed-source licences are retained per source; see the attribution register. Training and validation remain separate.</footer>
     </div>
   </div>
 </main>
 
 
-<script src="dataset-range-loader.js?v=0.22.31-human-corpus-v2">
+<script src="dataset-range-loader.js?v=0.22.32-human-corpus-v2.1">
 
 </script>
 <script>
@@ -2457,15 +2457,15 @@ const MAX_TRAIN_CORPUS_BYTES = 64 * 1024 * 1024; // Safety cap for v2 corpus ass
 const MAX_VALIDATION_CORPUS_BYTES = 8 * 1024 * 1024; // Separate held-out v2 validation cap.
 const VALIDATION_SOURCE_BUDGET = 30000;
 const LEGACY_NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0170-legacy-v1';
-const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2-latest';
-const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2-best';
+const NEURAL_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2.1-latest';
+const NEURAL_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2.1-best';
 // Keep the previous dataset's saved model and best checkpoint untouched.
-const NEURAL_PREVIOUS_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v1-latest';
-const NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v1-best';
-const NEURAL_FRESH_RESET_MARKER = 'sherlock-neural-fresh-reset-conversation-v2';
+const NEURAL_PREVIOUS_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2-latest';
+const NEURAL_PREVIOUS_BEST_CHECKPOINT_KEY = 'sherlock-gpt-neural-conversation-v2-best';
+const NEURAL_FRESH_RESET_MARKER = 'sherlock-neural-fresh-reset-conversation-v2.1';
 const NEURAL_ARCHIVE_CHECKPOINT_KEY = 'sherlock-gpt-neural-experiment-v0191-archive-v1';
-const NEURAL_DATASET_REVISION = 'sherlock-public-conversation-v2-2026-12';
-const NEURAL_MODEL_COMPATIBILITY = 'sherlock-conversation-corpus-v2-model-2026-12';
+const NEURAL_DATASET_REVISION = 'sherlock-public-conversation-v2.1-2026-12';
+const NEURAL_MODEL_COMPATIBILITY = 'sherlock-conversation-corpus-v2.1-model-2026-12';
 const STANDALONE_CURRICULUM_ONLY = true;
 // Legacy curriculum files remain available for archived experiments; the main app loads public-conversation-v2 human-dialogue shards only.
 
@@ -5604,7 +5604,7 @@ function joinCorpusBytes(streams) {
 
 const NEURAL_DATA_CACHE_DB = 'sherlock-gpt-v0170-experiment-cache-v2';
 const NEURAL_DATA_CACHE_STORE = 'datasets';
-const NEURAL_SHARD_CACHE_STORE = 'conversation-shards-v2';
+const NEURAL_SHARD_CACHE_STORE = 'conversation-shards-v2.1';
 const NEURAL_CHECKPOINT_STORE = 'checkpoints';
 const NEURAL_MODEL_PARAMETER_COUNT = 167008;
 
@@ -5722,9 +5722,9 @@ async function writeNeuralDatasetCache(data) {
 
 function displayLoadedNeuralDataset(data, fromCache) {
   // The public conversation corpus is the only active main-app source; never trust a stale cached display label.
-  if (STANDALONE_CURRICULUM_ONLY) data.datasetName = 'Sherlock conversation corpus v2';
-  const isBalanced = STANDALONE_CURRICULUM_ONLY || data.datasetName === 'Sherlock conversation corpus v2';
-  const sources = isBalanced ? ['Sherlock conversation corpus v2'] : ['DailyDialog'];
+  if (STANDALONE_CURRICULUM_ONLY) data.datasetName = 'Sherlock conversation corpus v2.1';
+  const isBalanced = STANDALONE_CURRICULUM_ONLY || data.datasetName === 'Sherlock conversation corpus v2.1';
+  const sources = isBalanced ? ['Sherlock conversation corpus v2.1'] : ['DailyDialog'];
   if (!isBalanced && data.ultraAvailable) sources.push('UltraChat');
   if (!isBalanced && data.noRobotsAvailable) sources.push('No Robots');
   if (!isBalanced && data.mathAvailable) sources.push('GSM8K maths');
@@ -5771,24 +5771,24 @@ async function loadStandaloneCurriculum(signal, options = {}) {
   };
   if (typeof DatasetRangeLoader !== 'function')
     throw new Error('The verified byte-range dataset loader did not load.');
-  const base = 'https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/a0ff16df26d50eb53f0ade468471c917678250b7/';
+  const base = 'https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2-1/resolve/a50ec348e09160f44d0a4a01ef39c6f6855df4f2/';
   const indexUrl = base + 'range-index.json';
   $('neuralMessage').textContent = 'Reading the verified conversation range index…';
   showDataProgress(0, 1, 'Loading compact range index');
   const loader = new DatasetRangeLoader({
     baseUrl: base,
     indexUrl,
-    revision: 'sherlock-public-conversation-v2-2026-12',
+    revision: 'sherlock-public-conversation-v2.1-2026-12',
     modelCompatibility: NEURAL_MODEL_COMPATIBILITY,
     memoryBudgetBytes: 1024 * 1024,
     persistentBudgetBytes: 32 * 1024 * 1024,
-    dbName: 'sherlock-dataset-range-cache-v2'
+    dbName: 'sherlock-dataset-range-cache-v2.1'
   });
   logSherlockEvent('Dataset startup: fetching and validating the conversation range index.');
   const index = await loader.loadIndex(signal);
   checkAbort();
   logSherlockEvent('Dataset startup: range index verified; train=' + index.train.examples + ', validation=' + index.validation.examples + '.');
-  if (index.corpus !== 'Sherlock AI public human conversation corpus v2' ||
+  if (index.corpus !== 'Sherlock AI public conversation corpus v2.1' ||
       index.dataset_revision !== NEURAL_DATASET_REVISION ||
       index.model_compatibility !== NEURAL_MODEL_COMPATIBILITY ||
       !Number.isInteger(index.train.examples) || index.train.examples < 1000 ||
@@ -5830,7 +5830,7 @@ async function loadStandaloneCurriculum(signal, options = {}) {
       trainConversations: index.train.examples,
       validationConversations: index.validation.examples,
       trainRows: index.train.examples,
-      datasetName: 'Sherlock conversation corpus v2'
+      datasetName: 'Sherlock conversation corpus v2.1'
     };
   }
   const data = {
@@ -5840,7 +5840,7 @@ async function loadStandaloneCurriculum(signal, options = {}) {
     trainConversations: index.train.examples,
     validationConversations: index.validation.examples,
     trainRows: index.train.examples,
-    datasetName: 'Sherlock conversation corpus v2',
+    datasetName: 'Sherlock conversation corpus v2.1',
     datasetRevision: index.dataset_revision,
     trainBytesTotal: trainBytes,
     validationBytesTotal: validationBytes
@@ -5931,7 +5931,7 @@ async function streamDatasetIntoWorker(worker, data, signal, options = {}) {
 }
 
 async function loadTrainingDatasets(signal, options = {}) {
-  updateStatus('Loading public conversation corpus v2', 'running');
+  updateStatus('Loading public conversation corpus v2.1', 'running');
   if (STANDALONE_CURRICULUM_ONLY) return loadStandaloneCurriculum(signal, options);
   // Dataset reads during restore/audits must not permanently disable the training button.
   // startNeuralTraining() owns the busy/disabled state while a user-started run is preparing.
@@ -5943,8 +5943,8 @@ async function loadTrainingDatasets(signal, options = {}) {
     if (saved && saved.revision === NEURAL_DATASET_REVISION && saved.trainBytes && saved.validationBytes &&
         saved.trainBytes.byteLength >= 1000000 && saved.validationBytes.byteLength >= 100000 &&
         saved.trainBytes.byteLength <= MAX_TRAIN_CORPUS_BYTES && saved.validationBytes.byteLength <= MAX_VALIDATION_CORPUS_BYTES &&
-        saved.datasetName === 'Sherlock conversation corpus v2' && Number(saved.trainConversations) === 28500 &&
-        Number(saved.validationConversations) === 2200) {
+        saved.datasetName === 'Sherlock conversation corpus v2.1' && Number(saved.trainConversations) === 47650 &&
+        Number(saved.validationConversations) === 3983) {
       datasetCache = {
         ...saved,
         trainBytes: new Uint8Array(saved.trainBytes),
@@ -6794,7 +6794,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     set("cloudProfileMeta",(profile.detailed?"Detailed profile":"Standard profile")+" · "+fmt(profile.batches,0)+" batches · "+fmt(total,1)+" ms total"+(parts.length?" · "+parts.join(" · "):"")+(backendReason?" · "+String(backendReason):""));
     set("cloudProfileUpdated",updatedAt?"Updated "+new Date(updatedAt).toLocaleTimeString():"Latest worker sample");
   }
-  function renderReport(row){if(!row)return;const s=String(row.status||"idle");statusPill(s);set("cloudHeroStatus",s==="running"?"Sherlock is training in the cloud":s==="queued"?"Training job queued":s==="completed"?"Training session completed":s==="failed"?"Training stopped with an error":s==="cancelled"?"Training safely cancelled":"Cloud training is ready");set("cloudHeroMessage",row.message||"Cloud worker telemetry is connected.");set("cloudRunMeta",row.run_id?"GitHub run #"+row.run_id:"No run detected");set("cloudUpdatedMeta",row.updated_at?"Updated "+new Date(row.updated_at).toLocaleTimeString():"Awaiting first update");set("cloudSessionValue",row.session_number?row.session_number+" / "+(row.sessions_total||3):"—");set("cloudSessionCaption",row.session_number?"Chained CPU training session":"No active session");set("cloudProgressLabel",fmt(row.examples,0)+" examples processed");const fill=$c("cloudProgressFill");if(fill)fill.style.width=row.examples?Math.min(100,Number(row.examples)/28500*100)+"%":"0%";set("cloudSteps",fmt(row.steps,0));set("cloudSpeed",fmt(row.examples_per_second,1));set("cloudTrainLoss",fmt(row.loss,4));set("cloudValLoss",fmt(row.validation_loss,4));set("cloudAccuracy",row.accuracy!==null&&row.accuracy!==undefined&&Number.isFinite(Number(row.accuracy))?fmt(row.accuracy,2)+"%":"—");set("cloudBestAccuracy",row.best_accuracy!==null&&row.best_accuracy!==undefined&&Number.isFinite(Number(row.best_accuracy))?fmt(row.best_accuracy,2)+"%":"—");set("cloudOptimizer",row.optimizer||"AdamW");set("cloudLearningRate",fmt(row.learning_rate,7));set("cloudBackend",row.backend||"CPU");set("cloudReportTimestamp",row.updated_at?"Latest report · "+new Date(row.updated_at).toLocaleString():"No report yet");const hash=String(row.checkpoint_sha256||"");set("cloudWeightHash",hash?hash.slice(0,12)+"…"+hash.slice(-8):"Not saved");set("cloudWeightTime",row.checkpoint_saved_at?new Date(row.checkpoint_saved_at).toLocaleString():"—");if(hash){set("cloudWeightStatus","Checkpoint saved privately");set("cloudWeightDetail",fmt((row.checkpoint_bytes||0)/1048576,2)+" MB · SHA-256 verified");set("cloudStorageNote","Latest model weights are stored in the private Supabase checkpoint bucket.");}else{set("cloudWeightStatus","Cloud checkpoint not connected");set("cloudWeightDetail","Waiting for a worker with storage credentials.");set("cloudStorageNote","Private storage is configured. The latest checkpoint appears here after the next worker heartbeat. Never put service-role credentials in website code.");}const runUrl=row.workflow_run_url||(row.run_id?"https://github.com/sherlockdapoo/Sherlock-AI/actions/runs/"+row.run_id:"");$c("cloudManageAction").href=runUrl||"https://github.com/sherlockdapoo/Sherlock-AI/actions";$c("cloudCopyResume").disabled=!row.run_id;$c("cloudCopyResume").dataset.runId=row.run_id||"";$c("cloudCopyResume").dataset.session=row.session_number||3;renderRuntimeProfile(row.runtime_profile,row.comparable_diagnostics,row.backend_reason,row.updated_at);}
+  function renderReport(row){if(!row)return;const s=String(row.status||"idle");statusPill(s);set("cloudHeroStatus",s==="running"?"Sherlock is training in the cloud":s==="queued"?"Training job queued":s==="completed"?"Training session completed":s==="failed"?"Training stopped with an error":s==="cancelled"?"Training safely cancelled":"Cloud training is ready");set("cloudHeroMessage",row.message||"Cloud worker telemetry is connected.");set("cloudRunMeta",row.run_id?"GitHub run #"+row.run_id:"No run detected");set("cloudUpdatedMeta",row.updated_at?"Updated "+new Date(row.updated_at).toLocaleTimeString():"Awaiting first update");set("cloudSessionValue",row.session_number?row.session_number+" / "+(row.sessions_total||3):"—");set("cloudSessionCaption",row.session_number?"Chained CPU training session":"No active session");set("cloudProgressLabel",fmt(row.examples,0)+" examples processed");const fill=$c("cloudProgressFill");if(fill)fill.style.width=row.examples?Math.min(100,Number(row.examples)/47650*100)+"%":"0%";set("cloudSteps",fmt(row.steps,0));set("cloudSpeed",fmt(row.examples_per_second,1));set("cloudTrainLoss",fmt(row.loss,4));set("cloudValLoss",fmt(row.validation_loss,4));set("cloudAccuracy",row.accuracy!==null&&row.accuracy!==undefined&&Number.isFinite(Number(row.accuracy))?fmt(row.accuracy,2)+"%":"—");set("cloudBestAccuracy",row.best_accuracy!==null&&row.best_accuracy!==undefined&&Number.isFinite(Number(row.best_accuracy))?fmt(row.best_accuracy,2)+"%":"—");set("cloudOptimizer",row.optimizer||"AdamW");set("cloudLearningRate",fmt(row.learning_rate,7));set("cloudBackend",row.backend||"CPU");set("cloudReportTimestamp",row.updated_at?"Latest report · "+new Date(row.updated_at).toLocaleString():"No report yet");const hash=String(row.checkpoint_sha256||"");set("cloudWeightHash",hash?hash.slice(0,12)+"…"+hash.slice(-8):"Not saved");set("cloudWeightTime",row.checkpoint_saved_at?new Date(row.checkpoint_saved_at).toLocaleString():"—");if(hash){set("cloudWeightStatus","Checkpoint saved privately");set("cloudWeightDetail",fmt((row.checkpoint_bytes||0)/1048576,2)+" MB · SHA-256 verified");set("cloudStorageNote","Latest model weights are stored in the private Supabase checkpoint bucket.");}else{set("cloudWeightStatus","Cloud checkpoint not connected");set("cloudWeightDetail","Waiting for a worker with storage credentials.");set("cloudStorageNote","Private storage is configured. The latest checkpoint appears here after the next worker heartbeat. Never put service-role credentials in website code.");}const runUrl=row.workflow_run_url||(row.run_id?"https://github.com/sherlockdapoo/Sherlock-AI/actions/runs/"+row.run_id:"");$c("cloudManageAction").href=runUrl||"https://github.com/sherlockdapoo/Sherlock-AI/actions";$c("cloudCopyResume").disabled=!row.run_id;$c("cloudCopyResume").dataset.runId=row.run_id||"";$c("cloudCopyResume").dataset.session=row.session_number||3;renderRuntimeProfile(row.runtime_profile,row.comparable_diagnostics,row.backend_reason,row.updated_at);}
   async function fetchStatus(){const res=await fetch(SUPABASE_URL+"/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=*",{headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:"Bearer "+SUPABASE_PUBLIC_KEY}});if(!res.ok)throw new Error("Status API "+res.status);const rows=await res.json();return rows[0]||null;}
   async function fetchReports(seriesId){if(!seriesId)return;const seriesKey=String(seriesId);if(lastReportsSeriesId!==seriesKey){history.length=0;lastReportsPoll=0;lastReportId=0;lastReportsSeriesId=seriesKey;}const initial=lastReportsPoll===0;const incoming=[];for(let offset=0;offset<10000;offset+=1000){const cursor=initial?"":"&id=gt."+encodeURIComponent(lastReportId);const url=SUPABASE_URL+"/rest/v1/sherlock_cloud_training_reports?training_series_id=eq."+encodeURIComponent(seriesId)+cursor+"&select=*&order=id.asc&limit=1000&offset="+offset;const res=await fetch(url,{headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:"Bearer "+SUPABASE_PUBLIC_KEY}});if(!res.ok)throw new Error("Report API "+res.status);const page=await res.json();incoming.push(...page);if(page.length<1000)break;}if(initial)history.splice(0,history.length,...incoming);else history.push(...incoming);for(const row of incoming){const id=Number(row.id);if(Number.isFinite(id))lastReportId=Math.max(lastReportId,id);}lastReportsPoll=Date.now();if(initial||incoming.length)renderCharts();const text=history.slice(-4).reverse().map(x=>"Update "+fmt(x.steps,0)+" · train "+fmt(x.loss,4)+" · val "+fmt(x.validation_loss,4)+" · "+fmt(x.examples_per_second,1)+" ex/s").join("\n");set("cloudReportHistory",text||"No periodic reports yet.");const latest=history.at(-1);if(latest)renderRuntimeProfile(latest.runtime_profile,latest.comparable_diagnostics,latest.backend_reason,latest.recorded_at);}async function fetchGithubRun(){if(Date.now()-lastGithubPoll<120000)return;lastGithubPoll=Date.now();try{const r=await fetch(API_URL,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)return;const run=(await r.json()).workflow_runs?.[0];if(!run)return;if(!lastStatus||!lastStatus.run_id||Number(lastStatus.run_id)!==run.id){const s=run.status==="in_progress"?"running":run.status==="queued"?"queued":run.conclusion==="success"?"completed":run.conclusion==="cancelled"?"cancelled":run.conclusion==="failure"?"failed":"idle";statusPill(s);set("cloudHeroStatus",s==="running"?"GitHub runner is active":s==="queued"?"GitHub runner is queued":"Latest GitHub run: "+s);set("cloudHeroMessage","Detailed metrics appear once the runner is configured to publish cloud telemetry.");set("cloudRunMeta","GitHub run #"+run.run_number);set("cloudUpdatedMeta","Run updated "+new Date(run.updated_at).toLocaleTimeString());$c("cloudManageAction").href=run.html_url;$c("cloudCopyResume").disabled=false;$c("cloudCopyResume").dataset.runId=run.id;let session=3;try{const jobs=await fetch("https://api.github.com/repos/sherlockdapoo/Sherlock-AI/actions/runs/"+run.id+"/jobs?per_page=100",{headers:{Accept:"application/vnd.github+json"}});if(jobs.ok){const list=(await jobs.json()).jobs||[];const active=list.find(j=>j.status==="in_progress"&&/^train-[123]$/.test(j.name))||list.filter(j=>/^train-[123]$/.test(j.name)&&Array.isArray(j.steps)).at(-1);const match=active?.name?.match(/train-([123])/);if(match)session=Number(match[1]);}}catch(_){}$c("cloudCopyResume").dataset.session=String(session);}}catch(e){set("cloudLiveText","GitHub status unavailable");}}
   async function refresh(){if(refreshing)return;refreshing=true;try{const row=await fetchStatus();if(row){lastStatus=row;renderReport(row);if(row.training_series_id&&Date.now()-lastReportsPoll>=10000)await fetchReports(row.training_series_id);else if(!history.length)renderCharts();}else statusPill("idle");await fetchGithubRun();}catch(e){set("cloudHeroMessage","Cloud status is not connected yet. GitHub Actions can still be checked below.");set("cloudLiveText","Connecting to cloud status");await fetchGithubRun();}finally{refreshing=false;}}

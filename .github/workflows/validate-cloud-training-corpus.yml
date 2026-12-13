@@ -8,7 +8,9 @@ on:
       - ".github/workflows/validate-cloud-training-corpus.yml"
       - "tests/test_cloud_training_runner.cjs"
       - "data/public-conversation-v2/manifest.json"
+      - "data/public-conversation-v2.1/manifest.json"
       - "data/public-conversation-v2/range-index.json"
+      - "data/public-conversation-v2.1/range-index.json"
   pull_request:
     branches: [main]
     paths:
@@ -16,7 +18,9 @@ on:
       - ".github/workflows/validate-cloud-training-corpus.yml"
       - "tests/test_cloud_training_runner.cjs"
       - "data/public-conversation-v2/manifest.json"
+      - "data/public-conversation-v2.1/manifest.json"
       - "data/public-conversation-v2/range-index.json"
+      - "data/public-conversation-v2.1/range-index.json"
 
 permissions:
   contents: read
@@ -34,5 +38,5 @@ jobs:
         env:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
         run: node scripts/cloud-training-runner.cjs
-      - name: Test CPU training, v2 checkpoint isolation and automatic resume
+      - name: Test CPU training, v2.1 checkpoint isolation and automatic resume
         run: node --test tests/test_cloud_training_runner.cjs
