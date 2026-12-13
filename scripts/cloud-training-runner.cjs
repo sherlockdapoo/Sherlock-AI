@@ -48,7 +48,7 @@ function enqueueRemote(task) {
   if (!supabaseUrl || !supabaseServiceKey) {
     if (!remoteWarningShown) {
       remoteWarningShown = true;
-      process.stdout.write(JSON.stringify({event:"cloud-storage-not-configured",message:"Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets to enable persistent cloud weights and live reports."}) + "\\n");
+      process.stdout.write(JSON.stringify({event:"cloud-storage-not-configured",message:"Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets to enable live status and metrics reporting; Hugging Face stores model checkpoints."}) + "\\n");
     }
     return Promise.resolve();
   }
