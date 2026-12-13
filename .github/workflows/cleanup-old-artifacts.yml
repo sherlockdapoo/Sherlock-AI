@@ -5,16 +5,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/cleanup-old-artifacts.yml'
-  deployment_status:
   workflow_dispatch:
   schedule:
-    - cron: "17 3 * * *"
-  workflow_run:
-    workflows:
-      - Sherlock CPU cloud training
-      - Build public conversation corpus
-      - pages build and deployment
-    types: [completed]
+    # Run weekly on Sunday at 03:17 UTC instead of after every build/deployment.
+    - cron: "17 3 * * 0"
 
 permissions:
   actions: write
