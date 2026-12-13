@@ -652,8 +652,9 @@ test("2,500-update comparable diagnostics interleave with training instead of pa
     "the deliberately long diagnostic should still be in progress");
 
   worker.timers.shift()();
-  assert.equal(vm.runInContext("steps", worker.context), 2504,
-    "four optimizer updates should run while the comparable evaluator is still processing its snapshot");
+  const expectedConcurrentUpdates = vm.runInContext("BATCHES_PER_SLICE", worker.context);
+  assert.equal(vm.runInContext("steps", worker.context), 2500 + expectedConcurrentUpdates,
+    "one complete worker slice should run while the comparable evaluator is still processing its snapshot");
   assert.equal(vm.runInContext("comparableEvaluationInProgress", worker.context), true,
     "training must not wait for the complete comparable evaluation");
 });
