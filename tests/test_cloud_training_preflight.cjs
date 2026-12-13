@@ -134,7 +134,7 @@ test("read-only cloud preflight rejects a missing object advertised as a V2.1 ch
   try {
     await assert.rejects(
       runPreflight(mock.base, v2Status, null),
-      /Supabase status advertises a V2.1 checkpoint, but the latest checkpoint object is missing/
+      /Supabase status advertises a V2.1 checkpoint, but the latest Hugging Face checkpoint is missing/
     );
     assert.ok(mock.calls.every(call => call.method === "GET"), "preflight must remain read-only");
   } finally {
