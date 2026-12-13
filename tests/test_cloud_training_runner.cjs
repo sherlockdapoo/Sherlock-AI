@@ -35,7 +35,7 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
   });
 }
 
-test("CPU cloud runner trains on full v2 corpus and resumes its latest checkpoint", {timeout: 1000000}, async () => {
+test("CPU cloud runner trains on full v2.1 corpus and resumes its latest checkpoint", {timeout: 1000000}, async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-runner-"));
   const checkpoint = path.join(directory, "checkpoint.json");
   try {
@@ -45,8 +45,8 @@ test("CPU cloud runner trains on full v2 corpus and resumes its latest checkpoin
     assert.match(firstLog, /"event":"training-complete"/);
     const first = JSON.parse(fs.readFileSync(checkpoint, "utf8"));
     assert.equal(first.schema, "sherlock-cloud-checkpoint");
-    assert.equal(first.dataset_revision, "sherlock-public-conversation-v2-2026-12");
-    assert.equal(first.model_compatibility, "sherlock-conversation-corpus-v2-model-2026-12");
+    assert.equal(first.dataset_revision, "sherlock-public-conversation-v2.1-2026-12");
+    assert.equal(first.model_compatibility, "sherlock-conversation-corpus-v2.1-model-2026-12");
     assert.equal(first.metadata.steps, 1);
     assert.equal(first.metadata.optimizerStep, 1);
     assert.equal(first.metadata.optimizer, "adamw");
@@ -92,7 +92,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     }
     if (req.method === "GET" && req.url.includes("sherlock_cloud_training_status")) {
       res.writeHead(200, {"Content-Type":"application/json"});
-      res.end(JSON.stringify([{training_series_id:777,dataset_revision:"sherlock-public-conversation-v2-2026-12",model_compatibility:"sherlock-conversation-corpus-v2-model-2026-12"}]));
+      res.end(JSON.stringify([{training_series_id:777,dataset_revision:"sherlock-public-conversation-v2.1-2026-12",model_compatibility:"sherlock-conversation-corpus-v2.1-model-2026-12"}]));
       return;
     }
     if (req.method === "GET" && req.url.includes("/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json")) {
@@ -130,14 +130,14 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     const finalStatus = JSON.parse(status.at(-1).body.toString("utf8"));
     assert.equal(finalStatus.run_id, 12345);
     assert.equal(finalStatus.status, "completed");
-    assert.equal(finalStatus.dataset_revision, "sherlock-public-conversation-v2-2026-12");
+    assert.equal(finalStatus.dataset_revision, "sherlock-public-conversation-v2.1-2026-12");
     assert.equal(finalStatus.training_series_id, 777);
     const reports = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_reports"));
     assert.ok(reports.length >= 1, "runner should append periodic metric reports");
     const reportRows = reports.map(x => JSON.parse(x.body.toString("utf8")));
     const report = reportRows.at(-1);
     assert.equal(report.training_series_id, 777);
-    assert.equal(report.dataset_revision, "sherlock-public-conversation-v2-2026-12");
+    assert.equal(report.dataset_revision, "sherlock-public-conversation-v2.1-2026-12");
     assert.ok(Object.prototype.hasOwnProperty.call(report, "runtime_profile"), "reports should include the runtime profile field");
     assert.ok(report.runtime_profile && report.runtime_profile.batches > 0, "final report should include measured worker batch timings");
     assert.equal(report.runtime_profile.detailed, true, "detailed profiling setting should reach the report");
