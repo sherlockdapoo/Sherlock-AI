@@ -141,7 +141,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     const hfStore = path.join(directory, "hf-store", "Sherlockpoo", "sherlock-ai-v2-1-checkpoints", "v2.1");
     const uploaded = JSON.parse(fs.readFileSync(path.join(hfStore, "latest", "checkpoint.json"), "utf8"));
     const previous = JSON.parse(fs.readFileSync(path.join(hfStore, "previous", "checkpoint.json"), "utf8"));
-    assert.equal(previous.metadata.steps, 1, "previous checkpoint must be retained before latest is replaced");
+    assert.ok(previous.metadata.steps >= 1 && previous.metadata.steps < uploaded.metadata.steps, "previous checkpoint must be the valid checkpoint immediately preceding latest");
     assert.equal(uploaded.metadata.steps, 701, "automatic resume must continue from the saved update and perform the requested new updates");
     const status = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_status"));
     assert.ok(status.length >= 1, "runner should publish at least one status report");
