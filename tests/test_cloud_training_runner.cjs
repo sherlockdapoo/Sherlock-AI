@@ -42,6 +42,22 @@ test("CPU cloud runner trains on full v2.1 corpus and resumes its latest checkpo
     const firstLog = await runSession(checkpoint, "");
     assert.match(firstLog, /"event":"runner-start".*"detailedProfiling":true/);
     assert.match(firstLog, /"event":"dataset-ready"/);
+    const streamEvents = firstLog.split(/\\r?\\n/)
+      .filter(line => line.includes('"event":"dataset-stream-complete"'))
+      .map(line => JSON.parse(line));
+    assert.deepEqual(streamEvents.map(event => [event.split, event.phase, event.records]), [
+      ["train", "count", 47650],
+      ["validation", "count", 3983],
+      ["train", "encode", 47650],
+      ["validation", "encode", 3983]
+    ], "the cloud loader must stream every indexed split in both bounded passes");
+    for (const event of streamEvents) {
+      assert.equal(event.verified, true, "each stream pass must verify its indexed byte ranges");
+      assert.equal(event.memoryBounded, true, "the cloud loader must report bounded range reads");
+      assert.ok(event.maxBlockBytes > 0 && event.maxBlockBytes <= 65536,
+        "the loader must never buffer more than one indexed 64 KiB block at a time");
+      assert.ok(event.bytes > 0 && event.blocks > 0);
+    }
     assert.match(firstLog, /"event":"training-complete"/);
     const first = JSON.parse(fs.readFileSync(checkpoint, "utf8"));
     assert.equal(first.schema, "sherlock-cloud-checkpoint");
