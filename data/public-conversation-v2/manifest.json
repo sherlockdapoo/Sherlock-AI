@@ -3,7 +3,7 @@
   "schema_version": 2,
   "dataset_revision": "sherlock-public-conversation-v2-2026-12",
   "model_compatibility": "sherlock-conversation-corpus-v2-model-2026-12",
-  "generated_utc": "2026-12-13T00:13:01Z",
+  "generated_utc": "2026-12-13T01:27:48Z",
   "train_examples": 28500,
   "validation_examples": 2200,
   "total_examples": 30700,

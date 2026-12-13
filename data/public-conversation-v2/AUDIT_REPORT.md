@@ -1,6 +1,6 @@
 # Sherlock AI human conversation corpus v2 — full scan audit
 
-Generated: 2026-12-13T00:13:01Z
+Generated: 2026-12-13T01:27:48Z
 Training examples: **28,500**
 Validation examples: **2,200**
 Total selected: **30,700**
