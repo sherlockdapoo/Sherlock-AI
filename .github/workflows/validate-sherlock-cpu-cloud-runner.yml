@@ -72,3 +72,10 @@ jobs:
         run: node --test tests/test_v2_1_streamed_worker_parity.cjs
       - name: Read-only cloud training preflight regression
         run: node --test tests/test_cloud_training_preflight.cjs
+      - name: Verify real private Hugging Face and Supabase access
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/cloud-training-preflight.cjs
