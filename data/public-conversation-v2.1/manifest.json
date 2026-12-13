@@ -844,12 +844,12 @@
   "train_validation_prompt_overlap": 0,
   "provenance": {
     "train": [
-      "train-v2.provenance.jsonl",
-      "train-v1.provenance.jsonl"
+      "https://github.com/sherlockdapoo/Sherlock-AI/blob/main/data/public-conversation-v2.1/train-v2.provenance.jsonl",
+      "https://github.com/sherlockdapoo/Sherlock-AI/blob/main/data/public-conversation-v2.1/train-v1.provenance.jsonl"
     ],
     "validation": [
-      "validation-v2.provenance.jsonl",
-      "validation-v1.provenance.jsonl"
+      "https://github.com/sherlockdapoo/Sherlock-AI/blob/main/data/public-conversation-v2.1/validation-v2.provenance.jsonl",
+      "https://github.com/sherlockdapoo/Sherlock-AI/blob/main/data/public-conversation-v2.1/validation-v1.provenance.jsonl"
     ]
   },
   "licensing": "Mixed-source compilation. Per-example provenance files identify the source dataset, pinned revision where recorded, and licence. No single blanket licence is asserted.",
