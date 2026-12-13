@@ -4,7 +4,6 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const {performance} = require("node:perf_hooks");
 
 const workerSource = fs.readFileSync(path.join(__dirname, "..", "neural-worker-v02149.js"), "utf8");
 const start = workerSource.indexOf("function applyOptimizer(batchCount) {");
@@ -115,7 +114,7 @@ function assertArraysEqual(actual, expected, label) {
   assert.equal(Buffer.compare(Buffer.from(actual.buffer), Buffer.from(expected.buffer)), 0, label);
 }
 
-test("specialized AdamW and Adam hot loops preserve exact parameter and moment updates", () => {
+test("CPU AdamW and Adam optimizer updates preserve exact parameter and moment values", () => {
   for (const optimizer of ["adamw", "adam"]) {
     const expected = makeState(optimizer);
     const actual = makeState(optimizer);
@@ -134,94 +133,3 @@ test("specialized AdamW and Adam hot loops preserve exact parameter and moment u
   }
 });
 
-function attachReference(state) {
-  const context = vm.createContext({state});
-  vm.runInContext(`
-    const gradients = state.gradients;
-    const parameters = state.parameters;
-    const firstMoment = state.firstMoment;
-    const secondMoment = state.secondMoment;
-    const activeOptimizerRanges = state.ranges;
-    const activeOptimizer = state.optimizer;
-    const activeLearningRate = state.learningRate;
-    const ADAMW_WEIGHT_DECAY = 0.0001;
-    const EMBED_OFFSET = 0;
-    const W1_OFFSET = 12288;
-    const W2_OFFSET = 67680;
-    let optimizerStep = 0;
-    function runReference(batchCount) {
-      let squaredNorm = 0;
-      const inverseBatch = 1 / batchCount;
-      for (let rangeIndex = 0; rangeIndex < activeOptimizerRanges.length; rangeIndex++) {
-        const range = activeOptimizerRanges[rangeIndex];
-        for (let i = range[0]; i < range[1]; i++) {
-          gradients[i] *= inverseBatch;
-          squaredNorm += gradients[i] * gradients[i];
-        }
-      }
-      const norm = Math.sqrt(squaredNorm);
-      const clip = norm > 5 ? 5 / norm : 1;
-      optimizerStep++;
-      const correction1 = 1 - Math.pow(0.9, optimizerStep);
-      const correction2 = 1 - Math.pow(0.999, optimizerStep);
-      const sqrtCorrection2 = Math.sqrt(correction2);
-      const updateScale = activeLearningRate * sqrtCorrection2 / correction1;
-      const scaledEpsilon = 1e-8 * sqrtCorrection2;
-      const decay = activeOptimizer === "adamw" ? activeLearningRate * ADAMW_WEIGHT_DECAY : 0;
-      for (let rangeIndex = 0; rangeIndex < activeOptimizerRanges.length; rangeIndex++) {
-        const range = activeOptimizerRanges[rangeIndex];
-        const start = range[0], end = range[1];
-        const useWeightDecay = decay !== 0 && (
-          start === EMBED_OFFSET || start === W1_OFFSET || start === W2_OFFSET
-        );
-        for (let i = start; i < end; i++) {
-          const gradient = gradients[i] * clip;
-          const gradientSquared = gradient * gradient;
-          const m = 0.9 * firstMoment[i] + 0.1 * gradient;
-          const v = 0.999 * secondMoment[i] + 0.001 * gradientSquared;
-          firstMoment[i] = m;
-          secondMoment[i] = v;
-          const adaptiveUpdate = updateScale * m / (Math.sqrt(v) + scaledEpsilon);
-          const weightDecay = useWeightDecay ? decay * parameters[i] : 0;
-          parameters[i] -= adaptiveUpdate + weightDecay;
-          gradients[i] = 0;
-        }
-      }
-    }
-    globalThis.runReference = runReference;
-  `, context);
-  return context;
-}
-
-test("specialized optimizer benchmark reports the hot-loop comparison", () => {
-  const rounds = 60;
-  const reference = makeState("adamw");
-  const optimized = makeState("adamw");
-  const referenceContext = attachReference(reference);
-  const optimizedContext = attachOptimizer(optimized);
-
-  for (let i = 0; i < 5; i++) {
-    refillGradients(reference, i);
-    refillGradients(optimized, i);
-    referenceContext.runReference(32);
-    optimizedContext.runOptimizer(32);
-  }
-
-  const baselineStart = performance.now();
-  for (let i = 0; i < rounds; i++) {
-    refillGradients(reference, i + 5);
-    referenceContext.runReference(32);
-  }
-  const baselineMs = performance.now() - baselineStart;
-
-  const optimizedStart = performance.now();
-  for (let i = 0; i < rounds; i++) {
-    refillGradients(optimized, i + 5);
-    optimizedContext.runOptimizer(32);
-  }
-  const optimizedMs = performance.now() - optimizedStart;
-  const speedup = baselineMs / optimizedMs;
-  console.log("AdamW optimizer hot-loop benchmark: reference=" + baselineMs.toFixed(1) +
-    "ms optimized=" + optimizedMs.toFixed(1) + "ms ratio=" + speedup.toFixed(3) + "x");
-  assertArraysEqual(optimized.parameters, reference.parameters, "benchmark parameter parity");
-});
