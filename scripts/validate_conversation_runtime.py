@@ -103,7 +103,7 @@ def main() -> None:
         "stream-encode-chunk",
         "sherlock-public-conversation-v2-2026-12",
         "sherlock-conversation-corpus-v2-model-2026-12",
-        "neural-worker-v02149.js?v=0.23.6-human-corpus-v2",
+        "neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1",
     ]
     for needle in required_html:
         if needle not in html:
@@ -114,7 +114,7 @@ def main() -> None:
         raise AssertionError("Worker does not load the optional WebGPU compute probe")
     if 'message.type === "probe-webgpu"' not in worker:
         raise AssertionError("Worker does not expose the WebGPU readiness probe")
-    if 'importScripts("webgpu-training-backend.js?v=0.23.3-gpu-throughput-v1")' not in worker:
+    if 'importScripts("webgpu-training-backend.js?v=0.23.4-branchless-adamw-v1")' not in worker:
         raise AssertionError("Worker does not load the default WebGPU training backend")
     if "gpuTrainingBackend.trainBatch" not in worker or "async function runGPUTrainingBatch()" not in worker:
         raise AssertionError("Worker does not dispatch real WebGPU training batches")
@@ -235,16 +235,16 @@ def main() -> None:
                 raise AssertionError(f"{shard.get('path')}: range index does not cover full shard")
 
     playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
-    if "../neural-worker-v02149.js?v=0.23.6-human-corpus-v2" not in playground:
+    if "../neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1" not in playground:
         raise AssertionError("Standalone Playground still references a stale worker cache key")
     if "learningRate:Number(record.learningRate)||0.0005" not in playground:
         raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
-    if "<title>Sherlock AI · Playground 1.38</title>" not in playground or "PLAYGROUND 1.38" not in playground:
+    if "<title>Sherlock AI · Playground 1.39</title>" not in playground or "PLAYGROUND 1.39" not in playground:
         raise AssertionError("Standalone Playground release label was not incremented")
     required_playground = [
         "const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';",
         "const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2-model-2026-12';",
-        "const WORKER_URL='../neural-worker-v02149.js?v=0.23.6-human-corpus-v2';",
+        "const WORKER_URL='../neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1';",
         "const CLOUD_CHECKPOINT_FUNCTION=SUPABASE_URL+'/functions/v1/playground-model-checkpoint';",
         "response.body.getReader()",
         "SHARD_STORE",
