@@ -166,7 +166,11 @@ function validateCheckpoint(doc) {
 async function readCloudCheckpoint() {
   const baseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  const parsedBaseUrl = new URL(baseUrl);\n  const localTestHost = process.env.SH_CLOUD_PREFLIGHT_TEST_ALLOW_HTTP === "1" &&\n    (parsedBaseUrl.hostname === "127.0.0.1" || parsedBaseUrl.hostname === "localhost");\n  assert(parsedBaseUrl.protocol === "https:" || (parsedBaseUrl.protocol === "http:" && localTestHost),\n    "SUPABASE_URL must use HTTPS outside loopback-only tests.");
+  const parsedBaseUrl = new URL(baseUrl);
+  const localTestHost = process.env.SH_CLOUD_PREFLIGHT_TEST_ALLOW_HTTP === "1" &&
+    (parsedBaseUrl.hostname === "127.0.0.1" || parsedBaseUrl.hostname === "localhost");
+  assert(parsedBaseUrl.protocol === "https:" || (parsedBaseUrl.protocol === "http:" && localTestHost),
+    "SUPABASE_URL must use HTTPS outside loopback-only tests.");
   assert(key.length >= 20, "SUPABASE_SERVICE_ROLE_KEY is missing or too short.");
   const headers = {apikey: key, Authorization: "Bearer " + key};
   const statusUrl = baseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=status,dataset_revision,model_compatibility,checkpoint_sha256,checkpoint_bytes,updated_at";
