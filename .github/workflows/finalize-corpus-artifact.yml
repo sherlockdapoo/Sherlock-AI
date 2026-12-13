@@ -1,0 +1,41 @@
+name: Finalize conversation corpus artifact
+
+on:
+  push:
+    branches:
+      - conversation-corpus-v2
+    paths:
+      - .github/workflows/finalize-corpus-artifact.yml
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  finalize:
+    if: contains(github.event.head_commit.message, 'finalize-v2-artifact')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out isolated v2 branch
+        uses: actions/checkout@v4
+        with:
+          ref: conversation-corpus-v2
+          fetch-depth: 0
+
+      - name: Download the validated corpus artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sherlock-human-conversation-corpus-v2
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 49042302240
+          path: data/public-conversation-v2
+
+      - name: Commit artifact files to the isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin conversation-corpus-v2
+          git add data/public-conversation-v2
+          git commit -m "Commit validated human conversation corpus v2"
+          git push origin HEAD:conversation-corpus-v2
