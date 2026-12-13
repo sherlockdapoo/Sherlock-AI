@@ -38,5 +38,5 @@ jobs:
         env:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
         run: node scripts/cloud-training-runner.cjs
-      - name: Test CPU training, v2 checkpoint isolation and automatic resume
+      - name: Test CPU training, v2.1 checkpoint isolation and automatic resume
         run: node --test tests/test_cloud_training_runner.cjs
