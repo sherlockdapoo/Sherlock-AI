@@ -4,6 +4,7 @@ on:
   push:
     branches: [cloud-training-runner, cloud-training-dashboard, conversation-corpus-v2]
     paths:
+      - 'README.md'
       - 'scripts/cloud-training-runner.cjs'
       - '.github/workflows/cleanup-old-artifacts.yml'
       - 'index.html'
@@ -25,6 +26,7 @@ on:
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
   pull_request:
     paths:
+      - 'README.md'
       - 'index.html'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
       - 'tests/test_cloud_training_dashboard.cjs'
