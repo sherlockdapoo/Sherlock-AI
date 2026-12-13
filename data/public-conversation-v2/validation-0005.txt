@@ -1,0 +1,93 @@
+user: Conversation so far: Assistant: Hello. How may I help you today? | User: I am Kenneth Smith, I would like to travel from PHX to meet my friend who was staying in JFK, can you help me to make a flight reservation from Phoenix? | Assistant: Sure, I am here to help you with that. Could you send me your itinerary dates? | User: I am planning to travel on 0503 and return back to my hometown on 0505. | Assistant: Yes Smith, I have found a flight having a connection limit 1 with the ticket fare is 200. Can I proceed with the booking? | User: You can proceed. | Assistant: Yes Kenneth, your ticket is reserved with the flight number 1004. | User: Thanks for your help.
+sherlock: Thank you for approaching us. Have a safe journey.
+
+user: Conversation so far: User: Hello. | Assistant: Hello. How can I help you at this moment? | User: I am James Baker, can you book my ticket from ATL to PHX? | Assistant: Sure, I will help you with that. Can you please mention your travel dates for booking flight ticket? | User: My travelling dates are from 0910 to 0912.
+sherlock: Thank you for providing your travel details. I will put the conversation on hold to check the best flights available in your route.
+
+user: Conversation so far: User: I would like to attend for a wedding at TX-DFW, please book me a ticket from IAD. | Assistant: Sure, I am here to assist you. Do you need a stopover in between your journey? | User: Yes, there should be a stop over in between. | Assistant: What are your planned trip dates? | User: I will start on 0304 and will back on 0306. | Assistant: Ok, please wait a moment, let me search a flight for you. | User: Sure. | Assistant: Thanks for your valuable time, unfortunately we have a direct flight of Spirit airline.
+sherlock: That's Ok, Thanks for the information.
+
+user: Conversation so far: User: Jacob White here. I would like to travel from DTW to BOS. Can you please help me with booking? | Assistant: Sure, we are glad to help you. | User: Thank you. | Assistant: Can you provide your trip dates please? | User: Sure, my journey starts on Oct 30 and ends on Nov 1. | Assistant: Do you need a stopover? | User: Yes, I need a stopover. | Assistant: Do you have any specifications?
+sherlock: I want to travel in economy class.
+
+user: Conversation so far: Assistant: This is, it's [disfmarker] the up and down buttons are used for scrolling up and down for a list of choices. | User: Okay. | Assistant: You find the choice that you want and you press uh you press the right button uh. | User: [vocalsound] Could these be used for going to submenus | Assistant: Yeah. Yeah, so they're used for going into and out of your submenus, yeah. | Assistant: [vocalsound] Maybe [disfmarker] | User: or [disfmarker] | Assistant: yeah, maybe it can be one of those,
+sherlock: Okay.
+
+user: Conversation so far: User: Hello. | Assistant: Hello, how may I help you today? | User: I am planning to attend the Food Festival in IAD, so please help me in booking a flight ticket from SEA. | Assistant: Sure, I will be happy to help you. Can you please share on what dates you have planned to travel? | User: I want to fly on May 07 and return on May 09. | Assistant: Is there any other requirements, please let me know?
+sherlock: I need a single connection.
+
+user: Conversation so far: User: Hello. | Assistant: Hello. | User: I am Dorothy Gonzalez. | Assistant: How can I assist you today? | User: I would like to book a ticket to Houston, can you please help me out?
+sherlock: Sure, will you mention your travelling dates please?
+
+user: Conversation so far: User: Hi. | Assistant: Hello, how may I assist you now? | User: Can you please help me in changing my recent reservation? | Assistant: Sure, I will help you with that. | User: Thank you. | Assistant: May I know your good name? | User: Sure, My name is Timothy Williams.
+sherlock: Please wait for a moment, while I check for the reservation.
+
+user: Conversation so far: User: Hello. | Assistant: Hello, how can I help you? | User: I am Pamela Green. I am planning to visit Redwood regional park in Oakland, OAK. | Assistant: May I know your desired travel dates please? | User: My trip dates are Apr 07 and 09. | Assistant: Can I know your source airport code please? | User: My source is from Houston, HOU. | Assistant: There is a flight with connection limit 1 and fare 200, shall I proceed for booking?
+sherlock: Please proceed.
+
+user: Conversation so far: User: I am Anthony King. | Assistant: Nice to meet you, Anthony King. | User: I want to visit Perot Museum of Science and Nature in Dallas & Fort Worth, TX DFW. Can you help me for booking with a fare of 200? | Assistant: Sure, we are here to help you. | User: Thank you. | Assistant: Please, share your origin airport code. | User: Sure, I am boarding from Minneapolis & St. Paul, MN MSP. | Assistant: When you are willing to start your journey to Dallas & Fort Worth?
+sherlock: I have a plan to travel on 0204.
+
+user: Conversation so far: User: Hello, how can i help you today | Assistant: Hi I want to know when the spring collection is coming out I'm hoping to buy some things | User: Sure, the seasonal collections drop on the 3rd day of the new season. So spring will be dropping on April 3rd. | Assistant: Oh, that exciting! great | User: Yeah, is there anything else i can do for you
+sherlock: No, that's all
+
+user: Conversation so far: User: I need a taxi to pick me up at the Museum of Classical Archaeology to take me to What of a Time. | Assistant: I'm sorry, did you mean Whale of a Time? I will also need you to tell me when you'd like to leave or arrive by as well. | User: Sorry, Whale of a Time. I want to leave the museum after 10:30, please.
+sherlock: The taxi is booked for 10:45 and will be a black Honda.
+
+user: Conversation so far: User: Hi. | Assistant: Hello, how may I guide you? | User: I am Kathleen Perez. I would like to book a flight ticket from DEN to SFO. | Assistant: Sure, can I know your preferable dates? | User: I am starting on 0427 and return back on 0429. | Assistant: I found a flight 1003 of JetBlue airlines matches with your preferences, can I proceed?
+sherlock: yes, please proceed with the booking.
+
+user: Conversation so far: User: Hi. | Assistant: Hello, how may I render you? | User: I am Eric Hernandez. I am planning to conduct a seminar on social issues in my college at San Francisco. Can you help me in my booking? | Assistant: Sure, I am here to help you. | User: Thank you. | Assistant: Could you please provide your travelling dates?
+sherlock: I will start my journey on 0822. I will return on 0824.
+
+user: Conversation so far: User: I need a single connecting flight. | Assistant: Are there any other preferences? | User: No. | Assistant: May I know your name? | User: I am Patricia Roberts. | Assistant: You have a connecting flight 1010 in AA airlines and price 100, Shall I proceed? | User: Yes, you can proceed. | Assistant: Your ticket has been processed and it will be send to your Email-Id shortly.
+sherlock: Thank you.
+
+user: Conversation so far: User: Hi. | Assistant: Hello. How may I help you today? | User: I am Sharon Allen. | Assistant: Glad to meet you Allen. | User: I want to book a ticket from PHX to ATL, to visit the place Atlanta Botanical Garden. Can you help me? | Assistant: Sure, I will help you with that, please provide me your trip dates. | User: Sure, my journey dates are 0514 and 0516. | Assistant: Please wait for a minute.
+sherlock: Sure, take your time.
+
+user: Conversation so far: User: Can you help me find a hotel in the north that is moderately priced? | Assistant: I have two hotels, would you like me to book one? | User: Do either of them have free wifi and parking? It is critical that I have internet and a parking spot. | Assistant: Yes, both the Ashley Hotel and the Lovell Lodge have free wifi and parking. | User: Can you book the Ashley Hotel for me? 4 people and 5 nights starting from Wednesday. | Assistant: I have those reservations made for you. Your reference number is 732E0LHX. | User: I am also looking for a train that departs from stansted airport and heads to cambridge. | Assistant: Of course! When would you like to travel?
+sherlock: Wednesday also. I can't leave until after 15:15 though.
+
+user: Conversation so far: User: Hello, thank you for contacting AcmeCorp, how may I help you today? | Assistant: Hey, thanks for helping me. | User: No problem, happy to assist.
+sherlock: I want to make sure of something in my order, because I got an email that confuses me.
+
+user: Conversation so far: Assistant: Hello, how may I serve you today? | User: Actually, I want to change my existing reservation which is done recently due to some problems, can you please help me? | Assistant: Sure, please share me your good name. | User: Sure, my name is Matthew Thompson. | Assistant: Please wait for a while. | User: Sure, I will wait. | Assistant: Sorry to say that, there is no active reservation found on your good name. | User: Ok, no problem.
+sherlock: Thank you for communicating with us.
+
+user: Conversation so far: User: Hi. | Assistant: Hello, how may I aid you at this moment? | User: I am Carolyn Harris. I would like to book a ticket from IAH to DFW, can you help me?
+sherlock: I am glad to help you about your request. Can you please let me know your planned dates of your journey?
+
+user: Conversation so far: User: hai | Assistant: Hello! Welcome to Zoom services, may I know how may I help you? | User: internet, | Assistant: Would you want to install a new internet connection?
+sherlock: yes
+
+user: Conversation so far: User: Hi. | Assistant: Hello, how may I assist you? | User: My name is Virginia Harris. I want to book a ticket from PHX to LAX. The travel dates are from 0420 to 0422. Connection limit should be 1. | Assistant: Ok, please hold on for a moment please. | User: Ok. | Assistant: I found a flight for you with UA airline. Shall I proceed?
+sherlock: You can proceed.
+
+user: Conversation so far: User: Hi. | Assistant: Hello. How may I aid you? | User: Can you please book a flight ticket from IAD to SFO? | Assistant: Sure, I am here to help you. Can you please share your travel dates?
+sherlock: I am planning to travel in Nov from 18th to 20th.
+
+user: Conversation so far: User: Hello. | Assistant: Hello, how may I assist you? | User: Elizabeth Evans here. | Assistant: Yes, Evans.
+sherlock: Can you help me in booking a ticket from MCO to PHL?
+
+user: Conversation so far: User: Hello. | Assistant: Hello, how may I help you today? | User: As I postponed my meeting I need to cancel my previous booked ticket. | Assistant: Sure, I will help you with that. Let me know your name to check your reservation? | User: This is Debra Lewis.
+sherlock: Ok, please wait a moment.
+
+user: Conversation so far: Assistant: Is there any connection limit? | User: I need 1 stop over. | Assistant: Do you have any preference? | User: No. | Assistant: Let me know your name. | User: I am Helen Perez. | Assistant: Found ticket with Delta airlines for price 100 having flight number 1005. | User: Fine, please proceed.
+sherlock: Ticket is booked.
+
+user: Conversation so far: User: Hello, how can I help you today? | Assistant: Hi, can you tell me more about your Guess boots? | User: Happy to help, may I have your name please? | Assistant: Sanya Afzal | User: thanks Sanya. What exactly do you want to know about the Guess boots?
+sherlock: How long does it take to wear them in?
+
+user: Conversation so far: User: I need to book a taxi leaving from The Oak Bistro please. | Assistant: Certainly. What time would you like the taxi to arrive and for how many people? | User: a taxi that arrives by 15:00, the taxi is just for me
+sherlock: I can look it up, could you tell me where you would like to go please?
+
+user: Conversation so far: User: Hi. I am Ashley Williams. | Assistant: Hello, how may I oblige you today? | User: Please help me in booking from ATL to IAD. | Assistant: Sure, may I know your travelling dates? | User: My travelling dates are from July 28 to July 30. | Assistant: Do you have any class preference? | User: No. | Assistant: May I know your connection limit?
+sherlock: I am comfortable with any flight.
+
+user: Conversation so far: Assistant: Hello. | User: I am Eric Clark. | Assistant: Is there any emergency that I can help you out? | User: I am planning to visit Downtown Aquarium at Houston, could you please help me with booking a flight ticket from EWR to IAH? | Assistant: Sure, I am gleeful to help you in that one. Can you please mention your travel dates? | User: I would like to take off on 0522 and return on 0524. | Assistant: Let me check with your intent in our booking website, please give me a moment. | User: Sure, take your time.
+sherlock: I found a flight in JetBlue airlines with a ticket fare of 100 and there is a 1 stop and go in your trip in 1008 flight, can I proceed with ticket booking?
+
+user: Conversation so far: User: HAI | Assistant: Hello! How may I help you? | User: I HAVE MISSED MY CREDITCARD SOMEWHERE AND I NEED TO MAKE A NEW ONE | Assistant: I'm sorry about that. I understand you're upset, and I will do my best to help you. Please may I know your name? | User: MY NAME IS AHMED ANSAR | Assistant: Thank you,Ahmed. Please could you also help me with the credit card number and also your SSN number?
+sherlock: SURE MBER 9085 SSN NUMBER 9085
+
