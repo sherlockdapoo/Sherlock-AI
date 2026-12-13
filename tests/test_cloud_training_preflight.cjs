@@ -61,8 +61,8 @@ function mockSupabase(statusRows, checkpoint) {
       if (!checkpoint) {
         // Match the real Supabase Storage response observed in production:
         // outer HTTP 400 with an underlying missing-object HTTP 404.
-        res.writeHead(400, {"Content-Type":"application/json"});
-        res.end(JSON.stringify({statusCode:"404", error:"not_found", message:"Object not found"}));
+        res.writeHead(404, {"Content-Type":"application/json"});
+        res.end(JSON.stringify({error:"Entry not found"}));
       } else {
         res.writeHead(200, {"Content-Type":"application/json"});
         res.end(JSON.stringify(checkpoint));
@@ -114,7 +114,8 @@ test("read-only cloud preflight verifies V2.1 corpus and reports when no checkpo
     assert.equal(result.requiresFreshModelApproval, true);
     assert.ok(mock.calls.length >= 2);
     assert.ok(mock.calls.every(call => call.method === "GET"), "preflight must never write to Supabase");
-    assert.ok(mock.calls.every(call => call.authorization === "Bearer test-service-role-key-123456"));
+    assert.ok(mock.calls.filter(call => call.url.startsWith("/rest/v1/")).every(call => call.authorization === "Bearer test-service-role-key-123456"));
+    assert.ok(mock.calls.filter(call => call.url.startsWith("/api/") || call.url.includes("/resolve/")).every(call => call.authorization === "Bearer test-hf-token-for-private-repo"));
   } finally {
     await new Promise(resolve => mock.server.close(resolve));
   }
