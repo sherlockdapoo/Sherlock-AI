@@ -72,6 +72,12 @@ jobs:
           MAX_STEPS: ${{ inputs.max_steps }}
         run: |
           node -e "const m=Number(process.env.TRAINING_MINUTES),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(m)||m<1||m>345)throw Error('training_minutes must be 1..345');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
+      - name: Sync and verify V2.1 dataset before session 1
+        env:
+          SH_CLOUD_DATASET_SYNC_ONLY: "1"
+        run: node scripts/cloud-training-runner.cjs
+      - name: Run read-only cloud preflight before session 1
+        run: node scripts/cloud-training-preflight.cjs
       - name: Train session 1
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
@@ -109,6 +115,12 @@ jobs:
         with:
           name: sherlock-v2-checkpoint-1
           path: ./resume-checkpoint
+      - name: Sync and verify V2.1 dataset before session 2
+        env:
+          SH_CLOUD_DATASET_SYNC_ONLY: "1"
+        run: node scripts/cloud-training-runner.cjs
+      - name: Run read-only cloud preflight before session 2
+        run: node scripts/cloud-training-preflight.cjs
       - name: Train session 2
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
@@ -146,6 +158,12 @@ jobs:
         with:
           name: sherlock-v2-checkpoint-2
           path: ./resume-checkpoint
+      - name: Sync and verify V2.1 dataset before session 3
+        env:
+          SH_CLOUD_DATASET_SYNC_ONLY: "1"
+        run: node scripts/cloud-training-runner.cjs
+      - name: Run read-only cloud preflight before session 3
+        run: node scripts/cloud-training-preflight.cjs
       - name: Train session 3
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
@@ -158,6 +176,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sherlock-v2-checkpoint-3
-          path: cloud-checkpoint/checkpoint.json
+          path: ./cloud-checkpoint/checkpoint.json
           if-no-files-found: error
           retention-days: 30
