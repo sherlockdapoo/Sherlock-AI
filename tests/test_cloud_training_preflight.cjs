@@ -21,7 +21,10 @@ function runPreflight(base, statusRows, checkpoint) {
         ...process.env,
         SUPABASE_URL: base,
         SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key-123456",
-        SH_CLOUD_PREFLIGHT_TEST_ALLOW_HTTP: "1"
+        SH_CLOUD_PREFLIGHT_TEST_ALLOW_HTTP: "1",
+        HF_TOKEN: "test-hf-token-for-private-repo",
+        HF_API_BASE_URL: base + "/api",
+        HF_RESOLVE_BASE_URL: base
       },
       stdio: ["ignore", "pipe", "pipe"]
     });
@@ -51,7 +54,10 @@ function mockSupabase(statusRows, checkpoint) {
       res.end(JSON.stringify(statusRows));
       return;
     }
-    if (req.url === "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json") {
+    if (req.url === "/api/models/Sherlockpoo/sherlock-ai-v2-1-checkpoints") {
+      res.writeHead(200, {"Content-Type":"application/json"}); res.end(JSON.stringify({private:true})); return;
+    }
+    if (req.url === "/Sherlockpoo/sherlock-ai-v2-1-checkpoints/resolve/main/v2.1/latest/checkpoint.json") {
       if (!checkpoint) {
         // Match the real Supabase Storage response observed in production:
         // outer HTTP 400 with an underlying missing-object HTTP 404.
