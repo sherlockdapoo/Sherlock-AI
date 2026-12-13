@@ -242,8 +242,8 @@ def main() -> None:
     if "<title>Sherlock AI · Playground 1.39</title>" not in playground or "PLAYGROUND 1.39" not in playground:
         raise AssertionError("Standalone Playground release label was not incremented")
     required_playground = [
-        "const DATASET_REVISION='sherlock-public-conversation-v2.1-2026-12';",
-        "const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2.1-model-2026-12';",
+        "const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';",
+        "const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2-model-2026-12';",
         "const WORKER_URL='../neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1';",
         "const CLOUD_CHECKPOINT_FUNCTION=SUPABASE_URL+'/functions/v1/playground-model-checkpoint';",
         "response.body.getReader()",
