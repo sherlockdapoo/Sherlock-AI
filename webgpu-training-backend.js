@@ -123,9 +123,9 @@
       "@group(0) @binding(5) var<storage,read> settings:array<f32>;\n"+activeFn+
       "\n@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g:vec3<u32>){let i=g.x;if(i>=PARAMS||!active(i)){return;}"+
       "let d=grad[i]*clip[0];let nm=0.9*m[i]+0.1*d;let nv=0.999*v[i]+0.001*d*d;m[i]=nm;v[i]=nv;"+
-      "let update=settings[0]*nm/(sqrt(nv)+settings[1]);var decay=0.0;"+
-      "if(settings[2]>0.0&&((i<W1)||(i>=W1&&i<B1)||(i>=W2&&i<B2))){decay=settings[2]*p[i];}"+
-      "p[i]=p[i]-update-decay;}";
+      "let update=settings[0]*nm/(sqrt(nv)+settings[1]);"+
+      "let decayScale=select(0.0,settings[2],(i<B1)||(i>=W2&&i<B2));"+
+      "p[i]=p[i]-update-decayScale*p[i];}";
     return s;
   };
 
