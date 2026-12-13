@@ -3,7 +3,7 @@
 
 importScripts("task-family-classifier-v1.js?v=0.21.94-validation-classifier");
 try {
-  importScripts("webgpu-training-backend.js?v=0.23.3-gpu-throughput-v1");
+  importScripts("webgpu-training-backend.js?v=0.23.4-branchless-adamw-v1");
 } catch (error) {
   console.warn("WebGPU training backend unavailable; CPU remains active.", error);
 }

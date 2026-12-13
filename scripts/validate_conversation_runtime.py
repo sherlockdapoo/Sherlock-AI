@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "public-conversation-v1"
+DATA = ROOT / "data" / "public-conversation-v2"
 MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
 
 
@@ -76,14 +76,14 @@ class InlineScriptParser(HTMLParser):
 
 
 def main() -> None:
-    if MANIFEST.get("train_examples") != 19150 or MANIFEST.get("validation_examples") != 1783:
-        raise AssertionError("Manifest example totals do not match corpus v1")
-    if MANIFEST.get("total_examples") != 20933:
-        raise AssertionError("Manifest combined total does not match corpus v1")
-    if len(MANIFEST.get("train_shards", [])) != 34 or len(MANIFEST.get("validation_shards", [])) != 3:
-        raise AssertionError("Manifest shard counts do not match corpus v1")
-    train_prompts = validate_split("train", MANIFEST["train_shards"], 19150)
-    validation_prompts = validate_split("validation", MANIFEST["validation_shards"], 1783)
+    if MANIFEST.get("train_examples") != 28500 or MANIFEST.get("validation_examples") != 2200:
+        raise AssertionError("Manifest example totals do not match corpus v2")
+    if MANIFEST.get("total_examples") != 30700:
+        raise AssertionError("Manifest combined total does not match corpus v2")
+    if len(MANIFEST.get("train_shards", [])) != 54 or len(MANIFEST.get("validation_shards", [])) != 5:
+        raise AssertionError("Manifest shard counts do not match corpus v2")
+    train_prompts = validate_split("train", MANIFEST["train_shards"], 28500)
+    validation_prompts = validate_split("validation", MANIFEST["validation_shards"], 2200)
     overlap = train_prompts & validation_prompts
     if overlap:
         raise AssertionError(f"Found {len(overlap)} prompt(s) shared by training and validation")
@@ -91,8 +91,8 @@ def main() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     worker = (ROOT / "neural-worker-v02149.js").read_text(encoding="utf-8")
     required_html = [
-        "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
-        "dataset-range-loader.js?v=0.22.30-bounded-prefetch-v1",
+        "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/a0ff16df26d50eb53f0ade468471c917678250b7/",
+        "dataset-range-loader.js?v=0.22.31-human-corpus-v2",
         "range-index.json",
         "new DatasetRangeLoader(",
         "streamDatasetIntoWorker",
@@ -101,9 +101,9 @@ def main() -> None:
         "neuralRequestBusy = false",
         "stream-count-chunk",
         "stream-encode-chunk",
-        "sherlock-public-conversation-v1-2026-12",
-        "sherlock-conversation-corpus-v1-model-2026-12",
-        "neural-worker-v02149.js?v=0.23.5-gpu-throughput-v1",
+        "sherlock-public-conversation-v2-2026-12",
+        "sherlock-conversation-corpus-v2-model-2026-12",
+        "neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1",
     ]
     for needle in required_html:
         if needle not in html:
@@ -114,7 +114,7 @@ def main() -> None:
         raise AssertionError("Worker does not load the optional WebGPU compute probe")
     if 'message.type === "probe-webgpu"' not in worker:
         raise AssertionError("Worker does not expose the WebGPU readiness probe")
-    if 'importScripts("webgpu-training-backend.js?v=0.23.3-gpu-throughput-v1")' not in worker:
+    if 'importScripts("webgpu-training-backend.js?v=0.23.4-branchless-adamw-v1")' not in worker:
         raise AssertionError("Worker does not load the default WebGPU training backend")
     if "gpuTrainingBackend.trainBatch" not in worker or "async function runGPUTrainingBatch()" not in worker:
         raise AssertionError("Worker does not dispatch real WebGPU training batches")
@@ -219,7 +219,7 @@ def main() -> None:
     range_index = json.loads((DATA / "range-index.json").read_text(encoding="utf-8"))
     if range_index.get("schema") != "sherlock-conversation-byte-range-index" or range_index.get("schema_version") != 2:
         raise AssertionError("Committed byte-range index schema is invalid")
-    for split_name, expected in (("train", 19150), ("validation", 1783)):
+    for split_name, expected in (("train", 28500), ("validation", 2200)):
         split = range_index.get(split_name, {})
         if split.get("examples") != expected:
             raise AssertionError(f"{split_name}: range index example count mismatch")
@@ -235,22 +235,21 @@ def main() -> None:
                 raise AssertionError(f"{shard.get('path')}: range index does not cover full shard")
 
     playground = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
-    if "../neural-worker-v02149.js?v=0.23.5-gpu-throughput-v1" not in playground:
+    if "../neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1" not in playground:
         raise AssertionError("Standalone Playground still references a stale worker cache key")
     if "learningRate:Number(record.learningRate)||0.0005" not in playground:
         raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
-    if "<title>Sherlock AI · Playground 1.37</title>" not in playground or "PLAYGROUND 1.37" not in playground:
+    if "<title>Sherlock AI · Playground 1.39</title>" not in playground or "PLAYGROUND 1.39" not in playground:
         raise AssertionError("Standalone Playground release label was not incremented")
     required_playground = [
-        "https://ittbyagkbhwmhrgzdkwr.supabase.co/storage/v1/object/public/sherlock-dataset/",
-        "sherlock-public-conversation-v1-2026-12",
-        "sherlock-conversation-corpus-v1-model-2026-12",
-        "../neural-worker-v02149.js?v=0.23.5-gpu-throughput-v1",
+        "const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';",
+        "const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2-model-2026-12';",
+        "const WORKER_URL='../neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1';",
+        "const CLOUD_CHECKPOINT_FUNCTION=SUPABASE_URL+'/functions/v1/playground-model-checkpoint';",
         "response.body.getReader()",
         "SHARD_STORE",
         "writeShardRecord",
         "reportReceiveProgress",
-        "writeShardRecord",
     ]
     for needle in required_playground:
         if needle not in playground:
@@ -282,8 +281,8 @@ def main() -> None:
                 checked = subprocess.run(["node", "--check", str(script_path)], text=True, capture_output=True)
                 if checked.returncode:
                     raise AssertionError(f"{page_name} inline script {index} failed syntax check:\\n{checked.stderr}")
-    print("PASS: 37 shard checksums, sizes, UTF-8, conversation structure and split separation")
-    print("PASS: main and standalone Playground both use conversation corpus v1")
+    print("PASS: 59 shard checksums, sizes, UTF-8, conversation structure and split separation")
+    print("PASS: main and standalone Playground both use conversation corpus v2")
     print("PASS: active loader, dataset revision, checkpoint namespace and worker wiring")
     print("PASS: worker and both pages' inline JavaScript syntax checks")
 

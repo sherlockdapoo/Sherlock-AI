@@ -72,14 +72,14 @@ def make_range_blocks(records: list[tuple[int, int]], max_bytes: int, shard_name
     return blocks
 
 
-def index_split(split: str, shards: list[dict], max_bytes: int) -> dict:
+def index_split(data_dir: Path, split: str, shards: list[dict], max_bytes: int) -> dict:
     output = []
     expected_prefix = split + "-"
     for shard in shards:
         name = shard.get("path", "")
         if Path(name).name != name or not name.startswith(expected_prefix) or not name.endswith(".txt"):
             raise ValueError(f"Unsafe or unexpected {split} shard path: {name!r}")
-        payload = (DATA / name).read_bytes()
+        payload = (data_dir / name).read_bytes()
         digest = hashlib.sha256(payload).hexdigest()
         if len(payload) != shard["bytes"] or digest != shard["sha256"]:
             raise ValueError(f"{name}: source shard size or SHA-256 does not match manifest")
@@ -99,35 +99,39 @@ def index_split(split: str, shards: list[dict], max_bytes: int) -> dict:
     return {"examples": sum(shard["examples"] for shard in output), "shards": output}
 
 
-def build_index(manifest: dict, max_bytes: int) -> dict:
+def build_index(manifest: dict, max_bytes: int, data_dir: Path, dataset_revision: str, model_compatibility: str) -> dict:
     return {
         "schema": "sherlock-conversation-byte-range-index",
         "schema_version": SCHEMA_VERSION,
         "corpus": manifest["corpus"],
-        "dataset_revision": "sherlock-public-conversation-v1-2026-12",
-        "model_compatibility": "sherlock-conversation-corpus-v1-model-2026-12",
+        "dataset_revision": dataset_revision,
+        "model_compatibility": model_compatibility,
         "range_block_max_bytes": max_bytes,
-        "train": index_split("train", manifest["train_shards"], max_bytes),
-        "validation": index_split("validation", manifest["validation_shards"], max_bytes),
+        "train": index_split(data_dir, "train", manifest["train_shards"], max_bytes),
+        "validation": index_split(data_dir, "validation", manifest["validation_shards"], max_bytes),
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--range-bytes", type=int, default=DEFAULT_RANGE_BYTES)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--data-dir", type=Path, default=DATA)
+    parser.add_argument("--dataset-revision", default="sherlock-public-conversation-v1-2026-12")
+    parser.add_argument("--model-compatibility", default="sherlock-conversation-corpus-v1-model-2026-12")
     args = parser.parse_args()
     if args.range_bytes < 1024:
         raise SystemExit("--range-bytes must be at least 1024")
-    manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
-    index = build_index(manifest, args.range_bytes)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    manifest = json.loads((args.data_dir / "manifest.json").read_text(encoding="utf-8"))
+    output = args.output or (args.data_dir / "range-index.json")
+    index = build_index(manifest, args.range_bytes, args.data_dir, args.dataset_revision, args.model_compatibility)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     records = index["train"]["examples"] + index["validation"]["examples"]
     blocks = sum(len(shard["ranges"]) for split in ("train", "validation") for shard in index[split]["shards"])
     print(f"PASS: indexed {records:,} complete records into {blocks:,} range blocks")
     print(f"PASS: range blocks are <= {args.range_bytes:,} bytes; source shards unchanged")
-    print(f"Wrote {args.output}")
+    print(f"Wrote {output}")
 
 
 if __name__ == "__main__":

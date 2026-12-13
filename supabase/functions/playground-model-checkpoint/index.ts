@@ -34,7 +34,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const bucket = "sherlock-model-checkpoints";
-  const objectPath = "latest/checkpoint.json";
+  const objectPath = "v2/latest/checkpoint.json";
   const expiresIn = 300;
   const signEndpoint = supabaseUrl.replace(/\/$/, "") +
     "/storage/v1/object/sign/" + bucket + "/" + objectPath;

@@ -1,13 +1,22 @@
 name: Validate cloud training corpus connection
 
 on:
+  push:
+    branches: [conversation-corpus-v2]
+    paths:
+      - "scripts/cloud-training-runner.cjs"
+      - ".github/workflows/validate-cloud-training-corpus.yml"
+      - "tests/test_cloud_training_runner.cjs"
+      - "data/public-conversation-v2/manifest.json"
+      - "data/public-conversation-v2/range-index.json"
   pull_request:
     branches: [main]
     paths:
       - "scripts/cloud-training-runner.cjs"
       - ".github/workflows/validate-cloud-training-corpus.yml"
-      - "data/public-conversation-v1/manifest.json"
-      - "data/public-conversation-v1/range-index.json"
+      - "tests/test_cloud_training_runner.cjs"
+      - "data/public-conversation-v2/manifest.json"
+      - "data/public-conversation-v2/range-index.json"
 
 permissions:
   contents: read
@@ -15,7 +24,7 @@ permissions:
 jobs:
   verify-huggingface-corpus:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,3 +34,5 @@ jobs:
         env:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
         run: node scripts/cloud-training-runner.cjs
+      - name: Test CPU training, v2 checkpoint isolation and automatic resume
+        run: node --test tests/test_cloud_training_runner.cjs

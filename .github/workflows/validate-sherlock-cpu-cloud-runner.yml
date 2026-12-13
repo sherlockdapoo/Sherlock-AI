@@ -2,7 +2,7 @@ name: Validate Sherlock CPU cloud runner
 
 on:
   push:
-    branches: [cloud-training-runner, cloud-training-dashboard]
+    branches: [cloud-training-runner, cloud-training-dashboard, conversation-corpus-v2]
     paths:
       - 'scripts/cloud-training-runner.cjs'
       - '.github/workflows/cleanup-old-artifacts.yml'
@@ -10,9 +10,10 @@ on:
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
       - 'tests/test_cloud_training_dashboard.cjs'
       - 'tests/test_cloud_training_runner.cjs'
+      - 'tests/test_adamw_optimizer_kernel.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
-      - 'data/public-conversation-v1/**'
+      - 'data/public-conversation-v2/**'
       - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
   pull_request:
@@ -24,7 +25,7 @@ on:
       - 'tests/test_cloud_training_runner.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
-      - 'data/public-conversation-v1/**'
+      - 'data/public-conversation-v2/**'
       - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
 
 permissions:
@@ -47,7 +48,9 @@ jobs:
         run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
       - name: Cloud dashboard markup and JavaScript checks
         run: node --test tests/test_cloud_training_dashboard.cjs
-      - name: Full v1 corpus CPU runner and checkpoint resume integration
+      - name: CPU AdamW optimizer numerical parity regression
+        run: node --test tests/test_adamw_optimizer_kernel.cjs
+      - name: Full v2 corpus CPU runner and checkpoint resume integration
         run: node --test tests/test_cloud_training_runner.cjs
       - name: Existing full corpus stream parity regression
         run: node --test tests/test_full_corpus_streamed_worker.cjs

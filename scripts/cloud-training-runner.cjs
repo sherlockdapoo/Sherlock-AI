@@ -6,11 +6,11 @@ const vm = require("node:vm");
 const crypto = require("node:crypto");
 const {performance} = require("node:perf_hooks");
 const root = path.resolve(__dirname, "..");
-const dataDir = path.join(root, "data/public-conversation-v1");
+const dataDir = path.join(root, "data/public-conversation-v2");
 const index = JSON.parse(fs.readFileSync(path.join(dataDir, "range-index.json"), "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, "manifest.json"), "utf8"));
-const hfDatasetRevision = "7ef4cdb74f8b7854cfc22c90a4a2bbbf83e67b7e";
-const hfDatasetBaseUrl = "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus/resolve/" + hfDatasetRevision + "/";
+const hfDatasetRevision = "a0ff16df26d50eb53f0ade468471c917678250b7"; // Immutable Hugging Face corpus v2 revision.
+const hfDatasetBaseUrl = "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/" + hfDatasetRevision + "/";
 const indexHash = crypto.createHash("sha256").update(JSON.stringify(index)).digest("hex");
 const workerSource = fs.readFileSync(path.join(root, "neural-worker-v02149.js"), "utf8");
 const checkpointPath = path.resolve(process.env.SH_CLOUD_CHECKPOINT || "cloud-checkpoint/checkpoint.json");
@@ -54,7 +54,7 @@ function enqueueRemote(task) {
       } catch (error) {
         lastError = error;
         const message = error && error.message ? error.message : String(error);
-        const transient = /Supabase request (?:408|425|429|500|502|503|504|520|522|523|524)\\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
+        const transient = /Supabase request (?:408|425|429|500|502|503|504|520|522|523|524)\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
         if (!transient || attempt === 3) break;
         process.stdout.write(JSON.stringify({event:"cloud-persistence-retry",attempt,error:message.slice(0,300)}) + "\\n");
         await new Promise(resolve => setTimeout(resolve, attempt * 750));
@@ -70,22 +70,22 @@ async function restoreTrainingSeriesId() {
   if (!supabaseUrl || !supabaseServiceKey) return;
   try {
     const response = await supabaseRequest(
-      supabaseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=training_series_id",
+      supabaseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=training_series_id,dataset_revision,model_compatibility",
       {method:"GET"}
     );
     const rows = await response.json();
-    if (rows[0]?.training_series_id) trainingSeriesId = Number(rows[0].training_series_id);
-    try {
-      const previous = await supabaseRequest(
-        supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json",
-        {method:"GET"}
-      );
-      remoteResumeCheckpoint = await previous.json();
-      previousRemoteCheckpoint = remoteResumeCheckpoint;
-    } catch (_) {
-      // A fresh storage setup or an artifact-only earlier run has no remote checkpoint yet.
-    }
+    const status = rows[0];
+    if (status?.dataset_revision === index.dataset_revision &&
+        status?.model_compatibility === index.model_compatibility &&
+        status?.training_series_id) trainingSeriesId = Number(status.training_series_id);
+    const previous = await supabaseRequest(
+      supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json",
+      {method:"GET"}
+    );
+    remoteResumeCheckpoint = await previous.json();
+    previousRemoteCheckpoint = remoteResumeCheckpoint;
   } catch (error) {
+    // A v1 status row or absent v2 checkpoint is not a v2 resume candidate.
     process.stderr.write(JSON.stringify({event:"cloud-series-restore-warning",error:error.message || String(error)}) + "\n");
   }
 }
@@ -129,11 +129,11 @@ function queueCloudCheckpoint(doc) {
   return enqueueRemote(async () => {
     const bytes = Buffer.from(JSON.stringify(doc));
     if (previousRemoteCheckpoint) {
-      await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/previous/checkpoint.json", {
+      await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2/previous/checkpoint.json", {
         method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: Buffer.from(JSON.stringify(previousRemoteCheckpoint))
       });
     }
-    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/latest/checkpoint.json", {
+    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json", {
       method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: bytes
     });
     previousRemoteCheckpoint = doc;
@@ -383,8 +383,8 @@ async function main(){
     process.stdout.write(JSON.stringify({event:"dataset-sync-check-passed",revision:hfDatasetRevision}) + "\\n");
     return;
   }
-  if(index.dataset_revision!=="sherlock-public-conversation-v1-2026-12"||
-    index.model_compatibility!=="sherlock-conversation-corpus-v1-model-2026-12")
+  if(index.dataset_revision!=="sherlock-public-conversation-v2-2026-12"||
+    index.model_compatibility!=="sherlock-conversation-corpus-v2-model-2026-12")
     throw new Error("Unexpected active corpus/model compatibility.");
   await restoreTrainingSeriesId();
   process.stdout.write(JSON.stringify({event:"runner-start",backend:"cpu",train:index.train.examples,validation:index.validation.examples,resume:!!resumePath,minutes,maxSteps,detailedProfiling})+"\n");

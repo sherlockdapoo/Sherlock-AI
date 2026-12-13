@@ -1,0 +1,516 @@
+{
+  "corpus": "Sherlock AI public human conversation corpus v2",
+  "schema_version": 2,
+  "dataset_revision": "sherlock-public-conversation-v2-2026-12",
+  "model_compatibility": "sherlock-conversation-corpus-v2-model-2026-12",
+  "generated_utc": "2026-12-13T01:27:48Z",
+  "train_examples": 28500,
+  "validation_examples": 2200,
+  "total_examples": 30700,
+  "train_bytes": 14009280,
+  "validation_bytes": 1060537,
+  "shard_max_bytes": 262144,
+  "train_shards": [
+    {
+      "path": "train-0001.txt",
+      "examples": 534,
+      "bytes": 261979,
+      "sha256": "74bf7e8bdc230bf5a763361a19f845024b73ae9efd323f11dd8f60306bfc90e1"
+    },
+    {
+      "path": "train-0002.txt",
+      "examples": 563,
+      "bytes": 261601,
+      "sha256": "b59ce5001d43aa0ed02eb3301c6fd2bdc11d5b821d7f4d42ac15acc898f26672"
+    },
+    {
+      "path": "train-0003.txt",
+      "examples": 533,
+      "bytes": 261709,
+      "sha256": "6c21c9a410e31065fe022b0d8099a883c2697091eb3fb05da89d573c92e2e161"
+    },
+    {
+      "path": "train-0004.txt",
+      "examples": 545,
+      "bytes": 261859,
+      "sha256": "d4f080ef3d8ddacf01105b9b985298cb07214b089a0b4300569b59cc38e91b90"
+    },
+    {
+      "path": "train-0005.txt",
+      "examples": 539,
+      "bytes": 261936,
+      "sha256": "c056138251d794d13b884dac6fcd4ebf90a41ba6a7fa69989fcf30d72f2fdd5d"
+    },
+    {
+      "path": "train-0006.txt",
+      "examples": 536,
+      "bytes": 261479,
+      "sha256": "b88a63a44c5a312de47aa136c1b78fa7f19835764773d6c407371ae2b0d30494"
+    },
+    {
+      "path": "train-0007.txt",
+      "examples": 538,
+      "bytes": 261947,
+      "sha256": "83e0bc9509b95f11b0f0f31acab1c6cff2c30ef134f69d6d77833b64408e560c"
+    },
+    {
+      "path": "train-0008.txt",
+      "examples": 550,
+      "bytes": 261582,
+      "sha256": "fa143a63c0f0af8231c861a7b33d1111944dab58712f24e303ede7a8cae9e675"
+    },
+    {
+      "path": "train-0009.txt",
+      "examples": 528,
+      "bytes": 261570,
+      "sha256": "474ca5d98ddc5623aeae5f99c1dcd487cb3472da17df9f3c22405ebaa6fbff0b"
+    },
+    {
+      "path": "train-0010.txt",
+      "examples": 548,
+      "bytes": 261643,
+      "sha256": "edf414cb2ec046389b6522fc386f9b6b2166677239bb0451f511cbb525d82165"
+    },
+    {
+      "path": "train-0011.txt",
+      "examples": 546,
+      "bytes": 262009,
+      "sha256": "a569b7666bcb12294fc50df32261299e9be08944c901e10e93809ce74fb559b3"
+    },
+    {
+      "path": "train-0012.txt",
+      "examples": 564,
+      "bytes": 262057,
+      "sha256": "895f08bb5dfb8fc511c9a38a6a95b9fc6acaff23eef10fe0445c2db324ebc54a"
+    },
+    {
+      "path": "train-0013.txt",
+      "examples": 560,
+      "bytes": 261936,
+      "sha256": "baaad5cc59307810a4a1c9fc658f38da81d777080326bdf7e087aedf4c89869b"
+    },
+    {
+      "path": "train-0014.txt",
+      "examples": 552,
+      "bytes": 262016,
+      "sha256": "772efc7ca0022b95999ccf649fa030d166f61af4070126173f536b644851825a"
+    },
+    {
+      "path": "train-0015.txt",
+      "examples": 536,
+      "bytes": 261728,
+      "sha256": "38beee24178adc2993620e43f1df79b267ecfe8f74423275bb7b8d36e7f55d0d"
+    },
+    {
+      "path": "train-0016.txt",
+      "examples": 539,
+      "bytes": 261826,
+      "sha256": "131d45900e09afd0114d2d8f647b699fae9deb0c7cf69f8f3f43455c4e1ddc9c"
+    },
+    {
+      "path": "train-0017.txt",
+      "examples": 557,
+      "bytes": 261864,
+      "sha256": "a66da8569fb86cb50d368f8b0da3c84648e1831a1b533fcaff10979d9380e5a1"
+    },
+    {
+      "path": "train-0018.txt",
+      "examples": 555,
+      "bytes": 261954,
+      "sha256": "4aaf16a4a83fa94c96667aefb9298651fb67790560ab201616159e9f217b261b"
+    },
+    {
+      "path": "train-0019.txt",
+      "examples": 558,
+      "bytes": 262024,
+      "sha256": "ff8da32fc39cc35d5a45365a9053583888dfc421f8589d2288b6f1b1f4e24f15"
+    },
+    {
+      "path": "train-0020.txt",
+      "examples": 552,
+      "bytes": 261876,
+      "sha256": "7abc2630796c4e05552a8e99ac3b95223e5a1abd4c56b5adb8dde704d2e34a60"
+    },
+    {
+      "path": "train-0021.txt",
+      "examples": 562,
+      "bytes": 261992,
+      "sha256": "b86506c0bf4309558627d5c61a080759802033fecd002ffcbe3cd3d61a072564"
+    },
+    {
+      "path": "train-0022.txt",
+      "examples": 541,
+      "bytes": 261683,
+      "sha256": "273034a039ac7475a133aae3cad00cf033231d462df43cbffa5ee71eee994eb1"
+    },
+    {
+      "path": "train-0023.txt",
+      "examples": 558,
+      "bytes": 261766,
+      "sha256": "f0750127262a51db5e48e75cdf2175d55a3504b6181590392f55ace730d5f995"
+    },
+    {
+      "path": "train-0024.txt",
+      "examples": 554,
+      "bytes": 262124,
+      "sha256": "8de660a8b25b97e3aff23474debfb22b6d9b9eb45d0cfb8b62bfdfd4495adc63"
+    },
+    {
+      "path": "train-0025.txt",
+      "examples": 590,
+      "bytes": 261870,
+      "sha256": "fb410e39a4e0233e9dda5307c9e68030fa416f0644ef57381bdeba32a29c0fdb"
+    },
+    {
+      "path": "train-0026.txt",
+      "examples": 605,
+      "bytes": 261815,
+      "sha256": "d151961a649f9347a0891985ef89cb23eeb7f78305a0c6c0e1180e1913abb7c4"
+    },
+    {
+      "path": "train-0027.txt",
+      "examples": 552,
+      "bytes": 261781,
+      "sha256": "233240bf091507d3ab3bd115de958e911c50d8f4e1ececdba36776eb6fde649e"
+    },
+    {
+      "path": "train-0028.txt",
+      "examples": 572,
+      "bytes": 261928,
+      "sha256": "4221ba9420ac71e202b60af34bc56b366dcfba48b7148e30b67eaf832c89b46b"
+    },
+    {
+      "path": "train-0029.txt",
+      "examples": 586,
+      "bytes": 261957,
+      "sha256": "30d7d5ec8473e47fc33a745ac8d68ce6df85c556b1b77a45dafab4021e743105"
+    },
+    {
+      "path": "train-0030.txt",
+      "examples": 536,
+      "bytes": 262030,
+      "sha256": "ee13a8a7b81b0a3d15816ea64e62a1230417ea820de0d6ccfa1464fe94c89f69"
+    },
+    {
+      "path": "train-0031.txt",
+      "examples": 412,
+      "bytes": 261862,
+      "sha256": "31b96a1e75f7a95a15873dea61d7a976013b5bd3beef2c55bc5c3f8372bd7b76"
+    },
+    {
+      "path": "train-0032.txt",
+      "examples": 431,
+      "bytes": 261505,
+      "sha256": "1340203bf4682135fd72096b2c8854252c99a1da85c37c81a21e9f6e196aa2e8"
+    },
+    {
+      "path": "train-0033.txt",
+      "examples": 443,
+      "bytes": 261908,
+      "sha256": "6f9e0efbf5a7e04c2056c2efcace22c9afc5fc435cde9b57084675aede3f1c87"
+    },
+    {
+      "path": "train-0034.txt",
+      "examples": 414,
+      "bytes": 261989,
+      "sha256": "7ad2ba735d5cd5600479ab58d789d8e8ece9c0cf1ce08339056c48debe02035a"
+    },
+    {
+      "path": "train-0035.txt",
+      "examples": 436,
+      "bytes": 261764,
+      "sha256": "49c36355daf2ffa97f9cbc5cc1c5101776c1dad74cc94dba3d7e4fbf268e9ce9"
+    },
+    {
+      "path": "train-0036.txt",
+      "examples": 434,
+      "bytes": 261814,
+      "sha256": "6d1158cf16b609db6b1f8fbbf1905d662184ba15fc4aa842561d0edfabba904a"
+    },
+    {
+      "path": "train-0037.txt",
+      "examples": 440,
+      "bytes": 261554,
+      "sha256": "2370a5ecbff183f372b45afd5899466103e71a4035caa1455910e2dccd18e66e"
+    },
+    {
+      "path": "train-0038.txt",
+      "examples": 417,
+      "bytes": 261832,
+      "sha256": "a23459259951e7b94fade7652c27d7dc997a47f0d763695fb0a0143fa9638f19"
+    },
+    {
+      "path": "train-0039.txt",
+      "examples": 416,
+      "bytes": 261741,
+      "sha256": "0c3b07a5c0b3729d64ce82b085de83c6851720acdb2da731ec87ed74f58097d4"
+    },
+    {
+      "path": "train-0040.txt",
+      "examples": 420,
+      "bytes": 261750,
+      "sha256": "d78a8d24990cd5a27ca95f87f34e4b6524d3eecee6d78e12aa5100a9960c0f50"
+    },
+    {
+      "path": "train-0041.txt",
+      "examples": 424,
+      "bytes": 261833,
+      "sha256": "e3c07fc051d6bd7608b01707e0fe4f70283032fe7bb7017824cc3a1839e4d7d2"
+    },
+    {
+      "path": "train-0042.txt",
+      "examples": 516,
+      "bytes": 261932,
+      "sha256": "4e3c110cc545d6b654a1ae59859495a8e5a37366dea4f6aa415b86767a5e92da"
+    },
+    {
+      "path": "train-0043.txt",
+      "examples": 553,
+      "bytes": 261718,
+      "sha256": "1ae8f8891bc97fd293b0c2a3c2338b122b361141531abbee2c82133510b5a988"
+    },
+    {
+      "path": "train-0044.txt",
+      "examples": 587,
+      "bytes": 262120,
+      "sha256": "998eb9e6c235799ab694df6ea48de5cd4aabef99a111ef01c36656e7eb802545"
+    },
+    {
+      "path": "train-0045.txt",
+      "examples": 584,
+      "bytes": 261613,
+      "sha256": "09e6dd673d1e3fe0115db7cc0b9eac945e4d896603be4f03d4d5c372ae0b4a85"
+    },
+    {
+      "path": "train-0046.txt",
+      "examples": 577,
+      "bytes": 262019,
+      "sha256": "9133a383adecce36a5258b74ee26a546f2c9ff73432283322b9ff66a3b9912e4"
+    },
+    {
+      "path": "train-0047.txt",
+      "examples": 575,
+      "bytes": 261964,
+      "sha256": "649b7f60bbfb076356ffdb58c6c41e0d07be30a16fd3581fdde9935c11f519f1"
+    },
+    {
+      "path": "train-0048.txt",
+      "examples": 599,
+      "bytes": 262088,
+      "sha256": "73d4883f750ef9628f90f01de92906276333c42461f2961167cd5f9a627c26ca"
+    },
+    {
+      "path": "train-0049.txt",
+      "examples": 582,
+      "bytes": 262126,
+      "sha256": "6d3173325be3076a40ef06d2885be134dd967c1e63cc60c051de7c7537f6e320"
+    },
+    {
+      "path": "train-0050.txt",
+      "examples": 588,
+      "bytes": 261672,
+      "sha256": "9fcc42df39dd6879adb9bc7cb325ef4e0840359ccce5f4a96d19c98034982b83"
+    },
+    {
+      "path": "train-0051.txt",
+      "examples": 595,
+      "bytes": 262080,
+      "sha256": "12a4731e4d78be4ab172a931824de07fca38a8b81cd1b5f9afa7c36cd945e8f8"
+    },
+    {
+      "path": "train-0052.txt",
+      "examples": 590,
+      "bytes": 261856,
+      "sha256": "fb515396c3bc43be5418377d73808d77414b4f97a53182d125973b90ba6ba7a1"
+    },
+    {
+      "path": "train-0053.txt",
+      "examples": 583,
+      "bytes": 262130,
+      "sha256": "8506bba9af3bc66da5e241f8e02a0c000a1673177faaa1d90059bb71ec427225"
+    },
+    {
+      "path": "train-0054.txt",
+      "examples": 295,
+      "bytes": 130869,
+      "sha256": "bbc96a33d8356bb8298611334086ebdf7e0def7b60f20cf5744a5c4afe2bc9f1"
+    }
+  ],
+  "validation_shards": [
+    {
+      "path": "validation-0001.txt",
+      "examples": 560,
+      "bytes": 261779,
+      "sha256": "8977d65e1001708c461755a65cea5420a26013e81fa26c278c42f68ac863dbdc"
+    },
+    {
+      "path": "validation-0002.txt",
+      "examples": 563,
+      "bytes": 261493,
+      "sha256": "48a5c9d2451abc42c9a97392aedba9ef5033a11ce3233c37dce19b1a25f4e2a4"
+    },
+    {
+      "path": "validation-0003.txt",
+      "examples": 484,
+      "bytes": 261949,
+      "sha256": "1a02f79e8d0637b215876a5198c3f9ed6bcc8ceeadd162d587e42124b612bfae"
+    },
+    {
+      "path": "validation-0004.txt",
+      "examples": 562,
+      "bytes": 261948,
+      "sha256": "35d92af23c91326f89cca09ebb93ef1dfb5871899b04c3a26862d496871cc0db"
+    },
+    {
+      "path": "validation-0005.txt",
+      "examples": 31,
+      "bytes": 13368,
+      "sha256": "f5405549b506ee17bae7293dccea571446df2a9d5a72ec3e0777a9642276d864"
+    }
+  ],
+  "source_rows_scanned": 605867,
+  "candidate_examples": 5912587,
+  "reservoir_candidates": 92100,
+  "kept_before_caps": 83083,
+  "source_errors": {},
+  "sources": {
+    "taskmaster1_woz": {
+      "dataset": "google-research-datasets/taskmaster1",
+      "revision": "fc239783e6ac1e54298bed211c787cc223f647de",
+      "license": "CC-BY-4.0",
+      "description": "Taskmaster-1 two-person spoken Wizard-of-Oz dialogues only; self-dialog subset excluded.",
+      "train_examples": 5000,
+      "validation_examples": 400,
+      "rows_scanned": 5507,
+      "audit": {
+        "rows_scanned": 5507,
+        "possible_personal_data_or_link": 9114,
+        "unsuitable_content": 2906,
+        "math_content": 390,
+        "conversations_too_short": 40,
+        "candidate_examples": 92039,
+        "reservoir_kept": 16200,
+        "reservoir_dropped": 75839,
+        "duplicate_prompt_v1_or_v2": 687,
+        "near_duplicate_prompt": 776,
+        "normalised_empty": 32
+      },
+      "cap_dropped": 9305,
+      "error": null
+    },
+    "taskmaster2": {
+      "dataset": "google-research-datasets/taskmaster2",
+      "revision": "e1e7b4aae68fae49c9dcd010745ecfe80bb16d75",
+      "license": "CC-BY-4.0",
+      "description": "Taskmaster-2 spoken two-person Wizard-of-Oz dialogues.",
+      "train_examples": 8000,
+      "validation_examples": 600,
+      "rows_scanned": 17304,
+      "audit": {
+        "rows_scanned": 17304,
+        "possible_personal_data_or_link": 1313,
+        "unsuitable_content": 6365,
+        "math_content": 2053,
+        "conversations_too_short": 1,
+        "candidate_examples": 266083,
+        "reservoir_kept": 25800,
+        "reservoir_dropped": 240283,
+        "duplicate_prompt_v1_or_v2": 1108,
+        "normalised_empty": 47,
+        "near_duplicate_prompt": 911
+      },
+      "cap_dropped": 15134,
+      "error": null
+    },
+    "redial": {
+      "dataset": "community-datasets/re_dial",
+      "revision": "eb588549012bdebd7283d5cb0ca86057f62d6832",
+      "license": "CC-BY-4.0",
+      "description": "ReDial dialogues between paired human workers recommending films to one another.",
+      "train_examples": 3500,
+      "validation_examples": 300,
+      "rows_scanned": 10006,
+      "audit": {
+        "rows_scanned": 10006,
+        "unsuitable_content": 2649,
+        "possible_personal_data_or_link": 167,
+        "conversations_too_short": 1,
+        "math_content": 76,
+        "empty_or_too_short": 5,
+        "repeated_character_noise": 20,
+        "candidate_examples": 110927,
+        "reservoir_kept": 11400,
+        "reservoir_dropped": 99527,
+        "duplicate_prompt_v1_or_v2": 639,
+        "near_duplicate_prompt": 452,
+        "normalised_empty": 84
+      },
+      "cap_dropped": 6425,
+      "error": null
+    },
+    "ami_meetings": {
+      "dataset": "lance-format/ami-meeting-corpus-lance",
+      "revision": "24ce38c2f93f8d22a8d3f924a9e0f932f6e91361",
+      "license": "CC-BY-4.0",
+      "description": "AMI Meeting Corpus human multi-party meeting transcripts; utterances grouped by meeting and ordered by time.",
+      "train_examples": 5000,
+      "validation_examples": 400,
+      "rows_scanned": 108502,
+      "audit": {
+        "rows_scanned": 108502,
+        "math_content": 1764,
+        "empty_or_too_short": 160,
+        "unsuitable_content": 359,
+        "too_long": 17,
+        "low_information_response": 3,
+        "conversations_scanned": 137,
+        "candidate_examples": 69808,
+        "reservoir_kept": 16200,
+        "reservoir_dropped": 53608,
+        "near_duplicate_prompt": 1540,
+        "duplicate_prompt_v1_or_v2": 3
+      },
+      "cap_dropped": 9257,
+      "error": null
+    },
+    "claire_english": {
+      "dataset": "OpenLLM-France/Claire-Dialogue-English-CC-BY-SA",
+      "revision": "3704bf27bb314a8f89f3c476246f0bc8a0e79922",
+      "license": "CC-BY-SA-4.0",
+      "description": "Claire English Dialogue Dataset non-NC subset; speaker-labelled human dialogue transcripts. Share-alike terms retained.",
+      "train_examples": 7000,
+      "validation_examples": 500,
+      "rows_scanned": 464548,
+      "audit": {
+        "rows_scanned": 464548,
+        "empty_or_too_short": 1478,
+        "math_content": 19647,
+        "unsuitable_content": 31584,
+        "too_long": 125,
+        "possible_personal_data_or_link": 252809,
+        "malformed_transcripts": 5486,
+        "repeated_character_noise": 491,
+        "low_information_response": 14,
+        "candidate_examples": 5373730,
+        "reservoir_kept": 22500,
+        "reservoir_dropped": 5351230,
+        "duplicate_prompt_v1_or_v2": 2067,
+        "near_duplicate_prompt": 619,
+        "normalised_empty": 52
+      },
+      "cap_dropped": 12262,
+      "error": null
+    }
+  },
+  "train_validation_prompt_overlap": 0,
+  "licensing": "Mixed-source compilation. Per-row source licences are retained; no blanket licence is asserted. Claire-derived records retain CC BY-SA obligations.",
+  "notes": [
+    "Five human-to-human datasets are selected; Taskmaster-1 uses only the two-person WOZ subset.",
+    "Only upstream train splits are scanned; validation is assigned by conversation ID. No test split is imported.",
+    "Exact prompts are deduplicated against v1 and v2; near-duplicates use 64-bit SimHash.",
+    "Automated checks filter maths, likely personal data/contact details, URLs, unsuitable content and unsupported markup.",
+    "Every retained example has one provenance row. Shards are UTF-8, checksummed and bounded.",
+    "Automated filters cannot guarantee factual correctness or prove all personal data has been removed.",
+    "The v1 corpus, website, training settings and saved checkpoints are not modified by this build."
+  ]
+}
