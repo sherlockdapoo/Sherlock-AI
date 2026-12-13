@@ -342,7 +342,7 @@ async function loadDatasets(){
   if(train.byteLength>1000000&&validation.byteLength>100000)
    return {train,validation,source:'cached Sherlock conversation corpus v2'};
  }
- const base=new URL('https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/main/');
+ const base=new URL('https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/cb51043b3f625d8224ad9c09377fb96cde1de31f/');
  setHint('Reading the Sherlock human conversation corpus v2 manifest…');
  const manifestResponse=await fetch(new URL('manifest.json',base),{cache:'no-store'});
  if(!manifestResponse.ok)throw new Error('Could not load the conversation corpus manifest ('+manifestResponse.status+').');
