@@ -6,11 +6,11 @@ const vm = require("node:vm");
 const crypto = require("node:crypto");
 const {performance} = require("node:perf_hooks");
 const root = path.resolve(__dirname, "..");
-const dataDir = path.join(root, "data/public-conversation-v2");
+const dataDir = path.join(root, "data/public-conversation-v2.1");
 const index = JSON.parse(fs.readFileSync(path.join(dataDir, "range-index.json"), "utf8"));
 const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, "manifest.json"), "utf8"));
-const hfDatasetRevision = "a0ff16df26d50eb53f0ade468471c917678250b7"; // Immutable Hugging Face corpus v2 revision.
-const hfDatasetBaseUrl = "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/" + hfDatasetRevision + "/";
+const hfDatasetRevision = "a50ec348e09160f44d0a4a01ef39c6f6855df4f2"; // Immutable Hugging Face corpus v2 revision.
+const hfDatasetBaseUrl = "https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2-1/resolve/" + hfDatasetRevision + "/";
 const indexHash = crypto.createHash("sha256").update(JSON.stringify(index)).digest("hex");
 const workerSource = fs.readFileSync(path.join(root, "neural-worker-v02149.js"), "utf8");
 const checkpointPath = path.resolve(process.env.SH_CLOUD_CHECKPOINT || "cloud-checkpoint/checkpoint.json");
@@ -383,8 +383,8 @@ async function main(){
     process.stdout.write(JSON.stringify({event:"dataset-sync-check-passed",revision:hfDatasetRevision}) + "\\n");
     return;
   }
-  if(index.dataset_revision!=="sherlock-public-conversation-v2-2026-12"||
-    index.model_compatibility!=="sherlock-conversation-corpus-v2-model-2026-12")
+  if(index.dataset_revision!=="sherlock-public-conversation-v2.1-2026-12"||
+    index.model_compatibility!=="sherlock-conversation-corpus-v2.1-model-2026-12")
     throw new Error("Unexpected active corpus/model compatibility.");
   await restoreTrainingSeriesId();
   process.stdout.write(JSON.stringify({event:"runner-start",backend:"cpu",train:index.train.examples,validation:index.validation.examples,resume:!!resumePath,minutes,maxSteps,detailedProfiling})+"\n");
