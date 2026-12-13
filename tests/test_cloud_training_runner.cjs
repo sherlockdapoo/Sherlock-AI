@@ -15,7 +15,7 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
     const env = {
       ...process.env,
       SH_CLOUD_CHECKPOINT: checkpointPath,
-      SH_CLOUD_TRAINING_MINUTES: "1",
+      SH_CLOUD_TRAINING_MINUTES: "2",
       SH_CLOUD_MAX_STEPS: "1",
       SH_CLOUD_DETAILED_PROFILE: "1",
       SH_CLOUD_RESUME: resumePath || "",
