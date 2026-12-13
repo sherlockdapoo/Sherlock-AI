@@ -50,9 +50,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Check runner and worker syntax
+      - name: Check runner, preflight, and worker syntax
         run: |
           node --check scripts/cloud-training-runner.cjs
+          node --check scripts/cloud-training-preflight.cjs
           node --check neural-worker-v02149.js
       - name: Validate manual workflow YAML
         run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/sherlock-cpu-cloud-preflight.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
