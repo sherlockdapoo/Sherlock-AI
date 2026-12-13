@@ -1,0 +1,19 @@
+from pathlib import Path
+import os, shutil
+class EntryNotFoundError(Exception): pass
+class RemoteEntryNotFoundError(Exception): pass
+class LocalEntryNotFoundError(Exception): pass
+class _Info:
+    private = True
+class HfApi:
+    def __init__(self, token=None): self.token = token
+    def model_info(self, repo_id): return _Info()
+    def upload_file(self, path_or_fileobj, path_in_repo, repo_id, repo_type="model", token=None, commit_message=None):
+        target = Path(os.environ["SH_HF_TEST_STORE_DIR"]) / repo_id / path_in_repo
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path_or_fileobj, target)
+        return str(target)
+def hf_hub_download(repo_id, filename, repo_type="model", token=None, force_download=False):
+    target = Path(os.environ["SH_HF_TEST_STORE_DIR"]) / repo_id / filename
+    if not target.is_file(): raise EntryNotFoundError(filename)
+    return str(target)
