@@ -95,7 +95,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
       res.end(JSON.stringify([{training_series_id:777,dataset_revision:"sherlock-public-conversation-v2.1-2026-12",model_compatibility:"sherlock-conversation-corpus-v2.1-model-2026-12"}]));
       return;
     }
-    if (req.method === "GET" && req.url.includes("/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json")) {
+    if (req.method === "GET" && req.url.includes("/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json")) {
       res.writeHead(200, {"Content-Type":"application/json"});
       res.end(JSON.stringify(seed));
       return;
@@ -119,7 +119,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     assert.match(log, /"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
     assert.match(log, /"event":"cloud-checkpoint-persisted"/);
     assert.match(log, /"event":"cloud-persistence-retry".*"attempt":1/, "temporary Supabase failures should be retried");
-    const uploads = calls.filter(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json"));
+    const uploads = calls.filter(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json"));
     const upload = uploads.at(-1);
     assert.ok(upload, "latest checkpoint should be uploaded to the private bucket");
     assert.equal(upload.authorization, "Bearer test-service-role-key");
