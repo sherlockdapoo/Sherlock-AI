@@ -910,9 +910,6 @@ function applyOptimizer(batchCount) {
       start === W1_OFFSET ||
       start === W2_OFFSET
     );
-    // Resolve weight decay once per contiguous range, not once per parameter.
-    // The single loop stays small enough for the JS engine to optimise the hot path.
-    const weightDecayScale = useWeightDecay ? decay : 0;
     for (let i = start; i < end; i++) {
       const gradient = gradientValues[i] * clip;
       const gradientSquared = gradient * gradient;
@@ -923,7 +920,8 @@ function applyOptimizer(batchCount) {
       // Equivalent to lr * (m / correction1) /
       // (sqrt(v / correction2) + epsilon), with constants precomputed.
       const adaptiveUpdate = updateScale * m / (Math.sqrt(v) + scaledEpsilon);
-      parameterValues[i] -= adaptiveUpdate + weightDecayScale * parameterValues[i];
+      const weightDecay = useWeightDecay ? decay * parameterValues[i] : 0;
+      parameterValues[i] -= adaptiveUpdate + weightDecay;
       gradientValues[i] = 0;
     }
   }
