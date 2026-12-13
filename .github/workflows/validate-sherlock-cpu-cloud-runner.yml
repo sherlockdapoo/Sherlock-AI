@@ -12,6 +12,9 @@ on:
       - 'tests/test_cloud_training_runner.cjs'
       - 'tests/test_adamw_optimizer_kernel.cjs'
       - 'tests/test_v2_1_streamed_worker_parity.cjs'
+      - 'scripts/cloud-training-preflight.cjs'
+      - 'tests/test_cloud_training_preflight.cjs'
+      - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
       - 'data/public-conversation-v2.1/**'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
@@ -26,6 +29,9 @@ on:
       - 'scripts/cloud-training-runner.cjs'
       - 'tests/test_cloud_training_runner.cjs'
       - 'tests/test_v2_1_streamed_worker_parity.cjs'
+      - 'scripts/cloud-training-preflight.cjs'
+      - 'tests/test_cloud_training_preflight.cjs'
+      - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
       - 'data/public-conversation-v2.1/**'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
@@ -44,12 +50,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Check runner and worker syntax
+      - name: Check runner, preflight, and worker syntax
         run: |
           node --check scripts/cloud-training-runner.cjs
+          node --check scripts/cloud-training-preflight.cjs
           node --check neural-worker-v02149.js
       - name: Validate manual workflow YAML
-        run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
+        run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/sherlock-cpu-cloud-preflight.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
       - name: Cloud dashboard markup and JavaScript checks
         run: node --test tests/test_cloud_training_dashboard.cjs
       - name: CPU AdamW optimizer numerical parity regression
@@ -60,3 +67,5 @@ jobs:
         run: node --test tests/test_full_corpus_streamed_worker.cjs
       - name: Full v2.1 corpus streamed worker parity regression
         run: node --test tests/test_v2_1_streamed_worker_parity.cjs
+      - name: Read-only cloud training preflight regression
+        run: node --test tests/test_cloud_training_preflight.cjs

@@ -1,0 +1,34 @@
+name: Sherlock CPU cloud preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sherlock-cpu-cloud-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check preflight and runner syntax
+        run: |
+          node --check scripts/cloud-training-preflight.cjs
+          node --check scripts/cloud-training-runner.cjs
+      - name: Sync and verify pinned Hugging Face V2.1 corpus
+        env:
+          SH_CLOUD_DATASET_SYNC_ONLY: "1"
+        run: node scripts/cloud-training-runner.cjs
+      - name: Verify local shards, training configuration, and latest private checkpoint
+        run: node scripts/cloud-training-preflight.cjs
