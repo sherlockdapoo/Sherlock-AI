@@ -16,7 +16,7 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
       ...process.env,
       HF_TOKEN: "test-hf-token-for-private-repo",
       PYTHONPATH: path.join(root, "tests/fixtures"),
-      SH_HF_TEST_STORE_DIR: path.join(os.tmpdir(), "sherlock-hf-store-tests"),
+      SH_HF_TEST_STORE_DIR: path.join(path.dirname(checkpointPath), "hf-store"),
       SH_CLOUD_CHECKPOINT: checkpointPath,
       SH_CLOUD_TRAINING_MINUTES: "2",
       SH_CLOUD_MAX_STEPS: "1",
@@ -138,7 +138,7 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
     assert.match(log, /"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
     assert.match(log, /"event":"cloud-checkpoint-persisted"/);
     assert.match(log, /"event":"cloud-persistence-retry".*"attempt":1/, "temporary Supabase failures should be retried");
-    const hfStore = path.join(os.tmpdir(), "sherlock-hf-store-tests", "Sherlockpoo", "sherlock-ai-v2-1-checkpoints", "v2.1");
+    const hfStore = path.join(directory, "hf-store", "Sherlockpoo", "sherlock-ai-v2-1-checkpoints", "v2.1");
     const uploaded = JSON.parse(fs.readFileSync(path.join(hfStore, "latest", "checkpoint.json"), "utf8"));
     const previous = JSON.parse(fs.readFileSync(path.join(hfStore, "previous", "checkpoint.json"), "utf8"));
     assert.equal(previous.metadata.steps, 1, "previous checkpoint must be retained before latest is replaced");
@@ -170,6 +170,6 @@ test("CPU runner automatically resumes the latest private cloud checkpoint and p
   } finally {
     await new Promise(resolve => server.close(resolve));
     fs.rmSync(directory, {recursive:true, force:true});
-    fs.rmSync(path.join(os.tmpdir(), "sherlock-hf-store-tests"), {recursive:true, force:true});
+
   }
 });
