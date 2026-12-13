@@ -55,7 +55,7 @@ jobs:
           node --check scripts/cloud-training-runner.cjs
           node --check neural-worker-v02149.js
       - name: Validate manual workflow YAML
-        run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
+        run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/sherlock-cpu-cloud-preflight.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
       - name: Cloud dashboard markup and JavaScript checks
         run: node --test tests/test_cloud_training_dashboard.cjs
       - name: CPU AdamW optimizer numerical parity regression
