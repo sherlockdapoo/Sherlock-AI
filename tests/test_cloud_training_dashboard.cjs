@@ -31,7 +31,7 @@ test("Cloud dashboard includes loss, validation and throughput reporting", () =>
   assert.match(html, /runtime_profile/);
   assert.match(html, /comparable_diagnostics/);
   assert.match(html, /Worker Bottleneck Profile/);
-  assert.match(html, /v0\.23\.17/);
+  assert.match(html, /v0\.23\.18/);
 });
 
 test("Main application JavaScript parses after the cloud dashboard integration", () => {
