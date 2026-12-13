@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09111f">
 <meta name="description" content="Test Sherlock AI using the latest securely served cloud checkpoint or a saved device model.">
-<title>Sherlock AI · Playground 1.38</title>
+<title>Sherlock AI · Playground 1.39</title>
 <style>
 :root{color-scheme:dark;--bg:#080f1b;--panel:#101c2e;--panel2:#0b1626;--line:#283c58;--text:#eef5ff;--muted:#9aadc7;--blue:#8bbaff;--blue2:#b3d2ff;--green:#5ee0ad;--amber:#f2c66d;--red:#ff8888}
 *{box-sizing:border-box}
@@ -133,7 +133,7 @@ button:not(:disabled):hover{filter:brightness(1.08)}
 <main>
 <header>
  <div class="brand"><div class="mark" aria-hidden="true">⌕</div><div><h1>Sherlock AI Playground</h1><div class="sub">Cloud-trained model · fast local generation in your browser</div></div></div>
- <div class="header-actions"><a class="header-link" href="../">Dashboard ↗</a><span class="version">PLAYGROUND 1.38</span></div>
+ <div class="header-actions"><a class="header-link" href="../">Dashboard ↗</a><span class="version">PLAYGROUND 1.39</span></div>
 </header>
 <section class="card" aria-label="Sherlock model playground">
  <div class="statusbar" role="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Checking your saved model…</span><span class="statusdetail" id="statusDetail">LOCAL MODEL</span></div>
@@ -210,7 +210,7 @@ const LEGACY_CHECKPOINT_KEYS=[]; // v2 never falls back to checkpoints trained o
 const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';
 const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2-model-2026-12';
 const PARAMETER_COUNT=167008;
-const WORKER_URL='../neural-worker-v02149.js?v=0.23.6-human-corpus-v2';
+const WORKER_URL='../neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1';
 const SUPABASE_URL='https://ittbyagkbhwmhrgzdkwr.supabase.co';
 const SUPABASE_PUBLIC_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0dGJ5YWdrYmh3bWhyZ3pka3dyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzYwNDEsImV4cCI6MjExMjQxMjA0MX0.WO9rOH9zav-0bj7PNU9Fgg-HAMESfwaaXs6FlKM9veg';
 const CLOUD_CHECKPOINT_FUNCTION=SUPABASE_URL+'/functions/v1/playground-model-checkpoint';
