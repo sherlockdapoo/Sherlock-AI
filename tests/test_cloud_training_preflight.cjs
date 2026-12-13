@@ -53,8 +53,10 @@ function mockSupabase(statusRows, checkpoint) {
     }
     if (req.url === "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json") {
       if (!checkpoint) {
-        res.writeHead(404, {"Content-Type":"application/json"});
-        res.end(JSON.stringify({message:"not found"}));
+        // Match the real Supabase Storage response observed in production:
+        // outer HTTP 400 with an underlying missing-object HTTP 404.
+        res.writeHead(400, {"Content-Type":"application/json"});
+        res.end(JSON.stringify({statusCode:"404", error:"not_found", message:"Object not found"}));
       } else {
         res.writeHead(200, {"Content-Type":"application/json"});
         res.end(JSON.stringify(checkpoint));
@@ -72,9 +74,17 @@ function mockSupabase(statusRows, checkpoint) {
 }
 
 test("read-only cloud preflight verifies V2.1 corpus and reports when no checkpoint exists", {timeout: 1000000}, async () => {
-  const mock = await mockSupabase([], null);
+  const staleV1Status = [{
+    status: "completed",
+    dataset_revision: "sherlock-public-conversation-v1-2026-12",
+    model_compatibility: "sherlock-conversation-corpus-v1-model-2026-12",
+    checkpoint_sha256: "d7cd2c2cf4ed66c786a08cec48a8408df0999187eb8b63de34702d55028f33f4",
+    checkpoint_bytes: 2673345,
+    updated_at: "2026-12-12T23:06:46.145Z"
+  }];
+  const mock = await mockSupabase(staleV1Status, null);
   try {
-    const result = await runPreflight(mock.base, [], null);
+    const result = await runPreflight(mock.base, staleV1Status, null);
     assert.equal(result.event, "cloud-training-preflight-passed");
     assert.equal(result.readOnly, true);
     assert.equal(result.noTrainingStarted, true);
@@ -99,6 +109,27 @@ test("read-only cloud preflight verifies V2.1 corpus and reports when no checkpo
     assert.ok(mock.calls.length >= 2);
     assert.ok(mock.calls.every(call => call.method === "GET"), "preflight must never write to Supabase");
     assert.ok(mock.calls.every(call => call.authorization === "Bearer test-service-role-key-123456"));
+  } finally {
+    await new Promise(resolve => mock.server.close(resolve));
+  }
+});
+
+test("read-only cloud preflight rejects a missing object advertised as a V2.1 checkpoint", {timeout: 1000000}, async () => {
+  const v2Status = [{
+    status: "completed",
+    dataset_revision: datasetRevision,
+    model_compatibility: compatibility,
+    checkpoint_sha256: "a".repeat(64),
+    checkpoint_bytes: 2004000,
+    updated_at: "2026-12-13T00:00:00.000Z"
+  }];
+  const mock = await mockSupabase(v2Status, null);
+  try {
+    await assert.rejects(
+      runPreflight(mock.base, v2Status, null),
+      /Supabase status advertises a V2.1 checkpoint, but the latest checkpoint object is missing/
+    );
+    assert.ok(mock.calls.every(call => call.method === "GET"), "preflight must remain read-only");
   } finally {
     await new Promise(resolve => mock.server.close(resolve));
   }

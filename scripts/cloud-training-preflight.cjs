@@ -183,13 +183,33 @@ async function readCloudCheckpoint() {
   const checkpointResponse = await fetch(baseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json", {
     headers, signal: AbortSignal.timeout(30000)
   });
-  if (checkpointResponse.status === 404) {
+  const checkpointBody = await checkpointResponse.text();
+  let checkpointPayload = null;
+  try { checkpointPayload = checkpointBody ? JSON.parse(checkpointBody) : null; } catch (_) {}
+
+  // Supabase Storage can expose a missing object as HTTP 400 while its
+  // structured payload carries the underlying HTTP 404 / NoSuchKey result.
+  const rawStorageError = checkpointPayload && checkpointPayload.error &&
+    typeof checkpointPayload.error.raw === "string"
+    ? (() => { try { return JSON.parse(checkpointPayload.error.raw); } catch (_) { return null; } })()
+    : null;
+  const missingObject = checkpointResponse.status === 404 ||
+    (checkpointResponse.status === 400 && checkpointPayload &&
+      (String(checkpointPayload.statusCode || checkpointPayload.status || "") === "404" ||
+       checkpointPayload.error === "not_found" ||
+       checkpointPayload.code === "NoSuchKey" ||
+       (rawStorageError && (rawStorageError.code === "NoSuchKey" ||
+         String(rawStorageError.httpStatusCode || "") === "404"))));
+
+  if (missingObject) {
     assert(!status || status.dataset_revision !== index.dataset_revision || !status.checkpoint_sha256,
       "Supabase status advertises a V2.1 checkpoint, but the latest checkpoint object is missing.");
     return {available: false, status: status ? status.status || "unknown" : "no-status-row"};
   }
-  assert(checkpointResponse.ok, "Supabase checkpoint read failed: HTTP " + checkpointResponse.status);
-  const checkpoint = validateCheckpoint(await checkpointResponse.json());
+  assert(checkpointResponse.ok,
+    "Supabase checkpoint read failed: HTTP " + checkpointResponse.status +
+    (checkpointPayload && checkpointPayload.message ? " (" + checkpointPayload.message + ")" : ""));
+  const checkpoint = validateCheckpoint(checkpointPayload);
   if (status && status.dataset_revision === index.dataset_revision) {
     assert(status.model_compatibility === index.model_compatibility,
       "Supabase status model compatibility does not match V2.1.");
