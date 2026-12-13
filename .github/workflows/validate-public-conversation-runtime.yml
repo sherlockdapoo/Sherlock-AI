@@ -24,6 +24,7 @@ on:
       - 'tests/test_full_corpus_streamed_worker.cjs'
       - 'tests/test_live_supabase_range.cjs'
       - 'data/public-conversation-v1/**'
+      - 'data/public-conversation-v2/**'
       - 'scripts/validate_conversation_runtime.py'
       - 'scripts/build_conversation_range_index.py'
       - 'scripts/compare_conversation_range_index.py'
@@ -50,6 +51,7 @@ on:
       - 'tests/test_full_corpus_streamed_worker.cjs'
       - 'tests/test_live_supabase_range.cjs'
       - 'data/public-conversation-v1/**'
+      - 'data/public-conversation-v2/**'
       - 'scripts/validate_conversation_runtime.py'
       - 'scripts/build_conversation_range_index.py'
       - 'scripts/compare_conversation_range_index.py'
@@ -83,8 +85,10 @@ jobs:
           node --check webgpu-capability-probe.js
           node --check webgpu-training-backend.js
           node --check task-family-classifier-v1.js
-          python scripts/build_conversation_range_index.py --output "$RUNNER_TEMP/range-index.json"
-          python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index.json" data/public-conversation-v1/range-index.json
+          python scripts/build_conversation_range_index.py --output "$RUNNER_TEMP/range-index-v1.json"
+          python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index-v1.json" data/public-conversation-v1/range-index.json
+          python scripts/build_conversation_range_index.py --data-dir data/public-conversation-v2 --dataset-revision sherlock-public-conversation-v2-2026-12 --model-compatibility sherlock-conversation-corpus-v2-model-2026-12 --output "$RUNNER_TEMP/range-index-v2.json"
+          python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index-v2.json" data/public-conversation-v2/range-index.json
       - name: Verify cloud graph and Playground checkpoint integration
         run: node --test tests/test_cloud_playground_connect.cjs
       - name: Verify corpus shards and active runtime wiring
