@@ -910,19 +910,35 @@ function applyOptimizer(batchCount) {
       start === W1_OFFSET ||
       start === W2_OFFSET
     );
-    for (let i = start; i < end; i++) {
-      const gradient = gradientValues[i] * clip;
-      const gradientSquared = gradient * gradient;
-      const m = 0.9 * firstMoments[i] + 0.1 * gradient;
-      const v = 0.999 * secondMoments[i] + 0.001 * gradientSquared;
-      firstMoments[i] = m;
-      secondMoments[i] = v;
-      // Equivalent to lr * (m / correction1) /
-      // (sqrt(v / correction2) + epsilon), with constants precomputed.
-      const adaptiveUpdate = updateScale * m / (Math.sqrt(v) + scaledEpsilon);
-      const weightDecay = useWeightDecay ? decay * parameterValues[i] : 0;
-      parameterValues[i] -= adaptiveUpdate + weightDecay;
-      gradientValues[i] = 0;
+    if (useWeightDecay) {
+      // Keep the decay branch outside the per-parameter loop. The weight and
+      // bias ranges are contiguous, so this removes a conditional and a
+      // multiply from every bias update without changing AdamW semantics.
+      for (let i = start; i < end; i++) {
+        const gradient = gradientValues[i] * clip;
+        const gradientSquared = gradient * gradient;
+        const m = 0.9 * firstMoments[i] + 0.1 * gradient;
+        const v = 0.999 * secondMoments[i] + 0.001 * gradientSquared;
+        firstMoments[i] = m;
+        secondMoments[i] = v;
+        // Equivalent to lr * (m / correction1) /
+        // (sqrt(v / correction2) + epsilon), with constants precomputed.
+        const adaptiveUpdate = updateScale * m / (Math.sqrt(v) + scaledEpsilon);
+        parameterValues[i] -= adaptiveUpdate + decay * parameterValues[i];
+        gradientValues[i] = 0;
+      }
+    } else {
+      for (let i = start; i < end; i++) {
+        const gradient = gradientValues[i] * clip;
+        const gradientSquared = gradient * gradient;
+        const m = 0.9 * firstMoments[i] + 0.1 * gradient;
+        const v = 0.999 * secondMoments[i] + 0.001 * gradientSquared;
+        firstMoments[i] = m;
+        secondMoments[i] = v;
+        const adaptiveUpdate = updateScale * m / (Math.sqrt(v) + scaledEpsilon);
+        parameterValues[i] -= adaptiveUpdate;
+        gradientValues[i] = 0;
+      }
     }
   }
 }
