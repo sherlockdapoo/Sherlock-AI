@@ -1795,7 +1795,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.19, human conversation corpus refresh">v0.23.21</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.21, human conversation corpus v2.1">v0.23.21</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2381,7 +2381,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <section class="panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
     <button class="btn btn-secondary" id="resetSavedModelBtn" type="button">Reset saved model</button>
   </section>
-  <footer class="footer">Sherlock AI · local neural network training · latest model saved in this browser<br>Active cloud corpus: <a href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2.1" target="_blank" rel="noopener noreferrer">Sherlock public conversation corpus v2.1</a> · 28,500 training and 2,200 held-out validation conversations from ten public sources. Mixed-source licences are retained per source; see the attribution register. Training and validation remain separate.</footer>
+  <footer class="footer">Sherlock AI · local neural network training · latest model saved in this browser<br>Active cloud corpus: <a href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2.1" target="_blank" rel="noopener noreferrer">Sherlock public conversation corpus v2.1</a> · 47,650 training and 3,983 held-out validation conversations from ten public sources. Mixed-source licences are retained per source; see the attribution register. Training and validation remain separate.</footer>
     </div>
   </div>
 </main>
@@ -5788,7 +5788,7 @@ async function loadStandaloneCurriculum(signal, options = {}) {
   const index = await loader.loadIndex(signal);
   checkAbort();
   logSherlockEvent('Dataset startup: range index verified; train=' + index.train.examples + ', validation=' + index.validation.examples + '.');
-  if (index.corpus !== 'Sherlock AI public human conversation corpus v2.1' ||
+  if (index.corpus !== 'Sherlock AI public conversation corpus v2.1' ||
       index.dataset_revision !== NEURAL_DATASET_REVISION ||
       index.model_compatibility !== NEURAL_MODEL_COMPATIBILITY ||
       !Number.isInteger(index.train.examples) || index.train.examples < 1000 ||
