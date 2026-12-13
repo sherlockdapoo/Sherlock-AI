@@ -42,7 +42,7 @@ test("CPU cloud runner trains on full v2.1 corpus and resumes its latest checkpo
     const firstLog = await runSession(checkpoint, "");
     assert.match(firstLog, /"event":"runner-start".*"detailedProfiling":true/);
     assert.match(firstLog, /"event":"dataset-ready"/);
-    const streamEvents = firstLog.split(/\\r?\\n/)
+    const streamEvents = firstLog.split(/\r?\n/)
       .filter(line => line.includes('"event":"dataset-stream-complete"'))
       .map(line => JSON.parse(line));
     assert.deepEqual(streamEvents.map(event => [event.split, event.phase, event.records]), [
