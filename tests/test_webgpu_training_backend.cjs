@@ -184,6 +184,23 @@ test("compiles all compute stages and dispatches a complete batch update", async
   assert.ok(fake.buffers.every(buffer => buffer.destroyed), "all allocated GPU buffers must be released");
 });
 
+test("uses a branchless weight-decay mask in the optimizer shader", async () => {
+  const fake = createFakeGpu();
+  const backend = new fake.api.WebGPUTrainingBackend({
+    gpu: {requestAdapter: async () => ({limits: fake.device.limits, requestDevice: async () => fake.device})},
+    batchSize: 2,
+    vocabularySize: 4
+  });
+  await backend.initialize(state());
+  const optimizerShader = fake.shaders.find(shader => shader.includes("var<storage,read_write> p:array<f32>"));
+  assert.ok(optimizerShader, "optimizer shader should be compiled");
+  assert.ok(optimizerShader.includes("select(0.0,settings[2],(i<B1)||(i>=W2&&i<B2))"),
+    "weight decay should use a branchless select mask for matrix ranges");
+  assert.ok(!optimizerShader.includes("if(settings[2]>0.0"),
+    "optimizer shader should not branch per parameter on weight decay");
+  await backend.dispose();
+});
+
 test("rejects malformed batches before submitting GPU work", async () => {
   const fake = createFakeGpu();
   const backend = new fake.api.WebGPUTrainingBackend({gpu: {requestAdapter: async () => ({limits: fake.device.limits, requestDevice: async () => fake.device})}, batchSize: 2, vocabularySize: 4});
