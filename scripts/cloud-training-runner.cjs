@@ -344,21 +344,75 @@ async function ensureHuggingFaceCorpus() {
   process.stdout.write(JSON.stringify({event:"huggingface-corpus-sync-complete",revision:hfDatasetRevision,shards:shards.length,downloaded,reused,bytes:totalBytes,verified:true}) + "\\n");
 }
 async function stream(w,split,phase) {
-  const shards=index[split].shards;let id=phase==="count"?(split==="train"?100:10000):(split==="train"?20000:30000);
-  for(let si=0;si<shards.length;si++){
-    const shard=shards[si],raw=fs.readFileSync(path.join(dataDir,shard.path));
-    if(raw.length!==shard.bytes||hash(raw)!==shard.sha256)throw new Error("Shard integrity failure: "+shard.path);
-    for(let bi=0;bi<shard.ranges.length;bi++){
-      const range=shard.ranges[bi];
-      const result=await send(w,{
-        type:phase==="count"?"stream-count-chunk":"stream-encode-chunk",
-        id:id++,split,buffer:ab(raw.subarray(range.start,range.end)),
-        finalBlock:si===shards.length-1&&bi===shard.ranges.length-1,
-        lastBlockOfShard:bi===shard.ranges.length-1
-      },"stream-block-accepted");
-      if(phase==="count"&&result.records!==range.record_count)throw new Error("Count mismatch: "+shard.path);
+  if (split !== "train" && split !== "validation") throw new Error("Unknown cloud dataset split: " + split);
+  if (phase !== "count" && phase !== "encode") throw new Error("Unknown cloud dataset stream phase: " + phase);
+  const shards = index[split].shards;
+  let id = phase === "count" ? (split === "train" ? 100 : 10000) : (split === "train" ? 20000 : 30000);
+  let blocks = 0, bytesRead = 0, records = 0, maxBlockBytes = 0;
+  const maxIndexedBlockBytes = Number(index.range_block_max_bytes) || 65536;
+
+  for (let si = 0; si < shards.length; si++) {
+    const shard = shards[si];
+    const target = path.join(dataDir, shard.path);
+    const handle = await fs.promises.open(target, "r");
+    try {
+      const stat = await handle.stat();
+      if (!stat.isFile() || stat.size !== shard.bytes)
+        throw new Error("Shard size changed before streaming: " + shard.path);
+      let nextOffset = 0, shardRecords = 0;
+
+      for (let bi = 0; bi < shard.ranges.length; bi++) {
+        const range = shard.ranges[bi];
+        if (!Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end) ||
+            range.start !== nextOffset || range.end <= range.start || range.end > shard.bytes ||
+            range.end - range.start > maxIndexedBlockBytes ||
+            !Number.isSafeInteger(range.record_count) || range.record_count < 1 ||
+            !/^[a-f0-9]{64}$/i.test(range.sha256 || "")) {
+          throw new Error("Invalid or non-contiguous indexed range in " + shard.path + " block " + (bi + 1));
+        }
+
+        const length = range.end - range.start;
+        const buffer = Buffer.allocUnsafe(length);
+        let filled = 0;
+        while (filled < length) {
+          const read = await handle.read(buffer, filled, length - filled, range.start + filled);
+          if (!read.bytesRead) throw new Error("Unexpected end of shard while reading " + shard.path + " block " + (bi + 1));
+          filled += read.bytesRead;
+        }
+        if (hash(buffer) !== range.sha256.toLowerCase())
+          throw new Error("Range SHA-256 integrity failure: " + shard.path + " block " + (bi + 1));
+
+        const result = await send(w, {
+          type: phase === "count" ? "stream-count-chunk" : "stream-encode-chunk",
+          id: id++, split, buffer: ab(buffer),
+          finalBlock: si === shards.length - 1 && bi === shard.ranges.length - 1,
+          lastBlockOfShard: bi === shard.ranges.length - 1
+        }, "stream-block-accepted");
+        if (Number(result.records) !== range.record_count)
+          throw new Error("Worker record count mismatch: " + shard.path + " block " + (bi + 1));
+
+        nextOffset = range.end;
+        shardRecords += range.record_count;
+        records += range.record_count;
+        bytesRead += length;
+        blocks++;
+        maxBlockBytes = Math.max(maxBlockBytes, length);
+      }
+
+      if (nextOffset !== shard.bytes || shardRecords !== shard.examples)
+        throw new Error("Indexed ranges do not cover the complete shard: " + shard.path);
+    } finally {
+      await handle.close();
     }
   }
+
+  if (records !== index[split].examples)
+    throw new Error("Streamed " + split + " record total does not match the corpus index.");
+  process.stdout.write(JSON.stringify({
+    event: "dataset-stream-complete", split, phase, blocks, bytes: bytesRead,
+    records, maxBlockBytes, memoryBounded: true, verified: true
+  }) + "\n");
+  return {split, phase, blocks, bytesRead, records, maxBlockBytes};
 }
 function restorePayload(doc) {
   if(doc.schema!=="sherlock-cloud-checkpoint"||doc.schema_version!==1||
