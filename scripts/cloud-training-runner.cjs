@@ -79,13 +79,13 @@ async function restoreTrainingSeriesId() {
         status?.model_compatibility === index.model_compatibility &&
         status?.training_series_id) trainingSeriesId = Number(status.training_series_id);
     const previous = await supabaseRequest(
-      supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json",
+      supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json",
       {method:"GET"}
     );
     remoteResumeCheckpoint = await previous.json();
     previousRemoteCheckpoint = remoteResumeCheckpoint;
   } catch (error) {
-    // A v1 status row or absent v2 checkpoint is not a v2 resume candidate.
+    // A v1 status row or absent v2.1 checkpoint is not a v2.1 resume candidate.
     process.stderr.write(JSON.stringify({event:"cloud-series-restore-warning",error:error.message || String(error)}) + "\n");
   }
 }
@@ -129,11 +129,11 @@ function queueCloudCheckpoint(doc) {
   return enqueueRemote(async () => {
     const bytes = Buffer.from(JSON.stringify(doc));
     if (previousRemoteCheckpoint) {
-      await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2/previous/checkpoint.json", {
+      await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/previous/checkpoint.json", {
         method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: Buffer.from(JSON.stringify(previousRemoteCheckpoint))
       });
     }
-    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2/latest/checkpoint.json", {
+    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json", {
       method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: bytes
     });
     previousRemoteCheckpoint = doc;
