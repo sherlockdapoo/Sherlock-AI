@@ -5743,7 +5743,7 @@ async function loadStandaloneCurriculum(signal, options = {}) {
   };
   if (typeof DatasetRangeLoader !== 'function')
     throw new Error('The verified byte-range dataset loader did not load.');
-  const base = 'https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/cb51043b3f625d8224ad9c09377fb96cde1de31f/';
+  const base = 'https://huggingface.co/datasets/Sherlockpoo/sherlock-conversation-corpus-v2/resolve/a0ff16df26d50eb53f0ade468471c917678250b7/';
   const indexUrl = base + 'range-index.json';
   $('neuralMessage').textContent = 'Reading the verified conversation range index…';
   showDataProgress(0, 1, 'Loading compact range index');
