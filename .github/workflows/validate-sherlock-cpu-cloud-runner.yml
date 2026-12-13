@@ -48,7 +48,7 @@ jobs:
         run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
       - name: Cloud dashboard markup and JavaScript checks
         run: node --test tests/test_cloud_training_dashboard.cjs
-      - name: AdamW optimizer parity and hot-loop benchmark
+      - name: CPU AdamW optimizer numerical parity regression
         run: node --test tests/test_adamw_optimizer_kernel.cjs
       - name: Full v2 corpus CPU runner and checkpoint resume integration
         run: node --test tests/test_cloud_training_runner.cjs
