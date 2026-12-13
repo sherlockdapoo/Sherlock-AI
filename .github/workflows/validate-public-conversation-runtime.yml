@@ -91,6 +91,8 @@ jobs:
           python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index-v1.json" data/public-conversation-v1/range-index.json
           python scripts/build_conversation_range_index.py --data-dir data/public-conversation-v2 --dataset-revision sherlock-public-conversation-v2-2026-12 --model-compatibility sherlock-conversation-corpus-v2-model-2026-12 --output "$RUNNER_TEMP/range-index-v2.json"
           python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index-v2.json" data/public-conversation-v2/range-index.json
+          python scripts/build_conversation_range_index.py --data-dir data/public-conversation-v2.1 --dataset-revision sherlock-public-conversation-v2.1-2026-12 --model-compatibility sherlock-conversation-corpus-v2.1-model-2026-12 --output "$RUNNER_TEMP/range-index-v2.1.json"
+          python scripts/compare_conversation_range_index.py "$RUNNER_TEMP/range-index-v2.1.json" data/public-conversation-v2.1/range-index.json
       - name: Verify cloud graph and Playground checkpoint integration
         run: node --test tests/test_cloud_playground_connect.cjs
       - name: Verify corpus shards and active runtime wiring
