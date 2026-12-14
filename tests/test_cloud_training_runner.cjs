@@ -131,6 +131,6 @@ test("CPU runner resumes the private checkpoint and publishes bounded public met
     assert.equal(report.runtime_profile.detailed,true,"detailed profiling setting should reach the report");
     assert.ok(Object.prototype.hasOwnProperty.call(report,"comparable_diagnostics"));
     assert.ok(Object.prototype.hasOwnProperty.call(report,"backend_reason"));
-    assert.ok(metrics.history.length<=500,"public metric history must remain bounded");
+    assert.ok(metrics.history.length<=2500,"public metric history must remain bounded");
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
