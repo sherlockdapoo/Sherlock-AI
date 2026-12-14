@@ -137,8 +137,8 @@ button:not(:disabled):hover{filter:brightness(1.08)}
 </header>
 <section class="card" aria-label="Sherlock model playground">
  <div class="statusbar" role="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Checking your saved model…</span><span class="statusdetail" id="statusDetail">LOCAL MODEL</span></div>
- <p class="intro">Use the latest cloud-trained Sherlock checkpoint or switch to a saved model on this device. Generation runs locally in a background worker; this page never changes training weights or checkpoints.</p>
- <div class="sourcebar"><div class="source-choice"><label for="modelSource">Model source</label><select id="modelSource"><option value="cloud" selected>Latest cloud checkpoint</option><option value="device">Saved on this device</option></select></div><button class="ghost" id="refreshCloudModel" type="button">Refresh model ↻</button><span class="source-status" id="cloudModelUpdated" aria-live="polite">Cloud connection not checked yet</span></div>
+ <p class="intro">Use a model saved on this device. Generation runs locally in a background worker; this page does not connect to cloud checkpoint storage or change training weights.</p>
+ <div class="sourcebar"><div class="source-choice"><strong>Model source</strong><span>Saved on this device</span></div><span class="source-status" id="cloudModelUpdated" aria-live="polite">Device storage only</span></div>
  <div class="modelmeta" aria-label="Model details">
   <div class="metric"><span class="metric-label">Model version</span><span class="metric-value">v0.19.1</span></div>
   <div class="metric"><span class="metric-label">Training steps</span><span class="metric-value" id="modelSteps">—</span></div>
@@ -211,9 +211,6 @@ const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';
 const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2-model-2026-12';
 const PARAMETER_COUNT=167008;
 const WORKER_URL='../neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1';
-const SUPABASE_URL='https://ittbyagkbhwmhrgzdkwr.supabase.co';
-const SUPABASE_PUBLIC_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0dGJ5YWdrYmh3bWhyZ3pka3dyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzYwNDEsImV4cCI6MjExMjQxMjA0MX0.WO9rOH9zav-0bj7PNU9Fgg-HAMESfwaaXs6FlKM9veg';
-const CLOUD_CHECKPOINT_FUNCTION=SUPABASE_URL+'/functions/v1/playground-model-checkpoint';
 const MAX_HISTORY=8;
 const $=id=>document.getElementById(id);
 let worker=null;
@@ -568,66 +565,40 @@ function startWorker(datasets,record){
   catch(error){fail(new Error('Could not send the curriculum to the model worker: '+error.message));}
  });
 }
-async function fetchCloudCheckpoint(){
- const response=await fetch(CLOUD_CHECKPOINT_FUNCTION,{method:'GET',headers:{apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+SUPABASE_PUBLIC_KEY,Accept:'application/json'},cache:'no-store'});
- if(!response.ok)throw new Error('Cloud checkpoint access failed ('+response.status+').');
- const access=await response.json();
- if(!access||typeof access.signedUrl!=='string'||!access.signedUrl)throw new Error('The cloud checkpoint service did not return a signed model URL.');
- const modelResponse=await fetch(access.signedUrl,{cache:'no-store'});
- if(!modelResponse.ok)throw new Error('Could not download the latest cloud checkpoint ('+modelResponse.status+').');
- const doc=await modelResponse.json();
- if(doc.schema!=='sherlock-cloud-checkpoint'||Number(doc.schema_version)!==1||Number(doc.checkpoint_version)!==12)throw new Error('The cloud checkpoint format is not supported by this Playground.');
- if(doc.dataset_revision!==DATASET_REVISION||doc.model_compatibility!==MODEL_COMPATIBILITY||Number(doc.parameter_count)!==PARAMETER_COUNT)throw new Error('The latest cloud checkpoint is for a different model or dataset revision.');
- if(typeof doc.model_buffer_base64!=='string'||!doc.model_buffer_base64)throw new Error('The cloud checkpoint does not contain model weights.');
- const binary=atob(doc.model_buffer_base64),expected=PARAMETER_COUNT*3*Float32Array.BYTES_PER_ELEMENT;
- if(binary.length!==expected||Number(doc.model_buffer_bytes)!==expected)throw new Error('The cloud checkpoint weight size is invalid.');
- const bytes=new Uint8Array(expected);
- for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
- if(!crypto.subtle)throw new Error('This browser does not support secure checkpoint verification.');
- const digest=await crypto.subtle.digest('SHA-256',bytes);
- const checksum=Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,'0')).join('');
- if(checksum!==String(doc.model_buffer_sha256||''))throw new Error('Cloud checkpoint checksum verification failed; the model was not loaded.');
- const record={...(doc.metadata||{}),version:Number(doc.checkpoint_version),parameterCount:Number(doc.parameter_count),modelCompatibility:doc.model_compatibility,datasetRevision:doc.dataset_revision,modelBuffer:bytes.buffer,cloudSavedAt:doc.saved_at,cloudChecksum:checksum};
- validateCheckpoint(record);
- return record;
-}
 async function initialise(){
  if(loading)return;
  loading=true;
  $('retryLoad').disabled=true;
- $('refreshCloudModel').disabled=true;
  setReady(false);
  $('retryLoad').hidden=true;
- setStatus('Checking model source…','');
- const source=$('modelSource').value||'cloud';
+ setStatus('Checking saved model on this device…','');
  try{
-  setHint(source==='cloud'?'Connecting to the latest cloud-trained checkpoint…':'Reading the saved model on this device.');
-  const record=source==='cloud'?await fetchCloudCheckpoint():await findSavedCheckpoint();
+  setHint('Reading the saved model on this device.');
+  const record=await findSavedCheckpoint();
   validateCheckpoint(record);
   showCheckpointDetails(record);
-  $('statusDetail').textContent=source==='cloud'?'CLOUD MODEL':'DEVICE MODEL';
-  $('cloudModelUpdated').textContent=source==='cloud'?'Cloud checkpoint verified · '+new Date(record.cloudSavedAt||Date.now()).toLocaleString():'Using this device’s saved checkpoint';
-  setStatus(source==='cloud'?'Latest cloud model is ready':'Device model is ready','ready',source==='cloud'?'CLOUD CHECKPOINT':'DEVICE CHECKPOINT');
-  setHint(source==='cloud'?'Cloud checkpoint downloaded and checksum verified. Generation runs locally on this device.':'Saved device checkpoint loaded. Generation runs locally in your browser.');
+  $('statusDetail').textContent='DEVICE MODEL';
+  $('cloudModelUpdated').textContent='Using this device’s saved checkpoint';
+  setStatus('Device model is ready','ready','DEVICE CHECKPOINT');
+  setHint('Saved device checkpoint loaded. Generation runs locally in your browser.');
   const datasets=await loadDatasets();
   setHint('Loading the matching training vocabulary from the '+datasets.source+'.');
   await startWorker(datasets,record);
-  $('outputMeta').textContent=source==='cloud'?'Cloud model ready · local inference':'Device model ready';
+  $('outputMeta').textContent='Device model ready';
   $('retryLoad').hidden=true;
  }catch(error){
   stopWorker();
   setReady(false);
   setStatus('Model could not be loaded','error','ACTION NEEDED');
-  $('cloudModelUpdated').textContent=source==='cloud'?'Cloud model connection failed · '+(error.message||String(error)):'Device model unavailable';
+  $('cloudModelUpdated').textContent='Device model unavailable';
   setHint(error&&error.message?error.message:String(error),true);
   $('retryLoad').hidden=false;
-  setOutput('The model was not changed. Check the connection message above, then retry or switch model source.',true);
+  setOutput('The model was not changed. Check the message above, then retry after saving a compatible model on this device.',true);
   $('outputMeta').textContent='Not ready';
   console.error(error);
  }finally{
   loading=false;
   $('retryLoad').disabled=false;
-  $('refreshCloudModel').disabled=false;
  }
 }
 function seedFromPrompt(prompt){
@@ -730,8 +701,6 @@ $('clear').addEventListener('click',()=>{
 $('copyOutput').addEventListener('click',()=>copyText(lastOutput));
 $('regenerate').addEventListener('click',()=>{if(lastPrompt)generate(lastPrompt);});
 $('retryLoad').addEventListener('click',()=>{void initialise();});
-$('refreshCloudModel').addEventListener('click',()=>{if($('modelSource').value!=='cloud')$('modelSource').value='cloud';void initialise();});
-$('modelSource').addEventListener('change',()=>{void initialise();});
 $('prompt').addEventListener('input',updateCharCount);
 $('prompt').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();generate();}
