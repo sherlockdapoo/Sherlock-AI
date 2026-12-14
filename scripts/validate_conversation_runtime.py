@@ -249,7 +249,7 @@ def main() -> None:
         "const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';",
         "const MODEL_COMPATIBILITY='sherlock-conversation-corpus-v2-model-2026-12';",
         "const WORKER_URL='../neural-worker-v02149.js?v=0.23.7-branchless-adamw-v1';",
-        "async function findSavedCheckpoint()",
+        "async function findSavedCheckpoint(){",
         "Device storage only",
         "response.body.getReader()",
         "SHARD_STORE",
