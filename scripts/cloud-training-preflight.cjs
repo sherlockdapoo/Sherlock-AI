@@ -167,6 +167,7 @@ async function readCloudCheckpoint() {
   const token = process.env.HF_TOKEN || "";
   assert(token.length >= 20, "HF_TOKEN is missing or too short; private V2.1 checkpoint storage cannot be verified.");
   const repoId = "Sherlockpoo/sherlock-ai-v2-1-checkpoints";
+  const metricsRepoId = "Sherlockpoo/sherlock-ai-v2-1-metrics";
   const apiBase = String(process.env.HF_API_BASE_URL || "https://huggingface.co/api").replace(/\/$/, "");
   const resolveBase = String(process.env.HF_RESOLVE_BASE_URL || "https://huggingface.co").replace(/\/$/, "");
   const headers = {Authorization:"Bearer " + token};
@@ -174,34 +175,29 @@ async function readCloudCheckpoint() {
   assert(repoResponse.ok, "Private Hugging Face checkpoint repository access failed: HTTP " + repoResponse.status);
   const repo = await repoResponse.json();
   assert(repo.private === true, "V2.1 checkpoint repository must remain private.");
-  const status = await readSupabaseStatus();
-  const fileResponse = await fetch(resolveBase + "/" + repoId + "/resolve/main/v2.1/latest/checkpoint.json", {headers,redirect:"follow",signal:AbortSignal.timeout(30000)});
+
+  const metricsRepoResponse = await fetch(apiBase + "/datasets/" + metricsRepoId, {signal:AbortSignal.timeout(20000)});
+  assert(metricsRepoResponse.ok, "Public Hugging Face metrics repository is unavailable: HTTP " + metricsRepoResponse.status);
+  const metricsRepo = await metricsRepoResponse.json();
+  assert(metricsRepo.private === false, "V2.1 metrics repository must be public.");
+  const metricsResponse = await fetch(resolveBase + "/datasets/" + metricsRepoId + "/resolve/main/metrics.json",
+    {redirect:"follow",cache:"no-store",signal:AbortSignal.timeout(20000)});
+  assert(metricsResponse.ok, "Public Hugging Face metrics file is unavailable: HTTP " + metricsResponse.status);
+  const metrics = await metricsResponse.json();
+  assert(metrics.schema === "sherlock-ai-cloud-metrics" && metrics.schema_version === 1,
+    "Public Hugging Face metrics document schema is invalid.");
+  assert(metrics.status && Array.isArray(metrics.history) && metrics.history.length <= 500,
+    "Public Hugging Face metrics document structure or retention limit is invalid.");
+
+  const fileResponse = await fetch(resolveBase + "/" + repoId + "/resolve/main/v2.1/latest/checkpoint.json",
+    {headers,redirect:"follow",signal:AbortSignal.timeout(30000)});
+  const metricsSummary = {repository:metricsRepoId,public:true,historyRows:metrics.history.length,updatedAt:metrics.updated_at || null};
   if (fileResponse.status === 404) {
-    assert(!status || status.dataset_revision !== index.dataset_revision || !status.checkpoint_sha256,
-      "Supabase status advertises a V2.1 checkpoint, but the latest Hugging Face checkpoint is missing.");
-    return {available:false,store:"huggingface-private",repository:repoId,status:status ? status.status || "unknown" : "no-status-row"};
+    return {available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary};
   }
   assert(fileResponse.ok, "Hugging Face latest checkpoint read failed: HTTP " + fileResponse.status);
   const checkpoint = validateCheckpoint(await fileResponse.json());
-  if (status && status.dataset_revision === index.dataset_revision) {
-    assert(status.model_compatibility === index.model_compatibility, "Supabase status model compatibility does not match V2.1.");
-    if (status.checkpoint_sha256) assert(status.checkpoint_sha256 === checkpoint.sha256, "Supabase status/Hugging Face checkpoint checksum mismatch.");
-  }
-  return {available:true,store:"huggingface-private",repository:repoId,...checkpoint};
-}
-async function readSupabaseStatus() {
-  const baseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, ""), key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (!baseUrl && !key) return null;
-  assert(baseUrl.length > 0, "SUPABASE_URL is missing.");
-  assert(key.length >= 20, "SUPABASE_SERVICE_ROLE_KEY is missing or too short.");
-  const parsed = new URL(baseUrl), local = process.env.SH_CLOUD_PREFLIGHT_TEST_ALLOW_HTTP === "1" && ["127.0.0.1","localhost"].includes(parsed.hostname);
-  assert(parsed.protocol === "https:" || (parsed.protocol === "http:" && local), "SUPABASE_URL must use HTTPS outside loopback-only tests.");
-  assert(key.length >= 20, "SUPABASE_SERVICE_ROLE_KEY is missing or too short.");
-  const response = await fetch(baseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=status,dataset_revision,model_compatibility,checkpoint_sha256,checkpoint_bytes,updated_at",
-    {headers:{apikey:key,Authorization:"Bearer "+key},signal:AbortSignal.timeout(20000)});
-  assert(response.ok, "Supabase status read failed: HTTP " + response.status);
-  const rows = await response.json(); assert(Array.isArray(rows), "Supabase status response was not an array.");
-  return rows[0] || null;
+  return {available:true,store:"huggingface-private",repository:repoId,metrics:metricsSummary,...checkpoint};
 }
 
 async function main() {
