@@ -133,7 +133,7 @@ function queueCloudReport(sample) {
     training_series_id:trainingSeriesId,run_id:githubRunId,session_number:sessionNumber,
     dataset_revision:index.dataset_revision,...sample
   });
-  if (metricsDocument.history.length > 500) metricsDocument.history.splice(0, metricsDocument.history.length - 500);
+  if (metricsDocument.history.length  > 2500) metricsDocument.history.splice(0, metricsDocument.history.length - 2500);
   return publishMetrics(false);
 }
 function queueCloudCheckpoint(doc) {
