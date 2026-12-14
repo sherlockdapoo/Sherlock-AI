@@ -6806,8 +6806,6 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       history.splice(0,history.length,...document.history.slice(-2500));
       const text=history.slice(-4).reverse().map(x=>"Update "+fmt(x.steps,0)+" · train "+fmt(x.loss,4)+" · val "+fmt(x.validation_loss,4)+" · "+fmt(x.examples_per_second,1)+" ex/s").join("\\n");
       set("cloudReportHistory",text||"No periodic reports yet.");
-      const latest=history.at(-1);
-      if(latest)renderRuntimeProfile(latest.runtime_profile,latest.comparable_diagnostics,latest.backend_reason,latest.recorded_at);
       renderCharts();
       return document;
     }catch(error){
