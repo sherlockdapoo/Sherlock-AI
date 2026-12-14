@@ -15,7 +15,12 @@ test("research workspace has a distinct, structured information architecture",()
  for(const label of ["DATASET REVISION","MODEL COMPATIBILITY","TRAIN / VALIDATION","CHECKPOINT REPOSITORY"])assert.ok(html.includes(label));
  assert.ok(html.includes("sherlock-public-conversation-v2.1-2026-12"));
  assert.ok(html.includes("sherlock-conversation-corpus-v2.1-model-2026-12"));
- assert.ok(html.includes("v0.23.27"));
+ assert.ok(html.includes("Training runtime"));
+ assert.ok(html.includes("Weight decay"));
+ assert.ok(html.includes("0.0001"));
+ assert.ok(html.includes("resetSavedModelBtn"));
+ assert.ok(html.includes("private Hugging Face cloud checkpoints"));
+ assert.ok(html.includes("v0.23.28"));
  assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.23\.27">/);
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
@@ -27,6 +32,9 @@ test("cloud telemetry controls and existing graph bindings remain present",()=>{
  assert.ok(html.includes("document.history"));
  assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
  assert.match(html,/canvas\.onpointermove/);
+ assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
+ assert.ok(html.includes("tooltip.textContent"));
+ assert.ok(html.includes('event.pointerType!=="touch"'));
  assert.match(html,/options\.steps\?\.length/);
  assert.match(html,/Update 1 → /);
 });

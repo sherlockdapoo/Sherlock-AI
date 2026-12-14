@@ -1970,7 +1970,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 </style>
-<link rel="stylesheet" href="workspace.css?v=0.23.27">
+<link rel="stylesheet" href="workspace.css?v=0.23.28">
 </head>
 <body class="cloud-home">
 <button id="backToTop" type="button" aria-label="Scroll to top" title="Back to top">↑ Top</button>
@@ -1978,7 +1978,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="M11 7.5h14l5 5v15l-5 5H11l-5-5v-15z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M25.5 13H15l-3 3v2l3 2h10l3 2v2l-3 3H12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/><circle cx="29.5" cy="10.5" r="2" fill="#c17b45"/></svg></div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.27, human conversation corpus v2.1">v0.23.27</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.28, human conversation corpus v2.1">v0.23.28</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2053,12 +2053,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="cloud-chart-grid">
           <article class="cloud-card cloud-chart-card">
             <div class="cloud-card-head"><div><h3>Loss history</h3><p>Training and held-out validation loss</p></div><span id="cloudLossRange">Update 1 → live</span></div>
-            <canvas id="cloudLossChart" aria-label="Training and validation loss history" role="img"></canvas>
+            <canvas id="cloudLossChart" aria-label="Training and validation loss history" role="img"></canvas><div class="cloud-chart-tooltip" role="tooltip" aria-live="polite" hidden></div>
             <div class="cloud-legend"><span><i class="legend-train"></i> Training loss</span><span><i class="legend-validation"></i> Validation loss</span></div>
           </article>
           <article class="cloud-card cloud-chart-card">
             <div class="cloud-card-head"><div><h3>Throughput history</h3><p>Measured worker processing rate</p></div><span id="cloudSpeedRange">Examples / sec</span></div>
-            <canvas id="cloudSpeedChart" aria-label="Cloud training throughput history" role="img"></canvas>
+            <canvas id="cloudSpeedChart" aria-label="Cloud training throughput history" role="img"></canvas><div class="cloud-chart-tooltip" role="tooltip" aria-live="polite" hidden></div>
             <div class="cloud-legend"><span><i class="legend-speed"></i> Examples / second</span></div>
           </article>
         </div>
@@ -2664,8 +2664,48 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <textarea id="aqReport" readonly aria-label="Answer quality benchmark report" placeholder="Your report will appear here"></textarea>
 </section>
 </div></section>
-  <section class="panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
-    <button class="btn btn-secondary" id="resetSavedModelBtn" type="button">Reset saved model</button>
+  <section class="panel settings-panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
+    <div class="settings-page">
+      <header class="settings-heading"><div><div class="cloud-eyebrow">SHERLOCK AI / CONFIGURATION</div><h2>System configuration</h2><p>Read-only reference for the active V2.1 training and storage pipeline.</p></div><span class="settings-readonly">READ ONLY</span></header>
+      <section class="settings-section" aria-labelledby="settingsRuntimeTitle">
+        <div class="settings-section-heading"><div><span>01 / EXECUTION</span><h3 id="settingsRuntimeTitle">Training runtime</h3></div><small>Cloud-managed · no local training</small></div>
+        <div class="settings-grid">
+          <article class="settings-item"><span>Compute backend</span><strong>GitHub Actions hosted CPU</strong><small>The website is a control and monitoring surface.</small></article>
+          <article class="settings-item"><span>Session policy</span><strong>Up to 3 chained sessions</strong><small>Maximum 345 minutes per session.</small></article>
+          <article class="settings-item"><span>Preflight</span><strong>Before every session</strong><small>Read-only checks for dataset, model and storage compatibility.</small></article>
+          <article class="settings-item"><span>Training trigger</span><strong>Manual GitHub Actions dispatch</strong><small>Opening the dashboard never starts training.</small></article>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="settingsModelTitle">
+        <div class="settings-section-heading"><div><span>02 / MODEL & DATA</span><h3 id="settingsModelTitle">Pinned model configuration</h3></div><small>V2.1 revisions</small></div>
+        <div class="settings-grid">
+          <article class="settings-item settings-item-wide"><span>Dataset revision</span><strong>sherlock-public-conversation-v2.1-2026-12</strong><small>47,650 training · 3,983 validation · 51,633 total records · 96 verified shards.</small></article>
+          <article class="settings-item settings-item-wide"><span>Model compatibility</span><strong>sherlock-conversation-corpus-v2.1-model-2026-12</strong><small>167,008 trainable parameters.</small></article>
+          <article class="settings-item"><span>Optimizer</span><strong>AdamW</strong></article><article class="settings-item"><span>Learning rate</span><strong>0.0005</strong></article>
+          <article class="settings-item"><span>Weight decay</span><strong>0.0001</strong></article><article class="settings-item"><span>Batch size</span><strong>32</strong></article>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="settingsStorageTitle">
+        <div class="settings-section-heading"><div><span>03 / PERSISTENCE</span><h3 id="settingsStorageTitle">Checkpoint and metrics storage</h3></div><small>Hugging Face repositories</small></div>
+        <div class="settings-grid">
+          <article class="settings-item settings-item-wide"><span>Private model repository</span><strong>Sherlockpoo / sherlock-ai-v2-1-checkpoints</strong><small>Latest: v2.1/latest/checkpoint.json · recovery: v2.1/previous/checkpoint.json.</small><a href="https://huggingface.co/Sherlockpoo/sherlock-ai-v2-1-checkpoints" target="_blank" rel="noopener">Open private checkpoint repository ↗</a></article>
+          <article class="settings-item settings-item-wide"><span>Public metrics repository</span><strong>Sherlockpoo / sherlock-ai-v2-1-metrics</strong><small>Read-only dashboard feed · metric history capped at 2,500 published samples.</small><a href="https://huggingface.co/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics" target="_blank" rel="noopener">Open public metrics dataset ↗</a></article>
+          <article class="settings-item"><span>Credential boundary</span><strong>GitHub Actions secret</strong><small>HF_TOKEN stays in the runner.</small></article>
+          <article class="settings-item"><span>Database dependency</span><strong>None</strong><small>No active Supabase calls.</small></article>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="settingsBrowserTitle">
+        <div class="settings-section-heading"><div><span>04 / CLIENT</span><h3 id="settingsBrowserTitle">Browser and Playground</h3></div><small>Device-local inference</small></div>
+        <div class="settings-grid">
+          <article class="settings-item"><span>Playground model source</span><strong>Saved on this device</strong><small>The standalone Playground does not fetch cloud checkpoints.</small></article>
+          <article class="settings-item"><span>Prompt handling</span><strong>Local to this page</strong><small>Prompt history is not uploaded by the Playground.</small></article>
+        </div>
+      </section>
+      <section class="settings-danger" aria-labelledby="settingsResetTitle">
+        <div><span>DEVICE-LOCAL ACTION</span><h3 id="settingsResetTitle">Reset saved browser model</h3><p>This affects model data stored in this browser only. It does not delete or overwrite private Hugging Face cloud checkpoints.</p></div>
+        <button class="btn btn-secondary" id="resetSavedModelBtn" type="button">Reset saved model</button>
+      </section>
+    </div>
   </section>
   <footer class="footer">Sherlock AI · cloud training and model evaluation · V2.1<br>Active corpus: <a href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2.1" target="_blank" rel="noopener noreferrer">Sherlock public conversation corpus v2.1</a> · 47,650 training and 3,983 held-out validation conversations from ten public sources. Mixed-source licences are retained per source; see the attribution register. Training and validation remain separate.</footer>
     </div>
@@ -6957,6 +6997,8 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
   function statusPill(status){const pill=$c("cloudLivePill");if(!pill)return;const s=String(status||"idle").toLowerCase();pill.className="cloud-live-pill"+(s==="running"||s==="queued"?" is-running":(["completed","idle"].includes(s)?" is-ready":""));set("cloudLiveText",s==="running"?"Training live":s==="queued"?"Queued":s==="completed"?"Run completed":s==="failed"?"Run failed":s==="cancelled"?"Run cancelled":"Cloud ready");}
   function drawChart(id,series,unitLabel="",options={}){
     const canvas=$c(id);if(!canvas)return;
+    const tooltip=canvas.parentElement?.querySelector(".cloud-chart-tooltip");
+    if(tooltip)tooltip.hidden=true;
     const rect=canvas.getBoundingClientRect();
     const w=Math.max(320,Math.round(rect.width||canvas.parentElement?.clientWidth||640));
     const h=240,ratio=Math.max(1,window.devicePixelRatio||1);
@@ -7027,8 +7069,9 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       const step=options.steps?.[index]??history[index]?.steps??"—";
       const details=series.map(item=>item.label+": "+(Number.isFinite(item.values[index])?fmt(item.values[index],4)+" "+unitLabel:"not measured"));
       canvas.title="Update "+fmt(step,0)+"\n"+details.join("\n");
+      if(tooltip){tooltip.textContent="Update "+fmt(step,0)+" · "+details.join(" · ");tooltip.hidden=false;}
     };
-    canvas.onpointerleave=()=>{canvas.title=unitLabel+" history · move over the chart for a sample";};
+    canvas.onpointerleave=event=>{canvas.title=unitLabel+" history · move over the chart for a sample";if(event.pointerType!=="touch"&&tooltip)tooltip.hidden=true;};
     canvas.title=unitLabel+" history · move over the chart for a sample";
   }
   function buildThroughputValues(rows){
