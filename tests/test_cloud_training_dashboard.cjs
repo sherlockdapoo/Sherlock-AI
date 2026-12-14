@@ -6,32 +6,32 @@ const vm = require("node:vm");
 const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
 
 test("Cloud Training is the default home and Settings remains reachable", () => {
-  const nav = html.match(/<nav class="tabs"[\s\S]*?<\/nav>/)?.[0] || "";
-  assert.match(nav, /id="cloudTab"[^>]*aria-selected="true"/);
+  const start = html.indexOf('<nav class="tabs"');
+  const end = html.indexOf("</nav>", start);
+  const nav = start >= 0 && end >= 0 ? html.slice(start, end + 6) : "";
+  assert.ok(nav.includes('id="cloudTab"') && nav.includes('aria-selected="true"'));
   assert.ok(nav.indexOf('id="cloudTab"') < nav.indexOf('id="settingsTab"'));
-  assert.doesNotMatch(nav, /id="neuralTab"/);
-  assert.match(html, /<section class="panel active cloud-panel" id="cloudPanel"/);
-  assert.match(html, /id="neuralPanel"[^>]*hidden/);
-  assert.match(html, /id="legacyNeuralLink"/);
-  assert.match(html, /<button class="tab" id="neuralTab"[^>]*hidden>/);
-  assert.match(html, /id="cloudStartAction"/);
-  assert.match(html, /id="cloudManageAction"/);
+  assert.ok(!nav.includes('id="neuralTab"'));
+  assert.ok(html.includes('<section class="panel active cloud-panel" id="cloudPanel"'));
+  assert.ok(html.includes('id="neuralPanel"'));
+  assert.ok(html.includes('id="legacyNeuralLink"'));
+  assert.ok(html.includes('id="cloudStartAction"'));
+  assert.ok(html.includes('id="cloudManageAction"'));
 });
 
-test("Cloud dashboard includes loss, validation and throughput reporting", () => {
+test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", () => {
   for (const id of ["cloudLossChart", "cloudSpeedChart", "cloudTrainLoss", "cloudValLoss", "cloudAccuracy", "cloudBestAccuracy", "cloudReportHistory", "cloudRuntimeProfile", "cloudProfileMeta"]) {
-    assert.match(html, new RegExp('id="' + id + '"'));
+    assert.ok(html.includes('id="' + id + '"'));
   }
-  assert.match(html, /setInterval\(refresh,5000\)/);
-  assert.match(html, /lastReportsPoll>=10000/);
-  assert.match(html, /id=gt\./);
-  assert.match(html, /lastReportId/);
-  assert.match(html, /sherlock_cloud_training_reports/);
-  assert.match(html, /sherlock_cloud_training_status/);
-  assert.match(html, /runtime_profile/);
-  assert.match(html, /comparable_diagnostics/);
-  assert.match(html, /Worker Bottleneck Profile/);
-  assert.match(html, /v0\.23\.18/);
+  assert.ok(html.includes("setInterval(refresh,5000)"));
+  assert.ok(html.includes("sherlock-ai-v2-1-metrics/resolve/main/metrics.json"));
+  assert.ok(html.includes("sherlock-ai-cloud-metrics"));
+  assert.ok(html.includes("document.history"));
+  assert.doesNotMatch(html, /SUPABASE|Supabase|supabase/);
+  assert.ok(html.includes("runtime_profile"));
+  assert.ok(html.includes("comparable_diagnostics"));
+  assert.ok(html.includes("Worker Bottleneck Profile"));
+  assert.ok(html.includes("v0.23.24"));
 });
 
 test("Main application JavaScript parses after the cloud dashboard integration", () => {

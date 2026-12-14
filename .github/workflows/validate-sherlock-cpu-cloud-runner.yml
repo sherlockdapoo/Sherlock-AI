@@ -4,6 +4,7 @@ on:
   push:
     branches: [cloud-training-runner, cloud-training-dashboard, conversation-corpus-v2]
     paths:
+      - 'README.md'
       - 'scripts/cloud-training-runner.cjs'
       - '.github/workflows/cleanup-old-artifacts.yml'
       - 'index.html'
@@ -13,6 +14,9 @@ on:
       - 'tests/test_adamw_optimizer_kernel.cjs'
       - 'tests/test_v2_1_streamed_worker_parity.cjs'
       - 'scripts/cloud-training-preflight.cjs'
+      - 'scripts/hf-checkpoint-store.py'
+      - 'scripts/hf-metrics-store.py'
+      - 'tests/fixtures/huggingface_hub.py'
       - 'tests/test_cloud_training_preflight.cjs'
       - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
       - 'data/public-conversation-v2.1/**'
@@ -23,6 +27,7 @@ on:
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
   pull_request:
     paths:
+      - 'README.md'
       - 'index.html'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
       - 'tests/test_cloud_training_dashboard.cjs'
@@ -30,6 +35,8 @@ on:
       - 'tests/test_cloud_training_runner.cjs'
       - 'tests/test_v2_1_streamed_worker_parity.cjs'
       - 'scripts/cloud-training-preflight.cjs'
+      - 'scripts/hf-metrics-store.py'
+      - 'tests/fixtures/huggingface_hub.py'
       - 'tests/test_cloud_training_preflight.cjs'
       - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
       - 'data/public-conversation-v2.1/**'
@@ -54,6 +61,7 @@ jobs:
         run: |
           node --check scripts/cloud-training-runner.cjs
           node --check scripts/cloud-training-preflight.cjs
+          python -m py_compile scripts/hf-checkpoint-store.py scripts/hf-metrics-store.py tests/fixtures/huggingface_hub.py
           node --check neural-worker-v02149.js
       - name: Validate manual workflow YAML
         run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/sherlock-cpu-cloud-preflight.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
@@ -69,3 +77,8 @@ jobs:
         run: node --test tests/test_v2_1_streamed_worker_parity.cjs
       - name: Read-only cloud training preflight regression
         run: node --test tests/test_cloud_training_preflight.cjs
+      - name: Verify private checkpoints and public Hugging Face metrics access
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: node scripts/cloud-training-preflight.cjs

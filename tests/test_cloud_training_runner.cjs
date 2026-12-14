@@ -5,7 +5,6 @@ const os = require("node:os");
 const path = require("node:path");
 const {spawn} = require("node:child_process");
 const crypto = require("node:crypto");
-const http = require("node:http");
 
 const root = path.join(__dirname, "..");
 const runner = path.join(root, "scripts", "cloud-training-runner.cjs");
@@ -14,6 +13,9 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const env = {
       ...process.env,
+      HF_TOKEN: "test-hf-token-for-private-repo",
+      PYTHONPATH: path.join(root, "tests/fixtures"),
+      SH_HF_TEST_STORE_DIR: path.join(path.dirname(checkpointPath), "hf-store"),
       SH_CLOUD_CHECKPOINT: checkpointPath,
       SH_CLOUD_TRAINING_MINUTES: "2",
       SH_CLOUD_MAX_STEPS: "1",
@@ -85,88 +87,51 @@ test("CPU cloud runner trains on full v2.1 corpus and resumes its latest checkpo
   }
 });
 
-test("CPU runner automatically resumes the latest private cloud checkpoint and publishes status", {timeout: 1000000}, async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-storage-"));
-  const seedPath = path.join(directory, "seed-checkpoint.json");
-  const outputPath = path.join(directory, "checkpoint.json");
-  const calls = [];
-  let reportFailuresRemaining = 1;
-  const seedLog = await runSession(seedPath, "");
-  assert.match(seedLog, /"event":"training-complete"/);
-  assert.match(seedLog, /"runtimeProfile":\{"batches":[1-9]/, "worker progress logs should expose measured batch timings");
-  const seed = JSON.parse(fs.readFileSync(seedPath, "utf8"));
-  const server = http.createServer(async (req, res) => {
-    const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
-    const body = Buffer.concat(chunks);
-    calls.push({method:req.method,url:req.url,authorization:req.headers.authorization,body});
-    if (req.method === "POST" && req.url.includes("/rest/v1/sherlock_cloud_training_reports") && reportFailuresRemaining > 0) {
-      reportFailuresRemaining--;
-      res.writeHead(520, {"Content-Type":"text/plain"});
-      res.end("temporary upstream failure");
-      return;
-    }
-    if (req.method === "GET" && req.url.includes("sherlock_cloud_training_status")) {
-      res.writeHead(200, {"Content-Type":"application/json"});
-      res.end(JSON.stringify([{training_series_id:777,dataset_revision:"sherlock-public-conversation-v2.1-2026-12",model_compatibility:"sherlock-conversation-corpus-v2.1-model-2026-12"}]));
-      return;
-    }
-    if (req.method === "GET" && req.url.includes("/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json")) {
-      res.writeHead(200, {"Content-Type":"application/json"});
-      res.end(JSON.stringify(seed));
-      return;
-    }
-    res.writeHead(200, {"Content-Type":"application/json"});
-    res.end(JSON.stringify({ok:true}));
-  });
-  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  const base = "http://127.0.0.1:" + server.address().port;
-  try {
-    const log = await runSession(outputPath, "", {
-      SUPABASE_URL:base,
-      SUPABASE_SERVICE_ROLE_KEY:"test-service-role-key",
-      GITHUB_RUN_ID:"12345",
-      GITHUB_SERVER_URL:"https://github.com",
-      GITHUB_REPOSITORY:"sherlockdapoo/Sherlock-AI",
-      SH_CLOUD_SESSION_NUMBER:"1",
-      SH_CLOUD_SESSIONS_TOTAL:"1",
-      SH_CLOUD_MAX_STEPS:"700"
+test("CPU runner resumes the private checkpoint and publishes bounded public metrics",{timeout:1000000},async()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-storage-"));
+  const seedPath=path.join(directory,"seed-checkpoint.json");
+  const outputPath=path.join(directory,"checkpoint.json");
+  try{
+    const seedLog=await runSession(seedPath,"",{
+      GITHUB_RUN_ID:"777",GITHUB_SERVER_URL:"https://github.com",
+      GITHUB_REPOSITORY:"sherlockdapoo/Sherlock-AI",SH_CLOUD_MAX_STEPS:"1"
     });
-    assert.match(log, /"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
-    assert.match(log, /"event":"cloud-checkpoint-persisted"/);
-    assert.match(log, /"event":"cloud-persistence-retry".*"attempt":1/, "temporary Supabase failures should be retried");
-    const uploads = calls.filter(x => x.method === "POST" && x.url.includes("/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json"));
-    const upload = uploads.at(-1);
-    assert.ok(upload, "latest checkpoint should be uploaded to the private bucket");
-    assert.equal(upload.authorization, "Bearer test-service-role-key");
-    const uploaded = JSON.parse(upload.body.toString("utf8"));
-    assert.equal(uploaded.metadata.steps, 701, "automatic resume must continue from the saved update and perform the requested new updates");
-    const status = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_status"));
-    assert.ok(status.length >= 1, "runner should publish at least one status report");
-    const finalStatus = JSON.parse(status.at(-1).body.toString("utf8"));
-    assert.equal(finalStatus.run_id, 12345);
-    assert.equal(finalStatus.status, "completed");
-    assert.equal(finalStatus.dataset_revision, "sherlock-public-conversation-v2.1-2026-12");
-    assert.equal(finalStatus.training_series_id, 777);
-    const reports = calls.filter(x => x.method === "POST" && x.url.includes("/rest/v1/sherlock_cloud_training_reports"));
-    assert.ok(reports.length >= 1, "runner should append periodic metric reports");
-    const reportRows = reports.map(x => JSON.parse(x.body.toString("utf8")));
-    const report = reportRows.at(-1);
-    assert.equal(report.training_series_id, 777);
-    assert.equal(report.dataset_revision, "sherlock-public-conversation-v2.1-2026-12");
-    assert.ok(Object.prototype.hasOwnProperty.call(report, "runtime_profile"), "reports should include the runtime profile field");
-    assert.ok(report.runtime_profile && report.runtime_profile.batches > 0, "final report should include measured worker batch timings");
-    assert.equal(report.runtime_profile.detailed, true, "detailed profiling setting should reach the report");
-    const firstProfileIndex = reportRows.findIndex(row => row.runtime_profile && row.runtime_profile.batches > 0);
-    assert.notEqual(firstProfileIndex, -1, "at least one report should publish worker timings");
-    assert.ok(firstProfileIndex < reportRows.length - 1,
-      "worker timings should be published during training, not only in the final stop message");
-    assert.ok(reportRows.slice(firstProfileIndex).every(row => row.runtime_profile && row.runtime_profile.batches > 0),
-      "evaluation reports must retain timings from throttled progress messages");
-    assert.ok(Object.prototype.hasOwnProperty.call(report, "comparable_diagnostics"), "reports should include comparable diagnostic data");
-    assert.ok(Object.prototype.hasOwnProperty.call(report, "backend_reason"), "reports should include backend fallback details");
-  } finally {
-    await new Promise(resolve => server.close(resolve));
-    fs.rmSync(directory, {recursive:true, force:true});
-  }
+    assert.match(seedLog,/"event":"training-complete"/);
+    assert.match(seedLog,/"runtimeProfile":\{"batches":[1-9]/,"worker progress logs should expose measured batch timings");
+    const metricsPath=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-metrics","metrics.json");
+    const seedMetrics=JSON.parse(fs.readFileSync(metricsPath,"utf8"));
+    assert.equal(seedMetrics.schema,"sherlock-ai-cloud-metrics");
+    assert.equal(seedMetrics.status.training_series_id,777);
+    assert.equal(seedMetrics.status.status,"completed");
+    assert.ok(seedMetrics.history.length>0,"runner should append periodic metric history");
+    const log=await runSession(outputPath,"",{
+      GITHUB_RUN_ID:"12345",GITHUB_SERVER_URL:"https://github.com",
+      GITHUB_REPOSITORY:"sherlockdapoo/Sherlock-AI",SH_CLOUD_SESSION_NUMBER:"1",
+      SH_CLOUD_SESSIONS_TOTAL:"1",SH_CLOUD_MAX_STEPS:"700"
+    });
+    assert.match(log,/"event":"checkpoint-restored","source":"latest-private-cloud","steps":1/);
+    assert.match(log,/"event":"cloud-checkpoint-persisted"/);
+    assert.match(log,/"event":"cloud-metrics-persisted".*"store":"huggingface-public"/);
+    const checkpointRoot=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1");
+    const uploaded=JSON.parse(fs.readFileSync(path.join(checkpointRoot,"latest","checkpoint.json"),"utf8"));
+    const previous=JSON.parse(fs.readFileSync(path.join(checkpointRoot,"previous","checkpoint.json"),"utf8"));
+    assert.ok(previous.metadata.steps>=1&&previous.metadata.steps<uploaded.metadata.steps,
+      "previous checkpoint must be the valid checkpoint immediately preceding latest");
+    assert.equal(uploaded.metadata.steps,701,"automatic resume must continue from the saved update and perform the requested new updates");
+    const metrics=JSON.parse(fs.readFileSync(metricsPath,"utf8"));
+    assert.equal(metrics.status.run_id,12345);
+    assert.equal(metrics.status.status,"completed");
+    assert.equal(metrics.status.dataset_revision,"sherlock-public-conversation-v2.1-2026-12");
+    assert.equal(metrics.status.training_series_id,777,"a resumed run should retain its training series");
+    assert.ok(metrics.history.length>=2,"metric history should survive a new chained workflow session");
+    const report=metrics.history.at(-1);
+    assert.equal(report.training_series_id,777);
+    assert.equal(report.dataset_revision,"sherlock-public-conversation-v2.1-2026-12");
+    assert.ok(metrics.status.runtime_profile&&metrics.status.runtime_profile.batches>0,"latest status should include measured worker batch timings");
+    assert.equal(metrics.status.runtime_profile.detailed,true,"detailed profiling setting should reach the status");
+    assert.ok(Object.prototype.hasOwnProperty.call(metrics.status,"comparable_diagnostics"));
+    assert.ok(Object.prototype.hasOwnProperty.call(metrics.status,"backend_reason"));
+    assert.ok(!Object.prototype.hasOwnProperty.call(report,"runtime_profile"),"history rows should remain compact");
+    assert.ok(metrics.history.length<=2500,"public metric history must remain bounded");
+  }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });

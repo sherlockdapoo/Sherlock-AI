@@ -6,54 +6,47 @@ const path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const main=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const playground=fs.readFileSync(path.join(root,"playground/index.html"),"utf8");
-const edge=fs.readFileSync(path.join(root,"supabase/functions/playground-model-checkpoint/index.ts"),"utf8");
 
 test("cloud throughput graph redraws after the cloud tab becomes visible",()=>{
  assert.match(main,/sherlock-cloud-tab-open/);
  assert.match(main,/ResizeObserver/);
- assert.match(main,/lastReportsSeriesId/);
+ assert.match(main,/fetchMetrics/);
+ assert.match(main,/METRICS_URL/);
  assert.match(main,/cloudSpeedChart/);
  assert.match(main,/examples_per_second/);
 });
-test("playground defaults to the latest cloud checkpoint and supports device fallback",()=>{
- assert.match(playground,/<option value="cloud" selected>Latest cloud checkpoint<\/option>/);
- assert.match(playground,/<option value="device">Saved on this device<\/option>/);
- assert.match(playground,/fetchCloudCheckpoint/);
- assert.match(playground,/functions\/v1\/playground-model-checkpoint/);
- assert.match(playground,/crypto\.subtle\.digest/);
- assert.match(playground,/model_buffer_sha256/);
+test("legacy Playground uses only a saved model on this device",()=>{
+ assert.ok(playground.includes("Saved on this device"));
+ assert.ok(playground.includes("findSavedCheckpoint"));
+ assert.ok(playground.includes("Device storage only"));
+ assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase|fetchCloudCheckpoint|playground-model-checkpoint/);
+ assert.doesNotMatch(playground,/<option value="cloud"/);
 });
-test("checkpoint signer keeps service credentials server-side and returns a short-lived signed URL",()=>{
- assert.match(edge,/SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
- assert.match(edge,/object\/sign/);
- assert.match(edge,/expiresIn/);
- assert.doesNotMatch(playground,/SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
+test("active website and legacy Playground do not call Supabase",()=>{
+ assert.doesNotMatch(main,/SUPABASE|Supabase|supabase/);
+ assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase/);
 });
-
-test("Cloud Training starts the supported workflow from the dashboard and exposes its editable inputs",()=>{
+test("Cloud Training opens GitHub Actions without a Supabase dispatch",()=>{
  assert.match(main,/id="cloudStartAction" type="button"/);
- assert.doesNotMatch(main,/id="cloudStartAction" href=/);
- assert.ok(main.includes("functions/v1/sherlock-cloud-training-dispatch"));
- for(const id of ["cloudSessions","cloudMinutes","cloudMaxSteps","cloudResumeSession","cloudResumeRunId","cloudDetailedProfile"])assert.ok(main.includes('id="'+id+'"'));
+ assert.match(main,/window\.open\(WORKFLOW_URL/);
+ assert.ok(main.includes("METRICS_URL"));
+ assert.ok(main.includes("v0.23.24"));
+ assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
+ assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
- assert.ok(main.includes("v0.23.12"));
 });
-test("cloud training dispatch keeps the GitHub token server-side and validates workflow inputs",()=>{
+test("legacy dispatch function is isolated from the active dashboard",()=>{
  const dispatch=fs.readFileSync(path.join(root,"supabase/functions/sherlock-cloud-training-dispatch/index.ts"),"utf8");
  assert.ok(dispatch.includes("GITHUB_ACTIONS_TOKEN"));
  assert.ok(dispatch.includes("actions/workflows/sherlock-cpu-cloud-training.yml/dispatches"));
- for(const key of ["training_minutes","max_steps","detailed_profile","resume_run_id"])assert.ok(dispatch.includes(key));
  assert.ok(!main.includes("GITHUB_ACTIONS_TOKEN"));
+ assert.doesNotMatch(main,/functions\/v1\/sherlock-cloud-training-dispatch/);
 });
-
-test("cloud dispatch accepts numeric input using digit validation",()=>{
- const dispatch=fs.readFileSync(path.join(root,"supabase/functions/sherlock-cloud-training-dispatch/index.ts"),"utf8");
- assert.ok(dispatch.includes("/^\\\\d+$/")===false);
- assert.ok(dispatch.includes("/^\\d+$/"));
- assert.ok(dispatch.includes("/^\\d{1,20}$/"));
- assert.ok(main.includes("/^\\d+$/"));
+test("active dashboard does not send training inputs through Supabase",()=>{
+ assert.doesNotMatch(main,/SUPABASE|Supabase|supabase/);
+ assert.ok(main.includes("Choose the number of sessions"));
+ assert.ok(main.includes("WORKFLOW_URL"));
 });
-
 test("throughput chart uses robust scaling and compact y-axis labels",()=>{
  assert.ok(main.includes('options.robustY&&all.length>=8'));
  assert.ok(main.includes('const p95=sorted[Math.min(sorted.length-1,Math.ceil((sorted.length-1)*.95))]'));
@@ -88,19 +81,24 @@ test("cloud throughput history version is incremented",()=>{
 });
 
 
-test("cloud training automatically restores the latest compatible private checkpoint",()=>{
+test("cloud training automatically restores private checkpoints and publishes public metrics",()=>{
  const runner=fs.readFileSync(path.join(root,"scripts/cloud-training-runner.cjs"),"utf8");
  const workflow=fs.readFileSync(path.join(root,".github/workflows/sherlock-cpu-cloud-training.yml"),"utf8");
+ const checkpointStore=fs.readFileSync(path.join(root,"scripts/hf-checkpoint-store.py"),"utf8");
  assert.match(runner,/let remoteQueue = Promise\.resolve\(\), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null/);
- assert.match(runner,/if \(!supabaseUrl \|\| !supabaseServiceKey\) return/);
- assert.match(runner,/latest\/checkpoint\.json/);
- assert.match(runner,/remoteResumeCheckpoint = await previous\.json\(\)/);
+ assert.match(runner,/runHfCheckpointStore\("download", remotePath\)/);
+ assert.match(runner,/runHfMetricsStore\("download", metricsDownload\)/);
+ assert.match(runner,/runHfMetricsStore\("upload", metricsPath\)/);
+ assert.match(runner,/metricsDocument\.history/);
+ assert.match(checkpointStore,/v2\\.1\\/latest\\/checkpoint\\.json/);
  assert.match(runner,/const resumeDocument = resumePath[\s\S]*?: remoteResumeCheckpoint/);
  assert.match(runner,/source:resumePath\?"manual-artifact":"latest-private-cloud"/);
- assert.doesNotMatch(workflow,/steps\.auto_resume/);
+ assert.doesNotMatch(runner,/SUPABASE|Supabase|supabase/);
+ assert.doesNotMatch(workflow,/SUPABASE|Supabase|supabase/);
+ assert.match(workflow,/HF_TOKEN: \$\{\{ secrets\.HF_TOKEN \}\}/);
  assert.match(workflow,/if: \$\{\{ inputs\.resume_run_id != '' \}\}/);
  assert.match(workflow,/SH_CLOUD_RESUME: \$\{\{ inputs\.resume_run_id != ''/);
  assert.match(workflow,/latest private cloud checkpoint automatically/);
- assert.match(main,/automatic latest checkpoint/);
- assert.match(main,/v0\.23\.15/);
+ assert.match(main,/latest compatible checkpoint/);
+ assert.match(main,/v0\.23\.24/);
 });

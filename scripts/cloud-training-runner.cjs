@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
+const {execFileSync} = require("node:child_process");
 const {performance} = require("node:perf_hooks");
 const root = path.resolve(__dirname, "..");
 const dataDir = path.join(root, "data/public-conversation-v2.1");
@@ -19,8 +20,14 @@ const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_M
 const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
 const detailedProfiling = process.env.SH_CLOUD_DETAILED_PROFILE === "1";
 const parameterCount = 167008;
-const supabaseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const hfCheckpointScript = path.join(root, "scripts/hf-checkpoint-store.py");
+function runHfCheckpointStore(action, file) {
+  if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for private V2.1 checkpoint storage.");
+  try { return execFileSync(process.env.PYTHON || "python3", [hfCheckpointScript, action, file], {cwd:root, env:process.env, encoding:"utf8", stdio:["ignore","pipe","pipe"]}); }
+  catch (error) { if (action === "download" && error.status === 3) return ""; throw new Error("Hugging Face checkpoint " + action + " failed: " + String(error.stderr || error.message).slice(0,500)); }
+}
+const hfMetricsScript = path.join(root, "scripts/hf-metrics-store.py");
+const metricsPath = checkpointPath + ".metrics.json";
 const githubRunId = Number(process.env.GITHUB_RUN_ID) || null;
 const githubRunUrl = githubRunId && process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY
   ? process.env.GITHUB_SERVER_URL + "/" + process.env.GITHUB_REPOSITORY + "/actions/runs/" + githubRunId : null;
@@ -28,129 +35,139 @@ const sessionNumber = Math.max(1, Number(process.env.SH_CLOUD_SESSION_NUMBER) ||
 const sessionsTotal = Math.max(1, Number(process.env.SH_CLOUD_SESSIONS_TOTAL) || 1);
 let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false;
-let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0;
+let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0, lastMetricSampleAt = 0;
 let lastTelemetry = {};
 let lastThroughputSample = null;
+let metricsDocument = {
+  schema:"sherlock-ai-cloud-metrics", schema_version:1, updated_at:null,
+  status:{status:"idle",message:"Waiting for the first V2.1 cloud training session.",dataset_revision:index.dataset_revision,
+    model_compatibility:index.model_compatibility,run_id:null,training_series_id:null,session_number:0,sessions_total:0,
+    steps:0,examples:0,examples_per_second:null,loss:null,validation_loss:null,accuracy:null,best_accuracy:null,
+    learning_rate:0.0005,optimizer:"adamw",backend:"cpu",runtime_profile:null,comparable_diagnostics:null,
+    checkpoint_sha256:null,checkpoint_bytes:null,checkpoint_saved_at:null},
+  history:[]
+};
 // Evaluation messages do not carry runtime timings. Preserve the latest worker
 // profile so evaluation/checkpoint samples do not blank the live bottleneck panel.
 let lastRuntimeProfile = null;
 let lastComparableDiagnostics = null;
-let remoteWarningShown = false;
 
-function enqueueRemote(task) {
-  if (!supabaseUrl || !supabaseServiceKey) {
-    if (!remoteWarningShown) {
-      remoteWarningShown = true;
-      process.stdout.write(JSON.stringify({event:"cloud-storage-not-configured",message:"Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets to enable persistent cloud weights and live reports."}) + "\\n");
-    }
-    return Promise.resolve();
+function runHfMetricsStore(action, file) {
+  if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for public V2.1 metrics publishing.");
+  try {
+    return execFileSync(process.env.PYTHON || "python3", [hfMetricsScript, action, file], {
+      cwd:root, env:process.env, encoding:"utf8", stdio:["ignore","pipe","pipe"]
+    });
+  } catch (error) {
+    if (action === "download" && error.status === 3) return "";
+    throw new Error("Hugging Face metrics " + action + " failed: " + String(error.stderr || error.message).slice(0,500));
   }
+}
+function enqueueRemote(task) {
   remoteQueue = remoteQueue.then(async () => {
     let lastError = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        await task();
-        return;
-      } catch (error) {
+      try { await task(); return; }
+      catch (error) {
         lastError = error;
         const message = error && error.message ? error.message : String(error);
-        const transient = /Supabase request (?:408|425|429|500|502|503|504|520|522|523|524)\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
+        const transient = /HTTP (?:408|425|429|500|502|503|504)\\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
         if (!transient || attempt === 3) break;
-        process.stdout.write(JSON.stringify({event:"cloud-persistence-retry",attempt,error:message.slice(0,300)}) + "\\n");
-        await new Promise(resolve => setTimeout(resolve, attempt * 750));
+        process.stdout.write(JSON.stringify({event:"cloud-metrics-retry",attempt,error:message.slice(0,300)}) + "\\n");
+        await new Promise(resolve => setTimeout(resolve, attempt * 1000));
       }
     }
-    throw lastError || new Error("Cloud persistence failed.");
+    throw lastError || new Error("Cloud metrics publishing failed.");
   }).catch(error => {
-    process.stderr.write(JSON.stringify({event:"cloud-persistence-warning",error:error.message || String(error)}) + "\\n");
+    process.stderr.write(JSON.stringify({event:"cloud-metrics-warning",error:error.message || String(error)}) + "\\n");
   });
   return remoteQueue;
 }
 async function restoreTrainingSeriesId() {
-  if (!supabaseUrl || !supabaseServiceKey) return;
-  try {
-    const response = await supabaseRequest(
-      supabaseUrl + "/rest/v1/sherlock_cloud_training_status?singleton=eq.true&select=training_series_id,dataset_revision,model_compatibility",
-      {method:"GET"}
-    );
-    const rows = await response.json();
-    const status = rows[0];
-    if (status?.dataset_revision === index.dataset_revision &&
-        status?.model_compatibility === index.model_compatibility &&
-        status?.training_series_id) trainingSeriesId = Number(status.training_series_id);
-    const previous = await supabaseRequest(
-      supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json",
-      {method:"GET"}
-    );
-    remoteResumeCheckpoint = await previous.json();
-    previousRemoteCheckpoint = remoteResumeCheckpoint;
-  } catch (error) {
-    // A v1 status row or absent v2.1 checkpoint is not a v2.1 resume candidate.
-    process.stderr.write(JSON.stringify({event:"cloud-series-restore-warning",error:error.message || String(error)}) + "\n");
+  if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is missing; refusing to train without durable private checkpoint storage.");
+  const metricsDownload = metricsPath + ".hf-download";
+  const hasMetrics = runHfMetricsStore("download", metricsDownload);
+  if (hasMetrics) {
+    try {
+      const saved = JSON.parse(fs.readFileSync(metricsDownload, "utf8"));
+      if (saved.schema !== "sherlock-ai-cloud-metrics" || saved.schema_version !== 1 ||
+          !saved.status || !Array.isArray(saved.history) || saved.history.length > 2500)
+        throw new Error("Public Hugging Face metrics document is incompatible or exceeds its retention limit.");
+      if (saved.status.dataset_revision === index.dataset_revision &&
+          saved.status.model_compatibility === index.model_compatibility) {
+        metricsDocument = saved;
+        if (saved.status.training_series_id) trainingSeriesId = Number(saved.status.training_series_id);
+      }
+    } finally { fs.rmSync(metricsDownload, {force:true}); }
   }
+  const remotePath = checkpointPath + ".hf-download";
+  const downloaded = runHfCheckpointStore("download", remotePath);
+  if (!downloaded) { remoteResumeCheckpoint = null; previousRemoteCheckpoint = null; return; }
+  const doc = JSON.parse(fs.readFileSync(remotePath, "utf8"));
+  restorePayload(doc);
+  remoteResumeCheckpoint = doc; previousRemoteCheckpoint = doc;
+  fs.rmSync(remotePath, {force:true});
 }
-async function supabaseRequest(url, options) {
-  const response = await fetch(url, { ...options, headers: {
-    apikey: supabaseServiceKey,
-    Authorization: "Bearer " + supabaseServiceKey,
-    ...(options.headers || {})
-  }});
-  if (!response.ok) throw new Error("Supabase request " + response.status + ": " + (await response.text()).slice(0, 500));
-  return response;
+function publishMetrics(force) {
+  const now = Date.now();
+  if (!force && now - lastMetricsPublishAt < 30000) return Promise.resolve();
+  lastMetricsPublishAt = now;
+  metricsDocument.updated_at = new Date(now).toISOString();
+  const payload = JSON.stringify(metricsDocument);
+  return enqueueRemote(async () => {
+    writeAtomic(metricsPath, payload);
+    runHfMetricsStore("upload", metricsPath);
+    process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\\n");
+  });
 }
 function queueCloudStatus(values) {
   const snapshot = {
-    singleton: true, run_id: githubRunId, workflow_run_url: githubRunUrl, training_series_id: trainingSeriesId,
-    session_number: sessionNumber, sessions_total: sessionsTotal,
-    dataset_revision: index.dataset_revision, model_compatibility: index.model_compatibility,
-    updated_at: new Date().toISOString(), ...values
+    run_id:githubRunId, workflow_run_url:githubRunUrl, training_series_id:trainingSeriesId,
+    session_number:sessionNumber, sessions_total:sessionsTotal,
+    dataset_revision:index.dataset_revision, model_compatibility:index.model_compatibility,
+    updated_at:new Date().toISOString(), ...values
   };
-  return enqueueRemote(async () => {
-    await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_status?on_conflict=singleton", {
-      method: "POST",
-      headers: {"Content-Type":"application/json", Prefer:"resolution=merge-duplicates,return=minimal"},
-      body: JSON.stringify(snapshot)
-    });
-  });
+  metricsDocument.status = {...metricsDocument.status,...snapshot};
+  return publishMetrics(snapshot.status !== "running");
 }
-function queueCloudReport(sample) {
-  return enqueueRemote(async () => {
-    await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_reports", {
-      method:"POST",
-      headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
-      body:JSON.stringify({
-        training_series_id:trainingSeriesId,run_id:githubRunId,session_number:sessionNumber,
-        dataset_revision:index.dataset_revision,...sample
-      })
-    });
+function queueCloudReport(sample, force) {
+  const now = Date.now();
+  if (!force && now - lastMetricSampleAt < 30000) return Promise.resolve();
+  lastMetricSampleAt = now;
+  metricsDocument.history.push({
+    training_series_id:trainingSeriesId,run_id:githubRunId,session_number:sessionNumber,
+    dataset_revision:index.dataset_revision,...sample
   });
+  if (metricsDocument.history.length  > 2500) metricsDocument.history.splice(0, metricsDocument.history.length - 2500);
+  return publishMetrics(false);
 }
 function queueCloudCheckpoint(doc) {
-  return enqueueRemote(async () => {
-    const bytes = Buffer.from(JSON.stringify(doc));
+  const bytes = Buffer.from(JSON.stringify(doc));
+  remoteQueue = remoteQueue.then(async () => {
+    const currentFile = checkpointPath + ".hf-current", previousFile = checkpointPath + ".hf-previous";
     if (previousRemoteCheckpoint) {
-      await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/previous/checkpoint.json", {
-        method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: Buffer.from(JSON.stringify(previousRemoteCheckpoint))
-      });
+      writeAtomic(previousFile, JSON.stringify(previousRemoteCheckpoint));
+      runHfCheckpointStore("upload-previous", previousFile);
+      fs.rmSync(previousFile, {force:true});
     }
-    await supabaseRequest(supabaseUrl + "/storage/v1/object/sherlock-model-checkpoints/v2.1/latest/checkpoint.json", {
-      method: "POST", headers: {"Content-Type":"application/json","x-upsert":"true"}, body: bytes
-    });
+    writeAtomic(currentFile, JSON.stringify(doc));
+    runHfCheckpointStore("upload", currentFile);
+    fs.rmSync(currentFile, {force:true});
     previousRemoteCheckpoint = doc;
-    await supabaseRequest(supabaseUrl + "/rest/v1/sherlock_cloud_training_status?on_conflict=singleton", {
-      method: "POST",
-      headers: {"Content-Type":"application/json", Prefer:"resolution=merge-duplicates,return=minimal"},
-      body: JSON.stringify({
-        singleton:true,run_id:githubRunId,workflow_run_url:githubRunUrl,training_series_id:trainingSeriesId,
-        session_number:sessionNumber,sessions_total:sessionsTotal,status:"running",
-        dataset_revision:index.dataset_revision,model_compatibility:index.model_compatibility,
-        checkpoint_sha256:doc.model_buffer_sha256,checkpoint_bytes:bytes.length,
-        checkpoint_saved_at:doc.saved_at,updated_at:new Date().toISOString(),
-        message:"Latest checkpoint saved to private cloud storage."
-      })
-    });
-    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\\n");
-  });
+    metricsDocument.status = {...metricsDocument.status,run_id:githubRunId,workflow_run_url:githubRunUrl,
+      training_series_id:trainingSeriesId,session_number:sessionNumber,sessions_total:sessionsTotal,
+      status:"running",dataset_revision:index.dataset_revision,model_compatibility:index.model_compatibility,
+      checkpoint_sha256:doc.model_buffer_sha256,checkpoint_bytes:bytes.length,
+      checkpoint_saved_at:doc.saved_at,updated_at:new Date().toISOString(),
+      message:"Latest checkpoint saved to private Hugging Face storage."};
+    metricsDocument.updated_at = new Date().toISOString();
+    writeAtomic(metricsPath, JSON.stringify(metricsDocument));
+    runHfMetricsStore("upload", metricsPath);
+    lastMetricsPublishAt = Date.now();
+    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\\n");
+    process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\\n");
+  }).catch(error => { process.stderr.write(JSON.stringify({event:"cloud-checkpoint-persistence-failed",error:error.message || String(error)}) + "\\n"); throw error; });
+  return remoteQueue;
 }
 function publishProgress(m) {
   // Capture worker timing data before report throttling. Progress messages arrive
@@ -200,8 +217,8 @@ function publishProgress(m) {
     message:"Training is active on the GitHub-hosted CPU runner."
   };
   lastTelemetry = row;
-  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,backend_reason:row.backend_reason,runtime_profile:row.runtime_profile,comparable_diagnostics:row.comparable_diagnostics,recorded_at:new Date().toISOString()};
-  queueCloudReport(sample);
+  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,recorded_at:new Date().toISOString()};
+  queueCloudReport(sample, m.type === "stopped");
   queueCloudStatus(row);
 }
 
@@ -461,7 +478,7 @@ async function main(){
     resumeLearningRate=loaded.learningRate;
     if(resumePath)queueCloudCheckpoint(resumeDocument);
     await remoteQueue;
-    process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":"latest-private-cloud",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:!!(supabaseUrl&&supabaseServiceKey)})+"\n");
+    process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":"latest-private-cloud",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:true,checkpointStore:"huggingface-private"})+"\n");
   } else {
     process.stdout.write(JSON.stringify({event:"checkpoint-not-found",message:"No compatible saved checkpoint was found; starting a fresh model."})+"\n");
   }
