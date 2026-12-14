@@ -11,7 +11,8 @@ const edge=fs.readFileSync(path.join(root,"supabase/functions/playground-model-c
 test("cloud throughput graph redraws after the cloud tab becomes visible",()=>{
  assert.match(main,/sherlock-cloud-tab-open/);
  assert.match(main,/ResizeObserver/);
- assert.match(main,/fetchMetrics/);\n assert.match(main,/METRICS_URL/);
+ assert.match(main,/fetchMetrics/);
+ assert.match(main,/METRICS_URL/);
  assert.match(main,/cloudSpeedChart/);
  assert.match(main,/examples_per_second/);
 });
