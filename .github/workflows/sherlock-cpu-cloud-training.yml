@@ -48,8 +48,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       SH_CLOUD_SESSION_NUMBER: "1"
       SH_CLOUD_SESSIONS_TOTAL: ${{ inputs.sessions }}
@@ -59,7 +57,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install private checkpoint client
+      - name: Install Hugging Face checkpoint and metrics client
         run: python -m pip install --disable-pip-version-check "huggingface_hub>=0.30,<2"
       - name: Download manually selected checkpoint artifact
         if: ${{ inputs.resume_run_id != '' }}
@@ -103,8 +101,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       SH_CLOUD_SESSION_NUMBER: "2"
       SH_CLOUD_SESSIONS_TOTAL: ${{ inputs.sessions }}
@@ -114,7 +110,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install private checkpoint client
+      - name: Install Hugging Face checkpoint and metrics client
         run: python -m pip install --disable-pip-version-check "huggingface_hub>=0.30,<2"
       - name: Download session 1 checkpoint
         uses: actions/download-artifact@v4
@@ -149,8 +145,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       SH_CLOUD_SESSION_NUMBER: "3"
       SH_CLOUD_SESSIONS_TOTAL: ${{ inputs.sessions }}
@@ -160,7 +154,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install private checkpoint client
+      - name: Install Hugging Face checkpoint and metrics client
         run: python -m pip install --disable-pip-version-check "huggingface_hub>=0.30,<2"
       - name: Download session 2 checkpoint
         uses: actions/download-artifact@v4
