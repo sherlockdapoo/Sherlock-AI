@@ -33,7 +33,6 @@ on:
     paths:
       - 'index.html'
       - 'playground/index.html'
-      - 'supabase/functions/playground-model-checkpoint/**'
       - 'tests/test_cloud_playground_connect.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
@@ -48,7 +47,6 @@ on:
       - 'tests/test_worker_starts_training_immediately.cjs'
       - 'tests/test_neural_graph_history.cjs'
       - 'tests/test_full_corpus_streamed_worker.cjs'
-      - 'tests/test_live_supabase_range.cjs'
       - 'data/public-conversation-v1/**'
       - 'data/public-conversation-v2/**'
       - 'data/public-conversation-v2.1/**'
