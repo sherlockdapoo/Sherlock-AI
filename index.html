@@ -6803,7 +6803,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       const document=await res.json();
       if(document.schema!=="sherlock-ai-cloud-metrics"||document.schema_version!==1||!document.status||!Array.isArray(document.history))
         throw new Error("Public metrics document has an unsupported format");
-      history.splice(0,history.length,...document.history.slice(-500));
+      history.splice(0,history.length,...document.history.slice(-2500));
       const text=history.slice(-4).reverse().map(x=>"Update "+fmt(x.steps,0)+" · train "+fmt(x.loss,4)+" · val "+fmt(x.validation_loss,4)+" · "+fmt(x.examples_per_second,1)+" ex/s").join("\\n");
       set("cloudReportHistory",text||"No periodic reports yet.");
       const latest=history.at(-1);
