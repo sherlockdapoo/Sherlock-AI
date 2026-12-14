@@ -1,0 +1,60 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const root=path.resolve(__dirname,"..");
+const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+const css=fs.readFileSync(path.join(root,"workspace.css"),"utf8");
+const playground=fs.readFileSync(path.join(root,"playground","index.html"),"utf8");
+const playgroundCss=fs.readFileSync(path.join(root,"playground","workspace.css"),"utf8");
+const runtimeValidator=fs.readFileSync(path.join(root,"scripts","validate_conversation_runtime.py"),"utf8");
+
+test("research workspace has a distinct, structured information architecture",()=>{
+ for(const id of ["cloudTelemetry","cloudOperations","cloudDiagnostics","cloudPlayground"])assert.ok(html.includes('id="'+id+'"'),"missing section "+id);
+ for(const label of ["DATASET REVISION","MODEL COMPATIBILITY","TRAIN / VALIDATION","CHECKPOINT REPOSITORY"])assert.ok(html.includes(label));
+ assert.ok(html.includes("sherlock-public-conversation-v2.1-2026-12"));
+ assert.ok(html.includes("sherlock-conversation-corpus-v2.1-model-2026-12"));
+ assert.ok(html.includes("Training runtime"));
+ assert.ok(html.includes("Weight decay"));
+ assert.ok(html.includes("0.0001"));
+ assert.ok(html.includes("resetSavedModelBtn"));
+ assert.ok(html.includes("private Hugging Face cloud checkpoints"));
+ assert.ok(html.includes("v0.23.28"));
+ assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.23\.28">/);
+ assert.match(css,/--workspace-paper:#f1f2ed/);
+ assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
+});
+
+test("cloud telemetry controls and existing graph bindings remain present",()=>{
+ for(const id of ["cloudLossChart","cloudSpeedChart","cloudSteps","cloudSpeed","cloudTrainLoss","cloudValLoss","cloudAccuracy","cloudBestAccuracy","cloudStartAction","cloudManageAction","cloudCopyResume","cloudRefresh","cloudWeightStatus","cloudWeightHash","cloudReportHistory","cloudRuntimeProfile","cloudPlaygroundFrame"])assert.ok(html.includes('id="'+id+'"'),"missing binding "+id);
+ assert.ok(html.includes("sherlock-ai-v2-1-metrics/resolve/main/metrics.json"));
+ assert.ok(html.includes("document.history"));
+ assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
+ assert.match(html,/canvas\.onpointermove/);
+ assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
+ assert.ok(html.includes("tooltip.textContent"));
+ assert.ok(html.includes('event.pointerType!=="touch"'));
+ assert.match(html,/options\.steps\?\.length/);
+ assert.match(html,/Update 1 → /);
+});
+
+test("full cloud metric history remains intact and chart decimation preserves endpoints",()=>{
+ assert.match(html,/const sample=history\.length>900\?history\.filter\(\(_,i\)=>i===0\|\|i===history\.length-1/);
+ assert.match(html,/set\("cloudLossRange","Update 1 → "\+\(history\.at\(-1\)\?\.steps\|\|"live"\)\)/);
+ assert.match(html,/history\.length>2500|slice\(-2500\)|MAX_CLOUD_HISTORY/);
+});
+
+test("Playground is versioned and retains its device-local inference contract",()=>{
+ assert.ok(playground.includes("<title>Sherlock AI · Playground 1.42</title>"));
+ assert.ok(playground.includes("PLAYGROUND 1.42"));
+ assert.ok(playground.includes("Saved on this device"));
+ assert.ok(playground.includes("findSavedCheckpoint"));
+ assert.ok(playground.includes("Device storage only"));
+ assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase|fetchCloudCheckpoint|playground-model-checkpoint/);
+ assert.match(playground,/<link rel="stylesheet" href="workspace\.css\?v=1\.42">/);
+ assert.ok(playgroundCss.includes("--bg:#f1f2ed"));
+ assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.42</title>"));
+ assert.ok(runtimeValidator.includes("PLAYGROUND 1.42"));
+ assert.ok(playground.includes("playground-stage-label"));
+});

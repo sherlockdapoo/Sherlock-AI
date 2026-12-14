@@ -30,7 +30,7 @@ test("Cloud Training opens GitHub Actions without a Supabase dispatch",()=>{
  assert.match(main,/id="cloudStartAction" type="button"/);
  assert.match(main,/window\.open\(WORKFLOW_URL/);
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.23.26"));
+ assert.ok(main.includes("v0.23.28"));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
@@ -44,7 +44,7 @@ test("legacy dispatch function is isolated from the active dashboard",()=>{
 });
 test("active dashboard does not send training inputs through Supabase",()=>{
  assert.doesNotMatch(main,/SUPABASE|Supabase|supabase/);
- assert.ok(main.includes("Choose the number of sessions"));
+ assert.ok(main.includes("Choose up to three chained sessions"));
  assert.ok(main.includes("WORKFLOW_URL"));
 });
 test("throughput chart uses robust scaling and compact y-axis labels",()=>{
@@ -53,7 +53,7 @@ test("throughput chart uses robust scaling and compact y-axis labels",()=>{
  assert.ok(main.includes('axisMax=Math.max(p95,0.5)*1.14'));
  assert.ok(main.includes('options.compactAxis&&Math.abs(value)>=1000'));
  assert.ok(main.includes('median "+fmt(median,1)'));
- assert.ok(main.includes('{robustY:true,compactAxis:true}'));
+ assert.ok(main.includes('{robustY:true,compactAxis:true,steps:sample.map(x=>x.steps)}'));
  assert.ok(main.includes('v0.23.13'));
 });
 

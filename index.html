@@ -1970,14 +1970,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 </style>
+<link rel="stylesheet" href="workspace.css?v=0.23.28">
 </head>
 <body class="cloud-home">
 <button id="backToTop" type="button" aria-label="Scroll to top" title="Back to top">↑ Top</button>
 <main class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="logo" aria-hidden="true">S</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.25, human conversation corpus v2.1">v0.23.26</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="M11 7.5h14l5 5v15l-5 5H11l-5-5v-15z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M25.5 13H15l-3 3v2l3 2h10l3 2v2l-3 3H12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/><circle cx="29.5" cy="10.5" r="2" fill="#c17b45"/></svg></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.28, human conversation corpus v2.1">v0.23.28</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -1987,35 +1988,138 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
     <aside class="sidebar" id="workspaceSidebar" aria-label="Main navigation">
       <div class="sidebar-heading">
-        <span class="sidebar-kicker">WORKSPACE</span>
-        <strong>Explore Sherlock</strong>
-        <small>Choose a section</small>
+        <span class="sidebar-kicker">RESEARCH / 01</span>
+        <strong>Workspace</strong>
+        <small>Model operations</small>
       </div>
       <div class="tabs-wrap">
         <nav class="tabs" role="tablist" aria-label="Sherlock AI sections">
-          <button class="tab" id="cloudTab" type="button" role="tab" data-tab="cloud" aria-selected="true" aria-controls="cloudPanel"><span class="tab-icon">☁</span> Cloud Training</button>
+          <button class="tab" id="cloudTab" type="button" role="tab" data-tab="cloud" aria-selected="true" aria-controls="cloudPanel"><span class="tab-icon" aria-hidden="true">01</span> Cloud training</button>
           
           
-          <button class="tab" id="settingsTab" type="button" role="tab" data-tab="settings" aria-selected="false" aria-controls="settingsPanel"><span class="tab-icon">⚙</span> Settings</button>
+          <button class="tab" id="settingsTab" type="button" role="tab" data-tab="settings" aria-selected="false" aria-controls="settingsPanel"><span class="tab-icon" aria-hidden="true">02</span> Settings</button>
         </nav>
       </div>
       <div class="sidebar-footer">
         <button class="tab" id="neuralTab" type="button" role="tab" data-tab="neural" aria-selected="false" aria-controls="neuralPanel" hidden>Local Lab fallback</button>
-        <small>Cloud-first workspace</small><a href="#" id="legacyNeuralLink">Local Lab (legacy) <span aria-hidden="true">↗</span></a>
+        <small>SHERLOCK AI · V2.1</small><a href="#" id="legacyNeuralLink">Legacy lab <span aria-hidden="true">↗</span></a>
       </div>
     </aside>
     <div class="workspace-content">
   <section class="panel active cloud-panel" id="cloudPanel" role="tabpanel" aria-labelledby="cloudTab">
     <div class="cloud-page">
-      <div class="cloud-heading"><div><div class="cloud-eyebrow">SHERLOCK / REMOTE COMPUTE</div><div class="cloud-title-row"><h2>Cloud training command centre</h2></div><p>Live training telemetry, validation reports and persistent model checkpoints.</p></div><div class="cloud-live-pill" id="cloudLivePill"><i></i><span id="cloudLiveText">Connecting…</span></div></div>
-      <section class="cloud-hero"><div class="cloud-hero-main"><div class="cloud-hero-kicker"><span class="cloud-pulse"></span> CPU WORKER <span>·</span> HUMAN CORPUS V2.1</div><h3 id="cloudHeroStatus">Waiting for cloud telemetry</h3><p id="cloudHeroMessage">The dashboard checks GitHub Actions and the cloud status store automatically.</p><div class="cloud-hero-meta"><span id="cloudRunMeta">No run detected</span><span id="cloudUpdatedMeta">Awaiting first update</span></div></div><div class="cloud-hero-side"><span class="cloud-session-label">SESSION</span><strong id="cloudSessionValue">—</strong><small id="cloudSessionCaption">No active session</small><div class="cloud-progress"><i id="cloudProgressFill"></i></div><small id="cloudProgressLabel">Waiting for worker</small></div></section>
-      <div class="cloud-kpis"><article class="cloud-kpi"><span>Training updates</span><strong id="cloudSteps">—</strong><small>Optimizer steps</small></article><article class="cloud-kpi"><span>Training throughput</span><strong id="cloudSpeed">—</strong><small>Examples per second</small></article><article class="cloud-kpi"><span>Training loss</span><strong id="cloudTrainLoss">—</strong><small>Moving training loss</small></article><article class="cloud-kpi"><span>Validation loss</span><strong id="cloudValLoss">—</strong><small>Held-out evaluation</small></article><article class="cloud-kpi"><span>Validation accuracy</span><strong id="cloudAccuracy">—</strong><small>Current measured accuracy</small></article><article class="cloud-kpi"><span>Best accuracy</span><strong id="cloudBestAccuracy">—</strong><small>Best held-out result</small></article></div>
-      <div class="cloud-chart-grid"><article class="cloud-card cloud-chart-card"><div class="cloud-card-head"><div><h3>Loss history</h3><p>Training and validation · full run timeline</p></div><span id="cloudLossRange">Update 1 → live</span></div><canvas id="cloudLossChart" aria-label="Training and validation loss history"></canvas><div class="cloud-legend"><span><i class="legend-train"></i> Training loss</span><span><i class="legend-validation"></i> Validation loss</span></div></article><article class="cloud-card cloud-chart-card"><div class="cloud-card-head"><div><h3>Throughput history</h3><p>Worker speed across the current run</p></div><span id="cloudSpeedRange">Examples / sec</span></div><canvas id="cloudSpeedChart" aria-label="Cloud training throughput history"></canvas><div class="cloud-legend"><span><i class="legend-speed"></i> Examples / second</span></div></article></div>
-      <div class="cloud-lower-grid"><article class="cloud-card cloud-control-card"><div class="cloud-card-head"><div><h3>Cloud training controls</h3><p>Configure and launch cloud runs securely in GitHub Actions.</p></div><span class="cloud-secure-tag">GITHUB ACTIONS</span></div><p class="cloud-control-note">Training settings are selected on GitHub Actions. The dashboard reads public metrics and does not need a GitHub token.</p><div class="cloud-control-grid"><button class="cloud-action primary" id="cloudStartAction" type="button">Open GitHub training workflow ↗</button><a class="cloud-action" id="cloudManageAction" href="https://github.com/sherlockdapoo/Sherlock-AI/actions" target="_blank" rel="noopener">View / stop active run ↗</a><button class="cloud-action" id="cloudCopyResume" type="button" disabled>Copy manual resume details</button><button class="cloud-action" id="cloudRefresh" type="button">Refresh telemetry</button></div><p class="cloud-control-note" id="cloudControlNote" role="status" aria-live="polite">Choose up to three chained sessions and up to 345 minutes per session on the GitHub Actions workflow page. The latest compatible checkpoint is resumed automatically unless you select a manual artifact.</p></article>
-      <article class="cloud-card cloud-weight-card"><div class="cloud-card-head"><div><h3>Cloud model weights</h3><p>Private, persistent checkpoint storage</p></div><span class="cloud-lock">PRIVATE</span></div><div class="cloud-weight-state"><span class="cloud-weight-icon">◈</span><div><strong id="cloudWeightStatus">Storage setup required</strong><small id="cloudWeightDetail">Waiting for the first cloud checkpoint.</small></div></div><div class="cloud-weight-meta"><div><span>Checkpoint checksum</span><strong id="cloudWeightHash">Not saved</strong></div><div><span>Last saved</span><strong id="cloudWeightTime">—</strong></div><div><span>Storage</span><strong>Private Hugging Face</strong></div></div><p class="cloud-storage-note" id="cloudStorageNote">One repository secret is required before the worker can save weights to private cloud storage.</p><div class="cloud-setup-links"><a href="https://huggingface.co/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics" target="_blank" rel="noopener">Public metrics ↗</a><a href="https://huggingface.co/Sherlockpoo/sherlock-ai-v2-1-checkpoints" target="_blank" rel="noopener">Private checkpoints ↗</a><a href="https://github.com/sherlockdapoo/Sherlock-AI/settings/secrets/actions" target="_blank" rel="noopener">GitHub Actions secrets ↗</a></div></article></div>
-      <article class="cloud-card cloud-report-card"><div class="cloud-card-head"><div><h3>Live training report</h3><p>Automatically refreshed from the cloud worker</p></div><span id="cloudReportTimestamp">No report yet</span></div><div class="cloud-report-grid"><div><span>Dataset</span><strong>51,633 conversations</strong></div><div><span>Training split</span><strong>47,650</strong></div><div><span>Validation split</span><strong>3,983</strong></div><div><span>Optimizer</span><strong id="cloudOptimizer">AdamW</strong></div><div><span>Learning rate</span><strong id="cloudLearningRate">0.0005</strong></div><div><span>Backend</span><strong id="cloudBackend">CPU</strong></div></div><div class="cloud-report-history" id="cloudReportHistory">Waiting for the first periodic report…</div></article>
-      <article class="cloud-card cloud-profile-card"><div class="cloud-card-head"><div><h3>Worker Bottleneck Profile</h3><p>Measured CPU time by training stage · refreshed with live reports</p></div><span id="cloudProfileUpdated">Waiting for profile data</span></div><div class="cloud-profile-meta" id="cloudProfileMeta">Detailed timings appear when detailed CPU profiling is enabled.</div><pre class="cloud-runtime-profile" id="cloudRuntimeProfile">Waiting for the next worker telemetry sample…</pre></article>
-      <section class="cloud-card cloud-playground-embed"><div class="cloud-card-head"><div><h3>Cloud Playground</h3><p>Load the latest private cloud checkpoint and generate locally in this browser.</p></div><span class="cloud-secure-tag">EMBEDDED</span></div><iframe id="cloudPlaygroundFrame" src="playground/" title="Sherlock AI cloud Playground" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write"></iframe></section>
+      <header class="cloud-heading">
+        <div>
+          <div class="cloud-eyebrow">SHERLOCK AI / RESEARCH WORKSPACE</div>
+          <h2>Cloud training</h2>
+          <p>Live run telemetry, evaluation history and model-state integrity.</p>
+        </div>
+        <div class="cloud-live-pill" id="cloudLivePill"><i></i><span id="cloudLiveText">Connecting…</span></div>
+      </header>
+
+      <section class="cloud-context-strip" aria-label="Active model and dataset revisions">
+        <div class="cloud-context-item"><span>DATASET REVISION</span><strong>sherlock-public-conversation-v2.1-2026-12</strong><small>51,633 verified records · 96 shards</small></div>
+        <div class="cloud-context-item"><span>MODEL COMPATIBILITY</span><strong>sherlock-conversation-corpus-v2.1-model-2026-12</strong><small>167,008 trainable parameters</small></div>
+        <div class="cloud-context-item"><span>TRAIN / VALIDATION</span><strong>47,650 / 3,983</strong><small>Held-out prompts remain separate</small></div>
+        <div class="cloud-context-item"><span>CHECKPOINT REPOSITORY</span><strong>Private Hugging Face</strong><small>Latest + previous recovery slots</small></div>
+      </section>
+
+      <nav class="cloud-anchor-nav" aria-label="Cloud dashboard sections">
+        <a href="#cloudTelemetry">01 <span>Telemetry</span></a>
+        <a href="#cloudOperations">02 <span>Operations</span></a>
+        <a href="#cloudDiagnostics">03 <span>Diagnostics</span></a>
+        <a href="#cloudPlayground">04 <span>Playground</span></a>
+      </nav>
+
+      <section class="cloud-section" id="cloudTelemetry" aria-labelledby="cloudTelemetryTitle">
+        <div class="cloud-section-heading"><div><span>01 / LIVE MEASUREMENTS</span><h3 id="cloudTelemetryTitle">Run telemetry</h3></div><small>Public metrics · refreshed every 15 seconds</small></div>
+        <section class="cloud-hero">
+          <div class="cloud-hero-main">
+            <div class="cloud-hero-kicker"><span class="cloud-pulse"></span> GITHUB ACTIONS CPU WORKER <span>·</span> CORPUS V2.1</div>
+            <h3 id="cloudHeroStatus">Waiting for cloud telemetry</h3>
+            <p id="cloudHeroMessage">The dashboard reads the latest run state and published metrics from GitHub Actions and Hugging Face.</p>
+            <div class="cloud-hero-meta"><span id="cloudRunMeta">No run detected</span><span id="cloudUpdatedMeta">Awaiting first update</span></div>
+          </div>
+          <div class="cloud-hero-side"><span class="cloud-session-label">SESSION</span><strong id="cloudSessionValue">—</strong><small id="cloudSessionCaption">No active session</small><div class="cloud-progress"><i id="cloudProgressFill"></i></div><small id="cloudProgressLabel">Waiting for worker</small></div>
+        </section>
+        <div class="cloud-kpis" aria-label="Current training metrics">
+          <article class="cloud-kpi"><span>Training updates</span><strong id="cloudSteps">—</strong><small>Optimizer steps</small></article>
+          <article class="cloud-kpi"><span>Throughput</span><strong id="cloudSpeed">—</strong><small>Examples per second</small></article>
+          <article class="cloud-kpi"><span>Training loss</span><strong id="cloudTrainLoss">—</strong><small>Current training estimate</small></article>
+          <article class="cloud-kpi"><span>Validation loss</span><strong id="cloudValLoss">—</strong><small>Held-out evaluation</small></article>
+          <article class="cloud-kpi"><span>Validation accuracy</span><strong id="cloudAccuracy">—</strong><small>Latest measured result</small></article>
+          <article class="cloud-kpi"><span>Best accuracy</span><strong id="cloudBestAccuracy">—</strong><small>Best held-out result</small></article>
+        </div>
+        <div class="cloud-chart-grid">
+          <article class="cloud-card cloud-chart-card">
+            <div class="cloud-card-head"><div><h3>Loss history</h3><p>Training and held-out validation loss</p></div><span id="cloudLossRange">Update 1 → live</span></div>
+            <canvas id="cloudLossChart" aria-label="Training and validation loss history" role="img"></canvas><div class="cloud-chart-tooltip" role="tooltip" aria-live="polite" hidden></div>
+            <div class="cloud-legend"><span><i class="legend-train"></i> Training loss</span><span><i class="legend-validation"></i> Validation loss</span></div>
+          </article>
+          <article class="cloud-card cloud-chart-card">
+            <div class="cloud-card-head"><div><h3>Throughput history</h3><p>Measured worker processing rate</p></div><span id="cloudSpeedRange">Examples / sec</span></div>
+            <canvas id="cloudSpeedChart" aria-label="Cloud training throughput history" role="img"></canvas><div class="cloud-chart-tooltip" role="tooltip" aria-live="polite" hidden></div>
+            <div class="cloud-legend"><span><i class="legend-speed"></i> Examples / second</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="cloud-section" id="cloudOperations" aria-labelledby="cloudOperationsTitle">
+        <div class="cloud-section-heading"><div><span>02 / CONTROL & STORAGE</span><h3 id="cloudOperationsTitle">Operations</h3></div><small>Training is launched separately from this read-only dashboard.</small></div>
+        <div class="cloud-lower-grid">
+          <article class="cloud-card cloud-control-card">
+            <div class="cloud-card-head"><div><h3>Training controls</h3><p>Open the managed GitHub Actions workflow.</p></div><span class="cloud-secure-tag">WORKFLOW</span></div>
+            <div class="cloud-control-grid">
+              <button class="cloud-action primary" id="cloudStartAction" type="button">Open training workflow ↗</button>
+              <a class="cloud-action" id="cloudManageAction" href="https://github.com/sherlockdapoo/Sherlock-AI/actions" target="_blank" rel="noopener">View / stop active run ↗</a>
+              <button class="cloud-action" id="cloudCopyResume" type="button" disabled>Copy manual resume details</button>
+              <button class="cloud-action" id="cloudRefresh" type="button">Refresh telemetry</button>
+            </div>
+            <p class="cloud-control-note" id="cloudControlNote" role="status" aria-live="polite">Choose up to three chained sessions and up to 345 minutes per session in GitHub Actions. The latest compatible checkpoint is restored automatically unless you select a manual artifact.</p>
+          </article>
+          <article class="cloud-card cloud-weight-card">
+            <div class="cloud-card-head"><div><h3>Checkpoint storage</h3><p>Private model weights with compatibility checks.</p></div><span class="cloud-lock">PRIVATE</span></div>
+            <div class="cloud-weight-state"><span class="cloud-weight-icon" aria-hidden="true">HF</span><div><strong id="cloudWeightStatus">Storage setup required</strong><small id="cloudWeightDetail">Waiting for the first cloud checkpoint.</small></div></div>
+            <div class="cloud-weight-meta">
+              <div><span>Checkpoint checksum</span><strong id="cloudWeightHash">Not saved</strong></div>
+              <div><span>Last saved</span><strong id="cloudWeightTime">—</strong></div>
+              <div><span>Storage location</span><strong>Private Hugging Face</strong></div>
+              <div><span>Model parameters</span><strong>167,008</strong></div>
+            </div>
+            <p class="cloud-storage-note" id="cloudStorageNote">The GitHub Actions HF_TOKEN secret is used by the runner; it is never exposed to this website.</p>
+            <div class="cloud-setup-links"><a href="https://huggingface.co/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics" target="_blank" rel="noopener">Public metrics ↗</a><a href="https://huggingface.co/Sherlockpoo/sherlock-ai-v2-1-checkpoints" target="_blank" rel="noopener">Private checkpoints ↗</a><a href="https://github.com/sherlockdapoo/Sherlock-AI/settings/secrets/actions" target="_blank" rel="noopener">Runner secrets ↗</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="cloud-section" id="cloudDiagnostics" aria-labelledby="cloudDiagnosticsTitle">
+        <div class="cloud-section-heading"><div><span>03 / MODEL & WORKER HEALTH</span><h3 id="cloudDiagnosticsTitle">Diagnostics</h3></div><small>Values are reported by the worker; missing measurements remain explicit.</small></div>
+        <article class="cloud-card cloud-report-card">
+          <div class="cloud-card-head"><div><h3>Training record</h3><p>Run configuration and latest published report.</p></div><span id="cloudReportTimestamp">No report yet</span></div>
+          <div class="cloud-report-grid">
+            <div><span>Dataset total</span><strong>51,633 records</strong></div>
+            <div><span>Training split</span><strong>47,650</strong></div>
+            <div><span>Validation split</span><strong>3,983</strong></div>
+            <div><span>Optimizer</span><strong id="cloudOptimizer">AdamW</strong></div>
+            <div><span>Learning rate</span><strong id="cloudLearningRate">0.0005</strong></div>
+            <div><span>Backend</span><strong id="cloudBackend">CPU</strong></div>
+          </div>
+          <pre class="cloud-report-history" id="cloudReportHistory">Waiting for the first periodic report…</pre>
+        </article>
+        <article class="cloud-card cloud-profile-card">
+          <div class="cloud-card-head"><div><h3>Worker Bottleneck Profile</h3><p>Measured CPU time by training stage.</p></div><span id="cloudProfileUpdated">Waiting for profile data</span></div>
+          <div class="cloud-profile-meta" id="cloudProfileMeta">Detailed timings appear when detailed CPU profiling is enabled.</div>
+          <pre class="cloud-runtime-profile" id="cloudRuntimeProfile">Waiting for the next worker telemetry sample…</pre>
+        </article>
+      </section>
+
+      <section class="cloud-section" id="cloudPlayground" aria-labelledby="cloudPlaygroundTitle">
+        <div class="cloud-section-heading"><div><span>04 / INFERENCE WORKSPACE</span><h3 id="cloudPlaygroundTitle">Playground</h3></div><small>Local inference · device-saved model only</small></div>
+        <section class="cloud-card cloud-playground-embed">
+          <div class="cloud-card-head"><div><h3>Test a saved model</h3><p>Generate locally in this browser. The Playground does not fetch or modify cloud checkpoints.</p></div><span class="cloud-secure-tag">LOCAL INFERENCE</span></div>
+          <iframe id="cloudPlaygroundFrame" src="playground/" title="Sherlock AI Playground" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write"></iframe>
+        </section>
+      </section>
     </div>
   </section>
   <section class="stats" aria-label="Live model metrics">
@@ -2560,10 +2664,50 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <textarea id="aqReport" readonly aria-label="Answer quality benchmark report" placeholder="Your report will appear here"></textarea>
 </section>
 </div></section>
-  <section class="panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
-    <button class="btn btn-secondary" id="resetSavedModelBtn" type="button">Reset saved model</button>
+  <section class="panel settings-panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
+    <div class="settings-page">
+      <header class="settings-heading"><div><div class="cloud-eyebrow">SHERLOCK AI / CONFIGURATION</div><h2>System configuration</h2><p>Read-only reference for the active V2.1 training and storage pipeline.</p></div><span class="settings-readonly">READ ONLY</span></header>
+      <section class="settings-section" aria-labelledby="settingsRuntimeTitle">
+        <div class="settings-section-heading"><div><span>01 / EXECUTION</span><h3 id="settingsRuntimeTitle">Training runtime</h3></div><small>Cloud-managed · no local training</small></div>
+        <div class="settings-grid">
+          <article class="settings-item"><span>Compute backend</span><strong>GitHub Actions hosted CPU</strong><small>The website is a control and monitoring surface.</small></article>
+          <article class="settings-item"><span>Session policy</span><strong>Up to 3 chained sessions</strong><small>Maximum 345 minutes per session.</small></article>
+          <article class="settings-item"><span>Preflight</span><strong>Before every session</strong><small>Read-only checks for dataset, model and storage compatibility.</small></article>
+          <article class="settings-item"><span>Training trigger</span><strong>Manual GitHub Actions dispatch</strong><small>Opening the dashboard never starts training.</small></article>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="settingsModelTitle">
+        <div class="settings-section-heading"><div><span>02 / MODEL & DATA</span><h3 id="settingsModelTitle">Pinned model configuration</h3></div><small>V2.1 revisions</small></div>
+        <div class="settings-grid">
+          <article class="settings-item settings-item-wide"><span>Dataset revision</span><strong>sherlock-public-conversation-v2.1-2026-12</strong><small>47,650 training · 3,983 validation · 51,633 total records · 96 verified shards.</small></article>
+          <article class="settings-item settings-item-wide"><span>Model compatibility</span><strong>sherlock-conversation-corpus-v2.1-model-2026-12</strong><small>167,008 trainable parameters.</small></article>
+          <article class="settings-item"><span>Optimizer</span><strong>AdamW</strong></article><article class="settings-item"><span>Learning rate</span><strong>0.0005</strong></article>
+          <article class="settings-item"><span>Weight decay</span><strong>0.0001</strong></article><article class="settings-item"><span>Batch size</span><strong>32</strong></article>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="settingsStorageTitle">
+        <div class="settings-section-heading"><div><span>03 / PERSISTENCE</span><h3 id="settingsStorageTitle">Checkpoint and metrics storage</h3></div><small>Hugging Face repositories</small></div>
+        <div class="settings-grid">
+          <article class="settings-item settings-item-wide"><span>Private model repository</span><strong>Sherlockpoo / sherlock-ai-v2-1-checkpoints</strong><small>Latest: v2.1/latest/checkpoint.json · recovery: v2.1/previous/checkpoint.json.</small><a href="https://huggingface.co/Sherlockpoo/sherlock-ai-v2-1-checkpoints" target="_blank" rel="noopener">Open private checkpoint repository ↗</a></article>
+          <article class="settings-item settings-item-wide"><span>Public metrics repository</span><strong>Sherlockpoo / sherlock-ai-v2-1-metrics</strong><small>Read-only dashboard feed · metric history capped at 2,500 published samples.</small><a href="https://huggingface.co/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics" target="_blank" rel="noopener">Open public metrics dataset ↗</a></article>
+          <article class="settings-item"><span>Credential boundary</span><strong>GitHub Actions secret</strong><small>HF_TOKEN stays in the runner.</small></article>
+          <article class="settings-item"><span>Database dependency</span><strong>None</strong><small>No external database dependency.</small></article>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="settingsBrowserTitle">
+        <div class="settings-section-heading"><div><span>04 / CLIENT</span><h3 id="settingsBrowserTitle">Browser and Playground</h3></div><small>Device-local inference</small></div>
+        <div class="settings-grid">
+          <article class="settings-item"><span>Playground model source</span><strong>Saved on this device</strong><small>The standalone Playground does not fetch cloud checkpoints.</small></article>
+          <article class="settings-item"><span>Prompt handling</span><strong>Local to this page</strong><small>Prompt history is not uploaded by the Playground.</small></article>
+        </div>
+      </section>
+      <section class="settings-danger" aria-labelledby="settingsResetTitle">
+        <div><span>DEVICE-LOCAL ACTION</span><h3 id="settingsResetTitle">Reset saved browser model</h3><p>This affects model data stored in this browser only. It does not delete or overwrite private Hugging Face cloud checkpoints.</p></div>
+        <button class="btn btn-secondary" id="resetSavedModelBtn" type="button">Reset saved model</button>
+      </section>
+    </div>
   </section>
-  <footer class="footer">Sherlock AI · local neural network training · latest model saved in this browser<br>Active cloud corpus: <a href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2.1" target="_blank" rel="noopener noreferrer">Sherlock public conversation corpus v2.1</a> · 47,650 training and 3,983 held-out validation conversations from ten public sources. Mixed-source licences are retained per source; see the attribution register. Training and validation remain separate.</footer>
+  <footer class="footer">Sherlock AI · cloud training and model evaluation · V2.1<br>Active corpus: <a href="https://github.com/sherlockdapoo/Sherlock-AI/tree/main/data/public-conversation-v2.1" target="_blank" rel="noopener noreferrer">Sherlock public conversation corpus v2.1</a> · 47,650 training and 3,983 held-out validation conversations from ten public sources. Mixed-source licences are retained per source; see the attribution register. Training and validation remain separate.</footer>
     </div>
   </div>
 </main>
@@ -6853,6 +6997,8 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
   function statusPill(status){const pill=$c("cloudLivePill");if(!pill)return;const s=String(status||"idle").toLowerCase();pill.className="cloud-live-pill"+(s==="running"||s==="queued"?" is-running":(["completed","idle"].includes(s)?" is-ready":""));set("cloudLiveText",s==="running"?"Training live":s==="queued"?"Queued":s==="completed"?"Run completed":s==="failed"?"Run failed":s==="cancelled"?"Run cancelled":"Cloud ready");}
   function drawChart(id,series,unitLabel="",options={}){
     const canvas=$c(id);if(!canvas)return;
+    const tooltip=canvas.parentElement?.querySelector(".cloud-chart-tooltip");
+    if(tooltip)tooltip.hidden=true;
     const rect=canvas.getBoundingClientRect();
     const w=Math.max(320,Math.round(rect.width||canvas.parentElement?.clientWidth||640));
     const h=240,ratio=Math.max(1,window.devicePixelRatio||1);
@@ -6861,10 +7007,14 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
     const p={l:options.compactAxis?78:52,r:14,t:18,b:30},pw=w-p.l-p.r,ph=h-p.t-p.b;
     ctx.font="11px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif";
-    ctx.strokeStyle="#2a3d58";ctx.lineWidth=1;
-    for(let k=0;k<5;k++){const y=p.t+ph*k/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();}
+    ctx.strokeStyle="#e3e9e4";ctx.lineWidth=1;
+    for(let k=0;k<5;k++){
+      const y=p.t+ph*k/4,x=p.l+pw*k/4;
+      ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x,p.t);ctx.lineTo(x,p.t+ph);ctx.stroke();
+    }
     const all=series.flatMap(s=>s.values.filter(v=>Number.isFinite(v)));
-    if(!all.length){ctx.fillStyle="#a3b5cf";ctx.textAlign="center";ctx.fillText("No throughput samples have been published yet",w/2,h/2);return;}
+    if(!all.length){ctx.fillStyle="#65746e";ctx.textAlign="center";ctx.fillText("No throughput samples have been published yet",w/2,h/2);return;}
     let min=Math.min(...all),max=Math.max(...all),axisMax=max;
     if(options.robustY&&all.length>=8){
       const sorted=all.slice().sort((a,b)=>a-b);
@@ -6879,7 +7029,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       if(options.compactAxis&&Math.abs(value)>=1000)return (value/1000).toFixed(value>=10000?0:1)+"k";
       return fmt(value,options.compactAxis?0:1);
     };
-    ctx.fillStyle="#9aafcc";ctx.textAlign="right";
+    ctx.fillStyle="#65746e";ctx.textAlign="right";
     for(let k=0;k<5;k++)ctx.fillText(axisLabel(axisMax-span*k/4),p.l-8,p.t+ph*k/4+4);
     let clippedCount=0;
     for(const s of series){
@@ -6903,10 +7053,26 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
         });
       }
     }
-    ctx.fillStyle="#879bb8";ctx.textAlign="left";ctx.fillText("Update "+fmt(history[0]?.steps||1,0),p.l,h-7);
-    ctx.textAlign="right";ctx.fillText("Update "+fmt(history.at(-1)?.steps||history.length,0),w-p.r,h-7);
-    if(unitLabel){ctx.save();ctx.translate(13,p.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillStyle="#a9bdd5";ctx.fillText(unitLabel,0,0);ctx.restore();}
-    if(options.robustY&&clippedCount){ctx.fillStyle="#9aafcc";ctx.textAlign="right";ctx.fillText(clippedCount+" high outlier"+(clippedCount===1?"":"s")+" clipped to keep normal speeds readable",w-p.r,h-36);}
+    ctx.font="9px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif";
+    ctx.fillStyle="#65746e";ctx.textAlign="center";
+    for(let k=0;k<5;k++){
+      const index=Math.round((options.steps?.length-1||0)*k/4);
+      const step=options.steps?.[index]??(history[0]?.steps||1);
+      ctx.fillText(fmt(step,0),p.l+pw*k/4,h-7);
+    }
+    if(unitLabel){ctx.save();ctx.translate(13,p.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillStyle="#65746e";ctx.fillText(unitLabel,0,0);ctx.restore();}
+    if(options.robustY&&clippedCount){ctx.fillStyle="#9a6a43";ctx.textAlign="right";ctx.fillText(clippedCount+" high outlier"+(clippedCount===1?"":"s")+" clipped",w-p.r,h-36);}
+    canvas.onpointermove=event=>{
+      const bounds=canvas.getBoundingClientRect(),localX=event.clientX-bounds.left;
+      const position=Math.max(0,Math.min(1,(localX-p.l)/(pw||1)));
+      const index=Math.round(position*Math.max(0,(series[0]?.values.length||1)-1));
+      const step=options.steps?.[index]??history[index]?.steps??"—";
+      const details=series.map(item=>item.label+": "+(Number.isFinite(item.values[index])?fmt(item.values[index],4)+" "+unitLabel:"not measured"));
+      canvas.title="Update "+fmt(step,0)+"\n"+details.join("\n");
+      if(tooltip){tooltip.textContent="Update "+fmt(step,0)+" · "+details.join(" · ");tooltip.hidden=false;}
+    };
+    canvas.onpointerleave=event=>{canvas.title=unitLabel+" history · move over the chart for a sample";if(event.pointerType!=="touch"&&tooltip)tooltip.hidden=true;};
+    canvas.title=unitLabel+" history · move over the chart for a sample";
   }
   function buildThroughputValues(rows){
     return rows.map((row,index)=>{
@@ -6927,14 +7093,14 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
   function renderCharts(){
     const sample=history.length>900?history.filter((_,i)=>i===0||i===history.length-1||i%Math.ceil(history.length/900)===0):history;
     drawChart("cloudLossChart",[
-      {values:sample.map(x=>x.loss!==null&&x.loss!==undefined&&Number.isFinite(Number(x.loss))?Number(x.loss):NaN),color:"#477ce3"},
-      {values:sample.map(x=>x.validation_loss!==null&&x.validation_loss!==undefined&&Number.isFinite(Number(x.validation_loss))?Number(x.validation_loss):NaN),color:"#36a981"}
-    ],"Loss");
+      {label:"Training loss",values:sample.map(x=>x.loss!==null&&x.loss!==undefined&&Number.isFinite(Number(x.loss))?Number(x.loss):NaN),color:"#287a73"},
+      {label:"Validation loss",values:sample.map(x=>x.validation_loss!==null&&x.validation_loss!==undefined&&Number.isFinite(Number(x.validation_loss))?Number(x.validation_loss):NaN),color:"#b46d3c"}
+    ],"Loss",{steps:sample.map(x=>x.steps)});
     const speedValues=buildThroughputValues(sample);
     const validSpeeds=speedValues.filter(Number.isFinite);
     const latest=validSpeeds.length?validSpeeds[validSpeeds.length-1]:null;
     const average=validSpeeds.length?validSpeeds.reduce((sum,value)=>sum+value,0)/validSpeeds.length:null;
-    drawChart("cloudSpeedChart",[{values:speedValues,color:"#65b8ff"}],"Examples / sec",{robustY:true,compactAxis:true});
+    drawChart("cloudSpeedChart",[{label:"Throughput",values:speedValues,color:"#287a73"}],"Examples / sec",{robustY:true,compactAxis:true,steps:sample.map(x=>x.steps)});
     const sortedSpeeds=validSpeeds.slice().sort((a,b)=>a-b);
     const median=sortedSpeeds.length?(sortedSpeeds.length%2?sortedSpeeds[(sortedSpeeds.length-1)/2]:(sortedSpeeds[sortedSpeeds.length/2-1]+sortedSpeeds[sortedSpeeds.length/2])/2):null;
     const clipped=sortedSpeeds.length>=8?sortedSpeeds.filter(v=>v>sortedSpeeds[Math.ceil((sortedSpeeds.length-1)*.95)]*1.14).length:0;
