@@ -37,6 +37,7 @@ test("full cloud metric history remains intact and chart decimation preserves en
 });
 
 test("Playground is versioned and retains its device-local inference contract",()=>{
+ assert.ok(playground.includes("<title>Sherlock AI · Playground 1.42</title>"));
  assert.ok(playground.includes("PLAYGROUND 1.42"));
  assert.ok(playground.includes("Saved on this device"));
  assert.ok(playground.includes("findSavedCheckpoint"));
