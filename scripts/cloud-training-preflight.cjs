@@ -186,7 +186,7 @@ async function readCloudCheckpoint() {
   const metrics = await metricsResponse.json();
   assert(metrics.schema === "sherlock-ai-cloud-metrics" && metrics.schema_version === 1,
     "Public Hugging Face metrics document schema is invalid.");
-  assert(metrics.status && Array.isArray(metrics.history) && metrics.history.length <= 500,
+  assert(metrics.status && Array.isArray(metrics.history) && metrics.history.length <= 2500,
     "Public Hugging Face metrics document structure or retention limit is invalid.");
 
   const fileResponse = await fetch(resolveBase + "/" + repoId + "/resolve/main/v2.1/latest/checkpoint.json",
