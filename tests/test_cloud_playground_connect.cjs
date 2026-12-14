@@ -100,5 +100,5 @@ test("cloud training automatically restores private checkpoints and publishes pu
  assert.match(workflow,/SH_CLOUD_RESUME: \$\{\{ inputs\.resume_run_id != ''/);
  assert.match(workflow,/latest private cloud checkpoint automatically/);
  assert.match(main,/latest compatible checkpoint/);
- assert.match(main,/v0\.23\.25/);
+ assert.match(main,/v0\.23\.26/);
 });
