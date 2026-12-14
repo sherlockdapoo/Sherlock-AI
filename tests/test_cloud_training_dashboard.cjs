@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
 
 test("Cloud Training is the default home and Settings remains reachable", () => {
-  const nav = html.match(/<nav class="tabs"[\s\S]*?<\/nav>/)?.[0] || "";
+  const nav = html.match(/<nav class="tabs"[\\s\\S]*?<\\/nav>/)?.[0] || "";
   assert.match(nav, /id="cloudTab"[^>]*aria-selected="true"/);
   assert.ok(nav.indexOf('id="cloudTab"') < nav.indexOf('id="settingsTab"'));
   assert.doesNotMatch(nav, /id="neuralTab"/);
@@ -18,23 +18,23 @@ test("Cloud Training is the default home and Settings remains reachable", () => 
   assert.match(html, /id="cloudManageAction"/);
 });
 
-test("Cloud dashboard includes loss, validation and throughput reporting", () => {
+test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", () => {
   for (const id of ["cloudLossChart", "cloudSpeedChart", "cloudTrainLoss", "cloudValLoss", "cloudAccuracy", "cloudBestAccuracy", "cloudReportHistory", "cloudRuntimeProfile", "cloudProfileMeta"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  assert.match(html, /setInterval\(refresh,5000\)/);
-  assert.match(html, /sherlock-ai-v2-1-metrics\\/resolve\\/main\\/metrics\\.json/);
-  assert.match(html, /sherlock-ai-cloud-metrics/);
-  assert.match(html, /document\\.history/);
+  assert.match(html, /setInterval\\(refresh,5000\\)/);
+  assert.ok(html.includes("sherlock-ai-v2-1-metrics/resolve/main/metrics.json"));
+  assert.ok(html.includes("sherlock-ai-cloud-metrics"));
+  assert.ok(html.includes("document.history"));
   assert.doesNotMatch(html, /SUPABASE|Supabase|supabase/);
   assert.match(html, /runtime_profile/);
   assert.match(html, /comparable_diagnostics/);
   assert.match(html, /Worker Bottleneck Profile/);
-  assert.match(html, /v0\.23\.24/);
+  assert.ok(html.includes("v0.23.24"));
 });
 
 test("Main application JavaScript parses after the cloud dashboard integration", () => {
-  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => s.trim());
+  const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)].map(m => m[1]).filter(s => s.trim());
   assert.ok(scripts.length >= 1);
   for (const source of scripts) new vm.Script(source);
 });
