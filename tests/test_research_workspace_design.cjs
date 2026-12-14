@@ -8,6 +8,7 @@ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const css=fs.readFileSync(path.join(root,"workspace.css"),"utf8");
 const playground=fs.readFileSync(path.join(root,"playground","index.html"),"utf8");
 const playgroundCss=fs.readFileSync(path.join(root,"playground","workspace.css"),"utf8");
+const runtimeValidator=fs.readFileSync(path.join(root,"scripts","validate_conversation_runtime.py"),"utf8");
 
 test("research workspace has a distinct, structured information architecture",()=>{
  for(const id of ["cloudTelemetry","cloudOperations","cloudDiagnostics","cloudPlayground"])assert.ok(html.includes('id="'+id+'"'),"missing section "+id);
@@ -45,5 +46,7 @@ test("Playground is versioned and retains its device-local inference contract",(
  assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase|fetchCloudCheckpoint|playground-model-checkpoint/);
  assert.match(playground,/<link rel="stylesheet" href="workspace\.css\?v=1\.42">/);
  assert.ok(playgroundCss.includes("--bg:#f1f2ed"));
+ assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.42</title>"));
+ assert.ok(runtimeValidator.includes("PLAYGROUND 1.42"));
  assert.ok(playground.includes("playground-stage-label"));
 });
