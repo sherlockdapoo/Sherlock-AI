@@ -8,6 +8,10 @@ on:
       - 'scripts/cloud-training-runner.cjs'
       - '.github/workflows/cleanup-old-artifacts.yml'
       - 'index.html'
+      - 'workspace.css'
+      - 'playground/workspace.css'
+      - 'playground/index.html'
+      - 'tests/test_research_workspace_design.cjs'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
       - '.github/workflows/sherlock-10min-cloud-test.yml'
       - 'tests/test_cloud_training_dashboard.cjs'
@@ -67,7 +71,7 @@ jobs:
       - name: Validate manual workflow YAML
         run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/sherlock-cpu-cloud-preflight.yml'); YAML.load_file('.github/workflows/sherlock-10min-cloud-test.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
       - name: Cloud dashboard markup and JavaScript checks
-        run: node --test tests/test_cloud_training_dashboard.cjs
+        run: node --test tests/test_cloud_training_dashboard.cjs tests/test_research_workspace_design.cjs
       - name: CPU AdamW optimizer numerical parity regression
         run: node --test tests/test_adamw_optimizer_kernel.cjs
       - name: Full v2 corpus CPU runner and checkpoint resume integration

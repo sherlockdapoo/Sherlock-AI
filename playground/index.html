@@ -167,13 +167,15 @@ footer{color:#8294a5}footer a{color:#8dbce2}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 </style>
+<link rel="stylesheet" href="workspace.css?v=1.42">
 </head>
 <body>
 <main>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">S</div><div><h1>Sherlock AI Playground</h1><div class="sub">Cloud-trained model · fast local generation in your browser</div></div></div>
- <div class="header-actions"><a class="header-link" href="../">Dashboard ↗</a><span class="version">PLAYGROUND 1.41</span></div>
+ <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="M11 7.5h14l5 5v15l-5 5H11l-5-5v-15z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M25.5 13H15l-3 3v2l3 2h10l3 2v2l-3 3H12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/><circle cx="29.5" cy="10.5" r="2" fill="#a9673e"/></svg></div><div><h1>Sherlock AI Playground</h1><div class="sub">Local inference workspace · device-saved model</div></div></div>
+ <div class="header-actions"><a class="header-link" href="../">Dashboard ↗</a><span class="version">PLAYGROUND 1.42</span></div>
 </header>
+<div class="playground-kicker">INFERENCE / LOCAL RUNTIME <span>MODEL V0.19.1</span></div>
 <section class="card" aria-label="Sherlock model playground">
  <div class="statusbar" role="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Checking your saved model…</span><span class="statusdetail" id="statusDetail">LOCAL MODEL</span></div>
  <p class="intro">Use a model saved on this device. Generation runs locally in a background worker; this page does not connect to cloud checkpoint storage or change training weights.</p>
@@ -184,6 +186,7 @@ footer{color:#8294a5}footer a{color:#8dbce2}
   <div class="metric"><span class="metric-label">Examples seen</span><span class="metric-value" id="modelExamples">—</span></div>
   <div class="metric"><span class="metric-label">Validation loss</span><span class="metric-value" id="modelLoss">—</span></div>
  </div>
+ <div class="playground-stage-label"><span>01</span> INPUT / PROMPT</div>
  <div class="fieldhead"><label for="prompt">Your prompt</label><span class="counter" id="charCount">0 / 180</span></div>
  <textarea id="prompt" maxlength="180" placeholder="Start a sentence for Sherlock to continue…" disabled autocomplete="off" autocapitalize="sentences"></textarea>
  <div class="controls">
@@ -213,8 +216,10 @@ footer{color:#8294a5}footer a{color:#8dbce2}
   <button class="example" type="button" data-prompt="A good question to ask is">Questions</button>
   <button class="example" type="button" data-prompt="If I could invent something useful, I would">Ideas</button>
  </div>
+ <div class="playground-stage-label"><span>02</span> OUTPUT / GENERATION</div>
  <div class="sectionhead"><h2>Latest output</h2><span class="meta" id="outputMeta">Waiting for model</span></div>
  <div class="output placeholder" id="output" aria-live="polite">Your generated continuation will appear here.</div>
+ <div class="playground-stage-label"><span>03</span> DIAGNOSTICS / TOKEN TRACE</div>
  <section class="trace-panel" id="generationInspector" aria-label="Live model trace">
   <div class="trace-head"><h2>Live model trace · What Sherlock sees</h2><span class="trace-state" id="traceStatus">WAITING</span></div>
   <div class="trace-grid">
@@ -231,11 +236,12 @@ footer{color:#8294a5}footer a{color:#8dbce2}
   <button class="ghost" id="regenerate" type="button" disabled>Generate again</button>
   <button class="ghost" id="retryLoad" type="button" hidden>Retry model loading</button>
  </div>
+ <div class="playground-stage-label"><span>04</span> SESSION / HISTORY</div>
  <div class="sectionhead"><h2>Recent generations</h2><span class="meta" id="historyCount">0 runs</span></div>
  <div class="history" id="history"><div class="emptyhistory">Your recent tests will appear here. History stays in this page session only.</div></div>
  <div class="notice"><strong>What this model does:</strong> Sherlock is currently a small text-continuation model. It learns patterns from training data, but it is not yet a reliable fact-checking or instruction-following chatbot.</div>
 </section>
-<footer><a href="../">Open Sherlock AI Neural Lab</a> · Saved model is read-only here · No prompt history is uploaded</footer>
+<footer><a href="../">Return to cloud dashboard</a> · Device-saved model is read-only · Prompt history is not uploaded</footer>
 </main>
 <script>
 'use strict';
