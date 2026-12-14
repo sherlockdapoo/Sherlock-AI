@@ -23,7 +23,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   for (const id of ["cloudLossChart", "cloudSpeedChart", "cloudTrainLoss", "cloudValLoss", "cloudAccuracy", "cloudBestAccuracy", "cloudReportHistory", "cloudRuntimeProfile", "cloudProfileMeta"]) {
     assert.ok(html.includes('id="' + id + '"'));
   }
-  assert.ok(html.includes("setInterval(refresh,5000)"));
+  assert.ok(html.includes("setInterval(refresh,15000)"));
   assert.ok(html.includes("sherlock-ai-v2-1-metrics/resolve/main/metrics.json"));
   assert.ok(html.includes("sherlock-ai-cloud-metrics"));
   assert.ok(html.includes("document.history"));
@@ -31,7 +31,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.23.24"));
+  assert.ok(html.includes("v0.23.25"));
 });
 
 test("Main application JavaScript parses after the cloud dashboard integration", () => {

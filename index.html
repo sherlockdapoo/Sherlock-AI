@@ -1795,7 +1795,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⌕</div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.24, human conversation corpus v2.1">v0.23.24</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.23.25, human conversation corpus v2.1">v0.23.25</span></h1><p class="brand-sub">Human conversation corpus · cloud training, live telemetry and model evaluation</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -6798,7 +6798,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
   async function fetchMetrics(){
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
     try{
-      const res=await fetch(METRICS_URL+"?t="+Date.now(),{signal:controller.signal,cache:"no-store"});
+      const res=await fetch(METRICS_URL,{signal:controller.signal,cache:"no-cache"});
       if(!res.ok)throw new Error("Public metrics request "+res.status);
       const document=await res.json();
       if(document.schema!=="sherlock-ai-cloud-metrics"||document.schema_version!==1||!document.status||!Array.isArray(document.history))
@@ -6841,7 +6841,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     window.open(WORKFLOW_URL,"_blank","noopener");
   });
   set("cloudLiveText","Checking public metrics…");
-  $c("cloudRefresh")?.addEventListener("click",refresh);$c("cloudCopyResume")?.addEventListener("click",async()=>{const id=$c("cloudCopyResume").dataset.runId,session=$c("cloudCopyResume").dataset.session||"3";if(!id)return;const text="Resume Sherlock cloud training\nPrevious workflow run ID: "+id+"\nCheckpoint session: "+session;try{await navigator.clipboard.writeText(text);set("cloudControlNote","Resume details copied. Paste the run ID and session into the next GitHub Actions workflow.");}catch(e){set("cloudControlNote",text);}});$c("legacyNeuralLink")?.addEventListener("click",e=>{e.preventDefault();setTab("neural");});let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,120);});refresh();setInterval(refresh,5000);window.addEventListener("focus",refresh);window.addEventListener("sherlock-cloud-tab-open",()=>{requestAnimationFrame(()=>{renderCharts();void refresh();});});if("ResizeObserver" in window){const chartObserver=new ResizeObserver(()=>renderCharts());["cloudLossChart","cloudSpeedChart"].forEach(id=>{const canvas=$c(id);if(canvas?.parentElement)chartObserver.observe(canvas.parentElement);});}
+  $c("cloudRefresh")?.addEventListener("click",refresh);$c("cloudCopyResume")?.addEventListener("click",async()=>{const id=$c("cloudCopyResume").dataset.runId,session=$c("cloudCopyResume").dataset.session||"3";if(!id)return;const text="Resume Sherlock cloud training\nPrevious workflow run ID: "+id+"\nCheckpoint session: "+session;try{await navigator.clipboard.writeText(text);set("cloudControlNote","Resume details copied. Paste the run ID and session into the next GitHub Actions workflow.");}catch(e){set("cloudControlNote",text);}});$c("legacyNeuralLink")?.addEventListener("click",e=>{e.preventDefault();setTab("neural");});let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,120);});refresh();setInterval(refresh,15000);window.addEventListener("focus",refresh);window.addEventListener("sherlock-cloud-tab-open",()=>{requestAnimationFrame(()=>{renderCharts();void refresh();});});if("ResizeObserver" in window){const chartObserver=new ResizeObserver(()=>renderCharts());["cloudLossChart","cloudSpeedChart"].forEach(id=>{const canvas=$c(id);if(canvas?.parentElement)chartObserver.observe(canvas.parentElement);});}
 })();
 </script>
 </body>

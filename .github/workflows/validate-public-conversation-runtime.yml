@@ -7,7 +7,6 @@ on:
     paths:
       - 'index.html'
       - 'playground/index.html'
-      - 'supabase/functions/playground-model-checkpoint/**'
       - 'tests/test_cloud_playground_connect.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
@@ -35,7 +34,6 @@ on:
     paths:
       - 'index.html'
       - 'playground/index.html'
-      - 'supabase/functions/playground-model-checkpoint/**'
       - 'tests/test_cloud_playground_connect.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
