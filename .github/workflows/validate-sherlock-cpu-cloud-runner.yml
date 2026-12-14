@@ -14,7 +14,9 @@ on:
       - 'tests/test_adamw_optimizer_kernel.cjs'
       - 'tests/test_v2_1_streamed_worker_parity.cjs'
       - 'scripts/cloud-training-preflight.cjs'
+      - 'scripts/hf-metrics-store.py'
       - 'scripts/hf-checkpoint-store.py'
+      - 'scripts/hf-metrics-store.py'
       - 'tests/fixtures/huggingface_hub.py'
       - 'tests/test_cloud_training_preflight.cjs'
       - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
@@ -74,10 +76,8 @@ jobs:
         run: node --test tests/test_v2_1_streamed_worker_parity.cjs
       - name: Read-only cloud training preflight regression
         run: node --test tests/test_cloud_training_preflight.cjs
-      - name: Verify real private Hugging Face and Supabase access
+      - name: Verify private checkpoints and public Hugging Face metrics access
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          SUPABASE_URL: https://ittbyagkbhwmhrgzdkwr.supabase.co
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/cloud-training-preflight.cjs
