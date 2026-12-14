@@ -35,7 +35,7 @@ const sessionNumber = Math.max(1, Number(process.env.SH_CLOUD_SESSION_NUMBER) ||
 const sessionsTotal = Math.max(1, Number(process.env.SH_CLOUD_SESSIONS_TOTAL) || 1);
 let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false;
-let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0;
+let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0, lastMetricSampleAt = 0;
 let lastTelemetry = {};
 let lastThroughputSample = null;
 let metricsDocument = {
@@ -130,7 +130,10 @@ function queueCloudStatus(values) {
   metricsDocument.status = {...metricsDocument.status,...snapshot};
   return publishMetrics(snapshot.status !== "running");
 }
-function queueCloudReport(sample) {
+function queueCloudReport(sample, force) {
+  const now = Date.now();
+  if (!force && now - lastMetricSampleAt < 30000) return Promise.resolve();
+  lastMetricSampleAt = now;
   metricsDocument.history.push({
     training_series_id:trainingSeriesId,run_id:githubRunId,session_number:sessionNumber,
     dataset_revision:index.dataset_revision,...sample
@@ -215,7 +218,7 @@ function publishProgress(m) {
   };
   lastTelemetry = row;
   const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,backend_reason:row.backend_reason,runtime_profile:row.runtime_profile,comparable_diagnostics:row.comparable_diagnostics,recorded_at:new Date().toISOString()};
-  queueCloudReport(sample);
+  queueCloudReport(sample, m.type === "stopped");
   queueCloudStatus(row);
 }
 
