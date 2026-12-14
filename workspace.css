@@ -140,7 +140,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .cloud-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
  .cloud-report-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(max-width:760px){
+@media(max-width:900px){
  .app{padding:12px 11px calc(30px + env(safe-area-inset-bottom))}
  .topbar{gap:9px;margin-bottom:14px;padding-bottom:12px}
  .nav-toggle{display:inline-flex}

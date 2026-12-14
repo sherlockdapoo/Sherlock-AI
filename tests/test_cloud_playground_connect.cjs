@@ -44,7 +44,7 @@ test("legacy dispatch function is isolated from the active dashboard",()=>{
 });
 test("active dashboard does not send training inputs through Supabase",()=>{
  assert.doesNotMatch(main,/SUPABASE|Supabase|supabase/);
- assert.ok(main.includes("Choose the number of sessions"));
+ assert.ok(main.includes("Choose up to three chained sessions"));
  assert.ok(main.includes("WORKFLOW_URL"));
 });
 test("throughput chart uses robust scaling and compact y-axis labels",()=>{
