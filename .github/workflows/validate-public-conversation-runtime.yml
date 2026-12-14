@@ -7,7 +7,6 @@ on:
     paths:
       - 'index.html'
       - 'playground/index.html'
-      - 'supabase/functions/playground-model-checkpoint/**'
       - 'tests/test_cloud_playground_connect.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
@@ -22,7 +21,6 @@ on:
       - 'tests/test_worker_starts_training_immediately.cjs'
       - 'tests/test_neural_graph_history.cjs'
       - 'tests/test_full_corpus_streamed_worker.cjs'
-      - 'tests/test_live_supabase_range.cjs'
       - 'data/public-conversation-v1/**'
       - 'data/public-conversation-v2/**'
       - 'data/public-conversation-v2.1/**'
@@ -35,7 +33,6 @@ on:
     paths:
       - 'index.html'
       - 'playground/index.html'
-      - 'supabase/functions/playground-model-checkpoint/**'
       - 'tests/test_cloud_playground_connect.cjs'
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
@@ -50,7 +47,6 @@ on:
       - 'tests/test_worker_starts_training_immediately.cjs'
       - 'tests/test_neural_graph_history.cjs'
       - 'tests/test_full_corpus_streamed_worker.cjs'
-      - 'tests/test_live_supabase_range.cjs'
       - 'data/public-conversation-v1/**'
       - 'data/public-conversation-v2/**'
       - 'data/public-conversation-v2.1/**'
@@ -80,7 +76,7 @@ jobs:
       - name: Test byte-range index and browser loader
         run: |
           python -m unittest discover -s tests -p 'test_conversation_range_index.py' -v
-          NODE_PATH="$RUNNER_TEMP/test-deps/node_modules" node --test tests/test_dataset_range_loader.cjs tests/test_dataset_range_loader_indexeddb.cjs tests/test_streamed_worker_dataset.cjs tests/test_full_corpus_streamed_worker.cjs tests/test_live_supabase_range.cjs
+          NODE_PATH="$RUNNER_TEMP/test-deps/node_modules" node --test tests/test_dataset_range_loader.cjs tests/test_dataset_range_loader_indexeddb.cjs tests/test_streamed_worker_dataset.cjs tests/test_full_corpus_streamed_worker.cjs
           node --test tests/test_worker_starts_training_immediately.cjs tests/test_neural_graph_history.cjs tests/test_webgpu_capability_probe.cjs tests/test_webgpu_training_backend.cjs
           node --check dataset-range-loader.js
           node --check neural-worker-v02149.js
