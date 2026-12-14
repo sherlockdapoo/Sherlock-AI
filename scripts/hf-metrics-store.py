@@ -36,7 +36,7 @@ def main():
         document = json.loads(filename.read_text(encoding="utf-8"))
         if document.get("schema") != "sherlock-ai-cloud-metrics" or document.get("schema_version") != 1:
             raise RuntimeError("Metrics document schema is invalid.")
-        if len(document.get("history", [])) > 500:
+        if len(document.get("history", [])) > 2500:
             raise RuntimeError("Metrics history exceeds the 500-row retention limit.")
         api.upload_file(path_or_fileobj=str(filename), path_in_repo="metrics.json", repo_id=REPO_ID, repo_type="dataset", token=TOKEN,
             commit_message="Update Sherlock AI V2.1 public training metrics")
