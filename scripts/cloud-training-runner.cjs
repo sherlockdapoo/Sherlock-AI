@@ -217,7 +217,7 @@ function publishProgress(m) {
     message:"Training is active on the GitHub-hosted CPU runner."
   };
   lastTelemetry = row;
-  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,backend_reason:row.backend_reason,runtime_profile:row.runtime_profile,comparable_diagnostics:row.comparable_diagnostics,recorded_at:new Date().toISOString()};
+  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,recorded_at:new Date().toISOString()};
   queueCloudReport(sample, m.type === "stopped");
   queueCloudStatus(row);
 }
