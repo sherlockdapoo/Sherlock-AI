@@ -127,10 +127,11 @@ test("CPU runner resumes the private checkpoint and publishes bounded public met
     const report=metrics.history.at(-1);
     assert.equal(report.training_series_id,777);
     assert.equal(report.dataset_revision,"sherlock-public-conversation-v2.1-2026-12");
-    assert.ok(report.runtime_profile&&report.runtime_profile.batches>0,"reports should include measured worker batch timings");
-    assert.equal(report.runtime_profile.detailed,true,"detailed profiling setting should reach the report");
-    assert.ok(Object.prototype.hasOwnProperty.call(report,"comparable_diagnostics"));
-    assert.ok(Object.prototype.hasOwnProperty.call(report,"backend_reason"));
+    assert.ok(metrics.status.runtime_profile&&metrics.status.runtime_profile.batches>0,"latest status should include measured worker batch timings");
+    assert.equal(metrics.status.runtime_profile.detailed,true,"detailed profiling setting should reach the status");
+    assert.ok(Object.prototype.hasOwnProperty.call(metrics.status,"comparable_diagnostics"));
+    assert.ok(Object.prototype.hasOwnProperty.call(metrics.status,"backend_reason"));
+    assert.ok(!Object.prototype.hasOwnProperty.call(report,"runtime_profile"),"history rows should remain compact");
     assert.ok(metrics.history.length<=2500,"public metric history must remain bounded");
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
