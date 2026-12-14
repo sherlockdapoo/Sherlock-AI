@@ -28,7 +28,7 @@ Each session stops at a safe checkpoint boundary. The runner saves the latest mo
 
 ## Legacy browser components
 
-The former local Neural Lab and standalone Playground are historical browser-based components. They are not the active V2.1 cloud training path. Their old datasets, workers, checkpoint namespaces and experiments are retained below as historical documentation.
+The former local Neural Lab and standalone Playground are historical browser-based components. They are not the active V2.1 cloud training path. The standalone Playground now reads only a checkpoint saved on the current device; it does not call cloud checkpoint services. Their old datasets, workers, checkpoint namespaces and experiments are retained below as historical documentation.
 
 ## Historical releases and experiments
 
