@@ -90,9 +90,11 @@ async function restoreTrainingSeriesId() {
   if (hasMetrics) {
     try {
       const saved = JSON.parse(fs.readFileSync(metricsDownload, "utf8"));
-      if (saved.schema === "sherlock-ai-cloud-metrics" && saved.schema_version === 1 &&
-          saved.status?.dataset_revision === index.dataset_revision &&
-          saved.status?.model_compatibility === index.model_compatibility) {
+      if (saved.schema !== "sherlock-ai-cloud-metrics" || saved.schema_version !== 1 ||
+          !saved.status || !Array.isArray(saved.history) || saved.history.length > 2500)
+        throw new Error("Public Hugging Face metrics document is incompatible or exceeds its retention limit.");
+      if (saved.status.dataset_revision === index.dataset_revision &&
+          saved.status.model_compatibility === index.model_compatibility) {
         metricsDocument = saved;
         if (saved.status.training_series_id) trainingSeriesId = Number(saved.status.training_series_id);
       }
