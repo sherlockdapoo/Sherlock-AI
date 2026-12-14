@@ -34,6 +34,10 @@ on:
     paths:
       - 'README.md'
       - 'index.html'
+      - 'workspace.css'
+      - 'playground/workspace.css'
+      - 'playground/index.html'
+      - 'tests/test_research_workspace_design.cjs'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
       - 'tests/test_cloud_training_dashboard.cjs'
       - 'scripts/cloud-training-runner.cjs'

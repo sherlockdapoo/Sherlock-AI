@@ -31,7 +31,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.23.26"));
+  assert.ok(html.includes("v0.23.27"));
 });
 
 test("Main application JavaScript parses after the cloud dashboard integration", () => {
