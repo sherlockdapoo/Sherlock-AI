@@ -88,6 +88,7 @@ test("cloud throughput history version is incremented",()=>{
 test("cloud training automatically restores private checkpoints and publishes public metrics",()=>{
  const runner=fs.readFileSync(path.join(root,"scripts/cloud-training-runner.cjs"),"utf8");
  const workflow=fs.readFileSync(path.join(root,".github/workflows/sherlock-cpu-cloud-training.yml"),"utf8");
+ const checkpointStore=fs.readFileSync(path.join(root,"scripts/hf-checkpoint-store.py"),"utf8");
  assert.match(runner,/let remoteQueue = Promise\.resolve\(\), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null/);
  assert.match(runner,/runHfCheckpointStore\("download", remotePath\)/);
  assert.match(runner,/runHfMetricsStore\("download", metricsDownload\)/);
