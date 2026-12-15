@@ -189,15 +189,51 @@ async function readCloudCheckpoint() {
   assert(metrics.status && Array.isArray(metrics.history) && metrics.history.length <= 2500,
     "Public Hugging Face metrics document structure or retention limit is invalid.");
 
-  const fileResponse = await fetch(resolveBase + "/" + repoId + "/resolve/main/v2.1/latest/checkpoint.json",
-    {headers,redirect:"follow",signal:AbortSignal.timeout(30000)});
-  const metricsSummary = {repository:metricsRepoId,public:true,historyRows:metrics.history.length,updatedAt:metrics.updated_at || null};
-  if (fileResponse.status === 404) {
-    return {available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary};
+  async function readCheckpointSlot(slot) {
+    const response = await fetch(resolveBase + "/" + repoId + "/resolve/main/v2.1/" + slot + "/checkpoint.json",
+      {headers,redirect:"follow",signal:AbortSignal.timeout(30000)});
+    if (response.status === 404) return null;
+    assert(response.ok, "Hugging Face " + slot + " checkpoint read failed: HTTP " + response.status);
+    const text = await response.text();
+    try { return JSON.parse(text); }
+    catch (_) {
+      const error = new Error("Hugging Face " + slot + " checkpoint is not valid JSON.");
+      error.invalidCheckpointDocument = true;
+      throw error;
+    }
   }
-  assert(fileResponse.ok, "Hugging Face latest checkpoint read failed: HTTP " + fileResponse.status);
-  const checkpoint = validateCheckpoint(await fileResponse.json());
-  return {available:true,store:"huggingface-private",repository:repoId,metrics:metricsSummary,...checkpoint};
+  const metricsSummary = {repository:metricsRepoId,public:true,historyRows:metrics.history.length,updatedAt:metrics.updated_at || null};
+  let latestDocument = null, latestError = null;
+  try { latestDocument = await readCheckpointSlot("latest"); }
+  catch (error) {
+    if (!error.invalidCheckpointDocument) throw error;
+    latestError = error;
+  }
+  if (latestDocument) {
+    try {
+      const checkpoint = validateCheckpoint(latestDocument);
+      return {available:true,source:"latest",store:"huggingface-private",repository:repoId,metrics:metricsSummary,...checkpoint};
+    } catch (error) {
+      latestError = error;
+    }
+  }
+  const previousDocument = await readCheckpointSlot("previous");
+  if (previousDocument) {
+    try {
+      const checkpoint = validateCheckpoint(previousDocument);
+      return {available:true,source:"previous",fallback:true,store:"huggingface-private",repository:repoId,metrics:metricsSummary,...checkpoint};
+    } catch (error) {
+      throw new Error("Latest private checkpoint was missing or invalid (" +
+        String(latestError && (latestError.message || latestError) || "not found").slice(0,250) +
+        "), and the previous checkpoint failed validation (" +
+        String(error.message || error).slice(0,350) + ").");
+    }
+  }
+  if (latestError) {
+    throw new Error("Latest private checkpoint failed validation and no previous checkpoint is available: " +
+      String(latestError.message || latestError).slice(0,400));
+  }
+  return {available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary};
 }
 
 async function main() {
