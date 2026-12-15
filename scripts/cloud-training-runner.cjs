@@ -24,7 +24,7 @@ const hfCheckpointScript = path.join(root, "scripts/hf-checkpoint-store.py");
 function runHfCheckpointStore(action, file) {
   if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for private V2.1 checkpoint storage.");
   try { return execFileSync(process.env.PYTHON || "python3", [hfCheckpointScript, action, file], {cwd:root, env:process.env, encoding:"utf8", stdio:["ignore","pipe","pipe"]}); }
-  catch (error) { if (action === "download" && error.status === 3) return ""; throw new Error("Hugging Face checkpoint " + action + " failed: " + String(error.stderr || error.message).slice(0,500)); }
+  catch (error) { if ((action === "download" || action === "download-previous") && error.status === 3) return ""; throw new Error("Hugging Face checkpoint " + action + " failed: " + String(error.stderr || error.message).slice(0,500)); }
 }
 const hfMetricsScript = path.join(root, "scripts/hf-metrics-store.py");
 const metricsPath = checkpointPath + ".metrics.json";
@@ -34,7 +34,7 @@ const githubRunUrl = githubRunId && process.env.GITHUB_SERVER_URL && process.env
 const sessionNumber = Math.max(1, Number(process.env.SH_CLOUD_SESSION_NUMBER) || 1);
 const sessionsTotal = Math.max(1, Number(process.env.SH_CLOUD_SESSIONS_TOTAL) || 1);
 let trainingSeriesId = githubRunId || Date.now();
-let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false;
+let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false, remoteCheckpointSource = "latest-private-cloud";
 let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0, lastMetricSampleAt = 0;
 let lastTelemetry = {};
 let lastThroughputSample = null;
@@ -102,10 +102,45 @@ async function restoreTrainingSeriesId() {
   }
   const remotePath = checkpointPath + ".hf-download";
   const downloaded = runHfCheckpointStore("download", remotePath);
-  if (!downloaded) { remoteResumeCheckpoint = null; previousRemoteCheckpoint = null; return; }
-  const doc = JSON.parse(fs.readFileSync(remotePath, "utf8"));
-  restorePayload(doc);
-  remoteResumeCheckpoint = doc; previousRemoteCheckpoint = doc;
+  let doc = null;
+  let latestError = null;
+  if (downloaded) {
+    try {
+      doc = JSON.parse(fs.readFileSync(remotePath, "utf8"));
+      restorePayload(doc);
+    } catch (error) {
+      latestError = error;
+      doc = null;
+      fs.rmSync(remotePath, {force:true});
+    }
+  }
+  if (!doc) {
+    const previousDownloaded = runHfCheckpointStore("download-previous", remotePath);
+    if (previousDownloaded) {
+      try {
+        doc = JSON.parse(fs.readFileSync(remotePath, "utf8"));
+        restorePayload(doc);
+        remoteCheckpointSource = "previous-private-cloud";
+        process.stdout.write(JSON.stringify({event:"checkpoint-fallback-restored",source:remoteCheckpointSource,
+          reason:latestError ? String(latestError.message || latestError).slice(0,300) : "latest checkpoint not found"}) + "\n");
+      } catch (error) {
+        fs.rmSync(remotePath, {force:true});
+        throw new Error("Latest private checkpoint was unavailable or invalid, and the previous checkpoint also failed validation: " +
+          String(error.message || error).slice(0,400));
+      }
+    } else if (latestError) {
+      throw new Error("Latest private checkpoint failed validation and no previous checkpoint is available: " +
+        String(latestError.message || latestError).slice(0,400));
+    }
+  }
+  if (!doc) {
+    remoteResumeCheckpoint = null;
+    previousRemoteCheckpoint = null;
+    fs.rmSync(remotePath, {force:true});
+    return;
+  }
+  remoteResumeCheckpoint = doc;
+  previousRemoteCheckpoint = doc;
   fs.rmSync(remotePath, {force:true});
 }
 function publishMetrics(force) {
@@ -440,6 +475,10 @@ function restorePayload(doc) {
   if(bytes.length!==parameterCount*3*4||bytes.length!==doc.model_buffer_bytes||
     hash(bytes)!==doc.model_buffer_sha256)throw new Error("Checkpoint length or checksum validation failed.");
   const m=doc.metadata;
+  if (!m || m.optimizer !== "adamw")
+    throw new Error("Checkpoint optimizer is incompatible; expected AdamW.");
+  if (!Number.isFinite(Number(m.learningRate)) || Number(m.learningRate) <= 0)
+    throw new Error("Checkpoint learning rate is invalid.");
   return {type:"load-model",checkpointVersion:12,parameterCount,modelBuffer:ab(bytes),
     optimizer:m.optimizer,learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
     validationLoss:m.validationLoss,bestValidationLoss:m.bestValidationLoss,perplexity:m.perplexity,
@@ -478,7 +517,7 @@ async function main(){
     resumeLearningRate=loaded.learningRate;
     if(resumePath)queueCloudCheckpoint(resumeDocument);
     await remoteQueue;
-    process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":"latest-private-cloud",steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:true,checkpointStore:"huggingface-private"})+"\n");
+    process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":remoteCheckpointSource,steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:true,checkpointStore:"huggingface-private"})+"\n");
   } else {
     process.stdout.write(JSON.stringify({event:"checkpoint-not-found",message:"No compatible saved checkpoint was found; starting a fresh model."})+"\n");
   }
