@@ -176,3 +176,39 @@ test("CPU runner falls back to the previous private checkpoint when latest is co
     fs.rmSync(directory, {recursive: true, force: true});
   }
 });
+
+test("private checkpoint upload failures cannot be swallowed by later metrics writes", {timeout: 1000000}, async () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-persist-failure-"));
+  const checkpoint = path.join(directory, "checkpoint.json");
+  try {
+    await assert.rejects(
+      runSession(checkpoint, "", {SH_HF_TEST_FAIL_LATEST_UPLOAD:"1"}),
+      /Cloud runner exited 1[\\s\\S]*Private cloud checkpoint persistence failed|cloud-checkpoint-persistence-failed/
+    );
+  } finally {
+    fs.rmSync(directory, {recursive:true, force:true});
+  }
+});
+
+test("local Hugging Face cache misses are not mistaken for missing remote checkpoints or metrics", {timeout: 1000000}, async () => {
+  for (const repoId of [
+    "Sherlockpoo/sherlock-ai-v2-1-checkpoints",
+    "Sherlockpoo/sherlock-ai-v2-1-metrics"
+  ]) {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-local-miss-"));
+    try {
+      await assert.rejects(
+        runSession(path.join(directory, "checkpoint.json"), "", {SH_HF_TEST_LOCAL_MISS_REPO:repoId}),
+        /Cloud runner exited 1/
+      );
+    } finally {
+      fs.rmSync(directory, {recursive:true, force:true});
+    }
+  }
+});
+
+test("runner always clears its time-budget timer when worker start or completion fails", () => {
+  assert.match(runnerSource, /try \\{[\\s\\S]*await send\\(w,\\{type:"start"[\\s\\S]*finally \\{[\\s\\S]*clearTimeout\\(stopTimer\\)/);
+  assert.match(runnerSource, /done\\.catch\\(\\(\\) => \\{\\}\\)/);
+  assert.match(runnerSource, /if \\(remoteCheckpointFailure\\) throw new Error/);
+});
