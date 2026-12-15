@@ -137,7 +137,7 @@ const previousFallbackBytes = Buffer.alloc(167008*3*4,7);
 const previousFallbackHash = crypto.createHash("sha256").update(previousFallbackBytes).digest("hex");
 const previousFallbackCheckpoint = {
   schema:"sherlock-cloud-checkpoint",schema_version:1,checkpoint_version:12,
-  dataset_revision,model_compatibility:compatibility,dataset_index_sha256:indexSha256,
+  dataset_revision:datasetRevision,model_compatibility:compatibility,dataset_index_sha256:indexSha256,
   parameter_count:167008,model_buffer_bytes:previousFallbackBytes.length,model_buffer_sha256:previousFallbackHash,
   model_buffer_base64:previousFallbackBytes.toString("base64"),
   metadata:{optimizer:"adamw",learningRate:0.0005,steps:42},saved_at:"2026-12-13T00:00:00.000Z"
