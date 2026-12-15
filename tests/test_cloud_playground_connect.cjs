@@ -30,7 +30,7 @@ test("Cloud Training opens GitHub Actions without a Supabase dispatch",()=>{
  assert.match(main,/id="cloudStartAction" type="button"/);
  assert.match(main,/window\.open\(WORKFLOW_URL/);
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.23.28"));
+ assert.ok(main.includes("v0.23.29"));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
