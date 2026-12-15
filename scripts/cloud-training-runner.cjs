@@ -71,15 +71,15 @@ function enqueueRemote(task) {
       catch (error) {
         lastError = error;
         const message = error && error.message ? error.message : String(error);
-        const transient = /HTTP (?:408|425|429|500|502|503|504)\\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
+        const transient = /HTTP (?:408|425|429|500|502|503|504)\b|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
         if (!transient || attempt === 3) break;
-        process.stdout.write(JSON.stringify({event:"cloud-metrics-retry",attempt,error:message.slice(0,300)}) + "\\n");
+        process.stdout.write(JSON.stringify({event:"cloud-metrics-retry",attempt,error:message.slice(0,300)}) + "\n");
         await new Promise(resolve => setTimeout(resolve, attempt * 1000));
       }
     }
     throw lastError || new Error("Cloud metrics publishing failed.");
   }).catch(error => {
-    process.stderr.write(JSON.stringify({event:"cloud-metrics-warning",error:error.message || String(error)}) + "\\n");
+    process.stderr.write(JSON.stringify({event:"cloud-metrics-warning",error:error.message || String(error)}) + "\n");
   });
   return remoteQueue;
 }
@@ -117,7 +117,7 @@ function publishMetrics(force) {
   return enqueueRemote(async () => {
     writeAtomic(metricsPath, payload);
     runHfMetricsStore("upload", metricsPath);
-    process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\\n");
+    process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\n");
   });
 }
 function queueCloudStatus(values) {
@@ -164,9 +164,9 @@ function queueCloudCheckpoint(doc) {
     writeAtomic(metricsPath, JSON.stringify(metricsDocument));
     runHfMetricsStore("upload", metricsPath);
     lastMetricsPublishAt = Date.now();
-    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\\n");
-    process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\\n");
-  }).catch(error => { process.stderr.write(JSON.stringify({event:"cloud-checkpoint-persistence-failed",error:error.message || String(error)}) + "\\n"); throw error; });
+    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\n");
+    process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\n");
+  }).catch(error => { process.stderr.write(JSON.stringify({event:"cloud-checkpoint-persistence-failed",error:error.message || String(error)}) + "\n"); throw error; });
   return remoteQueue;
 }
 function publishProgress(m) {
@@ -323,7 +323,7 @@ async function ensureHuggingFaceCorpus() {
 
   const shards = [...index.train.shards, ...index.validation.shards];
   let downloaded = 0, reused = 0, totalBytes = 0;
-  process.stdout.write(JSON.stringify({event:"huggingface-corpus-sync-start",revision:hfDatasetRevision,shards:shards.length}) + "\\n");
+  process.stdout.write(JSON.stringify({event:"huggingface-corpus-sync-start",revision:hfDatasetRevision,shards:shards.length}) + "\n");
   for (const shard of shards) {
     const target = path.join(dataDir, shard.path);
     let raw = null;
@@ -358,7 +358,7 @@ async function ensureHuggingFaceCorpus() {
     }
     totalBytes += raw.length;
   }
-  process.stdout.write(JSON.stringify({event:"huggingface-corpus-sync-complete",revision:hfDatasetRevision,shards:shards.length,downloaded,reused,bytes:totalBytes,verified:true}) + "\\n");
+  process.stdout.write(JSON.stringify({event:"huggingface-corpus-sync-complete",revision:hfDatasetRevision,shards:shards.length,downloaded,reused,bytes:totalBytes,verified:true}) + "\n");
 }
 async function stream(w,split,phase) {
   if (split !== "train" && split !== "validation") throw new Error("Unknown cloud dataset split: " + split);
@@ -451,7 +451,7 @@ function restorePayload(doc) {
 async function main(){
   await ensureHuggingFaceCorpus();
   if (process.env.SH_CLOUD_DATASET_SYNC_ONLY === "1") {
-    process.stdout.write(JSON.stringify({event:"dataset-sync-check-passed",revision:hfDatasetRevision}) + "\\n");
+    process.stdout.write(JSON.stringify({event:"dataset-sync-check-passed",revision:hfDatasetRevision}) + "\n");
     return;
   }
   if(index.dataset_revision!=="sherlock-public-conversation-v2.1-2026-12"||
