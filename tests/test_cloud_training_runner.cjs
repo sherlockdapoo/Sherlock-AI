@@ -9,6 +9,22 @@ const crypto = require("node:crypto");
 const root = path.join(__dirname, "..");
 const runner = path.join(root, "scripts", "cloud-training-runner.cjs");
 
+const runnerSource = fs.readFileSync(runner, "utf8");
+const metricsStoreSource = fs.readFileSync(path.join(root, "scripts", "hf-metrics-store.py"), "utf8");
+
+test("cloud remote retry and log formatting guards remain correct", () => {
+  const retryLine = runnerSource.split("\\n").find(line => line.includes("const transient ="));
+  assert.ok(retryLine, "runner must define transient HTTP retry detection");
+  assert.match(retryLine, /504\\)\\\\b/, "HTTP retry expression must use a real regex word boundary");
+  assert.doesNotMatch(retryLine, /504\\)\\\\\\\\b/, "HTTP retry expression must not match a literal backslash-b");
+  const retryLogLine = runnerSource.split("\\n").find(line => line.includes("cloud-metrics-retry"));
+  const warningLogLine = runnerSource.split("\\n").find(line => line.includes("cloud-metrics-warning"));
+  assert.match(retryLogLine, /\\+ "\\\\n"\\);/, "retry events must end with a real newline");
+  assert.match(warningLogLine, /\\+ "\\\\n"\\);/, "warning events must end with a real newline");
+  assert.match(metricsStoreSource, /history exceeds the 2500-row retention limit/);
+  assert.doesNotMatch(metricsStoreSource, /history exceeds the 500-row retention limit/);
+});
+
 function runSession(checkpointPath, resumePath, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const env = {
