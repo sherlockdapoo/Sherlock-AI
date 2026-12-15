@@ -122,7 +122,7 @@ async function restoreTrainingSeriesId() {
         restorePayload(doc);
         remoteCheckpointSource = "previous-private-cloud";
         process.stdout.write(JSON.stringify({event:"checkpoint-fallback-restored",source:remoteCheckpointSource,
-          reason:latestError ? String(latestError.message || latestError).slice(0,300) : "latest checkpoint not found"}) + "\\n");
+          reason:latestError ? String(latestError.message || latestError).slice(0,300) : "latest checkpoint not found"}) + "\n");
       } catch (error) {
         fs.rmSync(remotePath, {force:true});
         throw new Error("Latest private checkpoint was unavailable or invalid, and the previous checkpoint also failed validation: " +
