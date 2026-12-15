@@ -63,6 +63,10 @@ function mockHuggingFace(checkpoint, options={}) {
       if(!checkpoint){json(404,{error:"Entry not found"});return;}
       json(200,checkpoint);return;
     }
+    if(req.url==="/Sherlockpoo/sherlock-ai-v2-1-checkpoints/resolve/main/v2.1/previous/checkpoint.json"){
+      if(!options.previousCheckpoint){json(404,{error:"Entry not found"});return;}
+      json(200,options.previousCheckpoint);return;
+    }
     json(404,{error:"Not found"});
   });
   return new Promise(resolve=>server.listen(0,"127.0.0.1",()=>resolve({
@@ -126,5 +130,48 @@ test("read-only preflight validates an existing V2.1 latest checkpoint without c
     assert.equal(result.checkpoint.sha256,modelHash);
     assert.equal(result.requiresFreshModelApproval,false);
     assert.ok(mock.calls.every(call=>call.method==="GET"),"checkpoint validation must remain read-only");
+  }finally{await new Promise(resolve=>mock.server.close(resolve));}
+});
+
+const previousFallbackBytes = Buffer.alloc(167008*3*4,7);
+const previousFallbackHash = crypto.createHash("sha256").update(previousFallbackBytes).digest("hex");
+const previousFallbackCheckpoint = {
+  schema:"sherlock-cloud-checkpoint",schema_version:1,checkpoint_version:12,
+  dataset_revision,model_compatibility:compatibility,dataset_index_sha256:indexSha256,
+  parameter_count:167008,model_buffer_bytes:previousFallbackBytes.length,model_buffer_sha256:previousFallbackHash,
+  model_buffer_base64:previousFallbackBytes.toString("base64"),
+  metadata:{optimizer:"adamw",learningRate:0.0005,steps:42},saved_at:"2026-12-13T00:00:00.000Z"
+};
+
+test("preflight falls back to the previous compatible checkpoint when latest is missing", {timeout:1000000}, async()=>{
+  const mock=await mockHuggingFace(null,{previousCheckpoint:previousFallbackCheckpoint});
+  try{
+    const result=await runPreflight(mock.base);
+    assert.equal(result.checkpoint.available,true);
+    assert.equal(result.checkpoint.source,"previous");
+    assert.equal(result.checkpoint.fallback,true);
+    assert.equal(result.checkpoint.steps,42);
+    assert.equal(result.requiresFreshModelApproval,false);
+    assert.ok(mock.calls.some(call=>call.url.endsWith("/latest/checkpoint.json")));
+    assert.ok(mock.calls.some(call=>call.url.endsWith("/previous/checkpoint.json")));
+  }finally{await new Promise(resolve=>mock.server.close(resolve));}
+});
+
+test("preflight falls back when latest is incompatible but previous is valid", {timeout:1000000}, async()=>{
+  const invalid={...previousFallbackCheckpoint,dataset_revision:"wrong-dataset-revision"};
+  const mock=await mockHuggingFace(invalid,{previousCheckpoint:previousFallbackCheckpoint});
+  try{
+    const result=await runPreflight(mock.base);
+    assert.equal(result.checkpoint.source,"previous");
+    assert.equal(result.checkpoint.steps,42);
+    assert.equal(result.requiresFreshModelApproval,false);
+  }finally{await new Promise(resolve=>mock.server.close(resolve));}
+});
+
+test("preflight fails closed when both latest and previous checkpoints are invalid", {timeout:1000000}, async()=>{
+  const invalid={...previousFallbackCheckpoint,dataset_revision:"wrong-dataset-revision"};
+  const mock=await mockHuggingFace(invalid,{previousCheckpoint:invalid});
+  try{
+    await assert.rejects(runPreflight(mock.base),/previous checkpoint failed validation/);
   }finally{await new Promise(resolve=>mock.server.close(resolve));}
 });
