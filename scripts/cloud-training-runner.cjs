@@ -24,7 +24,7 @@ const hfCheckpointScript = path.join(root, "scripts/hf-checkpoint-store.py");
 function runHfCheckpointStore(action, file) {
   if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for private V2.1 checkpoint storage.");
   try { return execFileSync(process.env.PYTHON || "python3", [hfCheckpointScript, action, file], {cwd:root, env:process.env, encoding:"utf8", stdio:["ignore","pipe","pipe"]}); }
-  catch (error) { if (action === "download" && error.status === 3) return ""; throw new Error("Hugging Face checkpoint " + action + " failed: " + String(error.stderr || error.message).slice(0,500)); }
+  catch (error) { if ((action === "download" || action === "download-previous") && error.status === 3) return ""; throw new Error("Hugging Face checkpoint " + action + " failed: " + String(error.stderr || error.message).slice(0,500)); }
 }
 const hfMetricsScript = path.join(root, "scripts/hf-metrics-store.py");
 const metricsPath = checkpointPath + ".metrics.json";
