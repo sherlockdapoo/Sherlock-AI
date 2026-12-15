@@ -1,4 +1,4 @@
-/* Sherlock AI research workspace · v0.23.27
+/* Sherlock AI research workspace · v0.24.0
    A purpose-built instrument interface: paper, graphite, deep teal and copper.
    Kept separate from the legacy application styles so the visual system is auditable. */
 :root{
@@ -190,7 +190,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* v0.23.28 · read-only system settings and touch-visible chart samples */
+/* v0.24.0 · read-only system settings and touch-visible chart samples */
 .cloud-chart-card{position:relative}
 .cloud-chart-tooltip:not([hidden]){
   position:absolute;z-index:4;top:52px;right:15px;display:block;max-width:calc(100% - 30px);
@@ -238,7 +238,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:420px){.settings-grid{grid-template-columns:1fr}.settings-item-wide{grid-column:auto}}
 
 
-/* v0.23.29 · restore readable paper-surface contrast across the cloud workspace.
+/* v0.24.0 · restore readable paper-surface contrast across the cloud workspace.
    Earlier legacy #cloudPanel rules had higher specificity and reintroduced pale
    blue text on white cards. Keep the paper/graphite/teal/copper system consistent. */
 #cloudPanel{color:var(--workspace-ink)!important}
