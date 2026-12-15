@@ -6,15 +6,16 @@ from huggingface_hub import HfApi, hf_hub_download
 REPO_ID = os.environ.get("SH_HF_CHECKPOINT_REPO", "Sherlockpoo/sherlock-ai-v2-1-checkpoints")
 TOKEN = os.environ.get("HF_TOKEN", "")
 def main():
-    if len(sys.argv) != 3: raise SystemExit("usage: hf-checkpoint-store.py download|upload|upload-previous FILE")
+    if len(sys.argv) != 3: raise SystemExit("usage: hf-checkpoint-store.py download|download-previous|upload|upload-previous FILE")
     action, filename = sys.argv[1], Path(sys.argv[2])
     if not TOKEN: raise RuntimeError("HF_TOKEN is required")
     api = HfApi(token=TOKEN)
     info = api.model_info(REPO_ID)
     if not getattr(info, "private", False): raise RuntimeError("Checkpoint repository must remain private")
-    if action == "download":
+    if action in ("download", "download-previous"):
+        checkpoint_path = "v2.1/latest/checkpoint.json" if action == "download" else "v2.1/previous/checkpoint.json"
         try:
-            downloaded = Path(hf_hub_download(repo_id=REPO_ID, filename="v2.1/latest/checkpoint.json", repo_type="model", token=TOKEN, force_download=True))
+            downloaded = Path(hf_hub_download(repo_id=REPO_ID, filename=checkpoint_path, repo_type="model", token=TOKEN, force_download=True))
         except Exception as exc:
             if type(exc).__name__ in ("EntryNotFoundError", "RemoteEntryNotFoundError", "LocalEntryNotFoundError"): raise SystemExit(3)
             raise
