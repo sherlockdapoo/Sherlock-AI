@@ -208,7 +208,8 @@ test("local Hugging Face cache misses are not mistaken for missing remote checkp
 });
 
 test("runner always clears its time-budget timer when worker start or completion fails", () => {
-  assert.match(runnerSource, /try \\{[\\s\\S]*await send\\(w,\\{type:"start"[\\s\\S]*finally \\{[\\s\\S]*clearTimeout\\(stopTimer\\)/);
-  assert.match(runnerSource, /done\\.catch\\(\\(\\) => \\{\\}\\)/);
-  assert.match(runnerSource, /if \\(remoteCheckpointFailure\\) throw new Error/);
+  assert.ok(runnerSource.includes('try {\n    await send(w,{type:"start"'));
+  assert.ok(runnerSource.includes('finally {\n    clearTimeout(stopTimer);'));
+  assert.ok(runnerSource.includes("done.catch(() => {});"));
+  assert.ok(runnerSource.includes("if (remoteCheckpointFailure) throw new Error"));
 });
