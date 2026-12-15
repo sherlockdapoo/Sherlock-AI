@@ -21,7 +21,7 @@ def main():
         try:
             downloaded = Path(hf_hub_download(repo_id=REPO_ID, filename="metrics.json", repo_type="dataset", token=TOKEN, force_download=True))
         except Exception as exc:
-            if type(exc).__name__ in ("EntryNotFoundError", "RemoteEntryNotFoundError", "LocalEntryNotFoundError"):
+            if type(exc).__name__ in ("EntryNotFoundError", "RemoteEntryNotFoundError"):
                 raise SystemExit(3)
             raise
         filename.parent.mkdir(parents=True, exist_ok=True)

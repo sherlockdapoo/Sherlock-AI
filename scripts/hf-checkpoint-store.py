@@ -17,7 +17,7 @@ def main():
         try:
             downloaded = Path(hf_hub_download(repo_id=REPO_ID, filename=checkpoint_path, repo_type="model", token=TOKEN, force_download=True))
         except Exception as exc:
-            if type(exc).__name__ in ("EntryNotFoundError", "RemoteEntryNotFoundError", "LocalEntryNotFoundError"): raise SystemExit(3)
+            if type(exc).__name__ in ("EntryNotFoundError", "RemoteEntryNotFoundError"): raise SystemExit(3)
             raise
         filename.parent.mkdir(parents=True, exist_ok=True)
         temp = filename.with_suffix(filename.suffix + ".tmp")
