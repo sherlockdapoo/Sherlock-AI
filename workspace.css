@@ -236,3 +236,67 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .cloud-chart-tooltip:not([hidden]){top:44px;right:10px;max-width:calc(100% - 20px);font-size:8px}
 }
 @media(max-width:420px){.settings-grid{grid-template-columns:1fr}.settings-item-wide{grid-column:auto}}
+
+
+/* v0.23.29 · restore readable paper-surface contrast across the cloud workspace.
+   Earlier legacy #cloudPanel rules had higher specificity and reintroduced pale
+   blue text on white cards. Keep the paper/graphite/teal/copper system consistent. */
+#cloudPanel{color:var(--workspace-ink)!important}
+#cloudPanel .cloud-heading h2{color:var(--workspace-ink)!important}
+#cloudPanel .cloud-heading p,
+#cloudPanel .cloud-section-heading>small{color:#596a62!important}
+#cloudPanel .cloud-eyebrow,
+#cloudPanel .cloud-section-heading span{color:#176c63!important}
+#cloudPanel .cloud-card,
+#cloudPanel .cloud-chart-card,
+#cloudPanel .cloud-lower-grid .cloud-card{
+  border-color:#d3ddd5!important;background:#fbfcf9!important;
+  color:#263a35!important;box-shadow:var(--workspace-shadow)!important;
+}
+#cloudPanel .cloud-card-head h3,
+#cloudPanel .cloud-card h3{color:#203a34!important}
+#cloudPanel .cloud-card-head p,
+#cloudPanel .cloud-card-head>span,
+#cloudPanel .cloud-legend,
+#cloudPanel .cloud-control-note,
+#cloudPanel .cloud-storage-note{color:#596b63!important}
+#cloudPanel .cloud-legend i{opacity:1}
+#cloudPanel .cloud-kpi{
+  border-color:#d3ddd5!important;background:#f1f5f0!important;
+}
+#cloudPanel .cloud-kpi span{color:#53665d!important}
+#cloudPanel .cloud-kpi strong{color:#1b3731!important}
+#cloudPanel .cloud-kpi small{color:#687970!important}
+#cloudPanel .cloud-action{
+  border-color:#cbd8ce!important;background:#eef3ed!important;color:#29443a!important;
+}
+#cloudPanel .cloud-action:hover{border-color:#8eafa0!important;background:#e5eee7!important;color:#174f47!important}
+#cloudPanel .cloud-action.primary{
+  border-color:#176c63!important;background:#176c63!important;color:#fff!important;
+}
+#cloudPanel .cloud-weight-state{border-color:#d4dfd6!important;background:#f1f5f0!important}
+#cloudPanel .cloud-weight-icon{border-color:#cbd9ce!important;background:#e6eee7!important;color:#21675d!important}
+#cloudPanel .cloud-weight-state strong{color:#294039!important}
+#cloudPanel .cloud-weight-state small{color:#63746b!important}
+#cloudPanel .cloud-weight-meta div{color:#5c6d64!important}
+#cloudPanel .cloud-weight-meta strong{color:#29443a!important}
+#cloudPanel .cloud-report-grid>div{border-color:#d9e2da!important;background:#f1f5f0!important}
+#cloudPanel .cloud-report-grid span{color:#596b63!important}
+#cloudPanel .cloud-report-grid strong{color:#243d35!important}
+#cloudPanel .cloud-report-history,
+#cloudPanel .cloud-runtime-profile{
+  border-color:#d5dfd6!important;background:#f1f5f0!important;color:#304b40!important;
+}
+#cloudPanel .cloud-profile-meta{color:#596b63!important}
+#cloudPanel .cloud-chart-tooltip:not([hidden]){
+  border-color:#bfd1c5!important;background:#fffefa!important;color:#203c33!important;
+}
+.logo{
+  border:1px solid #174f49!important;border-radius:11px!important;
+  background:linear-gradient(145deg,#1d7167,#123c39)!important;
+  color:#f5f5ec!important;box-shadow:0 5px 13px rgba(18,60,57,.16)!important;
+}
+.logo svg{width:34px!important;height:34px!important}
+@media(max-width:900px){
+  .logo{width:42px;height:42px}
+}
