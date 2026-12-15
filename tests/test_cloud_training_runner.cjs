@@ -16,7 +16,7 @@ test("cloud remote retry and log formatting guards remain correct", () => {
   const retryLine = runnerSource.split("\\n").find(line => line.includes("const transient ="));
   assert.ok(retryLine, "runner must define transient HTTP retry detection");
   assert.ok(retryLine.includes(String.raw`504)\\b`), "HTTP retry expression must use a real regex word boundary");
-  assert.ok(!retryLine.includes(String.raw`504)\\\\b`), "HTTP retry expression must not match a literal backslash-b");
+  assert.ok(!retryLine.includes(String.raw`504)\\b`), "HTTP retry expression must not match a literal backslash-b");
   const retryLogLine = runnerSource.split("\\n").find(line => line.includes("cloud-metrics-retry"));
   const warningLogLine = runnerSource.split("\\n").find(line => line.includes("cloud-metrics-warning"));
   assert.ok(retryLogLine.includes(String.raw`+ "\\n");`), "retry events must end with a real newline");
