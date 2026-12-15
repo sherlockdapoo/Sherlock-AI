@@ -36,6 +36,7 @@ const sessionsTotal = Math.max(1, Number(process.env.SH_CLOUD_SESSIONS_TOTAL) ||
 let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false, remoteCheckpointSource = "latest-private-cloud";
 let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0, lastMetricSampleAt = 0;
+let remoteCheckpointFailure = null;
 let lastTelemetry = {};
 let lastThroughputSample = null;
 let metricsDocument = {
@@ -201,7 +202,11 @@ function queueCloudCheckpoint(doc) {
     lastMetricsPublishAt = Date.now();
     process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\n");
     process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\n");
-  }).catch(error => { process.stderr.write(JSON.stringify({event:"cloud-checkpoint-persistence-failed",error:error.message || String(error)}) + "\n"); throw error; });
+  }).catch(error => {
+    remoteCheckpointFailure = error;
+    process.stderr.write(JSON.stringify({event:"cloud-checkpoint-persistence-failed",error:error.message || String(error)}) + "\n");
+    throw error;
+  });
   return remoteQueue;
 }
 function publishProgress(m) {
@@ -499,6 +504,7 @@ async function main(){
   await restoreTrainingSeriesId();
   process.stdout.write(JSON.stringify({event:"runner-start",backend:"cpu",train:index.train.examples,validation:index.validation.examples,resume:!!resumePath,minutes,maxSteps,detailedProfiling})+"\n");
   const w=makeWorker(),done=new Promise((resolve,reject)=>{stoppedResolve=resolve;stoppedReject=reject;});
+  done.catch(() => {});
   activeWorker=w;
   await send(w,{type:"stream-init-start",id:1},"stream-started");
   await stream(w,"train","count");await stream(w,"validation","count");
@@ -525,10 +531,18 @@ async function main(){
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));
   process.once("SIGTERM",()=>requestSafeStop("SIGTERM"));
   const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\n");requestSafeStop("time-budget");},minutes*60000);
-  await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps,detailedProfiling},"started");
-  const result=await done;clearTimeout(stopTimer);activeWorker=null;
+  let result;
+  try {
+    await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps,detailedProfiling},"started");
+    result = await done;
+  } finally {
+    clearTimeout(stopTimer);
+    activeWorker = null;
+  }
   if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
   await remoteQueue;
+  if (remoteCheckpointFailure) throw new Error("Private cloud checkpoint persistence failed: " +
+    String(remoteCheckpointFailure.message || remoteCheckpointFailure).slice(0,500));
   process.stdout.write(JSON.stringify({event:"training-complete",steps:result.steps,stopReason:result.stopReason,checkpointSha256:latest.model_buffer_sha256})+"\n");
 }
 main().catch(e=>{process.stderr.write(JSON.stringify({event:"training-failed",error:e.stack||String(e)})+"\n");process.exitCode=1;});
