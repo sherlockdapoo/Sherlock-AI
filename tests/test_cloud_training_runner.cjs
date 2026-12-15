@@ -152,3 +152,27 @@ test("CPU runner resumes the private checkpoint and publishes bounded public met
     assert.ok(metrics.history.length<=2500,"public metric history must remain bounded");
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
+
+test("CPU runner falls back to the previous private checkpoint when latest is corrupt", {timeout: 1000000}, async () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-fallback-"));
+  const checkpoint = path.join(directory, "checkpoint.json");
+  const store = path.join(directory, "hf-store", "Sherlockpoo", "sherlock-ai-v2-1-checkpoints", "v2.1");
+  try {
+    await runSession(checkpoint, "", {SH_CLOUD_MAX_STEPS:"1"});
+    await runSession(checkpoint, "", {SH_CLOUD_MAX_STEPS:"1"});
+    const latest = path.join(store, "latest", "checkpoint.json");
+    const previous = path.join(store, "previous", "checkpoint.json");
+    const previousDoc = JSON.parse(fs.readFileSync(previous, "utf8"));
+    const latestDoc = JSON.parse(fs.readFileSync(latest, "utf8"));
+    assert.equal(previousDoc.metadata.steps, 1);
+    assert.equal(latestDoc.metadata.steps, 2);
+    fs.writeFileSync(latest, "{corrupt checkpoint");
+    const log = await runSession(checkpoint, "", {SH_CLOUD_MAX_STEPS:"1"});
+    assert.match(log, /"event":"checkpoint-fallback-restored","source":"previous-private-cloud"/);
+    assert.match(log, /"event":"checkpoint-restored","source":"previous-private-cloud","steps":1/);
+    const repaired = JSON.parse(fs.readFileSync(latest, "utf8"));
+    assert.equal(repaired.metadata.steps, 2, "training must continue from the valid previous checkpoint");
+  } finally {
+    fs.rmSync(directory, {recursive: true, force: true});
+  }
+});
