@@ -94,7 +94,13 @@ test("Duration continue opens GitHub synchronously before awaiting clipboard acc
   assert.ok(handler.indexOf("window.open(WORKFLOW_URL") < handler.indexOf("await navigator.clipboard.writeText(values)"));
 });
 
-test("OAuth callback uses the browser History API, not the shadowed metrics history array", () => {\n  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));\n  assert.ok(!html.includes("history.replaceState(null,document.title"));\n  assert.ok(html.includes("const $c=id=>document.getElementById(id);const history=[]"));\n});\n\ntest("Cloud start uses OAuth launcher and sends the saved exact duration plan", () => {
+test("OAuth callback uses the browser History API, not the shadowed metrics history array", () => {
+  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
+  assert.ok(!/\n\s*history\.replaceState\(/.test(html));
+  assert.ok(html.includes("const $c=id=>document.getElementById(id);const history=[]"));
+});
+
+test("Cloud start uses OAuth launcher and sends the saved exact duration plan", () => {
   assert.ok(html.includes('const LAUNCH_API_URL="https://sherlock-ai-launcher.onrender.com"'));
   assert.ok(html.includes('sessionStorage.setItem("sherlockCloudLaunchPlanV1"'));
   assert.ok(html.includes('window.location.assign(LAUNCH_API_URL+"/auth/login")'));
