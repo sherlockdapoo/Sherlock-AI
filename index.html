@@ -1706,7 +1706,7 @@ body.cloud-home .workspace-content>.stats{display:none!important}body.cloud-home
 .duration-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .duration-inputs>div{display:grid;gap:6px}
 .duration-inputs input{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}
-.duration-plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.duration-plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.duration-plan[hidden]{display:none!important}
 .duration-plan div{padding:9px;border:1px solid #2a4263;border-radius:10px;background:#101f34}
 .duration-plan span{display:block;color:#91a8c8;font-size:10px}
 .duration-plan strong{display:block;margin-top:3px;color:#f0f6ff;font-size:14px;font-variant-numeric:tabular-nums}
@@ -2093,7 +2093,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <div><label for="cloudDurationHours">Hours</label><input id="cloudDurationHours" type="number" inputmode="numeric" min="0" max="17" step="1" value="2" aria-describedby="cloudDurationHint cloudDurationStatus"></div>
                 <div><label for="cloudDurationMinutes">Minutes</label><input id="cloudDurationMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-describedby="cloudDurationHint cloudDurationStatus"></div>
               </div>
-              <p class="duration-hint" id="cloudDurationHint">Enter numbers only. Maximum total: 17 hours 15 minutes (3 × 345-minute sessions).</p>
+              <p class="duration-hint" id="cloudDurationHint">Enter hours and minutes as numbers. You can leave either box blank; the maximum is 17 hours 15 minutes.</p>
               <div class="duration-plan" id="cloudDurationPlan" hidden>
                 <div><span>Chained sessions</span><strong id="cloudDurationSessions">—</strong></div>
                 <div><span>Minutes per session</span><strong id="cloudDurationPerSession">—</strong></div>
@@ -2101,16 +2101,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
               <p class="duration-hint" id="cloudDurationStatus" role="status" aria-live="polite">Your current model, dataset, optimizer and checkpoint settings stay unchanged.</p>
               <div class="duration-actions">
                 <button class="cloud-action" id="cloudCopyDuration" type="button" disabled>Copy calculated settings</button>
-                <button class="cloud-action primary" id="cloudOpenDurationWorkflow" type="button" disabled>Continue to cloud workflow ↗</button>
+                <button class="cloud-action primary" id="cloudOpenDurationWorkflow" type="button" disabled>Copy plan &amp; open workflow ↗</button>
               </div>
             </div>
             <div class="cloud-control-grid">
-              <button class="cloud-action primary" id="cloudStartAction" type="button">Open training workflow ↗</button>
+              <button class="cloud-action primary" id="cloudStartAction" type="button">Open GitHub workflow to start ↗</button>
               <a class="cloud-action" id="cloudManageAction" href="https://github.com/sherlockdapoo/Sherlock-AI/actions" target="_blank" rel="noopener">View / stop active run ↗</a>
               <button class="cloud-action" id="cloudCopyResume" type="button" disabled>Copy manual resume details</button>
               <button class="cloud-action" id="cloudRefresh" type="button">Refresh telemetry</button>
             </div>
-            <p class="cloud-control-note" id="cloudControlNote" role="status" aria-live="polite">Choose up to three chained sessions and up to 345 minutes per session in GitHub Actions. The latest compatible checkpoint is restored automatically unless you select a manual artifact.</p>
+            <p class="cloud-control-note" id="cloudControlNote" role="status" aria-live="polite">Live status and metrics connect through Hugging Face and GitHub Actions. To start a run, GitHub requires you to confirm the workflow inputs and press Run workflow; this static website cannot securely submit the run itself.</p>
           </article>
           <article class="cloud-card cloud-weight-card">
             <div class="cloud-card-head"><div><h3>Checkpoint storage</h3><p>Private model weights with compatibility checks.</p></div><span class="cloud-lock">PRIVATE</span></div>
@@ -7280,33 +7280,53 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
   const durationHours=$c("cloudDurationHours"),durationMinutes=$c("cloudDurationMinutes"),durationPlan=$c("cloudDurationPlan"),durationStatus=$c("cloudDurationStatus"),durationCopy=$c("cloudCopyDuration"),durationOpen=$c("cloudOpenDurationWorkflow");
   let durationConfig=null;
   function parseTrainingDuration(hoursValue,minutesValue){
-    const hoursText=String(hoursValue??"").trim(),minutesText=String(minutesValue??"").trim();
+    const rawHours=String(hoursValue??"").trim(),rawMinutes=String(minutesValue??"").trim();
+    const hoursText=rawHours===""?"0":rawHours,minutesText=rawMinutes===""?"0":rawMinutes;
     if(!/^\d+$/.test(hoursText)||!/^\d+$/.test(minutesText))return null;
     const hours=Number(hoursText),minutes=Number(minutesText);
     if(!Number.isSafeInteger(hours)||!Number.isSafeInteger(minutes)||hours<0||hours>17||minutes<0||minutes>59)return null;
     const total=hours*60+minutes;if(total<1||total>1035)return null;
-    const sessions=Math.ceil(total/345),perSession=Math.ceil(total/sessions);
-    return {totalMinutes:total,sessions,minutesPerSession:perSession,scheduledMinutes:sessions*perSession};
+    const sessions=Math.ceil(total/345),baseMinutes=Math.floor(total/sessions),remainder=total%sessions;
+    const sessionMinutes=Array.from({length:sessions},(_,i)=>baseMinutes+(i<remainder?1:0));
+    if(sessionMinutes.some(value=>value<1||value>345)||sessionMinutes.reduce((sum,value)=>sum+value,0)!==total)return null;
+    return {totalMinutes:total,sessions,sessionMinutes,minutesPerSession:Math.max(...sessionMinutes),scheduledMinutes:total};
   }
   function updateDurationPlan(){
     if(!durationHours||!durationMinutes||!durationPlan)return;
     durationConfig=parseTrainingDuration(durationHours.value,durationMinutes.value);
     durationPlan.hidden=!durationConfig;durationCopy.disabled=!durationConfig;durationOpen.disabled=!durationConfig;
     if(durationConfig){
-      set("cloudDurationSessions",String(durationConfig.sessions));set("cloudDurationPerSession",String(durationConfig.minutesPerSession)+" min");
+      set("cloudDurationSessions",String(durationConfig.sessions));
+      set("cloudDurationPerSession",durationConfig.sessionMinutes.join(" + ")+" min");
       durationStatus.classList.remove("duration-error");
-      durationStatus.textContent="Plan: "+durationConfig.sessions+" chained session(s), "+durationConfig.minutesPerSession+" minutes each ("+durationConfig.scheduledMinutes+" minutes scheduled). Checkpoint resume runs before each session.";
+      durationStatus.textContent="Exact plan: "+durationConfig.sessionMinutes.join(" + ")+" minutes across "+durationConfig.sessions+" chained session(s), "+durationConfig.totalMinutes+" minutes total. The latest compatible checkpoint resumes each session.";
     }else{
       durationStatus.classList.add("duration-error");
       durationStatus.textContent="Enter whole numbers. Minutes must be 0–59, and total duration must be between 1 minute and 17 hours 15 minutes.";
     }
   }
   durationHours?.addEventListener("input",updateDurationPlan);durationMinutes?.addEventListener("input",updateDurationPlan);updateDurationPlan();
-  durationCopy?.addEventListener("click",async()=>{if(!durationConfig)return;const text="Sherlock AI cloud training\nRequested duration: "+durationConfig.totalMinutes+" minutes\nSessions: "+durationConfig.sessions+"\nMinutes per session: "+durationConfig.minutesPerSession+"\nScheduled duration: "+durationConfig.scheduledMinutes+" minutes\nDataset: V2.1\nOptimizer: AdamW\nLearning rate: 0.0005\nWeight decay: 0.0001\nBatch size: 32\nResume: latest compatible private Hugging Face checkpoint";try{await navigator.clipboard.writeText(text);durationStatus.textContent="Calculated settings copied. Confirm the workflow inputs before training."; }catch(_){durationStatus.textContent=text;}});
-  durationOpen?.addEventListener("click",()=>{if(!durationConfig)return;const note="Open GitHub Actions and enter sessions="+durationConfig.sessions+", training_minutes="+durationConfig.minutesPerSession+". This prepares the run only; training starts only after workflow submission.";set("cloudControlNote",note);window.open(WORKFLOW_URL,"_blank","noopener");});
+  function durationWorkflowValues(){
+    if(!durationConfig)return "";
+    return "sessions="+durationConfig.sessions+"\nsession_minutes="+durationConfig.sessionMinutes.join(",")+"\ntraining_minutes=345 (leave unchanged; fallback only)\nresume_run_id= (leave blank to use the latest compatible private checkpoint)";
+  }
+  durationCopy?.addEventListener("click",async()=>{
+    if(!durationConfig)return;
+    const values=durationWorkflowValues();
+    try{await navigator.clipboard.writeText(values);durationStatus.textContent="Workflow values copied: sessions and exact session_minutes. Paste them into the matching GitHub Actions inputs, then press Run workflow."; }
+    catch(_){durationStatus.textContent=values;}
+  });
+  durationOpen?.addEventListener("click",async()=>{
+    if(!durationConfig)return;
+    const values=durationWorkflowValues();
+    try{await navigator.clipboard.writeText(values);durationStatus.textContent="Plan copied. GitHub will ask you to paste the values and confirm Run workflow."; }
+    catch(_){durationStatus.textContent="Copy the workflow values with the Copy calculated settings button, then enter them in GitHub Actions.";}
+    set("cloudControlNote","Exact plan copied: sessions="+durationConfig.sessions+", session_minutes="+durationConfig.sessionMinutes.join(",")+". GitHub does not support pre-filled workflow links, so paste these into the workflow form and press Run workflow to start.");
+    window.open(WORKFLOW_URL,"_blank","noopener");
+  });
   const cloudStartButton=$c("cloudStartAction");
   cloudStartButton?.addEventListener("click",()=>{
-    set("cloudControlNote","Choose the number of sessions and training duration on the GitHub Actions workflow page.");
+    set("cloudControlNote","GitHub Actions is opening. Choose the sessions and session_minutes values from the duration planner, leave the manual resume ID blank to use the latest compatible checkpoint, then press Run workflow.");
     window.open(WORKFLOW_URL,"_blank","noopener");
   });
   set("cloudLiveText","Checking public metrics…");
