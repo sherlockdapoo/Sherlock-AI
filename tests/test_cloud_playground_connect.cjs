@@ -26,11 +26,13 @@ test("active website and legacy Playground do not call Supabase",()=>{
  assert.doesNotMatch(main,/SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase/);
 });
-test("Cloud Training opens GitHub Actions without a Supabase dispatch",()=>{
+test("Cloud Training starts through the authenticated OAuth launcher",()=>{
  assert.match(main,/id="cloudStartAction" type="button"/);
- assert.match(main,/window\.open\(WORKFLOW_URL/);
+ assert.match(main,/window\.location\.assign\(LAUNCH_API_URL/);
+ assert.ok(main.includes("sherlock_launch_ticket"));
+ assert.ok(main.includes("/api/training/dispatch"));
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.25.1"));
+ assert.ok(main.includes("v0.25.2"));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));

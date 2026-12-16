@@ -1,0 +1,81 @@
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+os.environ.setdefault("FRONTEND_ORIGIN", "https://sherlockdapoo.github.io")
+os.environ.setdefault("GITHUB_OAUTH_CLIENT_ID", "test-client")
+os.environ.setdefault("GITHUB_OAUTH_CLIENT_SECRET", "test-secret")
+os.environ.setdefault("GITHUB_ACTIONS_TOKEN", "test-actions-token")
+os.environ.setdefault("OAUTH_CALLBACK_URL", "https://launcher.example/auth/callback")
+
+from fastapi.testclient import TestClient
+import main
+
+
+class LauncherSecurityTests(unittest.TestCase):
+    def setUp(self):
+        main.tickets.clear()
+        main.last_dispatch_at = 0
+        self.client = TestClient(main.app)
+
+    def test_login_redirect_uses_configured_callback_and_state_cookie(self):
+        response = self.client.get("/auth/login", follow_redirects=False)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("scope=read%3Auser", response.headers["location"])
+        self.assertNotIn("workflow", response.headers["location"])
+        self.assertIn("redirect_uri=https%3A%2F%2Flauncher.example%2Fauth%2Fcallback", response.headers["location"])
+        self.assertIn("sherlock_oauth_state", response.headers["set-cookie"])
+        self.assertIn("httponly", response.headers["set-cookie"].lower())
+        self.assertIn("secure", response.headers["set-cookie"].lower())
+
+    def test_launch_request_rejects_session_duration_count_mismatch(self):
+        payload = main.LaunchRequest(sessions="2", session_minutes="220")
+        with self.assertRaisesRegex(ValueError, "one value"):
+            payload.workflow_inputs()
+
+    def test_launch_request_accepts_exact_duration_plan(self):
+        payload = main.LaunchRequest(sessions="2", session_minutes="220,220")
+        self.assertEqual(payload.workflow_inputs()["session_minutes"], "220,220")
+
+    def test_dispatch_rejects_wrong_origin_without_consuming_ticket(self):
+        ticket = "test-ticket"
+        main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
+        response = self.client.post(
+            "/api/training/dispatch", headers={"Origin": "https://evil.example", "Authorization": "Bearer " + ticket},
+            json={"sessions": "1", "session_minutes": "60"}
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertIn(ticket, main.tickets)
+
+    def test_dispatch_consumes_ticket_and_sends_workflow_inputs(self):
+        ticket = "single-use-ticket"
+        main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
+        fake_response = type("Response", (), {"status_code": 204, "json": lambda self: {}})()
+        fake_client = AsyncMock()
+        workflow_response = type("Response", (), {"status_code": 200, "json": lambda self: {"state": "active"}})()
+        runs_response = type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": []}})()
+        fake_client.get.side_effect = [workflow_response, runs_response, runs_response]
+        fake_client.post.return_value = fake_response
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
+            response = self.client.post(
+                "/api/training/dispatch",
+                headers={"Origin": "https://sherlockdapoo.github.io", "Authorization": "Bearer " + ticket},
+                json={"sessions": "2", "session_minutes": "220,220", "training_minutes": 345}
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["accepted"])
+        self.assertNotIn(ticket, main.tickets)
+        self.assertEqual(fake_client.post.call_args.kwargs["json"]["inputs"]["session_minutes"], "220,220")
+        self.assertEqual(fake_client.post.call_args.kwargs["json"]["ref"], "main")
+        self.assertEqual(fake_client.post.call_args.kwargs["headers"]["Authorization"], "Bearer test-actions-token")
+
+
+if __name__ == "__main__":
+    unittest.main()

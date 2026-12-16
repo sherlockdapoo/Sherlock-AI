@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.1"));
+  assert.ok(html.includes("v0.25.2"));
   assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -92,4 +92,19 @@ test("Duration continue opens GitHub synchronously before awaiting clipboard acc
   const handler = html.slice(start, end);
   assert.ok(handler.indexOf("window.open(WORKFLOW_URL") >= 0);
   assert.ok(handler.indexOf("window.open(WORKFLOW_URL") < handler.indexOf("await navigator.clipboard.writeText(values)"));
+});
+
+test("Cloud start uses OAuth launcher and sends the saved exact duration plan", () => {
+  assert.ok(html.includes('const LAUNCH_API_URL="https://sherlock-ai-launcher.onrender.com"'));
+  assert.ok(html.includes('sessionStorage.setItem("sherlockCloudLaunchPlanV1"'));
+  assert.ok(html.includes('window.location.assign(LAUNCH_API_URL+"/auth/login")'));
+    assert.ok(html.includes('"Authorization":"Bearer "+ticket'));
+  assert.ok(html.includes('"/api/training/dispatch"'));
+  assert.ok(html.includes('session_minutes:durationConfig.sessionMinutes.join(",")'));
+  const start = html.indexOf('cloudStartButton?.addEventListener("click",()=>{');
+  const end = html.indexOf("\n  });", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = html.slice(start, end);
+  assert.ok(handler.includes('window.location.assign(LAUNCH_API_URL+"/auth/login")'));
+  assert.ok(!handler.includes("window.open(WORKFLOW_URL"));
 });
