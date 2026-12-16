@@ -1,7 +1,7 @@
 """Authenticated, one-shot GitHub Actions launcher for Sherlock AI cloud training.
 
 The browser never receives a GitHub OAuth access token. The backend exchanges the
-OAuth code, keeps the token in process memory, and returns a short-lived,
+OAuth code only to verify identity, then returns a short-lived,
 single-use launch ticket to the static website.
 """
 from __future__ import annotations
@@ -96,7 +96,7 @@ class LaunchRequest(BaseModel):
 @app.get("/healthz")
 async def healthz():
     configured = all(os.environ.get(key) for key in (
-        "GITHUB_OAUTH_CLIENT_ID", "GITHUB_OAUTH_CLIENT_SECRET", "OAUTH_CALLBACK_URL", "FRONTEND_ORIGIN", "FRONTEND_URL"
+        "GITHUB_OAUTH_CLIENT_ID", "GITHUB_OAUTH_CLIENT_SECRET", "GITHUB_ACTIONS_TOKEN", "OAUTH_CALLBACK_URL", "FRONTEND_ORIGIN", "FRONTEND_URL"
     ))
     return {"ok": True, "configured": configured, "service": "sherlock-training-launcher"}
 
@@ -109,7 +109,7 @@ async def auth_login():
     url = (
         "https://github.com/login/oauth/authorize"
         f"?client_id={quote(client_id)}&redirect_uri={quote(callback, safe='')}"
-        f"&scope={quote('read:user workflow')}&state={quote(state)}"
+        f"&scope={quote('read:user')}&state={quote(state)}"
     )
     response = RedirectResponse(url, status_code=302)
     response.set_cookie(
@@ -139,24 +139,18 @@ async def auth_callback(request: Request, code: str = "", state: str = "", error
             return RedirectResponse(frontend + "/#sherlock_launch_error=github_token_exchange_failed", status_code=303)
         token_data = token_response.json()
         access_token = token_data.get("access_token", "")
-        scopes = set(str(token_data.get("scope", "")).split(","))
-        if not access_token or "workflow" not in scopes:
-            return RedirectResponse(frontend + "/#sherlock_launch_error=workflow_permission_required", status_code=303)
+        scopes = set(str(token_data.get("scope", "")).replace(",", " ").split())
+        if not access_token or "read:user" not in scopes:
+            return RedirectResponse(frontend + "/#sherlock_launch_error=github_identity_permission_required", status_code=303)
         headers = {"Authorization": "Bearer " + access_token, "Accept": "application/vnd.github+json",
                    "X-GitHub-Api-Version": "2022-11-28"}
         user_response = await client.get(GITHUB_API + "/user", headers=headers)
         if user_response.status_code != 200 or user_response.json().get("login") != APPROVED_GITHUB_LOGIN:
             return RedirectResponse(frontend + "/#sherlock_launch_error=github_account_not_allowed", status_code=303)
-        workflow_response = await client.get(
-            f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}", headers=headers
-        )
-        if workflow_response.status_code != 200 or workflow_response.json().get("state") != "active":
-            return RedirectResponse(frontend + "/#sherlock_launch_error=workflow_unavailable", status_code=303)
 
     clean_tickets()
     ticket = secrets.token_urlsafe(32)
-    tickets[ticket] = {"token": access_token, "login": APPROVED_GITHUB_LOGIN,
-                       "expires_at": time.time() + TICKET_TTL_SECONDS}
+    tickets[ticket] = {"login": APPROVED_GITHUB_LOGIN, "expires_at": time.time() + TICKET_TTL_SECONDS}
     response = RedirectResponse(frontend + "/#sherlock_launch_ticket=" + quote(ticket), status_code=303)
     response.delete_cookie("sherlock_oauth_state", path="/auth/callback", secure=True, httponly=True, samesite="lax")
     response.headers["Cache-Control"] = "no-store"
@@ -192,9 +186,15 @@ async def dispatch_training(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    headers = {"Authorization": "Bearer " + entry["token"], "Accept": "application/vnd.github+json",
+    actions_token = required_env("GITHUB_ACTIONS_TOKEN")
+    headers = {"Authorization": "Bearer " + actions_token, "Accept": "application/vnd.github+json",
                "X-GitHub-Api-Version": "2022-11-28"}
     async with httpx.AsyncClient(timeout=20.0) as client:
+        workflow = await client.get(
+            f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}", headers=headers
+        )
+        if workflow.status_code != 200 or workflow.json().get("state") != "active":
+            raise HTTPException(status_code=503, detail="The Sherlock training workflow is unavailable.")
         for status in ("queued", "in_progress"):
             active = await client.get(
                 f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/runs",
