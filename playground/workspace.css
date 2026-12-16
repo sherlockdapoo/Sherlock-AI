@@ -83,3 +83,13 @@ footer a,a{color:#176c63}
  .actions{width:100%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Playground 1.43 · contrast, retry feedback and consistent Sherlock mark. */
+.trace-box .trace-value,.trace-draft .trace-value{display:block;min-height:22px;padding:3px 0;background:transparent!important;color:#40594d!important;border:0!important;border-radius:0!important;}
+.trace-box strong{color:#293f36!important;}
+.trace-note{color:#5f7067!important;}
+#retryLoad[aria-busy="true"]{opacity:.72;cursor:progress;}
+.mark{background:linear-gradient(145deg,#eaf1eb,#dce8df)!important;border-color:#a9c2b4!important;color:#174d46!important;}
+.mark svg{overflow:visible;}
+.mark svg path,.mark svg circle{vector-effect:non-scaling-stroke;}
