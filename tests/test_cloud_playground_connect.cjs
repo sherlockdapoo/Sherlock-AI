@@ -30,7 +30,7 @@ test("Cloud Training opens GitHub Actions without a Supabase dispatch",()=>{
  assert.match(main,/id="cloudStartAction" type="button"/);
  assert.match(main,/window\.open\(WORKFLOW_URL/);
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.25.0"));
+ assert.ok(main.includes("v0.25.1"));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
@@ -44,7 +44,7 @@ test("legacy dispatch function is isolated from the active dashboard",()=>{
 });
 test("active dashboard does not send training inputs through Supabase",()=>{
  assert.doesNotMatch(main,/SUPABASE|Supabase|supabase/);
- assert.ok(main.includes("Choose up to three chained sessions"));
+ assert.ok(main.includes("Live status and metrics connect through Hugging Face and GitHub Actions"));
  assert.ok(main.includes("WORKFLOW_URL"));
 });
 test("throughput chart uses robust scaling and compact y-axis labels",()=>{
