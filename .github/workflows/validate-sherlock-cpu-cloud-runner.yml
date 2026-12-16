@@ -2,19 +2,14 @@ name: Validate Sherlock CPU cloud runner
 
 on:
   push:
-    branches: [cloud-training-runner, cloud-training-dashboard, conversation-corpus-v2]
+    branches: [main, cloud-training-runner, cloud-training-dashboard, conversation-corpus-v2]
     paths:
+      - 'launch-api/**'
       - 'README.md'
       - 'scripts/cloud-training-runner.cjs'
       - '.github/workflows/cleanup-old-artifacts.yml'
-      - 'index.html'
-      - 'workspace.css'
-      - 'playground/workspace.css'
-      - 'playground/index.html'
-      - 'tests/test_research_workspace_design.cjs'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
       - '.github/workflows/sherlock-10min-cloud-test.yml'
-      - 'tests/test_cloud_training_dashboard.cjs'
       - 'tests/test_cloud_training_runner.cjs'
       - 'tests/test_adamw_optimizer_kernel.cjs'
       - 'tests/test_v2_1_streamed_worker_parity.cjs'
@@ -29,19 +24,11 @@ on:
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
       - 'data/public-conversation-v2/**'
-      - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
   pull_request:
     paths:
-      - 'launch-api/**'
       - 'README.md'
-      - 'index.html'
-      - 'workspace.css'
-      - 'playground/workspace.css'
-      - 'playground/index.html'
-      - 'tests/test_research_workspace_design.cjs'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
-      - 'tests/test_cloud_training_dashboard.cjs'
       - 'scripts/cloud-training-runner.cjs'
       - 'tests/test_cloud_training_runner.cjs'
       - 'tests/test_v2_1_streamed_worker_parity.cjs'
@@ -56,7 +43,6 @@ on:
       - 'neural-worker-v02149.js'
       - 'task-family-classifier-v1.js'
       - 'data/public-conversation-v2/**'
-      - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
 
 permissions:
   contents: read

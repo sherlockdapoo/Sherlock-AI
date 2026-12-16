@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.3"));
+  assert.ok(html.includes("v0.25.4"));
   assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -92,6 +92,12 @@ test("Duration continue opens GitHub synchronously before awaiting clipboard acc
   const handler = html.slice(start, end);
   assert.ok(handler.indexOf("window.open(WORKFLOW_URL") >= 0);
   assert.ok(handler.indexOf("window.open(WORKFLOW_URL") < handler.indexOf("await navigator.clipboard.writeText(values)"));
+});
+
+test("OAuth callback uses the browser History API, not the shadowed metrics history array", () => {
+  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
+  assert.ok(!/\n\s*history\.replaceState\(/.test(html));
+  assert.ok(html.includes("const $c=id=>document.getElementById(id);const history=[]"));
 });
 
 test("Cloud start uses OAuth launcher and sends the saved exact duration plan", () => {
