@@ -2,7 +2,7 @@ name: Validate Sherlock CPU cloud runner
 
 on:
   push:
-    branches: [cloud-training-runner, cloud-training-dashboard, conversation-corpus-v2]
+    branches: [main, cloud-training-runner, cloud-training-dashboard, conversation-corpus-v2]
     paths:
       - 'README.md'
       - 'scripts/cloud-training-runner.cjs'
