@@ -7221,7 +7221,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       const metricsAge=lastStatus?.updated_at?Date.now()-Date.parse(lastStatus.updated_at):Infinity;
       const metricsFresh=Number(lastStatus?.run_id)===Number(run.id)&&Number.isFinite(metricsAge)&&metricsAge<90000;
       set("cloudRunMeta","GitHub run #"+run.run_number);
-      set("cloudManageAction").href=run.html_url;
+      $c("cloudManageAction").href=run.html_url;
       $c("cloudCopyResume").disabled=false;
       $c("cloudCopyResume").dataset.runId=String(run.id);
       if(!metricsFresh){
