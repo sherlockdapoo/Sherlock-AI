@@ -22,6 +22,7 @@ on:
       - 'scripts/hf-checkpoint-store.py'
       - 'scripts/hf-metrics-store.py'
       - 'tests/fixtures/huggingface_hub.py'
+      - 'tests/test_hf_checkpoint_store_retry.py'
       - 'tests/test_cloud_training_preflight.cjs'
       - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
       - 'data/public-conversation-v2.1/**'
@@ -47,6 +48,7 @@ on:
       - 'scripts/hf-checkpoint-store.py'
       - 'scripts/hf-metrics-store.py'
       - 'tests/fixtures/huggingface_hub.py'
+      - 'tests/test_hf_checkpoint_store_retry.py'
       - 'tests/test_cloud_training_preflight.cjs'
       - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
       - 'data/public-conversation-v2.1/**'
@@ -71,7 +73,7 @@ jobs:
         run: |
           node --check scripts/cloud-training-runner.cjs
           node --check scripts/cloud-training-preflight.cjs
-          python -m py_compile scripts/hf-checkpoint-store.py scripts/hf-metrics-store.py tests/fixtures/huggingface_hub.py
+          python -m py_compile scripts/hf-checkpoint-store.py scripts/hf-metrics-store.py tests/fixtures/huggingface_hub.py tests/test_hf_checkpoint_store_retry.py
           node --check neural-worker-v02149.js
       - name: Validate manual workflow YAML
         run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/sherlock-cpu-cloud-preflight.yml'); YAML.load_file('.github/workflows/sherlock-10min-cloud-test.yml'); YAML.load_file('.github/workflows/cleanup-old-artifacts.yml')"
@@ -81,6 +83,8 @@ jobs:
         run: node --test tests/test_adamw_optimizer_kernel.cjs
       - name: Full v2 corpus CPU runner and checkpoint resume integration
         run: node --test tests/test_cloud_training_runner.cjs
+      - name: Hugging Face checkpoint 429 retry regression
+        run: python -m unittest discover -s tests -p 'test_hf_checkpoint_store_retry.py'
       - name: Existing full v1 corpus stream parity regression
         run: node --test tests/test_full_corpus_streamed_worker.cjs
       - name: Full v2.1 corpus streamed worker parity regression
