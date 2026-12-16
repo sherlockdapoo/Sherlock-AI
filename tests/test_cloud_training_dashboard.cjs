@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const html = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+const workflow = fs.readFileSync(require("node:path").join(__dirname, "..", ".github", "workflows", "sherlock-cpu-cloud-training.yml"), "utf8");
 
 test("Cloud Training is the default home and Settings remains reachable", () => {
   const start = html.indexOf('<nav class="tabs"');
@@ -31,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.0"));
+  assert.ok(html.includes("v0.25.1"));\n  assert.ok(html.includes("durationConfig.sessionMinutes.join(\",\")"));\n  assert.ok(html.includes("METRICS_URL+\"?t=\"+Date.now()"));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
   assert.ok(html.includes("id=\"cloudDurationMinutes\""));
   assert.ok(html.includes("type=\"number\" inputmode=\"numeric\""));
@@ -70,4 +71,14 @@ test("Duration planner accepts a blank box and splits the requested time exactly
   assert.equal(parseTrainingDuration("", ""), null);
   assert.equal(parseTrainingDuration("2", "60"), null);
   assert.equal(parseTrainingDuration("18", "0"), null);
+});
+
+test("Cloud workflow validates and applies exact per-session duration inputs", () => {
+  assert.match(workflow, /session_minutes:/);
+  assert.match(workflow, /values\.length!==count/);
+  assert.match(workflow, /values\.some\(v=>!Number\.isInteger\(v\)\|\|v<1\|\|v>345\)/);
+  for (const session of [1, 2, 3]) {
+    assert.ok(workflow.includes("id: resolve-duration-" + session));
+    assert.ok(workflow.includes("steps.resolve-duration-" + session + ".outputs.minutes"));
+  }
 });
