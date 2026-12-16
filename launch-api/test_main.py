@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("FRONTEND_ORIGIN", "https://sherlockdapoo.github.io")
 os.environ.setdefault("GITHUB_OAUTH_CLIENT_ID", "test-client")
 os.environ.setdefault("GITHUB_OAUTH_CLIENT_SECRET", "test-secret")
+os.environ.setdefault("GITHUB_ACTIONS_TOKEN", "test-actions-token")
 os.environ.setdefault("OAUTH_CALLBACK_URL", "https://launcher.example/auth/callback")
 
 from fastapi.testclient import TestClient
@@ -24,7 +25,8 @@ class LauncherSecurityTests(unittest.TestCase):
     def test_login_redirect_uses_configured_callback_and_state_cookie(self):
         response = self.client.get("/auth/login", follow_redirects=False)
         self.assertEqual(response.status_code, 302)
-        self.assertIn("scope=read%3Auser%20workflow", response.headers["location"])
+        self.assertIn("scope=read%3Auser", response.headers["location"])
+        self.assertNotIn("workflow", response.headers["location"])
         self.assertIn("redirect_uri=https%3A%2F%2Flauncher.example%2Fauth%2Fcallback", response.headers["location"])
         self.assertIn("sherlock_oauth_state", response.headers["set-cookie"])
         self.assertIn("httponly", response.headers["set-cookie"].lower())
@@ -41,7 +43,7 @@ class LauncherSecurityTests(unittest.TestCase):
 
     def test_dispatch_rejects_wrong_origin_without_consuming_ticket(self):
         ticket = "test-ticket"
-        main.tickets[ticket] = {"token": "never-used", "login": "sherlockdapoo", "expires_at": 9999999999}
+        main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
         response = self.client.post(
             "/api/training/dispatch", headers={"Origin": "https://evil.example", "Authorization": "Bearer " + ticket},
             json={"sessions": "1", "session_minutes": "60"}
@@ -51,10 +53,12 @@ class LauncherSecurityTests(unittest.TestCase):
 
     def test_dispatch_consumes_ticket_and_sends_workflow_inputs(self):
         ticket = "single-use-ticket"
-        main.tickets[ticket] = {"token": "test-token", "login": "sherlockdapoo", "expires_at": 9999999999}
+        main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
         fake_response = type("Response", (), {"status_code": 204, "json": lambda self: {}})()
         fake_client = AsyncMock()
-        fake_client.get.return_value = type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": []}})()
+        workflow_response = type("Response", (), {"status_code": 200, "json": lambda self: {"state": "active"}})()
+        runs_response = type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": []}})()
+        fake_client.get.side_effect = [workflow_response, runs_response, runs_response]
         fake_client.post.return_value = fake_response
         class ClientContext:
             async def __aenter__(self): return fake_client
@@ -70,6 +74,7 @@ class LauncherSecurityTests(unittest.TestCase):
         self.assertNotIn(ticket, main.tickets)
         self.assertEqual(fake_client.post.call_args.kwargs["json"]["inputs"]["session_minutes"], "220,220")
         self.assertEqual(fake_client.post.call_args.kwargs["json"]["ref"], "main")
+        self.assertEqual(fake_client.post.call_args.kwargs["headers"]["Authorization"], "Bearer test-actions-token")
 
 
 if __name__ == "__main__":
