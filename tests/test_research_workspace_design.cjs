@@ -21,7 +21,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.ok(html.includes("v0.25.3"));
- assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.25\.2">/);
+ assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.25\.3">/);
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
 });
@@ -58,7 +58,7 @@ test("Playground is versioned and retains its device-local inference contract",(
  assert.ok(playground.includes('circle cx="17" cy="16" r="10.5"'));
  assert.ok(playground.includes("Device storage only"));
  assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase|fetchCloudCheckpoint|playground-model-checkpoint/);
- assert.match(playground,/<link rel="stylesheet" href="workspace\.css\?v=1\.42">/);
+ assert.match(playground,/<link rel="stylesheet" href="workspace\.css\?v=1\.43">/);
  assert.ok(playgroundCss.includes("--bg:#f1f2ed"));
  assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.43</title>"));
  assert.ok(runtimeValidator.includes("PLAYGROUND 1.43"));
