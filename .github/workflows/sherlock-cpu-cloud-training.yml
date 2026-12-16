@@ -20,9 +20,14 @@ on:
         type: choice
         options: ["1", "2", "3"]
       training_minutes:
-        description: "Training minutes per session (1–345)"
+        description: "Legacy fallback minutes for each session when session_minutes is blank"
         required: true
         default: "345"
+        type: string
+      session_minutes:
+        description: "Optional exact minutes per session, comma-separated (for example 220,220). Must match the sessions count."
+        required: false
+        default: ""
         type: string
       max_steps:
         description: "Optional update limit for testing; 0 means time-limited"
@@ -70,20 +75,31 @@ jobs:
       - name: Validate run limits
         env:
           TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          SESSION_MINUTES: ${{ inputs.session_minutes }}
+          SESSIONS: ${{ inputs.sessions }}
           MAX_STEPS: ${{ inputs.max_steps }}
         run: |
-          node -e "const m=Number(process.env.TRAINING_MINUTES),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(m)||m<1||m>345)throw Error('training_minutes must be 1..345');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
+          node -e "const fallback=Number(process.env.TRAINING_MINUTES),count=Number(process.env.SESSIONS),raw=String(process.env.SESSION_MINUTES||'').trim(),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(fallback),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(fallback)||fallback<1||fallback>345)throw Error('training_minutes fallback must be 1..345');if(values.length!==count||values.some(v=>!Number.isInteger(v)||v<1||v>345))throw Error('session_minutes must contain exactly one whole-number value from 1 to 345 for each selected session');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
       - name: Sync and verify V2.1 dataset before session 1
         env:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
         run: node scripts/cloud-training-runner.cjs
       - name: Run read-only cloud preflight before session 1
         run: node scripts/cloud-training-preflight.cjs
+      - name: Resolve session 1 duration
+        id: resolve-duration-1
+        env:
+          SESSION_MINUTES: ${{ inputs.session_minutes }}
+          FALLBACK_MINUTES: ${{ inputs.training_minutes }}
+          SESSION_INDEX: "1"
+          SESSIONS: ${{ inputs.sessions }}
+        run: |
+          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>345)throw Error('Invalid duration for session 1');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\\n');"
       - name: Train session 1
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
           SH_CLOUD_RESUME: ${{ inputs.resume_run_id != '' && './resume-checkpoint/checkpoint.json' || '' }}
-          SH_CLOUD_TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          SH_CLOUD_TRAINING_MINUTES: ${{ steps.resolve-duration-1.outputs.minutes }}
           SH_CLOUD_MAX_STEPS: ${{ inputs.max_steps }}
         run: node scripts/cloud-training-runner.cjs
       - name: Upload session 1 checkpoint
@@ -123,11 +139,20 @@ jobs:
         run: node scripts/cloud-training-runner.cjs
       - name: Run read-only cloud preflight before session 2
         run: node scripts/cloud-training-preflight.cjs
+      - name: Resolve session 2 duration
+        id: resolve-duration-2
+        env:
+          SESSION_MINUTES: ${{ inputs.session_minutes }}
+          FALLBACK_MINUTES: ${{ inputs.training_minutes }}
+          SESSION_INDEX: "2"
+          SESSIONS: ${{ inputs.sessions }}
+        run: |
+          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>345)throw Error('Invalid duration for session 2');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\\n');"
       - name: Train session 2
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
           SH_CLOUD_RESUME: ./resume-checkpoint/checkpoint.json
-          SH_CLOUD_TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          SH_CLOUD_TRAINING_MINUTES: ${{ steps.resolve-duration-2.outputs.minutes }}
           SH_CLOUD_MAX_STEPS: ${{ inputs.max_steps }}
         run: node scripts/cloud-training-runner.cjs
       - name: Upload session 2 checkpoint
@@ -167,11 +192,20 @@ jobs:
         run: node scripts/cloud-training-runner.cjs
       - name: Run read-only cloud preflight before session 3
         run: node scripts/cloud-training-preflight.cjs
+      - name: Resolve session 3 duration
+        id: resolve-duration-3
+        env:
+          SESSION_MINUTES: ${{ inputs.session_minutes }}
+          FALLBACK_MINUTES: ${{ inputs.training_minutes }}
+          SESSION_INDEX: "3"
+          SESSIONS: ${{ inputs.sessions }}
+        run: |
+          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>345)throw Error('Invalid duration for session 3');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\\n');"
       - name: Train session 3
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
           SH_CLOUD_RESUME: ./resume-checkpoint/checkpoint.json
-          SH_CLOUD_TRAINING_MINUTES: ${{ inputs.training_minutes }}
+          SH_CLOUD_TRAINING_MINUTES: ${{ steps.resolve-duration-3.outputs.minutes }}
           SH_CLOUD_MAX_STEPS: ${{ inputs.max_steps }}
         run: node scripts/cloud-training-runner.cjs
       - name: Upload session 3 checkpoint
