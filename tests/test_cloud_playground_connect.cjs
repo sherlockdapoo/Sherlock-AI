@@ -30,7 +30,7 @@ test("Cloud Training opens GitHub Actions without a Supabase dispatch",()=>{
  assert.match(main,/id="cloudStartAction" type="button"/);
  assert.match(main,/window\.open\(WORKFLOW_URL/);
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.24.0"));
+ assert.ok(main.includes("v0.25.0"));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
@@ -92,7 +92,7 @@ test("cloud training automatically restores private checkpoints and publishes pu
  assert.match(runner,/metricsDocument\.history/);
  assert.ok(checkpointStore.includes("v2.1/latest/checkpoint.json"));
  assert.match(runner,/const resumeDocument = resumePath[\s\S]*?: remoteResumeCheckpoint/);
- assert.match(runner,/source:resumePath\?"manual-artifact":"latest-private-cloud"/);
+ assert.match(runner,/source:resumePath\?"manual-artifact":remoteCheckpointSource/);
  assert.doesNotMatch(runner,/SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(workflow,/SUPABASE|Supabase|supabase/);
  assert.match(workflow,/HF_TOKEN: \$\{\{ secrets\.HF_TOKEN \}\}/);
