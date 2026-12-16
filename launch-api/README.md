@@ -29,6 +29,7 @@ Set these Render environment variables:
 - `GITHUB_OAUTH_CLIENT_SECRET` (secret)
 - `OAUTH_CALLBACK_URL` (the exact callback URL above)
 - `FRONTEND_ORIGIN=https://sherlockdapoo.github.io`
+- `FRONTEND_URL=https://sherlockdapoo.github.io/Sherlock-AI/`
 
 Do not put the OAuth client secret or access tokens in the GitHub repository or
 the website's JavaScript.
