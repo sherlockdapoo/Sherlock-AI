@@ -44,3 +44,30 @@ test("Main application JavaScript parses after the cloud dashboard integration",
   assert.ok(scripts.length >= 1);
   for (const source of scripts) new vm.Script(source);
 });
+
+test("Duration planner accepts a blank box and splits the requested time exactly", () => {
+  const start = html.indexOf("function parseTrainingDuration(hoursValue,minutesValue){");
+  const end = html.indexOf("\n  function updateDurationPlan()", start);
+  assert.ok(start >= 0 && end > start, "duration parser must be present");
+  const parserSource = html.slice(start, end).trim();
+  const parseTrainingDuration = vm.runInNewContext("(" + parserSource + ")");
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(parseTrainingDuration("", "30"))),
+    {totalMinutes:30,sessions:1,sessionMinutes:[30],minutesPerSession:30,scheduledMinutes:30}
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(parseTrainingDuration("7", "20"))),
+    {totalMinutes:440,sessions:2,sessionMinutes:[220,220],minutesPerSession:220,scheduledMinutes:440}
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(parseTrainingDuration("5", "47"))),
+    {totalMinutes:347,sessions:2,sessionMinutes:[174,173],minutesPerSession:174,scheduledMinutes:347}
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(parseTrainingDuration("17", "15"))),
+    {totalMinutes:1035,sessions:3,sessionMinutes:[345,345,345],minutesPerSession:345,scheduledMinutes:1035}
+  );
+  assert.equal(parseTrainingDuration("", ""), null);
+  assert.equal(parseTrainingDuration("2", "60"), null);
+  assert.equal(parseTrainingDuration("18", "0"), null);
+});
