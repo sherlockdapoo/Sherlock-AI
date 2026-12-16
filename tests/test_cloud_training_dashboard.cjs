@@ -98,7 +98,7 @@ test("Cloud start uses OAuth launcher and sends the saved exact duration plan", 
   assert.ok(html.includes('const LAUNCH_API_URL="https://sherlock-ai-launcher.onrender.com"'));
   assert.ok(html.includes('sessionStorage.setItem("sherlockCloudLaunchPlanV1"'));
   assert.ok(html.includes('window.location.assign(LAUNCH_API_URL+"/auth/login")'));
-  assert.ok(html.includes('Authorization:"Bearer "+ticket'));
+  assert.ok(html.includes('\"Authorization\":\"Bearer \"+ticket'));
   assert.ok(html.includes('"/api/training/dispatch"'));
   assert.ok(html.includes('session_minutes:durationConfig.sessionMinutes.join(",")'));
   const start = html.indexOf('cloudStartButton?.addEventListener("click",()=>{');
