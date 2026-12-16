@@ -1,0 +1,48 @@
+name: Validate Sherlock website and launcher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'workspace.css'
+      - 'playground/**'
+      - 'launch-api/**'
+      - 'tests/test_cloud_training_dashboard.cjs'
+      - 'tests/test_cloud_playground_connect.cjs'
+      - 'tests/test_research_workspace_design.cjs'
+      - '.github/workflows/validate-workspace.yml'
+      - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'workspace.css'
+      - 'playground/**'
+      - 'launch-api/**'
+      - 'tests/test_cloud_training_dashboard.cjs'
+      - 'tests/test_cloud_playground_connect.cjs'
+      - 'tests/test_research_workspace_design.cjs'
+      - '.github/workflows/validate-workspace.yml'
+      - '.github/workflows/validate-sherlock-cpu-cloud-runner.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate dashboard, navigation, charts, branding and Playground wiring
+        run: node --test tests/test_cloud_training_dashboard.cjs tests/test_cloud_playground_connect.cjs tests/test_research_workspace_design.cjs
+      - name: Validate secure launcher API
+        run: |
+          python -m pip install -r launch-api/requirements.txt
+          python -m py_compile launch-api/main.py launch-api/test_main.py
+          python -m unittest -v launch-api/test_main.py
+      - name: Validate workflow YAML
+        run: ruby -e "require 'yaml'; YAML.load_file('.github/workflows/sherlock-cpu-cloud-training.yml'); YAML.load_file('.github/workflows/validate-sherlock-cpu-cloud-runner.yml')"
