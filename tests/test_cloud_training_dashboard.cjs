@@ -84,3 +84,12 @@ test("Cloud workflow validates and applies exact per-session duration inputs", (
     assert.ok(workflow.includes("steps.resolve-duration-" + session + ".outputs.minutes"));
   }
 });
+
+test("Duration continue opens GitHub synchronously before awaiting clipboard access", () => {
+  const start = html.indexOf('durationOpen?.addEventListener("click",async()=>{');
+  const end = html.indexOf("\n  });", start);
+  assert.ok(start >= 0 && end > start, "duration continue handler must be present");
+  const handler = html.slice(start, end);
+  assert.ok(handler.indexOf("window.open(WORKFLOW_URL") >= 0);
+  assert.ok(handler.indexOf("window.open(WORKFLOW_URL") < handler.indexOf("await navigator.clipboard.writeText(values)"));
+});
