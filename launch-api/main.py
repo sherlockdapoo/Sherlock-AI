@@ -29,6 +29,7 @@ last_dispatch_at = 0.0
 
 app = FastAPI(title="Sherlock AI secure training launcher", version="1.0.0")
 frontend_origin = os.environ.get("FRONTEND_ORIGIN", "https://sherlockdapoo.github.io").rstrip("/")
+frontend_url = os.environ.get("FRONTEND_URL", "https://sherlockdapoo.github.io/Sherlock-AI/").rstrip("/")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[frontend_origin],
@@ -95,7 +96,7 @@ class LaunchRequest(BaseModel):
 @app.get("/healthz")
 async def healthz():
     configured = all(os.environ.get(key) for key in (
-        "GITHUB_OAUTH_CLIENT_ID", "GITHUB_OAUTH_CLIENT_SECRET", "FRONTEND_ORIGIN"
+        "GITHUB_OAUTH_CLIENT_ID", "GITHUB_OAUTH_CLIENT_SECRET", "OAUTH_CALLBACK_URL", "FRONTEND_ORIGIN", "FRONTEND_URL"
     ))
     return {"ok": True, "configured": configured, "service": "sherlock-training-launcher"}
 
@@ -121,7 +122,7 @@ async def auth_login():
 @app.get("/auth/callback")
 async def auth_callback(request: Request, code: str = "", state: str = "", error: str = ""):
     cookie_state = request.cookies.get("sherlock_oauth_state", "")
-    frontend = required_env("FRONTEND_ORIGIN").rstrip("/")
+    frontend = required_env("FRONTEND_URL").rstrip("/")
     if error or not code or not state or not cookie_state or not secrets.compare_digest(state, cookie_state):
         return RedirectResponse(frontend + "/#sherlock_launch_error=github_signin_failed", status_code=303)
 
