@@ -7196,7 +7196,66 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       throw error;
     }finally{clearTimeout(timeout);}
   }
-  async function fetchGithubRun(){if(Date.now()-lastGithubPoll<120000)return;lastGithubPoll=Date.now();try{const r=await fetch(API_URL,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)return;const run=(await r.json()).workflow_runs?.[0];if(!run)return;if(!lastStatus||!lastStatus.run_id||Number(lastStatus.run_id)!==run.id){const s=run.status==="in_progress"?"running":run.status==="queued"?"queued":run.conclusion==="success"?"completed":run.conclusion==="cancelled"?"cancelled":run.conclusion==="failure"?"failed":"idle";statusPill(s);set("cloudHeroStatus",s==="running"?"GitHub runner is active":s==="queued"?"GitHub runner is queued":"Latest GitHub run: "+s);set("cloudHeroMessage","Detailed metrics appear once the runner is configured to publish cloud telemetry.");set("cloudRunMeta","GitHub run #"+run.run_number);set("cloudUpdatedMeta","Run updated "+new Date(run.updated_at).toLocaleTimeString());$c("cloudManageAction").href=run.html_url;$c("cloudCopyResume").disabled=false;$c("cloudCopyResume").dataset.runId=run.id;let session=3;try{const jobs=await fetch("https://api.github.com/repos/sherlockdapoo/Sherlock-AI/actions/runs/"+run.id+"/jobs?per_page=100",{headers:{Accept:"application/vnd.github+json"}});if(jobs.ok){const list=(await jobs.json()).jobs||[];const active=list.find(j=>j.status==="in_progress"&&/^train-[123]$/.test(j.name))||list.filter(j=>/^train-[123]$/.test(j.name)&&Array.isArray(j.steps)).at(-1);const match=active?.name?.match(/train-([123])/);if(match)session=Number(match[1]);}}catch(_){}$c("cloudCopyResume").dataset.session=String(session);}}catch(e){set("cloudLiveText","GitHub status unavailable");}}
+  async function fetchGithubRun(){
+    if(Date.now()-lastGithubPoll<30000)return;
+    lastGithubPoll=Date.now();
+    try{
+      const response=await fetch(API_URL,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+      if(!response.ok)throw new Error("GitHub Actions status request "+response.status);
+      const payload=await response.json();
+      const run=payload.workflow_runs?.[0];
+      if(!run){
+        if(!lastStatus||Date.now()-Date.parse(lastStatus.updated_at||"")>90000){
+          statusPill("idle");
+          set("cloudHeroStatus","No cloud-training run found");
+          set("cloudHeroMessage","Start a run from the Cloud Training workflow. The dashboard will show it here.");
+          set("cloudRunMeta","No run detected");
+        }
+        return;
+      }
+      const status=run.status==="in_progress"?"running":
+        run.status==="queued"||run.status==="requested"?"queued":
+        run.conclusion==="success"?"completed":
+        run.conclusion==="cancelled"?"cancelled":
+        run.conclusion==="failure"||run.conclusion==="timed_out"?"failed":"idle";
+      const metricsAge=lastStatus?.updated_at?Date.now()-Date.parse(lastStatus.updated_at):Infinity;
+      const metricsFresh=Number(lastStatus?.run_id)===Number(run.id)&&Number.isFinite(metricsAge)&&metricsAge<90000;
+      set("cloudRunMeta","GitHub run #"+run.run_number);
+      set("cloudManageAction").href=run.html_url;
+      $c("cloudCopyResume").disabled=false;
+      $c("cloudCopyResume").dataset.runId=String(run.id);
+      if(!metricsFresh){
+        statusPill(status);
+        set("cloudHeroStatus",status==="running"?"GitHub runner is active":
+          status==="queued"?"GitHub runner is queued":
+          "Latest GitHub run: "+status);
+        set("cloudHeroMessage",status==="running"||status==="queued"
+          ?"GitHub confirms the run is active. Waiting for the next Hugging Face telemetry update."
+          :"GitHub Actions reports the latest run state. Detailed metrics may be older.");
+        set("cloudUpdatedMeta","GitHub updated "+new Date(run.updated_at).toLocaleTimeString());
+      }
+      let session=1;
+      try{
+        const jobsResponse=await fetch("https://api.github.com/repos/sherlockdapoo/Sherlock-AI/actions/runs/"+run.id+"/jobs?per_page=100",
+          {headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+        if(jobsResponse.ok){
+          const jobs=(await jobsResponse.json()).jobs||[];
+          const trainingJobs=jobs.filter(job=>/^train-[123]$/.test(job.name));
+          const active=trainingJobs.find(job=>job.status==="in_progress")||
+            trainingJobs.find(job=>job.status==="queued")||trainingJobs.at(-1);
+          const match=active?.name?.match(/train-([123])/);
+          if(match)session=Number(match[1]);
+        }
+      }catch(_){}
+      $c("cloudCopyResume").dataset.session=String(session);
+    }catch(error){
+      lastGithubPoll=Date.now()-20000;
+      if(!lastStatus||Date.now()-Date.parse(lastStatus.updated_at||"")>90000){
+        set("cloudLiveText","GitHub status unavailable");
+        set("cloudHeroMessage",(error&&error.message?error.message:String(error))+" · Hugging Face telemetry will continue to be checked.");
+      }
+    }
+  }
   async function refresh(){
     if(refreshing)return;
     refreshing=true;
