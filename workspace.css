@@ -190,7 +190,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* v0.25.0 · read-only system settings and touch-visible chart samples */
+/* v0.25.4 · read-only system settings and touch-visible chart samples */
 .cloud-chart-card{position:relative}
 .cloud-chart-tooltip:not([hidden]){
   position:absolute;z-index:4;top:52px;right:15px;display:block;max-width:calc(100% - 30px);
@@ -238,7 +238,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:420px){.settings-grid{grid-template-columns:1fr}.settings-item-wide{grid-column:auto}}
 
 
-/* v0.25.0 · restore readable paper-surface contrast across the cloud workspace.
+/* v0.25.4 · restore readable paper-surface contrast across the cloud workspace.
    Earlier legacy #cloudPanel rules had higher specificity and reintroduced pale
    blue text on white cards. Keep the paper/graphite/teal/copper system consistent. */
 #cloudPanel{color:var(--workspace-ink)!important}
@@ -292,9 +292,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   border-color:#bfd1c5!important;background:#fffefa!important;color:#203c33!important;
 }
 .logo{
-  border:1px solid #174f49!important;border-radius:11px!important;
-  background:linear-gradient(145deg,#1d7167,#123c39)!important;
-  color:#f5f5ec!important;box-shadow:0 5px 13px rgba(18,60,57,.16)!important;
+  border:1px solid #a9c2b4!important;border-radius:11px!important;
+  background:linear-gradient(145deg,#eaf1eb,#dce8df)!important;
+  color:#174d46!important;box-shadow:none!important;
 }
 .logo svg{width:34px!important;height:34px!important}
 @media(max-width:900px){
