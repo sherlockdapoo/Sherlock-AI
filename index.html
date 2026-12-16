@@ -7318,11 +7318,13 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
   });
   durationOpen?.addEventListener("click",async()=>{
     if(!durationConfig)return;
+    // Open synchronously inside the tap so mobile browsers do not block the tab after an await.
+    const workflowTab=window.open(WORKFLOW_URL,"_blank");
+    if(workflowTab)workflowTab.opener=null;
     const values=durationWorkflowValues();
-    try{await navigator.clipboard.writeText(values);durationStatus.textContent="Plan copied. GitHub will ask you to paste the values and confirm Run workflow."; }
-    catch(_){durationStatus.textContent="Copy the workflow values with the Copy calculated settings button, then enter them in GitHub Actions.";}
+    try{await navigator.clipboard.writeText(values);durationStatus.textContent="Plan copied. Paste sessions and session_minutes into GitHub, then confirm Run workflow."; }
+    catch(_){durationStatus.textContent="The workflow opened. Copy the values with Copy calculated settings, then enter them in GitHub Actions.";}
     set("cloudControlNote","Exact plan copied: sessions="+durationConfig.sessions+", session_minutes="+durationConfig.sessionMinutes.join(",")+". GitHub does not support pre-filled workflow links, so paste these into the workflow form and press Run workflow to start.");
-    window.open(WORKFLOW_URL,"_blank","noopener");
   });
   const cloudStartButton=$c("cloudStartAction");
   cloudStartButton?.addEventListener("click",()=>{
