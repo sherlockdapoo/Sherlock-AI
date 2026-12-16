@@ -1,0 +1,32 @@
+name: Validate Sherlock secure training launcher
+
+on:
+  pull_request:
+    paths:
+      - 'launch-api/**'
+      - '.github/workflows/validate-launch-api.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'launch-api/**'
+      - '.github/workflows/validate-launch-api.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install launcher dependencies
+        run: python -m pip install -r launch-api/requirements.txt
+      - name: Compile launcher
+        run: python -m py_compile launch-api/main.py launch-api/test_main.py
+      - name: Run launcher security tests
+        working-directory: launch-api
+        run: python -m unittest -v test_main.py
