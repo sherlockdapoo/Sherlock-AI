@@ -7,11 +7,16 @@ class _Info:
     private = True
 class _DatasetInfo:
     private = False
+_UPLOAD_429_REMAINING = int(os.environ.get("SH_HF_TEST_429_UPLOADS", "0"))
 class HfApi:
     def __init__(self, token=None): self.token = token
     def model_info(self, repo_id): return _Info()
     def dataset_info(self, repo_id): return _DatasetInfo()
     def upload_file(self, path_or_fileobj, path_in_repo, repo_id, repo_type="model", token=None, commit_message=None):
+        global _UPLOAD_429_REMAINING
+        if _UPLOAD_429_REMAINING > 0:
+            _UPLOAD_429_REMAINING -= 1
+            raise RuntimeError("HTTP 429 Too Many Requests")
         if os.environ.get("SH_HF_TEST_FAIL_LATEST_UPLOAD") == "1" and path_in_repo == "v2.1/latest/checkpoint.json":
             raise RuntimeError("simulated private latest checkpoint upload failure")
         target = Path(os.environ["SH_HF_TEST_STORE_DIR"]) / repo_id / path_in_repo
