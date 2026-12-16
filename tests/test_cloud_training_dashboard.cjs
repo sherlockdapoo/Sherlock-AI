@@ -32,8 +32,10 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
   assert.ok(html.includes("v0.25.0"));
-  assert.ok(html.includes("id=\"cloudDurationInput\""));
-  assert.ok(html.includes("function parseTrainingDuration(value)"));
+  assert.ok(html.includes("id=\"cloudDurationHours\""));
+  assert.ok(html.includes("id=\"cloudDurationMinutes\""));
+  assert.ok(html.includes("type=\"number\" inputmode=\"numeric\""));
+  assert.ok(html.includes("function parseTrainingDuration(hoursValue,minutesValue)"));
   assert.ok(html.includes("id=\"cloudOpenDurationWorkflow\""));
 });
 
