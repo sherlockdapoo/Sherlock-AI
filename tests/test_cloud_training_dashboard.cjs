@@ -90,7 +90,7 @@ test("Cloud start click runs the health check and opens sign-in in a browser-lik
   assert.equal(assignedUrl,"https://sherlock-ai-launcher.onrender.com/auth/login");
   assert.equal(storedPlan.key,"sherlockCloudLaunchPlanV1");
   assert.deepEqual(JSON.parse(storedPlan.value),{
-    sessions:"1",training_minutes:345,session_minutes:"120,120",max_steps:0,
+    sessions:"1",training_minutes:345,session_minutes:"120",max_steps:0,
     detailed_profile:false,resume_run_id:"",resume_session:"3"
   });
 });
@@ -178,17 +178,16 @@ test("OAuth callback uses the browser History API, not the shadowed metrics hist
   assert.ok(html.includes("const $c=id=>document.getElementById(id);const history=[]"));
 });
 
-test("Cloud start uses OAuth launcher and sends the saved exact duration plan", () => {
+test("Cloud start uses the isolated OAuth launcher and dispatches the saved duration plan", () => {
   assert.ok(html.includes('const LAUNCH_API_URL="https://sherlock-ai-launcher.onrender.com"'));
-  assert.ok(html.includes('sessionStorage.setItem("sherlockCloudLaunchPlanV1"'));
-  assert.ok(html.includes('window.location.assign(LAUNCH_API_URL+"/auth/login")'));
-    assert.ok(html.includes('"Authorization":"Bearer "+ticket'));
+  const launchScript=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
+  assert.ok(launchScript);
+  assert.ok(launchScript[1].includes('window.sessionStorage.setItem("sherlockCloudLaunchPlanV1"'));
+  assert.ok(launchScript[1].includes('window.location.assign("https://sherlock-ai-launcher.onrender.com/auth/login")'));
+  assert.ok(launchScript[1].includes('window.fetch("https://sherlock-ai-launcher.onrender.com/healthz"'));
+  assert.ok(html.includes('"Authorization":"Bearer "+ticket'));
   assert.ok(html.includes('"/api/training/dispatch"'));
-  assert.ok(html.includes('session_minutes:durationConfig.sessionMinutes.join(",")'));
-  const start = html.indexOf('cloudStartButton?.addEventListener("click",async()=>{');
-  const end = html.indexOf("\n  });", start);
-  assert.ok(start >= 0 && end > start);
-  const handler = html.slice(start, end);
-  assert.ok(handler.includes('window.location.assign(LAUNCH_API_URL+"/auth/login")'));
-  assert.ok(!handler.includes("window.open(WORKFLOW_URL"));
+  assert.ok(launchScript[1].includes('sessionMinutes.join(",")'));
+  assert.ok(!html.includes('cloudStartButton?.addEventListener("click",async()=>{'));
+  assert.ok(!launchScript[1].includes("window.open(WORKFLOW_URL"));
 });
