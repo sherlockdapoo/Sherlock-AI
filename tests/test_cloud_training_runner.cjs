@@ -177,6 +177,32 @@ test("CPU runner falls back to the previous private checkpoint when latest is co
   }
 });
 
+test("public metrics upload failures do not fail durable private checkpoint saves", {timeout: 1000000}, async () => {
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-metrics-upload-failure-"));
+  const checkpoint=path.join(directory,"checkpoint.json");
+  try{
+    const log=await runSession(checkpoint,"",{SH_HF_TEST_FAIL_METRICS_UPLOAD:"1"});
+    assert.match(log,/"event":"training-complete"/);
+    const latest=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1","latest","checkpoint.json");
+    const saved=JSON.parse(fs.readFileSync(latest,"utf8"));
+    assert.equal(saved.metadata.steps,1);
+    assert.equal(saved.dataset_revision,"sherlock-public-conversation-v2.1-2026-12");
+  }finally{fs.rmSync(directory,{recursive:true,force:true});}
+});
+
+test("unavailable public metrics do not block private checkpoint restore or training", {timeout: 1000000}, async () => {
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-metrics-download-failure-"));
+  const checkpoint=path.join(directory,"checkpoint.json");
+  try{
+    const log=await runSession(checkpoint,"",{SH_HF_TEST_FAIL_METRICS_DOWNLOAD:"1"});
+    assert.match(log,/"event":"training-complete"/);
+    const latest=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1","latest","checkpoint.json");
+    assert.ok(fs.existsSync(latest),"private checkpoint must still be persisted");
+    const metrics=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-metrics","metrics.json");
+    assert.ok(!fs.existsSync(metrics),"failed metrics reads must not overwrite remote metrics history");
+  }finally{fs.rmSync(directory,{recursive:true,force:true});}
+});
+
 test("private checkpoint upload failures cannot be swallowed by later metrics writes", {timeout: 1000000}, async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-persist-failure-"));
   const checkpoint = path.join(directory, "checkpoint.json");
