@@ -155,7 +155,7 @@ test("OAuth callback stores the ticket, hides sign-in and enables training",()=>
  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
 });
 test("OAuth redirect ticket is captured before the main application starts",()=>{
- const script=html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);assert.ok(script);
+ const script=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);assert.ok(script);
  const values={},callbacks={},elements={
   cloudSignInAction:{hidden:false,textContent:"Sign in with GitHub ↗",disabled:false},
   cloudSignedInState:{hidden:true},
