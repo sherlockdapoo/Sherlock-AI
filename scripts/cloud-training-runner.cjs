@@ -61,7 +61,11 @@ function runHfMetricsStore(action, file) {
     });
   } catch (error) {
     if (action === "download" && error.status === 3) return "";
-    throw new Error("Hugging Face metrics " + action + " failed: " + String(error.stderr || error.message).slice(0,500));
+    const details = String(error.stderr || error.message || error);
+    if (action === "download" && /LocalEntryNotFoundError|LocalEntryNotFound/i.test(details)) {
+      throw new Error("LocalEntryNotFoundError: local cache miss while downloading public metrics; refusing to treat it as a missing remote file.");
+    }
+    throw new Error("Hugging Face metrics " + action + " failed: " + details.slice(0,500));
   }
 }
 function enqueueRemote(task) {
