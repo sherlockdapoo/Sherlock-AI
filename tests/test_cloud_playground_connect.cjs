@@ -32,7 +32,7 @@ test("Cloud Training starts through the authenticated OAuth launcher",()=>{
  assert.ok(main.includes("sherlock_launch_ticket"));
  assert.ok(main.includes("/api/training/dispatch"));
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.25.4"));
+ assert.ok(main.includes("v0.25.5"));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
@@ -87,10 +87,12 @@ test("cloud training automatically restores private checkpoints and publishes pu
  const runner=fs.readFileSync(path.join(root,"scripts/cloud-training-runner.cjs"),"utf8");
  const workflow=fs.readFileSync(path.join(root,".github/workflows/sherlock-cpu-cloud-training.yml"),"utf8");
  const checkpointStore=fs.readFileSync(path.join(root,"scripts/hf-checkpoint-store.py"),"utf8");
- assert.match(runner,/let remoteQueue = Promise\.resolve\(\), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null/);
+ assert.match(runner,/let remoteQueue = Promise\.resolve\(\), metricsQueue = Promise\.resolve\(\), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null/);
  assert.match(runner,/runHfCheckpointStore\("download", remotePath\)/);
  assert.match(runner,/runHfMetricsStore\("download", metricsDownload\)/);
  assert.match(runner,/runHfMetricsStore\("upload", metricsPath\)/);
+ assert.match(runner,/metricsStoreAvailable = true/);
+ assert.match(runner,/await metricsQueue/);
  assert.match(runner,/metricsDocument\.history/);
  assert.ok(checkpointStore.includes("v2.1/latest/checkpoint.json"));
  assert.match(runner,/const resumeDocument = resumePath[\s\S]*?: remoteResumeCheckpoint/);

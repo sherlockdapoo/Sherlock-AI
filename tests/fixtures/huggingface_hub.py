@@ -8,12 +8,18 @@ class _Info:
 class _DatasetInfo:
     private = False
 _UPLOAD_429_REMAINING = int(os.environ.get("SH_HF_TEST_429_UPLOADS", "0"))
+_METRICS_429_REMAINING = int(os.environ.get("SH_HF_TEST_METRICS_429_UPLOADS", "0"))
 class HfApi:
     def __init__(self, token=None): self.token = token
     def model_info(self, repo_id): return _Info()
     def dataset_info(self, repo_id): return _DatasetInfo()
     def upload_file(self, path_or_fileobj, path_in_repo, repo_id, repo_type="model", token=None, commit_message=None):
-        global _UPLOAD_429_REMAINING
+        global _UPLOAD_429_REMAINING, _METRICS_429_REMAINING
+        if repo_type == "dataset" and _METRICS_429_REMAINING > 0:
+            _METRICS_429_REMAINING -= 1
+            raise RuntimeError("HTTP 429 Too Many Requests")
+        if repo_type == "dataset" and os.environ.get("SH_HF_TEST_FAIL_METRICS_UPLOAD") == "1":
+            raise RuntimeError("simulated public metrics upload failure")
         if _UPLOAD_429_REMAINING > 0:
             _UPLOAD_429_REMAINING -= 1
             raise RuntimeError("HTTP 429 Too Many Requests")
@@ -24,6 +30,8 @@ class HfApi:
         shutil.copyfile(path_or_fileobj, target)
         return str(target)
 def hf_hub_download(repo_id, filename, repo_type="model", token=None, force_download=False):
+    if repo_type == "dataset" and os.environ.get("SH_HF_TEST_FAIL_METRICS_DOWNLOAD") == "1":
+        raise RuntimeError("HTTP 403 Forbidden")
     if os.environ.get("SH_HF_TEST_LOCAL_MISS_REPO") == repo_id:
         raise LocalEntryNotFoundError(filename)
     target = Path(os.environ["SH_HF_TEST_STORE_DIR"]) / repo_id / filename

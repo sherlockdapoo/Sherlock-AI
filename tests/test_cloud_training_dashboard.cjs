@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.4"));
+  assert.ok(html.includes("v0.25.5"));
   assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -40,6 +40,25 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("type=\"number\" inputmode=\"numeric\""));
   assert.ok(html.includes("function parseTrainingDuration(hoursValue,minutesValue)"));
   assert.ok(html.includes("id=\"cloudOpenDurationWorkflow\""));
+});
+
+test("Cloud start warms the free Render launcher and shows progress before OAuth", () => {
+  const start=html.indexOf('cloudStartButton?.addEventListener("click",async()=>{');
+  const end=html.indexOf("\n  });",start);
+  assert.ok(start>=0&&end>start,"async cloud start handler must exist");
+  const handler=html.slice(start,end);
+  assert.ok(handler.includes('cloudStartButton.textContent="Waking secure launcher…";'));
+  assert.ok(handler.includes('fetch(LAUNCH_API_URL+"/healthz"'));
+  assert.ok(handler.includes("health.configured!==true"));
+  assert.ok(handler.includes("AbortController"));
+  assert.ok(handler.includes("90000"));
+  assert.ok(handler.includes("cloudStartButton.disabled=false"));
+  assert.ok(handler.includes('window.location.assign(LAUNCH_API_URL+"/auth/login")'));
+});
+
+test("public GitHub Actions polling stays below the anonymous API request budget", () => {
+  assert.ok(html.includes("if(Date.now()-lastGithubPoll<90000)return;"));
+  assert.ok(html.includes("setInterval(refresh,15000)"),"Hugging Face metrics should remain independently refreshed");
 });
 
 test("Main application JavaScript parses after the cloud dashboard integration", () => {
@@ -107,7 +126,7 @@ test("Cloud start uses OAuth launcher and sends the saved exact duration plan", 
     assert.ok(html.includes('"Authorization":"Bearer "+ticket'));
   assert.ok(html.includes('"/api/training/dispatch"'));
   assert.ok(html.includes('session_minutes:durationConfig.sessionMinutes.join(",")'));
-  const start = html.indexOf('cloudStartButton?.addEventListener("click",()=>{');
+  const start = html.indexOf('cloudStartButton?.addEventListener("click",async()=>{');
   const end = html.indexOf("\n  });", start);
   assert.ok(start >= 0 && end > start);
   const handler = html.slice(start, end);
