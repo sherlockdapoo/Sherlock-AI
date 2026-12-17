@@ -56,8 +56,8 @@ test("Cloud start warms the free Render launcher and shows progress before OAuth
   assert.ok(handler.includes('window.location.assign(LAUNCH_API_URL+"/auth/login")'));
 });
 
-test("public GitHub Actions polling stays below the anonymous API request budget", () => {
-  assert.ok(html.includes("if(Date.now()-lastGithubPoll<90000)return;"));
+test("combined GitHub Actions and job polling stays below the anonymous API request budget", () => {
+  assert.ok(html.includes("if(Date.now()-lastGithubPoll<150000)return;"));
   assert.ok(html.includes("setInterval(refresh,15000)"),"Hugging Face metrics should remain independently refreshed");
 });
 
