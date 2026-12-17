@@ -28,11 +28,11 @@ test("active website and legacy Playground do not call Supabase",()=>{
 });
 test("Cloud Training starts through the authenticated OAuth launcher",()=>{
  assert.match(main,/id="cloudStartAction" type="button"/);
- assert.ok(main.includes('window.location.assign("https://sherlock-ai-launcher.onrender.com/auth/login")'));
+ assert.ok(main.includes('window.location.assign(API+"/auth/login")'));
  assert.ok(main.includes("sherlock_launch_ticket"));
  assert.ok(main.includes("/api/training/dispatch"));
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.25.7"));
+ assert.ok(main.includes("v0.25.8"));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
