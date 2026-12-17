@@ -90,7 +90,9 @@ test("cloud training automatically restores private checkpoints and publishes pu
  assert.match(runner,/let remoteQueue = Promise\.resolve\(\), metricsQueue = Promise\.resolve\(\), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null/);
  assert.match(runner,/runHfCheckpointStore\("download", remotePath\)/);
  assert.match(runner,/runHfMetricsStore\("download", metricsDownload\)/);
- assert.match(runner,/runHfMetricsStore\("upload", metricsPath\)/);\n assert.match(runner,/metricsStoreAvailable = true/);\n assert.match(runner,/await metricsQueue/);
+ assert.match(runner,/runHfMetricsStore\("upload", metricsPath\)/);
+ assert.match(runner,/metricsStoreAvailable = true/);
+ assert.match(runner,/await metricsQueue/);
  assert.match(runner,/metricsDocument\.history/);
  assert.ok(checkpointStore.includes("v2.1/latest/checkpoint.json"));
  assert.match(runner,/const resumeDocument = resumePath[\s\S]*?: remoteResumeCheckpoint/);
