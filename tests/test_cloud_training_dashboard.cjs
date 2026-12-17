@@ -62,7 +62,7 @@ test("Sign-in is a separate action and does not dispatch training",async()=>{
  const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudControlNote:{textContent:""}};
  const document={addEventListener(t,h,c){handler=h;assert.equal(c,true);},getElementById(id){return els[id]||null;}};
  const window={sessionStorage:{getItem(){return null;},removeItem(){}},AbortController:class{constructor(){this.signal={};}abort(){}},setTimeout(){return 1;},clearTimeout(){},async fetch(url){calls++;assert.equal(url,"https://sherlock-ai-launcher.onrender.com/healthz");return{ok:true,json:async()=>({ok:true,configured:true})};},location:{assign(url){assigned=url;}}};
- vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,URLSearchParams,CustomEvent:function(){}});
  await handler({target:{closest(s){return s==="#cloudSignInAction"?sign:null;}},preventDefault(){},stopImmediatePropagation(){}});
  assert.equal(calls,1);assert.equal(assigned,"https://sherlock-ai-launcher.onrender.com/auth/login");
 });
@@ -74,7 +74,7 @@ test("Start training dispatches the selected duration with the one-use sign-in t
  const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudDurationHours:{value:"7"},cloudDurationMinutes:{value:"20"},cloudDurationStatus:{textContent:"",classList:{add(){}}},cloudControlNote:{textContent:""}};
  const document={addEventListener(t,h){handler=h;},getElementById(id){return els[id]||null;}};
  const window={sessionStorage:storage,AbortController:class{constructor(){this.signal={};}},setTimeout(){return 1;},clearTimeout(){},async fetch(url,o){auth=o.headers.Authorization;body=JSON.parse(o.body);return{ok:true,json:async()=>({accepted:true})};},dispatchEvent(){}};
- vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,URLSearchParams,CustomEvent:function(){}});
  await handler({target:{closest(s){return s==="#cloudStartAction"?start:null;}},preventDefault(){},stopImmediatePropagation(){}});
  assert.equal(auth,"Bearer ticket");assert.deepEqual(JSON.parse(JSON.stringify(body)),{sessions:"2",training_minutes:345,session_minutes:"220,220",max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"});
  assert.equal(values.sherlockCloudLaunchTicketV1,undefined);assert.equal(start.textContent,"Training started ✓");
@@ -85,7 +85,7 @@ test("Start training without a ticket prompts sign-in rather than reporting a fa
  const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudDurationHours:{value:"2"},cloudDurationMinutes:{value:"0"},cloudControlNote:{textContent:""}};
  const document={addEventListener(t,h){handler=h;},getElementById(id){return els[id]||null;}};
  const window={sessionStorage:{getItem(){return null;},removeItem(){}},AbortController:class{constructor(){this.signal={};}},setTimeout(){return 1;},clearTimeout(){}};
- vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,URLSearchParams,CustomEvent:function(){}});
  await handler({target:{closest(s){return s==="#cloudStartAction"?start:null;}},preventDefault(){},stopImmediatePropagation(){}});
  assert.match(els.cloudControlNote.textContent,/Sign in with GitHub first/);assert.equal(sign.hidden,false);
 });
@@ -165,7 +165,7 @@ test("OAuth redirect ticket is captured before the main application starts",()=>
  const storage={getItem(k){return values[k]||null;},setItem(k,v){values[k]=String(v);},removeItem(k){delete values[k];}};
  const window={location:{hash:"#sherlock_launch_ticket=early-ticket",pathname:"/Sherlock-AI/",search:""},history:{replaceState(){}},sessionStorage:storage};
  const document={readyState:"loading",addEventListener(type,fn){callbacks[type]=fn;},getElementById(id){return elements[id]||null;}};
- vm.runInNewContext(script[1],{document,window,URLSearchParams,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ vm.runInNewContext(script[1],{document,window,URLSearchParams,Number,String,Math,Array,JSON,Date,URLSearchParams,CustomEvent:function(){}});
  assert.equal(values.sherlockCloudLaunchTicketV1,"early-ticket");
  assert.ok(Number(values.sherlockCloudLaunchTicketExpiryV1)>Date.now());
  assert.equal(typeof callbacks.DOMContentLoaded,"function");
