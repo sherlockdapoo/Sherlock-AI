@@ -138,7 +138,7 @@ test("Cloud workflow validates and applies exact per-session duration inputs", (
 });
 
 test("Signed-in cloud controls hide sign-in despite action display styling",()=>{
- assert.ok(html.includes(".cloud-action[hidden]{display:none!important}"));
+ assert.ok(html.includes(".cloud-action[hidden],.cloud-control-grid.is-signed-in #cloudSignInAction{display:none!important}"));
  assert.ok(html.includes("if(signIn)signIn.hidden=true"));
 });
 test("Start training remains clickable while duration is edited and validates on click",()=>{
