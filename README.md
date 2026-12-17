@@ -2,6 +2,8 @@
 
 ## Current system — V2.1
 
+**Project roadmap:** [docs/ROADMAP.md](docs/ROADMAP.md).
+
 - **Training runtime:** GitHub Actions hosted CPU runners. The iPad is only the website/control interface; it does not train the model. WebGPU is not used by the cloud trainer.
 - **Active dataset:** pinned Sherlock public conversation corpus V2.1 — **47,650 training records**, **3,983 validation records**, **51,633 total**, across **96 verified shards**.
 - **Model:** 167,008 parameters. Optimizer: AdamW; learning rate: **0.0005**; weight decay: **0.0001**; batch size: **32**.
@@ -9,7 +11,7 @@
 - **Private checkpoint storage:** [Sherlockpoo/sherlock-ai-v2-1-checkpoints](https://huggingface.co/Sherlockpoo/sherlock-ai-v2-1-checkpoints). The runner restores and saves `v2.1/latest/checkpoint.json`, retaining `v2.1/previous/checkpoint.json` as the prior checkpoint. Compatibility, parameter count, buffer length and SHA-256 are checked before restore.
 - **Public metrics storage:** [Sherlockpoo/sherlock-ai-v2-1-metrics](https://huggingface.co/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics). It contains only operational status and bounded metric history (loss, validation loss, accuracy, examples/sec, optimizer step, backend and worker profile). The website reads `metrics.json` without authentication. The history is capped at 2,500 samples.
 - **No Supabase dependency:** cloud training, checkpoint storage, status publishing and the active dashboard do not call Supabase.
-- **Website:** [Sherlock AI](https://sherlockdapoo.github.io/Sherlock-AI/). It displays public cloud metrics and links to the manual GitHub Actions workflow.
+- **Website:** [Sherlock AI](https://sherlockdapoo.github.io/Sherlock-AI/). The Cloud Dashboard displays public metrics, warms the secure Render launcher before GitHub sign-in, and dispatches the manual GitHub Actions workflow only after an explicit user action.
 - **Recovery:** GitHub Actions checkpoint artifacts remain a 30-day transfer/recovery fallback. The V1 checkpoint repository is separate and is not overwritten by V2.1.
 
 ## Required GitHub Actions secret
