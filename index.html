@@ -1994,6 +1994,46 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    dependency cannot leave the visible Cloud Training button inert. */
 (function installCloudLaunchCapture(){
  const API="https://sherlock-ai-launcher.onrender.com",get=id=>document.getElementById(id);
+ // Capture the OAuth redirect before the large application bundle runs. This
+ // keeps sign-in completion working even if an unrelated startup script fails.
+ let oauthCaptureError="";
+ function captureOAuthResult(){
+  const params=new URLSearchParams(window.location.hash.slice(1));
+  const launchTicket=params.get("sherlock_launch_ticket")||"";
+  const launchError=params.get("sherlock_launch_error")||"";
+  if(!launchTicket&&!launchError)return;
+  window.history.replaceState(null,document.title,window.location.pathname+window.location.search);
+  try{
+   if(launchTicket){
+    window.sessionStorage.setItem("sherlockCloudLaunchTicketV1",launchTicket);
+    window.sessionStorage.setItem("sherlockCloudLaunchTicketExpiryV1",String(Date.now()+110000));
+    window.sessionStorage.removeItem("sherlockCloudLaunchErrorV1");
+   }else{
+    window.sessionStorage.removeItem("sherlockCloudLaunchTicketV1");
+    window.sessionStorage.removeItem("sherlockCloudLaunchTicketExpiryV1");
+    window.sessionStorage.setItem("sherlockCloudLaunchErrorV1",launchError);
+   }
+  }catch(_){oauthCaptureError="storage_blocked";}
+  const apply=()=>{
+   const signIn=get("cloudSignInAction"),signedState=get("cloudSignedInState"),startButton=get("cloudStartAction"),note=get("cloudControlNote");
+   if(oauthCaptureError){
+    if(signIn){signIn.hidden=false;signIn.textContent="Sign in with GitHub ↗";signIn.disabled=false;}
+    if(signedState)signedState.hidden=true;
+    if(note)note.textContent="GitHub confirmed the sign-in redirect, but this browser blocked session storage. Allow session storage and sign in again.";
+   }else if(launchError){
+    if(signIn){signIn.hidden=false;signIn.textContent="Sign in with GitHub ↗";signIn.disabled=false;}
+    if(signedState)signedState.hidden=true;
+    if(note)note.textContent="GitHub sign-in could not be confirmed ("+launchError.replace(/[^a-z0-9_-]/gi,"")+"). Check your GitHub account and try again.";
+   }else{
+    if(signIn)signIn.hidden=true;
+    if(signedState)signedState.hidden=false;
+    if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}
+    if(note)note.textContent="Signed in to the approved GitHub account. Choose a duration, then press Start training. The one-use sign-in ticket expires after about two minutes.";
+   }
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
+ }
+ captureOAuthResult();
  function signed(value){const b=get("cloudSignInAction"),s=get("cloudSignedInState");if(b)b.hidden=!!value;if(s)s.hidden=!value;}
  function button(b,label,disabled){if(!b)return;b.textContent=label;b.disabled=!!disabled;if(disabled)b.setAttribute("aria-busy","true");else b.removeAttribute("aria-busy");}
  function ticket(){try{const t=window.sessionStorage.getItem("sherlockCloudLaunchTicketV1")||"",e=Number(window.sessionStorage.getItem("sherlockCloudLaunchTicketExpiryV1")||0);if(!t||!Number.isFinite(e)||e<=Date.now()){window.sessionStorage.removeItem("sherlockCloudLaunchTicketV1");window.sessionStorage.removeItem("sherlockCloudLaunchTicketExpiryV1");signed(false);return "";}signed(true);return t;}catch(_){signed(false);return "";}}
