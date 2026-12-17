@@ -7198,7 +7198,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     }finally{clearTimeout(timeout);}
   }
   async function fetchGithubRun(){
-    if(Date.now()-lastGithubPoll<90000)return;
+    if(Date.now()-lastGithubPoll<150000)return;
     lastGithubPoll=Date.now();
     try{
       const response=await fetch(API_URL,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
