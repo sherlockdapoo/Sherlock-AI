@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.6"));
+  assert.ok(html.includes("v0.25.7"));
   assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -190,4 +190,8 @@ test("Cloud start uses the isolated OAuth launcher and dispatches the saved dura
   assert.ok(launchScript[1].includes('sessionMinutes.join(",")'));
   assert.ok(!html.includes('cloudStartButton?.addEventListener("click",async()=>{'));
   assert.ok(!launchScript[1].includes("window.open(WORKFLOW_URL"));
+  const callback=html.slice(html.indexOf("function completeOAuthLaunch()"),html.indexOf("completeOAuthLaunch();"));
+  assert.ok(callback.includes('setButton("Start training…",true)'));
+  assert.ok(callback.includes('setButton("Start training ↗",false)'));
+  assert.ok(callback.includes('setButton("Sign in & start training ↗",false)'));
 });
