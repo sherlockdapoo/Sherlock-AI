@@ -154,6 +154,27 @@ test("OAuth callback stores the ticket, hides sign-in and enables training",()=>
  assert.ok(callback.includes('if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}'));
  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
 });
+test("OAuth redirect ticket is captured before the main application starts",()=>{
+ const script=html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);assert.ok(script);
+ const values={},callbacks={},elements={
+  cloudSignInAction:{hidden:false,textContent:"Sign in with GitHub ↗",disabled:false},
+  cloudSignedInState:{hidden:true},
+  cloudStartAction:{hidden:true,textContent:"Start training",disabled:true},
+  cloudControlNote:{textContent:""}
+ };
+ const storage={getItem(k){return values[k]||null;},setItem(k,v){values[k]=String(v);},removeItem(k){delete values[k];}};
+ const window={location:{hash:"#sherlock_launch_ticket=early-ticket",pathname:"/Sherlock-AI/",search:""},history:{replaceState(){}},sessionStorage:storage};
+ const document={readyState:"loading",addEventListener(type,fn){callbacks[type]=fn;},getElementById(id){return elements[id]||null;}};
+ vm.runInNewContext(script[1],{document,window,URLSearchParams,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ assert.equal(values.sherlockCloudLaunchTicketV1,"early-ticket");
+ assert.ok(Number(values.sherlockCloudLaunchTicketExpiryV1)>Date.now());
+ assert.equal(typeof callbacks.DOMContentLoaded,"function");
+ callbacks.DOMContentLoaded();
+ assert.equal(elements.cloudSignInAction.hidden,true);
+ assert.equal(elements.cloudSignedInState.hidden,false);
+ assert.equal(elements.cloudStartAction.disabled,false);
+ assert.match(elements.cloudControlNote.textContent,/press Start training/i);
+});
 test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
  assert.ok(html.includes('id="cloudSignInAction"'));
  assert.ok(html.includes('id="cloudSignedInState"'));
