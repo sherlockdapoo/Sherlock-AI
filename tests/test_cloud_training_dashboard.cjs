@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.7"));
+  assert.ok(html.includes("v0.25.8"));
   assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -55,66 +55,40 @@ test("Cloud start is captured before the large application script and gives feed
   assert.ok(script[1].includes('window.location.assign("https://sherlock-ai-launcher.onrender.com/auth/login")'));
 });
 
-test("Cloud start click runs the health check and opens sign-in in a browser-like harness", async () => {
-  const script = html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
-  assert.ok(script);
-  let clickHandler, captureFlag, storedPlan, assignedUrl;
-  const calls = [];
-  const button = {
-    disabled:false, textContent:"Sign in & start training ↗", attrs:{},
-    setAttribute(k,v){this.attrs[k]=v;}, removeAttribute(k){delete this.attrs[k];}
-  };
-  const elements = {
-    cloudStartAction:button, cloudDurationHours:{value:"2"}, cloudDurationMinutes:{value:"0"},
-    cloudControlNote:{textContent:""}, cloudDurationStatus:{textContent:""}
-  };
-  const document = {
-    addEventListener(type,handler,capture){assert.equal(type,"click");clickHandler=handler;captureFlag=capture;},
-    getElementById(id){return elements[id]||null;}
-  };
-  const window = {
-    sessionStorage:{setItem(key,value){storedPlan={key,value};}},
-    AbortController:class{constructor(){this.signal={};}abort(){}},
-    setTimeout(){return 1;},clearTimeout(){},
-    async fetch(url,options){calls.push({url,options});return {ok:true,status:200,async json(){return {ok:true,configured:true};}};},
-    location:{assign(url){assignedUrl=url;}}
-  };
-  vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON});
-  const event={target:{closest(selector){return selector==="#cloudStartAction"?button:null;}},preventDefault(){},stopImmediatePropagation(){}};
-  await clickHandler(event);
-  assert.equal(captureFlag,true);
-  assert.equal(button.textContent,"Opening GitHub sign-in…");
-  assert.equal(button.disabled,true);
-  assert.equal(calls.length,1);
-  assert.equal(calls[0].url,"https://sherlock-ai-launcher.onrender.com/healthz");
-  assert.equal(assignedUrl,"https://sherlock-ai-launcher.onrender.com/auth/login");
-  assert.equal(storedPlan.key,"sherlockCloudLaunchPlanV1");
-  assert.deepEqual(JSON.parse(storedPlan.value),{
-    sessions:"1",training_minutes:345,session_minutes:"120",max_steps:0,
-    detailed_profile:false,resume_run_id:"",resume_session:"3"
-  });
+test("Sign-in is a separate action and does not dispatch training",async()=>{
+ const script=html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);assert.ok(script);
+ let handler,assigned,calls=0;
+ const sign={disabled:false,hidden:false,textContent:"Sign in with GitHub ↗",setAttribute(){},removeAttribute(){}},start={disabled:false,hidden:false,textContent:"Start training ↗"};
+ const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudControlNote:{textContent:""}};
+ const document={addEventListener(t,h,c){handler=h;assert.equal(c,true);},getElementById(id){return els[id]||null;}};
+ const window={sessionStorage:{getItem(){return null;},removeItem(){}},AbortController:class{constructor(){this.signal={};}abort(){}},setTimeout(){return 1;},clearTimeout(){},async fetch(url){calls++;assert.equal(url,"https://sherlock-ai-launcher.onrender.com/healthz");return{ok:true,json:async()=>({ok:true,configured:true})};},location:{assign(url){assigned=url;}}};
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ await handler({target:{closest(s){return s==="#cloudSignInAction"?sign:null;}},preventDefault(){},stopImmediatePropagation(){}});
+ assert.equal(calls,1);assert.equal(assigned,"https://sherlock-ai-launcher.onrender.com/auth/login");
 });
-
-test("Cloud start reports storage failure instead of appearing inert", async () => {
-  const script = html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
-  let clickHandler;
-  const button={disabled:false,textContent:"Sign in & start training ↗",setAttribute(){},removeAttribute(){}};
-  const elements={cloudStartAction:button,cloudDurationHours:{value:"2"},cloudDurationMinutes:{value:"0"},
-    cloudControlNote:{textContent:""},cloudDurationStatus:{textContent:""}};
-  let fetchCalled=false;
-  const document={addEventListener(type,handler){clickHandler=handler;},getElementById(id){return elements[id]||null;}};
-  const window={sessionStorage:{setItem(){throw new Error("storage blocked");}},
-    AbortController:class{constructor(){this.signal={};}},setTimeout(){return 1;},clearTimeout(){},
-    async fetch(){fetchCalled=true;return {ok:true,json:async()=>({ok:true,configured:true})};},
-    location:{assign(){}}};
-  vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON});
-  await clickHandler({target:{closest:()=>button},preventDefault(){},stopImmediatePropagation(){}});
-  assert.equal(button.disabled,false);
-  assert.equal(button.textContent,"Sign in & start training ↗");
-  assert.match(elements.cloudControlNote.textContent,/storage blocked/);
-  assert.equal(fetchCalled,false);
+test("Start training dispatches the selected duration with the one-use sign-in ticket",async()=>{
+ const script=html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);let handler,body,auth;
+ const values={sherlockCloudLaunchTicketV1:"ticket",sherlockCloudLaunchTicketExpiryV1:String(Date.now()+60000)};
+ const storage={getItem(k){return values[k]||null;},removeItem(k){delete values[k];}};
+ const sign={hidden:true,disabled:false,textContent:"Sign in with GitHub ↗",setAttribute(){},removeAttribute(){}},start={hidden:false,disabled:false,textContent:"Start training ↗",setAttribute(){},removeAttribute(){}};
+ const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudDurationHours:{value:"7"},cloudDurationMinutes:{value:"20"},cloudDurationStatus:{textContent:"",classList:{add(){}}},cloudControlNote:{textContent:""}};
+ const document={addEventListener(t,h){handler=h;},getElementById(id){return els[id]||null;}};
+ const window={sessionStorage:storage,AbortController:class{constructor(){this.signal={};}},setTimeout(){return 1;},clearTimeout(){},async fetch(url,o){auth=o.headers.Authorization;body=JSON.parse(o.body);return{ok:true,json:async()=>({accepted:true})};},dispatchEvent(){}};
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ await handler({target:{closest(s){return s==="#cloudStartAction"?start:null;}},preventDefault(){},stopImmediatePropagation(){}});
+ assert.equal(auth,"Bearer ticket");assert.deepEqual(JSON.parse(JSON.stringify(body)),{sessions:"2",training_minutes:345,session_minutes:"220,220",max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"});
+ assert.equal(values.sherlockCloudLaunchTicketV1,undefined);assert.equal(start.textContent,"Training started ✓");
 });
-
+test("Start training without a ticket prompts sign-in rather than reporting a false signed-in state",async()=>{
+ const script=html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);let handler;
+ const sign={hidden:false,disabled:false},start={hidden:false,disabled:false,textContent:"Start training ↗"};
+ const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudDurationHours:{value:"2"},cloudDurationMinutes:{value:"0"},cloudControlNote:{textContent:""}};
+ const document={addEventListener(t,h){handler=h;},getElementById(id){return els[id]||null;}};
+ const window={sessionStorage:{getItem(){return null;},removeItem(){}},AbortController:class{constructor(){this.signal={};}},setTimeout(){return 1;},clearTimeout(){}};
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ await handler({target:{closest(s){return s==="#cloudStartAction"?start:null;}},preventDefault(){},stopImmediatePropagation(){}});
+ assert.match(els.cloudControlNote.textContent,/Sign in with GitHub first/);assert.equal(sign.hidden,false);
+});
 test("combined GitHub Actions and job polling stays below the anonymous API request budget", () => {
   assert.ok(html.includes("if(Date.now()-lastGithubPoll<150000)return;"));
   assert.ok(html.includes("setInterval(refresh,15000)"),"Hugging Face metrics should remain independently refreshed");
@@ -172,12 +146,13 @@ test("Duration continue opens GitHub synchronously before awaiting clipboard acc
   assert.ok(handler.indexOf("window.open(WORKFLOW_URL") < handler.indexOf("await navigator.clipboard.writeText(values)"));
 });
 
-test("OAuth callback uses the browser History API, not the shadowed metrics history array", () => {
-  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
-  assert.ok(!/\n\s*history\.replaceState\(/.test(html));
-  assert.ok(html.includes("const $c=id=>document.getElementById(id);const history=[]"));
+test("OAuth callback stores the ticket, hides sign-in and enables training",()=>{
+ const callback=html.slice(html.indexOf("function completeOAuthLaunch()"),html.indexOf("completeOAuthLaunch();"));
+ assert.ok(callback.includes('sessionStorage.setItem("sherlockCloudLaunchTicketV1",ticket)'));
+ assert.ok(callback.includes("if(signIn)signIn.hidden=true"));
+ assert.ok(callback.includes('if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}'));
+ assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
 });
-
 test("Cloud start uses the isolated OAuth launcher and dispatches the saved duration plan", () => {
   assert.ok(html.includes('const LAUNCH_API_URL="https://sherlock-ai-launcher.onrender.com"'));
   const launchScript=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
