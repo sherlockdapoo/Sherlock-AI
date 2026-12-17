@@ -2029,7 +2029,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    let data={};try{data=await response.json();}catch(_){}if(!response.ok)throw new Error(data.detail||("HTTP "+response.status));
    window.sessionStorage.removeItem("sherlockCloudLaunchTicketV1");window.sessionStorage.removeItem("sherlockCloudLaunchTicketExpiryV1");signed(false);
    button(start,"Training started ✓",true);if(note)note.textContent="GitHub accepted the "+total+"-minute training workflow across "+count+" session(s). Sign in again before starting another run.";
-   window.dispatchEvent(new CustomEvent("sherlock-cloud-training-dispatched"));
+   window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"));
   }catch(error){window.sessionStorage.removeItem("sherlockCloudLaunchTicketV1");window.sessionStorage.removeItem("sherlockCloudLaunchTicketExpiryV1");signed(false);button(start,"Start training ↗",false);if(note)note.textContent="Training was not started: "+String(error&&error.message||error).slice(0,200)+". Sign in again and retry.";}
  },true);
 })();
