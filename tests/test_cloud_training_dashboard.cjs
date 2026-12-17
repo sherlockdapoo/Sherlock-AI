@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.8"));
+  assert.ok(html.includes("v0.25.9"));
   assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -62,7 +62,7 @@ test("Sign-in is a separate action and does not dispatch training",async()=>{
  const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudControlNote:{textContent:""}};
  const document={addEventListener(t,h,c){handler=h;assert.equal(c,true);},getElementById(id){return els[id]||null;}};
  const window={sessionStorage:{getItem(){return null;},removeItem(){}},AbortController:class{constructor(){this.signal={};}abort(){}},setTimeout(){return 1;},clearTimeout(){},async fetch(url){calls++;assert.equal(url,"https://sherlock-ai-launcher.onrender.com/healthz");return{ok:true,json:async()=>({ok:true,configured:true})};},location:{assign(url){assigned=url;}}};
- vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,URLSearchParams,CustomEvent:function(){}});
  await handler({target:{closest(s){return s==="#cloudSignInAction"?sign:null;}},preventDefault(){},stopImmediatePropagation(){}});
  assert.equal(calls,1);assert.equal(assigned,"https://sherlock-ai-launcher.onrender.com/auth/login");
 });
@@ -74,7 +74,7 @@ test("Start training dispatches the selected duration with the one-use sign-in t
  const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudDurationHours:{value:"7"},cloudDurationMinutes:{value:"20"},cloudDurationStatus:{textContent:"",classList:{add(){}}},cloudControlNote:{textContent:""}};
  const document={addEventListener(t,h){handler=h;},getElementById(id){return els[id]||null;}};
  const window={sessionStorage:storage,AbortController:class{constructor(){this.signal={};}},setTimeout(){return 1;},clearTimeout(){},async fetch(url,o){auth=o.headers.Authorization;body=JSON.parse(o.body);return{ok:true,json:async()=>({accepted:true})};},dispatchEvent(){}};
- vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,URLSearchParams,CustomEvent:function(){}});
  await handler({target:{closest(s){return s==="#cloudStartAction"?start:null;}},preventDefault(){},stopImmediatePropagation(){}});
  assert.equal(auth,"Bearer ticket");assert.deepEqual(JSON.parse(JSON.stringify(body)),{sessions:"2",training_minutes:345,session_minutes:"220,220",max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"});
  assert.equal(values.sherlockCloudLaunchTicketV1,undefined);assert.equal(start.textContent,"Training started ✓");
@@ -85,7 +85,7 @@ test("Start training without a ticket prompts sign-in rather than reporting a fa
  const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudDurationHours:{value:"2"},cloudDurationMinutes:{value:"0"},cloudControlNote:{textContent:""}};
  const document={addEventListener(t,h){handler=h;},getElementById(id){return els[id]||null;}};
  const window={sessionStorage:{getItem(){return null;},removeItem(){}},AbortController:class{constructor(){this.signal={};}},setTimeout(){return 1;},clearTimeout(){}};
- vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,CustomEvent:function(){}});
+ vm.runInNewContext(script[1],{document,window,Number,String,Math,Array,JSON,Date,URLSearchParams,CustomEvent:function(){}});
  await handler({target:{closest(s){return s==="#cloudStartAction"?start:null;}},preventDefault(){},stopImmediatePropagation(){}});
  assert.match(els.cloudControlNote.textContent,/Sign in with GitHub first/);assert.equal(sign.hidden,false);
 });
@@ -154,6 +154,27 @@ test("OAuth callback stores the ticket, hides sign-in and enables training",()=>
  assert.ok(callback.includes('if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}'));
  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
 });
+test("OAuth redirect ticket is captured before the main application starts",()=>{
+ const script=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);assert.ok(script);
+ const values={},callbacks={},elements={
+  cloudSignInAction:{hidden:false,textContent:"Sign in with GitHub ↗",disabled:false},
+  cloudSignedInState:{hidden:true},
+  cloudStartAction:{hidden:true,textContent:"Start training",disabled:true},
+  cloudControlNote:{textContent:""}
+ };
+ const storage={getItem(k){return values[k]||null;},setItem(k,v){values[k]=String(v);},removeItem(k){delete values[k];}};
+ const window={location:{hash:"#sherlock_launch_ticket=early-ticket",pathname:"/Sherlock-AI/",search:""},history:{replaceState(){}},sessionStorage:storage};
+ const document={readyState:"loading",addEventListener(type,fn){callbacks[type]=fn;},getElementById(id){return elements[id]||null;}};
+ vm.runInNewContext(script[1],{document,window,URLSearchParams,Number,String,Math,Array,JSON,Date,URLSearchParams,CustomEvent:function(){}});
+ assert.equal(values.sherlockCloudLaunchTicketV1,"early-ticket");
+ assert.ok(Number(values.sherlockCloudLaunchTicketExpiryV1)>Date.now());
+ assert.equal(typeof callbacks.DOMContentLoaded,"function");
+ callbacks.DOMContentLoaded();
+ assert.equal(elements.cloudSignInAction.hidden,true);
+ assert.equal(elements.cloudSignedInState.hidden,false);
+ assert.equal(elements.cloudStartAction.disabled,false);
+ assert.match(elements.cloudControlNote.textContent,/press Start training/i);
+});
 test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
  assert.ok(html.includes('id="cloudSignInAction"'));
  assert.ok(html.includes('id="cloudSignedInState"'));
@@ -162,5 +183,5 @@ test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
  assert.ok(html.includes('"/api/training/dispatch"'));
  assert.ok(html.includes("sherlockCloudLaunchTicketV1"));
  assert.ok(!html.includes("sherlockCloudLaunchPlanV1"));
- assert.ok(html.includes("v0.25.8"));
+ assert.ok(html.includes("v0.25.9"));
 });
