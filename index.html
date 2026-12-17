@@ -1989,6 +1989,78 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 </style>
 <link rel="stylesheet" href="workspace.css?v=0.25.5">
+<script id="cloud-launch-capture">
+/* Register before the large application script so a startup error or slow
+   dependency cannot leave the visible Cloud Training button inert. */
+(function installCloudLaunchCapture(){
+  document.addEventListener("click",async event=>{
+    const button=event.target&&event.target.closest?event.target.closest("#cloudStartAction"):null;
+    if(!button)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const get=id=>document.getElementById(id);
+    const note=get("cloudControlNote"),durationStatus=get("cloudDurationStatus");
+    const hoursRaw=String(get("cloudDurationHours")?.value??"").trim();
+    const minutesRaw=String(get("cloudDurationMinutes")?.value??"").trim();
+    const hoursText=hoursRaw===""?"0":hoursRaw,minutesText=minutesRaw===""?"0":minutesRaw;
+    const hours=Number(hoursText),minutes=Number(minutesText),total=hours*60+minutes;
+    const valid=/^\\d+$/.test(hoursText)&&/^\\d+$/.test(minutesText)&&
+      Number.isSafeInteger(hours)&&Number.isSafeInteger(minutes)&&
+      hours>=0&&hours<=17&&minutes>=0&&minutes<=59&&total>=1&&total<=1035;
+    if(!valid){
+      if(durationStatus)durationStatus.textContent="Enter whole numbers. Minutes must be 0–59, and total duration must be between 1 minute and 17 hours 15 minutes.";
+      return;
+    }
+
+    const sessions=Math.ceil(total/345),base=Math.floor(total/sessions),remainder=total%sessions;
+    const sessionMinutes=Array.from({length:sessions},(_,i)=>base+(i<remainder?1:0));
+    const plan={sessions:String(sessions),training_minutes:345,session_minutes:sessionMinutes.join(","),
+      max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"};
+
+    // Give immediate feedback before touching browser storage or the network.
+    button.disabled=true;
+    button.setAttribute("aria-busy","true");
+    button.textContent="Waking secure launcher…";
+    if(note)note.textContent="Connecting to the secure launcher. Its first response can take a little longer while the free service wakes up; please keep this page open.";
+
+    try{
+      window.sessionStorage.setItem("sherlockCloudLaunchPlanV1",JSON.stringify(plan));
+    }catch(error){
+      if(note)note.textContent="This browser could not save the launch plan ("+String(error&&error.message||error).slice(0,120)+"). Allow session storage and try again.";
+      button.disabled=false;
+      button.removeAttribute("aria-busy");
+      button.textContent="Sign in & start training ↗";
+      return;
+    }
+
+    const controller=new window.AbortController();
+    const healthTimeout=window.setTimeout(()=>controller.abort(),90000);
+    try{
+      const response=await window.fetch("https://sherlock-ai-launcher.onrender.com/healthz",{
+        method:"GET",cache:"no-store",signal:controller.signal,headers:{Accept:"application/json"}
+      });
+      if(!response.ok)throw new Error("Launcher health check returned HTTP "+response.status);
+      const health=await response.json();
+      if(health.ok!==true||health.configured!==true)
+        throw new Error("The launcher is online, but its required configuration is incomplete.");
+      if(note)note.textContent="Secure launcher is ready. Opening GitHub sign-in…";
+      button.textContent="Opening GitHub sign-in…";
+      window.location.assign("https://sherlock-ai-launcher.onrender.com/auth/login");
+    }catch(error){
+      const message=error&&error.name==="AbortError"
+        ?"The secure launcher did not wake within 90 seconds. Tap Start again to retry."
+        :"Could not connect to the secure launcher: "+String(error&&error.message||error).slice(0,180)+". Tap Start to retry.";
+      if(note)note.textContent=message;
+      button.disabled=false;
+      button.removeAttribute("aria-busy");
+      button.textContent="Sign in & start training ↗";
+    }finally{
+      window.clearTimeout(healthTimeout);
+    }
+  },true);
+})();
+</script>
 </head>
 <body class="cloud-home">
 <button id="backToTop" type="button" aria-label="Scroll to top" title="Back to top">↑ Top</button>
@@ -7327,41 +7399,8 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     catch(_){durationStatus.textContent="The workflow opened. Copy the values with Copy calculated settings, then enter them in GitHub Actions.";}
     set("cloudControlNote","Exact plan copied: sessions="+durationConfig.sessions+", session_minutes="+durationConfig.sessionMinutes.join(",")+". GitHub does not support pre-filled workflow links, so paste these into the workflow form and press Run workflow to start.");
   });
-  const cloudStartButton=$c("cloudStartAction");
-  cloudStartButton?.addEventListener("click",async()=>{
-    if(!durationConfig){set("cloudDurationStatus","Enter a valid training duration before starting.");return;}
-    const plan={sessions:String(durationConfig.sessions),training_minutes:345,
-      session_minutes:durationConfig.sessionMinutes.join(","),max_steps:0,detailed_profile:false,
-      resume_run_id:"",resume_session:"3"};
-    try{sessionStorage.setItem("sherlockCloudLaunchPlanV1",JSON.stringify(plan));}
-    catch(_){set("cloudControlNote","This browser could not save the launch plan. Allow session storage and try again.");return;}
-    cloudStartButton.disabled=true;
-    cloudStartButton.setAttribute("aria-busy","true");
-    cloudStartButton.textContent="Waking secure launcher…";
-    set("cloudControlNote","Connecting to the secure launcher. Its first response can take a little longer while the free service wakes up; please keep this page open.");
-    const controller=new AbortController();
-    const healthTimeout=setTimeout(()=>controller.abort(),90000);
-    try{
-      const response=await fetch(LAUNCH_API_URL+"/healthz",{
-        method:"GET",cache:"no-store",signal:controller.signal,headers:{Accept:"application/json"}
-      });
-      if(!response.ok)throw new Error("Launcher health check returned HTTP "+response.status);
-      const health=await response.json();
-      if(health.ok!==true||health.configured!==true)
-        throw new Error("The launcher is online, but its required configuration is incomplete.");
-      set("cloudControlNote","Secure launcher is ready. Opening GitHub sign-in…");
-      cloudStartButton.textContent="Opening GitHub sign-in…";
-      window.location.assign(LAUNCH_API_URL+"/auth/login");
-    }catch(error){
-      const message=error&&error.name==="AbortError"
-        ?"The secure launcher did not wake within 90 seconds. Tap Start again to retry."
-        :"Could not connect to the secure launcher: "+String(error&&error.message||error).slice(0,180)+". Tap Start to retry.";
-      set("cloudControlNote",message);
-      cloudStartButton.disabled=false;
-      cloudStartButton.removeAttribute("aria-busy");
-      cloudStartButton.textContent="Sign in & start training ↗";
-    }finally{clearTimeout(healthTimeout);}
-  });
+  // Cloud-start click handling lives in the early capture script in <head>.
+
   function completeOAuthLaunch(){
     const params=new URLSearchParams(window.location.hash.slice(1));
     const ticket=params.get("sherlock_launch_ticket"),error=params.get("sherlock_launch_error");
