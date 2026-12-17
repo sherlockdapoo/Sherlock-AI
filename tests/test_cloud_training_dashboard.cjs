@@ -43,7 +43,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
 });
 
 test("Cloud start is captured before the large application script and gives feedback before storage", () => {
-  const script = html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);
+  const script = html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
   assert.ok(script, "early cloud launcher capture script must exist");
   assert.ok(html.indexOf('id="cloud-launch-capture"') < html.indexOf("</head>"));
   assert.ok(html.indexOf('id="cloud-launch-capture"') < html.indexOf('src="dataset-range-loader.js'));
@@ -56,7 +56,7 @@ test("Cloud start is captured before the large application script and gives feed
 });
 
 test("Cloud start click runs the health check and opens sign-in in a browser-like harness", async () => {
-  const script = html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);
+  const script = html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
   assert.ok(script);
   let clickHandler, captureFlag, storedPlan, assignedUrl;
   const calls = [];
@@ -96,7 +96,7 @@ test("Cloud start click runs the health check and opens sign-in in a browser-lik
 });
 
 test("Cloud start reports storage failure instead of appearing inert", async () => {
-  const script = html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);
+  const script = html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
   let clickHandler;
   const button={disabled:false,textContent:"Sign in & start training ↗",setAttribute(){},removeAttribute(){}};
   const elements={cloudStartAction:button,cloudDurationHours:{value:"2"},cloudDurationMinutes:{value:"0"},
