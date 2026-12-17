@@ -2005,7 +2005,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     const minutesRaw=String(get("cloudDurationMinutes")?.value??"").trim();
     const hoursText=hoursRaw===""?"0":hoursRaw,minutesText=minutesRaw===""?"0":minutesRaw;
     const hours=Number(hoursText),minutes=Number(minutesText),total=hours*60+minutes;
-    const valid=/^\\d+$/.test(hoursText)&&/^\\d+$/.test(minutesText)&&
+    const valid=/^\d+$/.test(hoursText)&&/^\d+$/.test(minutesText)&&
       Number.isSafeInteger(hours)&&Number.isSafeInteger(minutes)&&
       hours>=0&&hours<=17&&minutes>=0&&minutes<=59&&total>=1&&total<=1035;
     if(!valid){
