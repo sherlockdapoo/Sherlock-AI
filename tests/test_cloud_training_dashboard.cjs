@@ -147,6 +147,8 @@ test("Duration planner places the real Start training action immediately after t
 test("OAuth callback stores the ticket, hides sign-in and enables training",()=>{
  const callback=html.slice(html.indexOf("function completeOAuthLaunch()"),html.indexOf("completeOAuthLaunch();"));
  assert.ok(callback.includes('sessionStorage.setItem("sherlockCloudLaunchTicketV1",ticket)'));
+ assert.ok(callback.includes('sessionStorage.getItem("sherlockCloudLaunchTicketV1")'));
+ assert.ok(callback.includes("Your GitHub sign-in is still valid in this tab."));
  assert.ok(callback.includes("if(signIn)signIn.hidden=true"));
  assert.ok(callback.includes('if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}'));
  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
