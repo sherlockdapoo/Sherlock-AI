@@ -39,7 +39,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("id=\"cloudDurationMinutes\""));
   assert.ok(html.includes("type=\"number\" inputmode=\"numeric\""));
   assert.ok(html.includes("function parseTrainingDuration(hoursValue,minutesValue)"));
-  assert.ok(html.includes("id=\"cloudOpenDurationWorkflow\""));
+  assert.ok(html.includes('id="cloudStartAction"'));
 });
 
 test("Cloud start is captured before the large application script and gives feedback before storage", () => {
@@ -141,7 +141,8 @@ test("Duration planner places the real Start training action immediately after t
  assert.ok(html.includes('id="cloudDurationHours"'));
  assert.ok(html.includes('id="cloudDurationMinutes"'));
  assert.ok(html.includes('id="cloudStartAction" type="button">Start training ↗'));
- assert.ok(!html.includes('id="cloudOpenDurationWorkflow"'));
+ assert.ok(html.includes("if(durationStart)durationStart.disabled=!durationConfig"));
+  assert.ok(html.includes('id="cloudStartAction"'));
 });
 
 test("OAuth callback stores the ticket, hides sign-in and enables training",()=>{
