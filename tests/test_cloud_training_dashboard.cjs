@@ -52,7 +52,7 @@ test("Cloud start is captured before the large application script and gives feed
   assert.ok(script[1].indexOf('button.textContent="Waking secure launcher…";') <
     script[1].indexOf('window.sessionStorage.setItem'));
   assert.ok(script[1].includes('window.fetch("https://sherlock-ai-launcher.onrender.com/healthz"'));
-  assert.ok(script[1].includes('window.location.assign("https://sherlock-ai-launcher.onrender.com/auth/login")'));
+  assert.ok(script[1].includes('window.location.assign(API+"/auth/login")'));
 });
 
 test("Sign-in is a separate action and does not dispatch training",async()=>{
@@ -137,13 +137,11 @@ test("Cloud workflow validates and applies exact per-session duration inputs", (
   }
 });
 
-test("Duration continue opens GitHub synchronously before awaiting clipboard access", () => {
-  const start = html.indexOf('durationOpen?.addEventListener("click",async()=>{');
-  const end = html.indexOf("\n  });", start);
-  assert.ok(start >= 0 && end > start, "duration continue handler must be present");
-  const handler = html.slice(start, end);
-  assert.ok(handler.indexOf("window.open(WORKFLOW_URL") >= 0);
-  assert.ok(handler.indexOf("window.open(WORKFLOW_URL") < handler.indexOf("await navigator.clipboard.writeText(values)"));
+test("Duration planner places the real Start training action immediately after the duration controls",()=>{
+ assert.ok(html.includes('id="cloudDurationHours"'));
+ assert.ok(html.includes('id="cloudDurationMinutes"'));
+ assert.ok(html.includes('id="cloudStartAction" type="button">Start training ↗'));
+ assert.ok(!html.includes('id="cloudOpenDurationWorkflow"'));
 });
 
 test("OAuth callback stores the ticket, hides sign-in and enables training",()=>{
@@ -153,20 +151,13 @@ test("OAuth callback stores the ticket, hides sign-in and enables training",()=>
  assert.ok(callback.includes('if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}'));
  assert.ok(html.includes("window.history.replaceState(null,document.title,window.location.pathname+window.location.search)"));
 });
-test("Cloud start uses the isolated OAuth launcher and dispatches the saved duration plan", () => {
-  assert.ok(html.includes('const LAUNCH_API_URL="https://sherlock-ai-launcher.onrender.com"'));
-  const launchScript=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
-  assert.ok(launchScript);
-  assert.ok(launchScript[1].includes('window.sessionStorage.setItem("sherlockCloudLaunchPlanV1"'));
-  assert.ok(launchScript[1].includes('window.location.assign("https://sherlock-ai-launcher.onrender.com/auth/login")'));
-  assert.ok(launchScript[1].includes('window.fetch("https://sherlock-ai-launcher.onrender.com/healthz"'));
-  assert.ok(html.includes('"Authorization":"Bearer "+ticket'));
-  assert.ok(html.includes('"/api/training/dispatch"'));
-  assert.ok(launchScript[1].includes('sessionMinutes.join(",")'));
-  assert.ok(!html.includes('cloudStartButton?.addEventListener("click",async()=>{'));
-  assert.ok(!launchScript[1].includes("window.open(WORKFLOW_URL"));
-  const callback=html.slice(html.indexOf("function completeOAuthLaunch()"),html.indexOf("completeOAuthLaunch();"));
-  assert.ok(callback.includes('setButton("Start training…",true)'));
-  assert.ok(callback.includes('setButton("Start training ↗",false)'));
-  assert.ok(callback.includes('setButton("Sign in & start training ↗",false)'));
+test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
+ assert.ok(html.includes('id="cloudSignInAction"'));
+ assert.ok(html.includes('id="cloudSignedInState"'));
+ assert.ok(html.includes('id="cloudStartAction"'));
+ assert.ok(html.includes('const API="https://sherlock-ai-launcher.onrender.com"'));
+ assert.ok(html.includes('"/api/training/dispatch"'));
+ assert.ok(html.includes("sherlockCloudLaunchTicketV1"));
+ assert.ok(!html.includes("sherlockCloudLaunchPlanV1"));
+ assert.ok(html.includes("v0.25.8"));
 });
