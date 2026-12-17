@@ -49,8 +49,8 @@ test("Cloud start is captured before the large application script and gives feed
   assert.ok(html.indexOf('id="cloud-launch-capture"') < html.indexOf('src="dataset-range-loader.js'));
   assert.ok(script[1].includes('document.addEventListener("click"'));
   assert.ok(script[1].includes('event.stopImmediatePropagation()'));
-  assert.ok(script[1].indexOf('button.textContent="Waking secure launcher…";') <
-    script[1].indexOf('window.sessionStorage.setItem'));
+  assert.ok(script[1].includes('button(sign,"Connecting to GitHub…",true)'));
+  assert.ok(script[1].includes('button(start,"Submitting training…",true)'));
   assert.ok(script[1].includes('window.fetch(API+"/healthz"'));
   assert.ok(script[1].includes('window.location.assign(API+"/auth/login")'));
 });
