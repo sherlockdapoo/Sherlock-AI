@@ -56,7 +56,7 @@ test("Cloud start is captured before the large application script and gives feed
 });
 
 test("Sign-in is a separate action and does not dispatch training",async()=>{
- const script=html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);assert.ok(script);
+ const script=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);assert.ok(script);
  let handler,assigned,calls=0;
  const sign={disabled:false,hidden:false,textContent:"Sign in with GitHub ↗",setAttribute(){},removeAttribute(){}},start={disabled:false,hidden:false,textContent:"Start training ↗"};
  const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudControlNote:{textContent:""}};
@@ -67,7 +67,7 @@ test("Sign-in is a separate action and does not dispatch training",async()=>{
  assert.equal(calls,1);assert.equal(assigned,"https://sherlock-ai-launcher.onrender.com/auth/login");
 });
 test("Start training dispatches the selected duration with the one-use sign-in ticket",async()=>{
- const script=html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);let handler,body,auth;
+ const script=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);let handler,body,auth;
  const values={sherlockCloudLaunchTicketV1:"ticket",sherlockCloudLaunchTicketExpiryV1:String(Date.now()+60000)};
  const storage={getItem(k){return values[k]||null;},removeItem(k){delete values[k];}};
  const sign={hidden:true,disabled:false,textContent:"Sign in with GitHub ↗",setAttribute(){},removeAttribute(){}},start={hidden:false,disabled:false,textContent:"Start training ↗",setAttribute(){},removeAttribute(){}};
@@ -80,7 +80,7 @@ test("Start training dispatches the selected duration with the one-use sign-in t
  assert.equal(values.sherlockCloudLaunchTicketV1,undefined);assert.equal(start.textContent,"Training started ✓");
 });
 test("Start training without a ticket prompts sign-in rather than reporting a false signed-in state",async()=>{
- const script=html.match(/<script id="cloud-launch-capture">([\\s\\S]*?)<\\/script>/);let handler;
+ const script=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);let handler;
  const sign={hidden:false,disabled:false},start={hidden:false,disabled:false,textContent:"Start training ↗"};
  const els={cloudSignInAction:sign,cloudStartAction:start,cloudSignedInState:{hidden:true},cloudDurationHours:{value:"2"},cloudDurationMinutes:{value:"0"},cloudControlNote:{textContent:""}};
  const document={addEventListener(t,h){handler=h;},getElementById(id){return els[id]||null;}};
