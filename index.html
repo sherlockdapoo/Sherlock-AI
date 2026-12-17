@@ -1998,7 +1998,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  // keeps sign-in completion working even if an unrelated startup script fails.
  let oauthCaptureError="";
  function captureOAuthResult(){
-  const params=new URLSearchParams(window.location.hash.slice(1));
+  const params=new URLSearchParams(String(window.location&&window.location.hash||"").slice(1));
   const launchTicket=params.get("sherlock_launch_ticket")||"";
   const launchError=params.get("sherlock_launch_error")||"";
   if(!launchTicket&&!launchError)return;
