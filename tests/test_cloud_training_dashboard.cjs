@@ -51,7 +51,7 @@ test("Cloud start is captured before the large application script and gives feed
   assert.ok(script[1].includes('event.stopImmediatePropagation()'));
   assert.ok(script[1].indexOf('button.textContent="Waking secure launcher…";') <
     script[1].indexOf('window.sessionStorage.setItem'));
-  assert.ok(script[1].includes('window.fetch("https://sherlock-ai-launcher.onrender.com/healthz"'));
+  assert.ok(script[1].includes('window.fetch(API+"/healthz"'));
   assert.ok(script[1].includes('window.location.assign(API+"/auth/login")'));
 });
 
