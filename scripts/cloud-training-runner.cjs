@@ -35,8 +35,8 @@ const sessionNumber = Math.max(1, Number(process.env.SH_CLOUD_SESSION_NUMBER) ||
 const sessionsTotal = Math.max(1, Number(process.env.SH_CLOUD_SESSIONS_TOTAL) || 1);
 let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false, remoteCheckpointSource = "latest-private-cloud";
-let remoteQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0, lastMetricSampleAt = 0;
-let remoteCheckpointFailure = null;
+let remoteQueue = Promise.resolve(), metricsQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0, lastMetricSampleAt = 0;
+let remoteCheckpointFailure = null, metricsStoreAvailable = true;
 let lastTelemetry = {};
 let lastThroughputSample = null;
 let metricsDocument = {
@@ -65,7 +65,7 @@ function runHfMetricsStore(action, file) {
   }
 }
 function enqueueRemote(task) {
-  remoteQueue = remoteQueue.then(async () => {
+  metricsQueue = metricsQueue.then(async () => {
     let lastError = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
       try { await task(); return; }
@@ -82,14 +82,15 @@ function enqueueRemote(task) {
   }).catch(error => {
     process.stderr.write(JSON.stringify({event:"cloud-metrics-warning",error:error.message || String(error)}) + "\n");
   });
-  return remoteQueue;
+  return metricsQueue;
 }
 async function restoreTrainingSeriesId() {
   if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is missing; refusing to train without durable private checkpoint storage.");
   const metricsDownload = metricsPath + ".hf-download";
-  const hasMetrics = runHfMetricsStore("download", metricsDownload);
-  if (hasMetrics) {
-    try {
+  let hasMetrics = "";
+  try {
+    hasMetrics = runHfMetricsStore("download", metricsDownload);
+    if (hasMetrics) {
       const saved = JSON.parse(fs.readFileSync(metricsDownload, "utf8"));
       if (saved.schema !== "sherlock-ai-cloud-metrics" || saved.schema_version !== 1 ||
           !saved.status || !Array.isArray(saved.history) || saved.history.length > 2500)
@@ -98,8 +99,16 @@ async function restoreTrainingSeriesId() {
           saved.status.model_compatibility === index.model_compatibility) {
         metricsDocument = saved;
         if (saved.status.training_series_id) trainingSeriesId = Number(saved.status.training_series_id);
+      } else {
+        metricsStoreAvailable = false;
+        process.stderr.write(JSON.stringify({event:"cloud-metrics-disabled",reason:"Saved metrics belong to a different dataset/model revision; refusing to overwrite their history."}) + "\n");
       }
-    } finally { fs.rmSync(metricsDownload, {force:true}); }
+    }
+  } catch (error) {
+    metricsStoreAvailable = false;
+    process.stderr.write(JSON.stringify({event:"cloud-metrics-restore-warning",error:String(error.message || error).slice(0,400),action:"Training will continue; public metrics publishing is disabled for this run to protect existing history."}) + "\n");
+  } finally {
+    fs.rmSync(metricsDownload, {force:true});
   }
   const remotePath = checkpointPath + ".hf-download";
   const downloaded = runHfCheckpointStore("download", remotePath);
@@ -145,6 +154,7 @@ async function restoreTrainingSeriesId() {
   fs.rmSync(remotePath, {force:true});
 }
 function publishMetrics(force) {
+  if (!metricsStoreAvailable) return Promise.resolve();
   const now = Date.now();
   if (!force && now - lastMetricsPublishAt < 30000) return Promise.resolve();
   lastMetricsPublishAt = now;
@@ -197,11 +207,11 @@ function queueCloudCheckpoint(doc) {
       checkpoint_saved_at:doc.saved_at,updated_at:new Date().toISOString(),
       message:"Latest checkpoint saved to private Hugging Face storage."};
     metricsDocument.updated_at = new Date().toISOString();
-    writeAtomic(metricsPath, JSON.stringify(metricsDocument));
-    runHfMetricsStore("upload", metricsPath);
     lastMetricsPublishAt = Date.now();
     process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\n");
-    process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\n");
+    // Public metrics are observational. Queue them separately so a telemetry
+    // outage or rate limit cannot fail or delay a durable private checkpoint.
+    publishMetrics(true);
   }).catch(error => {
     remoteCheckpointFailure = error;
     process.stderr.write(JSON.stringify({event:"cloud-checkpoint-persistence-failed",error:error.message || String(error)}) + "\n");
@@ -541,6 +551,7 @@ async function main(){
   }
   if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
   await remoteQueue;
+  await metricsQueue;
   if (remoteCheckpointFailure) throw new Error("Private cloud checkpoint persistence failed: " +
     String(remoteCheckpointFailure.message || remoteCheckpointFailure).slice(0,500));
   process.stdout.write(JSON.stringify({event:"training-complete",steps:result.steps,stopReason:result.stopReason,checkpointSha256:latest.model_buffer_sha256})+"\n");
