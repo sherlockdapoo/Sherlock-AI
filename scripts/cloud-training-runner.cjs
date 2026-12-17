@@ -105,6 +105,9 @@ async function restoreTrainingSeriesId() {
       }
     }
   } catch (error) {
+    // A local cache miss is not evidence that the remote metrics repository is
+    // unavailable. Preserve the existing fail-fast behavior for that case.
+    if (/LocalEntryNotFoundError|LocalEntryNotFound/i.test(String(error.message || error))) throw error;
     metricsStoreAvailable = false;
     process.stderr.write(JSON.stringify({event:"cloud-metrics-restore-warning",error:String(error.message || error).slice(0,400),action:"Training will continue; public metrics publishing is disabled for this run to protect existing history."}) + "\n");
   } finally {
@@ -200,12 +203,15 @@ function queueCloudCheckpoint(doc) {
     runHfCheckpointStore("upload", currentFile);
     fs.rmSync(currentFile, {force:true});
     previousRemoteCheckpoint = doc;
+    const terminalStatus = metricsDocument.status.status === "completed" || metricsDocument.status.status === "failed";
+    const terminalMessage = metricsDocument.status.message;
     metricsDocument.status = {...metricsDocument.status,run_id:githubRunId,workflow_run_url:githubRunUrl,
       training_series_id:trainingSeriesId,session_number:sessionNumber,sessions_total:sessionsTotal,
-      status:"running",dataset_revision:index.dataset_revision,model_compatibility:index.model_compatibility,
+      status:terminalStatus ? metricsDocument.status.status : "running",
+      dataset_revision:index.dataset_revision,model_compatibility:index.model_compatibility,
       checkpoint_sha256:doc.model_buffer_sha256,checkpoint_bytes:bytes.length,
       checkpoint_saved_at:doc.saved_at,updated_at:new Date().toISOString(),
-      message:"Latest checkpoint saved to private Hugging Face storage."};
+      message:terminalStatus ? terminalMessage : "Latest checkpoint saved to private Hugging Face storage."};
     metricsDocument.updated_at = new Date().toISOString();
     lastMetricsPublishAt = Date.now();
     process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\n");
