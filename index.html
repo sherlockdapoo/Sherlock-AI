@@ -7324,7 +7324,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       await fetchGithubRun();
     }finally{refreshing=false;}
   }
-  const durationHours=$c("cloudDurationHours"),durationMinutes=$c("cloudDurationMinutes"),durationPlan=$c("cloudDurationPlan"),durationStatus=$c("cloudDurationStatus"),durationCopy=$c("cloudCopyDuration"),durationOpen=$c("cloudOpenDurationWorkflow");
+  const durationHours=$c("cloudDurationHours"),durationMinutes=$c("cloudDurationMinutes"),durationPlan=$c("cloudDurationPlan"),durationStatus=$c("cloudDurationStatus"),durationCopy=$c("cloudCopyDuration"),durationStart=$c("cloudStartAction");
   let durationConfig=null;
   function parseTrainingDuration(hoursValue,minutesValue){
     const rawHours=String(hoursValue??"").trim(),rawMinutes=String(minutesValue??"").trim();
@@ -7341,7 +7341,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
   function updateDurationPlan(){
     if(!durationHours||!durationMinutes||!durationPlan)return;
     durationConfig=parseTrainingDuration(durationHours.value,durationMinutes.value);
-    durationPlan.hidden=!durationConfig;durationCopy.disabled=!durationConfig;durationOpen.disabled=!durationConfig;
+    durationPlan.hidden=!durationConfig;durationCopy.disabled=!durationConfig;if(durationStart)durationStart.disabled=!durationConfig;
     if(durationConfig){
       set("cloudDurationSessions",String(durationConfig.sessions));
       set("cloudDurationPerSession",durationConfig.sessionMinutes.join(" + ")+" min");
@@ -7363,16 +7363,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     try{await navigator.clipboard.writeText(values);durationStatus.textContent="Workflow values copied: sessions and exact session_minutes. Paste them into the matching GitHub Actions inputs, then press Run workflow."; }
     catch(_){durationStatus.textContent=values;}
   });
-  durationOpen?.addEventListener("click",async()=>{
-    if(!durationConfig)return;
-    // Open synchronously inside the tap so mobile browsers do not block the tab after an await.
-    const workflowTab=window.open(WORKFLOW_URL,"_blank");
-    if(workflowTab)workflowTab.opener=null;
-    const values=durationWorkflowValues();
-    try{await navigator.clipboard.writeText(values);durationStatus.textContent="Plan copied. Paste sessions and session_minutes into GitHub, then confirm Run workflow."; }
-    catch(_){durationStatus.textContent="The workflow opened. Copy the values with Copy calculated settings, then enter them in GitHub Actions.";}
-    set("cloudControlNote","Exact plan copied: sessions="+durationConfig.sessions+", session_minutes="+durationConfig.sessionMinutes.join(",")+". GitHub does not support pre-filled workflow links, so paste these into the workflow form and press Run workflow to start.");
-  });
+
   // Cloud-start click handling lives in the early capture script in <head>.
 
   function completeOAuthLaunch(){
