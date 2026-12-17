@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.10"));
+  assert.ok(html.includes("v0.25.11"));
   assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -192,5 +192,15 @@ test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
  assert.ok(html.includes('"/api/training/dispatch"'));
  assert.ok(html.includes("sherlockCloudLaunchTicketV1"));
  assert.ok(!html.includes("sherlockCloudLaunchPlanV1"));
- assert.ok(html.includes("v0.25.10"));
+ assert.ok(html.includes("v0.25.11"));
+});
+
+
+test("Training controls keep the primary action prominent and disabled copy readable",()=>{
+ assert.ok(html.includes(".duration-actions #cloudStartAction{order:-1;width:100%;min-height:56px"));
+ assert.ok(html.includes(".duration-actions #cloudCopyDuration:disabled{opacity:1"));
+});
+test("Signed-in state deterministically suppresses the GitHub sign-in control",()=>{
+ assert.ok(html.includes(".cloud-control-grid.is-signed-in #cloudSignInAction{display:none!important}"));
+ assert.ok(html.includes('classList.toggle("is-signed-in",!!value)'));
 });
