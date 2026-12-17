@@ -7377,7 +7377,19 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
 
   function completeOAuthLaunch(){
     const params=new URLSearchParams(window.location.hash.slice(1)),ticket=params.get("sherlock_launch_ticket"),error=params.get("sherlock_launch_error");
-    if(!ticket&&!error)return;
+    if(!ticket&&!error){
+      let savedTicket="",expires=0;
+      try{savedTicket=sessionStorage.getItem("sherlockCloudLaunchTicketV1")||"";expires=Number(sessionStorage.getItem("sherlockCloudLaunchTicketExpiryV1")||0);}catch(_){}
+      if(savedTicket&&Number.isFinite(expires)&&expires>Date.now()){
+        const signIn=$c("cloudSignInAction"),signedState=$c("cloudSignedInState"),startButton=$c("cloudStartAction");
+        if(signIn)signIn.hidden=true;if(signedState)signedState.hidden=false;
+        if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}
+        set("cloudControlNote","Your GitHub sign-in is still valid in this tab. Choose a duration, then press Start training.");
+      }else{
+        try{sessionStorage.removeItem("sherlockCloudLaunchTicketV1");sessionStorage.removeItem("sherlockCloudLaunchTicketExpiryV1");}catch(_){}
+      }
+      return;
+    }
     window.history.replaceState(null,document.title,window.location.pathname+window.location.search);
     const signIn=$c("cloudSignInAction"),signedState=$c("cloudSignedInState"),startButton=$c("cloudStartAction");
     if(error){if(signIn){signIn.hidden=false;signIn.textContent="Sign in with GitHub ↗";signIn.disabled=false;}if(signedState)signedState.hidden=true;set("cloudControlNote","GitHub sign-in could not be confirmed ("+error.replace(/[^a-z0-9_-]/gi,"")+"). Check your GitHub account and try again.");return;}
