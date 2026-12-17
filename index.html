@@ -2032,7 +2032,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    window.dispatchEvent(new CustomEvent("sherlock-cloud-training-dispatched"));
   }catch(error){window.sessionStorage.removeItem("sherlockCloudLaunchTicketV1");window.sessionStorage.removeItem("sherlockCloudLaunchTicketExpiryV1");signed(false);button(start,"Start training ↗",false);if(note)note.textContent="Training was not started: "+String(error&&error.message||error).slice(0,200)+". Sign in again and retry.";}
  },true);
-})(););
+})();
 </script>
 </head>
 <body class="cloud-home">
