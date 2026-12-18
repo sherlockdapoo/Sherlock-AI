@@ -21,7 +21,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.ok(html.includes("v0.26.0"));
- assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.25\.8">/);
+ assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.26\.0">/);
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
  assert.match(css,/background:linear-gradient\(145deg,#eaf1eb,#dce8df\)!important/);
@@ -32,7 +32,8 @@ test("cloud telemetry controls and existing graph bindings remain present",()=>{
  for(const id of ["cloudLossChart","cloudSpeedChart","cloudSteps","cloudSpeed","cloudTrainLoss","cloudValLoss","cloudAccuracy","cloudBestAccuracy","cloudStartAction","cloudManageAction","cloudCopyResume","cloudRefresh","cloudWeightStatus","cloudWeightHash","cloudReportHistory","cloudRuntimeProfile","cloudPlaygroundFrame"])assert.ok(html.includes('id="'+id+'"'),"missing binding "+id);
  assert.ok(html.includes("/api/training/metrics"));
  assert.ok(html.includes("document.history"));
- assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);\n assert.ok(css.includes("v0.26.0 · focused research-workspace refinement"));
+ assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
+ assert.ok(css.includes("v0.26.0 · focused research-workspace refinement"));
  assert.match(html,/canvas\.onpointermove/);
  assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
  assert.ok(html.includes("tooltip.textContent"));
