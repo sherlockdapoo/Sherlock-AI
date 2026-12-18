@@ -37,6 +37,7 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
       SH_CLOUD_TRAINING_MINUTES: "2",
       SH_CLOUD_MAX_STEPS: "1",
       SH_CLOUD_DETAILED_PROFILE: "1",
+      SH_CLOUD_ALLOW_FRESH_MODEL: "1",
       SH_CLOUD_RESUME: resumePath || "",
       ...extraEnv
     };
@@ -53,6 +54,21 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
     });
   });
 }
+
+
+test("CPU cloud runner refuses to start a fresh model without explicit approval",{timeout:1000000},async()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-no-fresh-"));
+  const checkpoint=path.join(directory,"checkpoint.json");
+  try{
+    await assert.rejects(
+      runSession(checkpoint,"",{SH_CLOUD_ALLOW_FRESH_MODEL:"0"}),
+      /Refusing to start a fresh model without explicit allow_fresh_model approval/
+    );
+    assert.equal(fs.existsSync(checkpoint),false,"a blocked fresh start must not write a checkpoint");
+  }finally{
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
+});
 
 test("CPU cloud runner trains on full v2.1 corpus and resumes its latest checkpoint", {timeout: 1000000}, async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-runner-"));
