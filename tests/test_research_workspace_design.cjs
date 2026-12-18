@@ -82,8 +82,8 @@ test("left navigation stays vertical on tablet and mobile drawer widths",()=>{
 });
 
 test("legacy embedded dark tokens are overridden by one authoritative light palette",()=>{
- assert.match(css,/--bg:#f3f5f0!important/);
- assert.match(css,/--text:#1d302b!important/);
+ assert.match(css,/--bg:#f1f2ed!important/);
+ assert.match(css,/--text:#1b2b29!important/);
  assert.match(css,/body :is\(\.card,\.stat,\.visual-card/);
  assert.match(css,/body :is\(\.field,input,select,textarea\)/);
  assert.match(css,/body :is\(\.btn-secondary,\.tab,\.cloud-action:not\(\.primary\)/);
