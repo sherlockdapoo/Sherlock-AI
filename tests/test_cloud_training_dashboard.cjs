@@ -33,7 +33,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
   assert.ok(html.includes("v0.25.13"));
-  assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
+  assert.ok(html.includes('session_minutes:parts.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
   assert.ok(html.includes("id=\"cloudDurationMinutes\""));
@@ -221,7 +221,7 @@ test("Duration controls use the page palette and have no copy-settings action",(
  assert.ok(html.includes(".duration-launcher input{width:100%;min-height:48px"));
 });
 test("Start training submits in-page without navigating away",()=>{
- const handler=html.slice(html.indexOf('document.addEventListener("click",async event=>{'),html.indexOf('window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"))'));
+ const handler=html.slice(html.indexOf('const hr=String(get("cloudDurationHours")?.value??"").trim()'),html.indexOf('window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"))'));
  assert.ok(handler.includes('event.preventDefault();event.stopImmediatePropagation();'));
  assert.ok(handler.includes('window.fetch(API+"/api/training/dispatch"'));
  assert.ok(!handler.includes("window.location.assign"));
