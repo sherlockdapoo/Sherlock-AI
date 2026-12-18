@@ -98,9 +98,9 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  assert.match(human,/--human-bg:#f5f4ef/);
  assert.match(human,/--bg:#f5f4ef/);
  assert.match(human,/--workspace-paper:#f5f4ef/);
- assert.equal((html.match(/:root\s*\\{/g)||[]).length,0,"legacy inline styles must not redefine the palette");
- assert.equal((css.match(/:root\s*\\{/g)||[]).length,0,"workspace.css must not redefine the palette");
- assert.equal((human.match(/:root\s*\\{/g)||[]).length,1,"human.css must be the sole theme token source");
+ assert.equal((html.match(/:root/g)||[]).length,0,"legacy inline styles must not redefine the palette");
+ assert.equal((css.match(/:root/g)||[]).length,0,"workspace.css must not redefine the palette");
+ assert.equal((human.match(/:root/g)||[]).length,1,"human.css must be the sole theme token source");
  assert.match(human,/\.workspace-shell\{grid-template-columns:216px minmax\(0,1fr\)/);
  assert.match(human,/\.cloud-hero\{[\s\S]*?background:#eaf1e9/);
  assert.match(human,/@media\(max-width:900px\)/);
@@ -116,6 +116,5 @@ test("workspace markup has unique IDs and no broken tab-panel labels",()=>{
  for(const match of html.matchAll(/aria-labelledby=["']([^"']+)["']/g)){
   for(const id of match[1].split(/\s+/))assert.ok(idSet.has(id),"missing aria-labelledby target: "+id);
  }
- assert.doesNotMatch(html,/\\\
-<link rel="stylesheet"/,"stylesheet tags must be separated by a real newline, not literal backslash-n text");
+ assert.equal(html.includes("\\n<link rel=\"stylesheet\""),false,"stylesheet tags must be separated by a real newline, not literal backslash-n text");
 });
