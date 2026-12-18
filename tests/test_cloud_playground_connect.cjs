@@ -32,7 +32,7 @@ test("Cloud Training starts through the authenticated OAuth launcher",()=>{
  assert.ok(main.includes("sherlock_launch_ticket"));
  assert.ok(main.includes("/api/training/dispatch"));
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.26.1"));
+ assert.ok(main.includes("v0.26.2"));
  const dashboardTag='<script id="cloud-training-dashboard">';
  const dashboardStart=main.indexOf(dashboardTag);
  const dashboardEnd=main.indexOf('</script>',dashboardStart);
@@ -43,6 +43,9 @@ test("Cloud Training starts through the authenticated OAuth launcher",()=>{
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
+ assert.ok(main.includes('id="playgroundTab"'));
+ assert.ok(main.includes('id="playgroundPanel"'));
+ assert.ok(main.includes("playground: ['playgroundTab', 'playgroundPanel']"));
 });
 test("legacy dispatch function is isolated from the active dashboard",()=>{
  const dispatch=fs.readFileSync(path.join(root,"supabase/functions/sherlock-cloud-training-dispatch/index.ts"),"utf8");
@@ -112,4 +115,11 @@ test("cloud training automatically restores private checkpoints and publishes pu
  assert.match(workflow,/latest private cloud checkpoint automatically/);
  assert.match(main,/latest compatible checkpoint/);
  assert.match(main,/v0\.23\.26/);
+});
+
+test("missing legacy navigation elements cannot block Settings or Playground tab listeners",()=>{
+ assert.doesNotMatch(main,/chat: \['chatTab', 'chatPanel'\]|benchmark: \['benchmarkTab', 'benchmarkPanel'\]/);
+ assert.match(main,/const tab = \$\(tabId\);\s*if \(tab\) tab\.addEventListener\('click', \(\) => setTab\(name\)\);/);
+ assert.match(main,/Number\.isFinite\(bestAccuracy\)&&bestAccuracy>=0&&bestAccuracy<=100/);
+ assert.match(main,/Number\.isFinite\(accuracy\)&&accuracy>=0&&accuracy<=100/);
 });
