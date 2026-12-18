@@ -502,8 +502,8 @@ function restorePayload(doc) {
   const m=doc.metadata;
   if (!m || m.optimizer !== "adamw")
     throw new Error("Checkpoint optimizer is incompatible; expected AdamW.");
-  if (!Number.isFinite(Number(m.learningRate)) || Number(m.learningRate) <= 0)
-    throw new Error("Checkpoint learning rate is invalid.");
+  if (!Number.isFinite(Number(m.learningRate)) || !supportedLearningRates.has(Number(m.learningRate)))
+    throw new Error("Checkpoint learning rate is unsupported by the worker; refusing a silent reset.");
   return {type:"load-model",checkpointVersion:12,parameterCount,modelBuffer:ab(bytes),
     optimizer:m.optimizer,learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
     validationLoss:m.validationLoss,bestValidationLoss:m.bestValidationLoss,perplexity:m.perplexity,
@@ -538,6 +538,10 @@ async function main(){
   const resumeDocument = resumePath
     ? JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"))
     : remoteResumeCheckpoint;
+  const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
+  if (!resumeDocument && !freshModelApprovalGranted) {
+    throw new Error("No compatible saved checkpoint was found. Refusing to start a fresh model without explicit allow_fresh_model approval.");
+  }
   if(resumeDocument){
     const loaded=await send(w,restorePayload(resumeDocument),"model-loaded");
     resumeLearningRate=loaded.learningRate;
@@ -545,7 +549,7 @@ async function main(){
     await remoteQueue;
     process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":remoteCheckpointSource,steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:true,checkpointStore:"huggingface-private"})+"\n");
   } else {
-    process.stdout.write(JSON.stringify({event:"checkpoint-not-found",message:"No compatible saved checkpoint was found; starting a fresh model."})+"\n");
+    process.stdout.write(JSON.stringify({event:"checkpoint-not-found",freshModelApprovalGranted:true,message:"No compatible saved checkpoint was found; explicit approval permits a fresh model."})+"\n");
   }
   const requestSafeStop=(reason)=>{if(stopRequestedBySignal)return;stopRequestedBySignal=true;process.stdout.write(JSON.stringify({event:"safe-stop-requested",reason})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);};
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));
