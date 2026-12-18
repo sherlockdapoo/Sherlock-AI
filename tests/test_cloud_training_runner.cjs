@@ -28,7 +28,7 @@ test("cloud remote retry and log formatting guards remain correct", () => {
 });
 
 test("fresh model bootstrap requires an explicit workflow approval",()=>{
-  assert.match(trainingWorkflow,//allow_fresh_model:[\\s\\S]*?required: false[\\s\\S]*?default: false/[\s\S]*?type: boolean/);
+  assert.match(trainingWorkflow,/allow_fresh_model:[\s\S]*?required: false[\s\S]*?default: false[\s\S]*?type: boolean/);
   assert.match(trainingWorkflow,/SH_CLOUD_ALLOW_FRESH_MODEL: \$\{\{ inputs\.allow_fresh_model && '1' \|\| '0' \}\}/);
   assert.match(runnerSource,/if \(!resumeDocument && !freshModelApprovalGranted\)/);
   assert.match(runnerSource,/supportedLearningRates\.has\(Number\(m\.learningRate\)\)/);
