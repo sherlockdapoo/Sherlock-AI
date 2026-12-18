@@ -51,7 +51,8 @@ body{
   font-size:15px!important;line-height:1.6!important;
   -webkit-font-smoothing:antialiased;
 }
-body:before{display:none!important}\n.stats[hidden]{display:none!important}
+body:before{display:none!important}
+.stats[hidden]{display:none!important}
 .app{width:min(1600px,100%);padding:24px clamp(16px,2.5vw,38px) 56px}
 .topbar{padding:0 0 18px;margin:0 0 24px;border-bottom:1px solid var(--human-line);background:transparent;box-shadow:none}
 .logo,.avatar,.detail-icon{border:1px solid #d6e1d7!important;border-radius:12px!important;background:#eaf0e9!important;color:var(--human-green-dark)!important;box-shadow:none!important}
