@@ -51,6 +51,39 @@ class LauncherSecurityTests(unittest.TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertIn(ticket, main.tickets)
 
+    def test_dispatch_accepts_current_github_200_response_and_returns_run_link(self):
+        ticket = "current-api-response-ticket"
+        main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
+        workflow_response = type("Response", (), {"status_code": 200, "json": lambda self: {"state": "active"}})()
+        runs_response = type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": []}})()
+        dispatch_response = type("Response", (), {
+            "status_code": 200,
+            "json": lambda self: {
+                "workflow_run_id": 987654321,
+                "run_url": "https://api.github.com/repos/sherlockdapoo/Sherlock-AI/actions/runs/987654321",
+                "html_url": "https://github.com/sherlockdapoo/Sherlock-AI/actions/runs/987654321",
+            },
+        })()
+        fake_client = AsyncMock()
+        fake_client.get.side_effect = [workflow_response, runs_response, runs_response]
+        fake_client.post.return_value = dispatch_response
+
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
+            response = self.client.post(
+                "/api/training/dispatch",
+                headers={"Origin": "https://sherlockdapoo.github.io", "Authorization": "Bearer " + ticket},
+                json={"sessions": "1", "session_minutes": "120", "training_minutes": 345},
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["accepted"])
+        self.assertEqual(response.json()["workflow_run_id"], 987654321)
+        self.assertEqual(response.json()["html_url"], "https://github.com/sherlockdapoo/Sherlock-AI/actions/runs/987654321")
+        self.assertNotIn(ticket, main.tickets)
+
     def test_dispatch_consumes_ticket_and_sends_workflow_inputs(self):
         ticket = "single-use-ticket"
         main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
