@@ -26,6 +26,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   }
   assert.ok(html.includes("setInterval(refresh,15000)"));
   assert.ok(html.includes("/api/training/metrics"));
+  assert.ok(html.indexOf('const LAUNCH_API_URL="https://sherlock-ai-launcher.onrender.com"') < html.indexOf('const METRICS_URL=LAUNCH_API_URL+"/api/training/metrics"'));
   assert.ok(html.includes("sherlock-ai-cloud-metrics"));
   assert.ok(html.includes("document.history"));
   assert.doesNotMatch(html, /SUPABASE|Supabase|supabase/);
