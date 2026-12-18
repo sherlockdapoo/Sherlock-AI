@@ -20,7 +20,75 @@ class LauncherSecurityTests(unittest.TestCase):
     def setUp(self):
         main.tickets.clear()
         main.last_dispatch_at = 0
+        main.metrics_cache_payload = None
+        main.metrics_cache_at = 0.0
         self.client = TestClient(main.app)
+
+    def test_dashboard_metrics_proxy_returns_validated_hugging_face_document(self):
+        payload = {
+            "schema": "sherlock-ai-cloud-metrics",
+            "schema_version": 1,
+            "status": {"status": "completed", "run_id": 123},
+            "history": [{"steps": 10}],
+        }
+        remote_response = type("Response", (), {
+            "status_code": 200,
+            "json": lambda self: payload,
+        })()
+        fake_client = AsyncMock()
+        fake_client.get.return_value = remote_response
+
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
+            response = self.client.get("/api/training/metrics")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), payload)
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertTrue(fake_client.get.call_args.args[0].startswith("https://huggingface.co/"))
+
+    def test_dashboard_metrics_proxy_caches_successful_document(self):
+        payload = {
+            "schema": "sherlock-ai-cloud-metrics",
+            "schema_version": 1,
+            "status": {"status": "completed"},
+            "history": [],
+        }
+        remote_response = type("Response", (), {
+            "status_code": 200,
+            "json": lambda self: payload,
+        })()
+        fake_client = AsyncMock()
+        fake_client.get.return_value = remote_response
+
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
+            first = self.client.get("/api/training/metrics")
+            second = self.client.get("/api/training/metrics")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(fake_client.get.await_count, 1)
+
+    def test_dashboard_metrics_proxy_rejects_wrong_schema(self):
+        remote_response = type("Response", (), {
+            "status_code": 200,
+            "json": lambda self: {"schema": "unexpected", "history": [], "status": {}},
+        })()
+        fake_client = AsyncMock()
+        fake_client.get.return_value = remote_response
+
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
+            response = self.client.get("/api/training/metrics")
+        self.assertEqual(response.status_code, 502)
 
     def test_login_redirect_uses_configured_callback_and_state_cookie(self):
         response = self.client.get("/auth/login", follow_redirects=False)
