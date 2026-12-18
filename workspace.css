@@ -28,12 +28,12 @@ body{background-image:none!important;font-family:Inter,-apple-system,BlinkMacSys
 .nav-toggle{display:none;min-height:38px;padding:8px 11px;border:1px solid #c7d2ca;border-radius:6px;background:#fff;color:var(--workspace-ink);box-shadow:none;font-size:11px;font-weight:650}
 .workspace-shell{display:grid!important;grid-template-columns:208px minmax(0,1fr)!important;align-items:start;gap:25px;width:100%}
 .workspace-content{display:block!important;width:100%;min-width:0}
-.sidebar{position:sticky!important;inset:auto!important;top:16px!important;bottom:auto!important;z-index:2!important;display:flex;width:auto!important;max-height:calc(100vh - 32px)!important;overflow-y:auto;transform:none!important;padding:15px 12px;border:1px solid var(--workspace-line)!important;border-radius:8px!important;background:#f8faf6!important;box-shadow:none!important;backdrop-filter:none!important;transition:none!important}
+.sidebar{position:sticky!important;inset:auto!important;top:16px!important;bottom:auto!important;z-index:2!important;display:flex;flex-direction:column!important;align-items:stretch!important;width:auto!important;max-height:calc(100vh - 32px)!important;overflow-y:auto;transform:none!important;padding:15px 12px;border:1px solid var(--workspace-line)!important;border-radius:8px!important;background:#f8faf6!important;box-shadow:none!important;backdrop-filter:none!important;transition:none!important}
 .sidebar-heading{padding:3px 7px 14px;border-bottom:1px solid var(--workspace-line)}
 .sidebar-kicker{color:var(--workspace-teal);font:700 9px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em}
 .sidebar-heading strong{color:var(--workspace-ink);font-size:15px;font-weight:700;letter-spacing:-.2px}
 .sidebar-heading small,.sidebar-footer small{color:var(--workspace-muted);font-size:10px}
-.sidebar .tabs{gap:4px;padding:10px 0}
+.sidebar .tabs{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px;padding:10px 0;width:100%}.sidebar .tabs-wrap{display:block!important;width:100%}.sidebar .tab{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%;text-align:left!important}
 .sidebar .tab{min-height:39px;padding:8px 9px;border:1px solid transparent;border-radius:5px;background:transparent!important;color:#5e6e68!important;box-shadow:none!important;transform:none!important;font-size:11px;font-weight:650}
 .sidebar .tab:hover{border-color:#d7e1da!important;background:#eef3ed!important;color:var(--workspace-ink)!important}
 .sidebar .tab[aria-selected=true],.sidebar .tab.active{border-color:#c5d9d0!important;border-left:2px solid var(--workspace-teal)!important;background:#e8f0eb!important;color:#164f49!important;box-shadow:none!important}
@@ -302,7 +302,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 
-/* v0.26.1 · focused research-workspace refinement */
+/* v0.26.2 · focused research-workspace refinement */
 :root{
   --workspace-paper:#f3f5f0;--workspace-surface:#fcfdfa;--workspace-ink:#1d302b;
   --workspace-muted:#66766e;--workspace-line:#d8e0d8;--workspace-teal:#176c63;
@@ -390,3 +390,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .cloud-kpi strong{font-size:18px}
  .cloud-card-head{flex-direction:column}
 }
+
+/* v0.26.2 · dedicated Playground tab uses the same light workspace surface */
+#playgroundPanel .cloud-card{background:#fbfcf9!important;color:#263a35!important;box-shadow:var(--workspace-shadow)!important}
+#playgroundPanel .cloud-card-head h3{color:#203a34!important}
+#playgroundPanel .cloud-card-head p,#playgroundPanel .cloud-section-heading>small{color:#596b63!important}
+#playgroundPanel .cloud-playground-embed{border-color:#d3ddd5!important}
