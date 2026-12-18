@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1118">
-<title>Sherlock AI · Human Corpus V2.1</title>
+<meta name="theme-color" content="#f5f4ef">
+<title>Sherlock AI · Cloud Training Workspace</title>
 <style>
 :root{
   color-scheme:dark;
@@ -2000,7 +2000,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 </style>
-<link rel="stylesheet" href="workspace.css?v=0.26.4">
+<link rel="stylesheet" href="workspace.css?v=0.26.4">\n<link rel="stylesheet" href="human.css?v=0.27.0">
 <script id="cloud-launch-capture">
 /* Single-click cloud launcher: Start training initiates OAuth only when the
    launcher has no fresh ticket, then automatically dispatches the saved plan. */
@@ -2073,7 +2073,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false" role="img"><circle cx="21" cy="20" r="13.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M30.8 30.1 41 40.3" fill="none" stroke="#d8a06e" stroke-width="4" stroke-linecap="round"/><path d="M27.6 13.8c-1.7-2-4-2.8-6.7-2.8-3.8 0-6.3 1.9-6.3 4.8 0 2.8 2.1 4 6.5 4.8 4.3.8 6.2 2.1 6.2 4.8 0 3-2.6 5-6.6 5-2.9 0-5.5-1.1-7.4-3.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="20" r="18.3" fill="none" stroke="#9bc7b3" stroke-opacity=".6" stroke-width="1"/></svg></div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.26.0, human conversation corpus v2.1">v0.26.4</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.0, human conversation corpus v2.1">v0.27.0</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2104,9 +2104,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="cloud-page">
       <header class="cloud-heading">
         <div>
-          <div class="cloud-eyebrow">SHERLOCK AI / RESEARCH WORKSPACE</div>
+          <div class="cloud-eyebrow">Your training workspace</div>
           <h2>Cloud training</h2>
-          <p>Live run telemetry, evaluation history and model-state integrity.</p>
+          <p>Track training progress, review results and check that your saved model is healthy.</p>
         </div>
         <div class="cloud-live-pill" id="cloudLivePill"><i></i><span id="cloudLiveText">Connecting…</span></div>
       </header>
@@ -2771,7 +2771,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <section class="panel playground-panel" id="playgroundPanel" role="tabpanel" aria-labelledby="playgroundTab" hidden>
     <div class="cloud-page">
       <header class="cloud-heading">
-        <div><div class="cloud-eyebrow">SHERLOCK AI / INFERENCE WORKSPACE</div><h2>Playground</h2><p>Test the saved model in this browser without changing cloud training or checkpoints.</p></div>
+        <div><div class="cloud-eyebrow">Try the model</div><h2>Playground</h2><p>Test the saved model in this browser without changing cloud training or checkpoints.</p></div>
         <span class="cloud-secure-tag">LOCAL INFERENCE</span>
       </header>
       <section class="cloud-section" id="cloudPlayground" aria-labelledby="cloudPlaygroundTitle">
@@ -2785,7 +2785,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </section>
   <section class="panel settings-panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
     <div class="settings-page">
-      <header class="settings-heading"><div><div class="cloud-eyebrow">SHERLOCK AI / CONFIGURATION</div><h2>System configuration</h2><p>Read-only reference for the active V2.1 training and storage pipeline.</p></div><span class="settings-readonly">READ ONLY</span></header>
+      <header class="settings-heading"><div><div class="cloud-eyebrow">Workspace settings</div><h2>System configuration</h2><p>Read-only reference for the active V2.1 training and storage pipeline.</p></div><span class="settings-readonly">READ ONLY</span></header>
       <section class="settings-section" aria-labelledby="settingsRuntimeTitle">
         <div class="settings-section-heading"><div><span>01 / EXECUTION</span><h3 id="settingsRuntimeTitle">Training runtime</h3></div><small>Cloud-managed · no local training</small></div>
         <div class="settings-grid">

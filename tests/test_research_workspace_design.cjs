@@ -20,7 +20,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("0.0001"));
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
- assert.ok(html.includes("v0.26.4"));
+ assert.ok(html.includes("v0.27.0"));
  assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.26.4">'));
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
@@ -88,4 +88,18 @@ test("legacy embedded dark tokens are overridden by one authoritative light pale
  assert.match(css,/body :is\(\.field,input,select,textarea\)/);
  assert.match(css,/body :is\(\.btn-secondary,\.tab,\.cloud-action:not\(\.primary\)/);
  assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.26.4">'));
+});
+
+test("human workspace refinement is loaded after legacy styles and keeps the existing layout responsive",()=>{
+ const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
+ assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.0">'));
+ assert.ok(html.indexOf('workspace.css?v=0.26.4')<html.indexOf('human.css?v=0.27.0'));
+ assert.ok(html.includes('Website version 0.27.0'));
+ assert.match(human,/--human-bg:#f5f4ef/);
+ assert.match(human,/\.workspace-shell\{grid-template-columns:216px minmax\(0,1fr\)/);
+ assert.match(human,/\.cloud-hero\{[\s\S]*?background:#eaf1e9/);
+ assert.match(human,/@media\(max-width:900px\)/);
+ assert.match(human,/prefers-reduced-motion:reduce/);
+ assert.match(human,/focus-visible/);
+ assert.ok(html.includes('Track training progress, review results and check that your saved model is healthy.'));
 });
