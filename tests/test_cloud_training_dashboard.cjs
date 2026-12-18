@@ -221,10 +221,11 @@ test("Duration controls use the page palette and have no copy-settings action",(
  assert.ok(html.includes(".duration-launcher input{width:100%;min-height:48px"));
 });
 test("Start training submits in-page without navigating away",()=>{
- const handler=html.slice(html.indexOf('const hr=String(get("cloudDurationHours")?.value??"").trim()'),html.indexOf('window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"))'));
- assert.ok(handler.includes('event.preventDefault();event.stopImmediatePropagation();'));
- assert.ok(handler.includes('window.fetch(API+"/api/training/dispatch"'));
- assert.ok(!handler.includes("window.location.assign"));
- assert.ok(!handler.includes("window.open("));
+ const clickHandler=html.slice(html.indexOf('document.addEventListener("click",async event=>{'),html.indexOf('window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"))'));
+ const startHandler=clickHandler.slice(clickHandler.indexOf('const hr=String(get("cloudDurationHours")?.value??"").trim()'));
+ assert.ok(clickHandler.includes('event.preventDefault();event.stopImmediatePropagation();'));
+ assert.ok(startHandler.includes('window.fetch(API+"/api/training/dispatch"'));
+ assert.ok(!startHandler.includes("window.location.assign"));
+ assert.ok(!startHandler.includes("window.open("));
  assert.ok(html.includes('id="cloudStartAction" type="button">Start training</button>'));
 });
