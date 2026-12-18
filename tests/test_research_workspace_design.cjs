@@ -95,7 +95,12 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.1">'));
  assert.ok(html.indexOf('workspace.css?v=0.27.1')<html.indexOf('human.css?v=0.27.1'));
  assert.ok(html.includes('Website version 0.27.1'));
- assert.match(human,/--human-bg:#f5f4ef/);\n assert.match(human,/--bg:#f5f4ef/);\n assert.match(human,/--workspace-paper:#f5f4ef/);\n assert.equal((html.match(/:root\\s*\\{/g)||[]).length,0,"legacy inline styles must not redefine the palette");\n assert.equal((css.match(/:root\\s*\\{/g)||[]).length,0,"workspace.css must not redefine the palette");\n assert.equal((human.match(/:root\\s*\\{/g)||[]).length,1,"human.css must be the sole theme token source");
+ assert.match(human,/--human-bg:#f5f4ef/);
+ assert.match(human,/--bg:#f5f4ef/);
+ assert.match(human,/--workspace-paper:#f5f4ef/);
+ assert.equal((html.match(/:root\s*\\{/g)||[]).length,0,"legacy inline styles must not redefine the palette");
+ assert.equal((css.match(/:root\s*\\{/g)||[]).length,0,"workspace.css must not redefine the palette");
+ assert.equal((human.match(/:root\s*\\{/g)||[]).length,1,"human.css must be the sole theme token source");
  assert.match(human,/\.workspace-shell\{grid-template-columns:216px minmax\(0,1fr\)/);
  assert.match(human,/\.cloud-hero\{[\s\S]*?background:#eaf1e9/);
  assert.match(human,/@media\(max-width:900px\)/);
@@ -105,11 +110,12 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
 });
 
 test("workspace markup has unique IDs and no broken tab-panel labels",()=>{
- const ids=[...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match=>match[1]);
+ const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match=>match[1]);
  assert.equal(new Set(ids).size,ids.length,"duplicate element IDs make selectors and ARIA references ambiguous");
  const idSet=new Set(ids);
  for(const match of html.matchAll(/aria-labelledby=["']([^"']+)["']/g)){
-  for(const id of match[1].split(/\\s+/))assert.ok(idSet.has(id),"missing aria-labelledby target: "+id);
+  for(const id of match[1].split(/\s+/))assert.ok(idSet.has(id),"missing aria-labelledby target: "+id);
  }
- assert.doesNotMatch(html,/\\\\n<link rel="stylesheet"/,"stylesheet tags must be separated by a real newline, not literal backslash-n text");
+ assert.doesNotMatch(html,/\\\
+<link rel="stylesheet"/,"stylesheet tags must be separated by a real newline, not literal backslash-n text");
 });
