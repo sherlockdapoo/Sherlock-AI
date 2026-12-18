@@ -20,7 +20,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("0.0001"));
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
- assert.ok(html.includes("v0.26.2"));
+ assert.ok(html.includes("v0.26.3"));
  assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.26\.2">/);
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
@@ -33,7 +33,7 @@ test("cloud telemetry controls and existing graph bindings remain present",()=>{
  assert.ok(html.includes("/api/training/metrics"));
  assert.ok(html.includes("document.history"));
  assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
- assert.ok(css.includes("v0.26.2 · focused research-workspace refinement"));
+ assert.ok(css.includes("v0.26.3 · focused research-workspace refinement"));
  assert.match(html,/canvas\.onpointermove/);
  assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
  assert.ok(html.includes("tooltip.textContent"));
@@ -66,4 +66,17 @@ test("Playground is versioned and retains its device-local inference contract",(
  assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.43</title>"));
  assert.ok(runtimeValidator.includes("PLAYGROUND 1.43"));
  assert.ok(playground.includes("playground-stage-label"));
+});
+
+test("all active workspace panels use the same light palette and accessible disabled controls",()=>{
+ assert.match(css,/color-scheme:light!important/);
+ assert.match(css,/#settingsPanel \.settings-item\{background:var\(--workspace-surface\)!important/);
+ assert.match(css,/#settingsPanel input,#settingsPanel select,#settingsPanel textarea/);
+ assert.match(css,/#cloudPanel button:disabled/);
+ assert.match(css,/--workspace-danger:#8a443b/);
+ assert.match(html,/<link rel="stylesheet" href="workspace\\.css\\?v=0\\.26\\.3">/);
+});
+test("left navigation stays vertical on tablet and mobile drawer widths",()=>{
+ assert.match(css,/@media\(max-width:980px\)\{[\s\S]*?\.sidebar \.tabs\{[^}]*flex-direction:column/s);
+ assert.match(css,/@media\(max-width:900px\)\{[\s\S]*?\.sidebar\{position:fixed/s);
 });
