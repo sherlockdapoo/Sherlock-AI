@@ -302,7 +302,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 
-/* v0.26.0 · focused research-workspace refinement */
+/* v0.26.1 · focused research-workspace refinement */
 :root{
   --workspace-paper:#f3f5f0;--workspace-surface:#fcfdfa;--workspace-ink:#1d302b;
   --workspace-muted:#66766e;--workspace-line:#d8e0d8;--workspace-teal:#176c63;
