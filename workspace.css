@@ -302,7 +302,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 
-/* v0.26.1 · focused research-workspace refinement */
+/* v0.26.2 · focused research-workspace refinement */
 :root{
   --workspace-paper:#f3f5f0;--workspace-surface:#fcfdfa;--workspace-ink:#1d302b;
   --workspace-muted:#66766e;--workspace-line:#d8e0d8;--workspace-teal:#176c63;
@@ -390,3 +390,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .cloud-kpi strong{font-size:18px}
  .cloud-card-head{flex-direction:column}
 }
+
+/* v0.26.2 · dedicated Playground tab uses the same light workspace surface */
+#playgroundPanel .cloud-card{background:#fbfcf9!important;color:#263a35!important;box-shadow:var(--workspace-shadow)!important}
+#playgroundPanel .cloud-card-head h3{color:#203a34!important}
+#playgroundPanel .cloud-card-head p,#playgroundPanel .cloud-section-heading>small{color:#596b63!important}
+#playgroundPanel .cloud-playground-embed{border-color:#d3ddd5!important}
