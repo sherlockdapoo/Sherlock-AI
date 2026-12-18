@@ -33,9 +33,12 @@ test("Cloud Training starts through the authenticated OAuth launcher",()=>{
  assert.ok(main.includes("/api/training/dispatch"));
  assert.ok(main.includes("METRICS_URL"));
  assert.ok(main.includes("v0.26.1"));
- assert.match(main,/<script id="cloud-training-dashboard">[\\s\\S]*?setupCloudTrainingDashboard/);
- const dashboardScript=main.match(/<script id="cloud-training-dashboard">([\\s\\S]*?)<\\/script>/)?.[1];
- assert.ok(dashboardScript,"cloud dashboard must run in its own script so unrelated page scripts cannot prevent its connection");
+ const dashboardTag='<script id="cloud-training-dashboard">';
+ const dashboardStart=main.indexOf(dashboardTag);
+ const dashboardEnd=main.indexOf('</script>',dashboardStart);
+ assert.ok(dashboardStart>=0&&dashboardEnd>dashboardStart,"cloud dashboard must run in its own script so unrelated page scripts cannot prevent its connection");
+ const dashboardScript=main.slice(dashboardStart+dashboardTag.length,dashboardEnd);
+ assert.ok(dashboardScript.includes('setupCloudTrainingDashboard'));
  assert.doesNotThrow(()=>new Function(dashboardScript));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
