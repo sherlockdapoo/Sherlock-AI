@@ -123,3 +123,10 @@ test("missing legacy navigation elements cannot block Settings or Playground tab
  assert.match(main,/Number\.isFinite\(bestAccuracy\)&&bestAccuracy>=0&&bestAccuracy<=100/);
  assert.match(main,/Number\.isFinite\(accuracy\)&&accuracy>=0&&accuracy<=100/);
 });
+
+test("workspace navigation buttons are stacked in the left sidebar",()=>{
+ const styles=fs.readFileSync(path.join(root,"workspace.css"),"utf8");
+ assert.match(styles,/\.sidebar\{[^}]*flex-direction:column/s);
+ assert.match(styles,/\.sidebar \.tabs\{[^}]*flex-direction:column/s);
+ assert.match(styles,/\.sidebar \.tab\{[^}]*width:100%/s);
+});
