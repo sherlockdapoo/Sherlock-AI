@@ -20,7 +20,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("0.0001"));
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
- assert.ok(html.includes("v0.26.3"));
+ assert.ok(html.includes("v0.26.4"));
  assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.26.3">'));
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
@@ -33,7 +33,7 @@ test("cloud telemetry controls and existing graph bindings remain present",()=>{
  assert.ok(html.includes("/api/training/metrics"));
  assert.ok(html.includes("document.history"));
  assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
- assert.ok(css.includes("v0.26.3 · complete light-theme colour and contrast normalisation."));
+ assert.ok(css.includes("v0.26.4 · complete light-theme colour and contrast normalisation."));
  assert.match(html,/canvas\.onpointermove/);
  assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
  assert.ok(html.includes("tooltip.textContent"));
@@ -79,4 +79,13 @@ test("all active workspace panels use the same light palette and accessible disa
 test("left navigation stays vertical on tablet and mobile drawer widths",()=>{
  assert.match(css,/@media\(max-width:980px\)\{[\s\S]*?\.sidebar \.tabs\{[^}]*flex-direction:column/s);
  assert.match(css,/@media\(max-width:900px\)\{[\s\S]*?\.sidebar\{position:fixed/s);
+});
+
+test("legacy embedded dark tokens are overridden by one authoritative light palette",()=>{
+ assert.match(css,/--bg:#f3f5f0!important/);
+ assert.match(css,/--text:#1d302b!important/);
+ assert.match(css,/body :is\(\.card,\.stat,\.visual-card/);
+ assert.match(css,/body :is\(\.field,input,select,textarea\)/);
+ assert.match(css,/body :is\(\.btn-secondary,\.tab,\.cloud-action:not\(\.primary\)/);
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.26.4">'));
 });
