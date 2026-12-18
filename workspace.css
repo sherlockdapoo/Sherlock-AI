@@ -397,7 +397,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #playgroundPanel .cloud-card-head p,#playgroundPanel .cloud-section-heading>small{color:#596b63!important}
 #playgroundPanel .cloud-playground-embed{border-color:#d3ddd5!important}
 
-/* v0.26.3 · complete light-theme colour and contrast normalisation.
+/* v0.26.4 · complete light-theme colour and contrast normalisation.
    This final layer intentionally follows legacy component rules so no old
    dark palette leaks into the active workspace panels. */
 :root{
@@ -492,3 +492,61 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   body.nav-open{overflow:hidden!important}
   .sidebar-footer{display:flex!important;flex-direction:column!important;align-items:stretch!important}
 }
+
+/* v0.26.4 · single authoritative workspace palette.
+   The original embedded application still declared a navy/dark palette while
+   later workspace styles declared paper/light colours. These global component
+   rules remove that split rather than patching only the cloud panel. */
+:root{
+ color-scheme:light!important;
+ --bg:#f3f5f0!important;--panel:#fcfdfa!important;--panel2:#f1f5f0!important;
+ --line:#d8e0d8!important;--text:#1d302b!important;--muted:#617169!important;
+ --blue:#176c63!important;--blue2:#125a53!important;--green:#287a62!important;
+ --amber:#98613c!important;--shadow:0 1px 2px rgba(23,43,39,.035),0 5px 16px rgba(23,43,39,.035)!important;
+}
+html,body{color-scheme:light!important;background:#f3f5f0!important;color:#1d302b!important}
+body{background-image:none!important}
+body :is(.app,.workspace-shell,.workspace-content,.panel,.visual-page,.settings-page,.cloud-page){color:#1d302b}
+body :is(.card,.stat,.visual-card,.visual-telemetry,.network-visual-card,.details-card,.training-main,.settings-item,.settings-section,.cloud-card,.cloud-chart-card,.cloud-kpi){
+ background:#fcfdfa!important;border-color:#d8e0d8!important;color:#1d302b!important;box-shadow:0 1px 2px rgba(23,43,39,.035),0 5px 16px rgba(23,43,39,.035)!important;
+}
+body :is(.stat-label,.stat-unit,.sub,.detail-intro,.metric span,.train-message,.network-footnote,.visual-section-title p,.visual-card-head p,.visual-footnote,.settings-heading p,.settings-item>span,.settings-item>small,.cloud-card-head p,.cloud-card-head>span,.cloud-section-heading>small,.cloud-control-note,.cloud-storage-note){color:#617169!important}
+body :is(.stat-value,.metric strong,.details-card h3,.visual-card h3,.visual-section-title h3,.settings-heading h2,.settings-section-heading h3,.settings-item>strong,.cloud-card h3,.cloud-card-head h3,.cloud-kpi strong){color:#1d302b!important}
+body :is(.field,.chat-compose,.chat-log,.cloud-report-history,.cloud-runtime-profile,.visual-chart-wrap,.network-canvas-wrap){
+ background:#f1f5f0!important;border-color:#d8e0d8!important;color:#1d302b!important;
+}
+body :is(.field,input,select,textarea){background:#fff!important;color:#1d302b!important;border-color:#cbd7ce!important;color-scheme:light!important}
+body :is(input,textarea)::placeholder{color:#849189!important;opacity:1}
+body :is(.btn-secondary,.tab,.cloud-action:not(.primary),.send-btn){
+ background:#eef3ed!important;color:#29443a!important;border-color:#cbd8ce!important;
+}
+body :is(.btn-primary,.cloud-action.primary){background:#176c63!important;color:#fff!important;border-color:#176c63!important}
+body :is(.btn):disabled,body :is(button,input,select,textarea):disabled{
+ background:#e9eee8!important;color:#7b8780!important;border-color:#d4ddd5!important;opacity:1!important;cursor:not-allowed!important;
+}
+body :is(.tabs-wrap,.tabs,.sidebar){color:#1d302b}
+body .sidebar{background:#fafbf8!important;border-color:#d8e0d8!important}
+body .sidebar .tab{color:#52645b!important;background:transparent!important;border-color:transparent!important}
+body .sidebar .tab:is(.active,[aria-selected=true]){color:#174f47!important;background:#e8f1eb!important;border-color:#c9dbd0!important}
+body .sidebar .tab:hover{color:#174f47!important;background:#eef4ef!important}
+body :is(.logo,.avatar,.detail-icon){background:#eaf1eb!important;color:#174d46!important;border-color:#cbd9ce!important;box-shadow:none!important}
+body :is(.status,.live-label,.chat-lock,.network-live-pill,.visual-state,.visual-section-tag,.visual-mini-tag,.lookup-badge){
+ background:#edf3ed!important;color:#47675a!important;border-color:#d2ded5!important;
+}
+body :is(.message,.lookup-row,.telemetry-cell,.network-readout,.visual-token,.visual-formula,.note){
+ background:#f1f5f0!important;color:#29443a!important;border-color:#d8e0d8!important;
+}
+body :is(.message.user,.visual-token.target){background:#e3efe8!important;color:#174f47!important;border-color:#b9d3c8!important}
+body :is(.accuracy-box,.pass-progress,.data-load,.accuracy-track,.pass-track,.data-track,.visual-corpus-track){
+ background:#e8eee8!important;border-color:#d3ddd5!important;
+}
+body :is(.accuracy-fill,.pass-fill,.data-fill,.visual-corpus-fill){background:linear-gradient(90deg,#176c63,#80b99a)!important}
+body .cloud-hero{background:#173e3a!important;color:#f2f6f1!important}
+body .cloud-hero :is(h3,strong){color:#f7faf6!important}
+body .cloud-hero :is(p,small,.cloud-hero-kicker,.cloud-hero-meta,.cloud-session-label){color:#c0d3cb!important}
+body .settings-danger{background:#faf5ef!important;border-color:#e3d5c8!important;color:#493a30!important}
+body .settings-danger :is(h3,p,span){color:#6e6056!important}
+body a{color:#176c63}
+body a:hover{color:#12584f}
+body :is(button,a,input,select,textarea,.tab):focus-visible{outline:2px solid #176c63!important;outline-offset:3px!important}
+::selection{background:#cce2d5!important;color:#173b32!important}
