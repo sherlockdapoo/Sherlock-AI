@@ -1,4 +1,4 @@
-/* Sherlock AI · human workspace design v0.27.0
+/* Sherlock AI · human workspace design v0.27.1
    Warm, quiet surfaces; clear hierarchy; no decorative dashboard chrome. */
 :root{
   color-scheme:light;
@@ -13,6 +13,36 @@
   --human-green-soft:#e9f0e9;
   --human-copper:#9b6845;
   --human-shadow:0 2px 8px rgba(34,48,39,.045),0 12px 28px rgba(34,48,39,.035);
+
+  /* Legacy application tokens now resolve from this single theme source. */
+  --bg:#f5f4ef;
+  --panel:#fffefa;
+  --panel2:#f0f1eb;
+  --line:#dfe3dc;
+  --text:#252e2a;
+  --muted:#68736d;
+  --blue:#356b55;
+  --blue2:#285542;
+  --green:#356b55;
+  --amber:#9b6845;
+  --cyan:#548367;
+  --shadow:0 2px 8px rgba(34,48,39,.045),0 12px 28px rgba(34,48,39,.035);
+
+  /* Workspace-specific tokens share the same palette. */
+  --workspace-paper:#f5f4ef;
+  --workspace-surface:#fffefa;
+  --workspace-surface-muted:#f0f1eb;
+  --workspace-ink:#252e2a;
+  --workspace-muted:#68736d;
+  --workspace-subtle:#78847c;
+  --workspace-line:#dfe3dc;
+  --workspace-teal:#356b55;
+  --workspace-teal-dark:#285542;
+  --workspace-copper:#9b6845;
+  --workspace-green:#356b55;
+  --workspace-amber:#9b6845;
+  --workspace-danger:#8a443b;
+  --workspace-shadow:0 2px 8px rgba(34,48,39,.045),0 12px 28px rgba(34,48,39,.035);
 }
 html,body{min-height:100%;background:var(--human-bg)!important;color:var(--human-ink)!important;color-scheme:light!important}
 body{
