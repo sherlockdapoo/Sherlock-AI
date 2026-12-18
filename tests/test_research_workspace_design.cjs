@@ -33,7 +33,7 @@ test("cloud telemetry controls and existing graph bindings remain present",()=>{
  assert.ok(html.includes("/api/training/metrics"));
  assert.ok(html.includes("document.history"));
  assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
- assert.ok(css.includes("v0.26.3 · focused research-workspace refinement"));
+ assert.ok(css.includes("v0.26.3 · complete light-theme colour and contrast normalisation."));
  assert.match(html,/canvas\.onpointermove/);
  assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
  assert.ok(html.includes("tooltip.textContent"));
