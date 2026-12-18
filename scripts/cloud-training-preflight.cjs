@@ -23,6 +23,11 @@ const expected = {
   weightDecay: 0.0001
 };
 const indexSha256 = crypto.createHash("sha256").update(JSON.stringify(index)).digest("hex");
+const supportedLearningRates = new Set([
+  0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875,
+  0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075,
+  0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005
+]);
 
 function fail(message) { throw new Error(message); }
 function sha256(bytes) { return crypto.createHash("sha256").update(bytes).digest("hex"); }
@@ -151,12 +156,13 @@ function validateCheckpoint(doc) {
     bytes.length === doc.model_buffer_bytes, "Latest checkpoint byte length is invalid.");
   assert(sha256(bytes) === doc.model_buffer_sha256, "Latest checkpoint SHA-256 is invalid.");
   assert(doc.metadata && doc.metadata.optimizer === "adamw", "Latest checkpoint was not saved with AdamW.");
-  assert(Number.isFinite(Number(doc.metadata.learningRate)) && Number(doc.metadata.learningRate) > 0,
-    "Latest checkpoint learning rate is invalid.");
+  const learningRate = Number(doc.metadata.learningRate);
+  assert(Number.isFinite(learningRate) && supportedLearningRates.has(learningRate),
+    "Latest checkpoint learning rate is unsupported by the worker; refusing a silent reset.");
   return {
     steps: Number(doc.metadata.steps) || 0,
     optimizer: doc.metadata.optimizer,
-    learningRate: Number(doc.metadata.learningRate),
+    learningRate,
     savedAt: doc.saved_at,
     bytes: bytes.length,
     sha256: doc.model_buffer_sha256
@@ -239,7 +245,24 @@ async function readCloudCheckpoint() {
 async function main() {
   const config = verifyTrainingConfiguration();
   const corpus = await verifyCorpus();
-  const checkpoint = await readCloudCheckpoint();
+  const remoteCheckpoint = await readCloudCheckpoint();
+  let checkpoint = remoteCheckpoint;
+  const manualResumePath = String(process.env.SH_CLOUD_RESUME || "").trim();
+  if (manualResumePath) {
+    const resolvedResumePath = path.resolve(root, manualResumePath);
+    assert(fs.existsSync(resolvedResumePath), "The selected manual resume checkpoint artifact is missing.");
+    const manualDocument = JSON.parse(fs.readFileSync(resolvedResumePath, "utf8"));
+    checkpoint = {
+      available: true,
+      source: "manual-artifact",
+      store: "workflow-artifact",
+      ...validateCheckpoint(manualDocument)
+    };
+  }
+  const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
+  if (!checkpoint.available && !freshModelApprovalGranted) {
+    fail("No compatible private V2.1 checkpoint is available. Fresh-model training is blocked unless allow_fresh_model is explicitly approved.");
+  }
   const result = {
     event: "cloud-training-preflight-passed",
     readOnly: true,
@@ -248,7 +271,8 @@ async function main() {
     corpus,
     trainingConfig: config,
     checkpoint,
-    requiresFreshModelApproval: !checkpoint.available
+    requiresFreshModelApproval: !checkpoint.available && !freshModelApprovalGranted,
+    freshModelApprovalGranted: !checkpoint.available && freshModelApprovalGranted
   };
   process.stdout.write(JSON.stringify(result) + "\n");
 }
