@@ -32,7 +32,7 @@ test("Cloud Training starts through the authenticated OAuth launcher",()=>{
  assert.ok(main.includes("sherlock_launch_ticket"));
  assert.ok(main.includes("/api/training/dispatch"));
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.26.2"));
+ assert.ok(main.includes("v0.26.3"));
  const dashboardTag='<script id="cloud-training-dashboard">';
  const dashboardStart=main.indexOf(dashboardTag);
  const dashboardEnd=main.indexOf('</script>',dashboardStart);
