@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.11"));
+  assert.ok(html.includes("v0.25.12"));
   assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -185,14 +185,14 @@ test("OAuth redirect ticket is captured before the main application starts",()=>
  assert.match(elements.cloudControlNote.textContent,/press Start training/i);
 });
 test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
- assert.ok(html.includes('id="cloudSignInAction"'));
+ assert.ok(!html.includes('id="cloudSignInAction" type="button"'));
  assert.ok(html.includes('id="cloudSignedInState"'));
  assert.ok(html.includes('id="cloudStartAction"'));
  assert.ok(html.includes('const API="https://sherlock-ai-launcher.onrender.com"'));
  assert.ok(html.includes('"/api/training/dispatch"'));
  assert.ok(html.includes("sherlockCloudLaunchTicketV1"));
  assert.ok(!html.includes("sherlockCloudLaunchPlanV1"));
- assert.ok(html.includes("v0.25.11"));
+ assert.ok(html.includes("v0.25.12"));
 });
 
 
@@ -203,4 +203,10 @@ test("Training controls keep the primary action prominent and disabled copy read
 test("Signed-in state deterministically suppresses the GitHub sign-in control",()=>{
  assert.ok(html.includes(".cloud-control-grid.is-signed-in #cloudSignInAction{display:none!important}"));
  assert.ok(html.includes('classList.toggle("is-signed-in",!!value)'));
+});
+
+
+test("The duplicate GitHub sign-in button is removed from the training controls",()=>{
+ assert.ok(!html.includes('<button class="cloud-action" id="cloudSignInAction"'));
+ assert.ok(html.includes('id="cloudSignedInState" role="status"'));
 });
