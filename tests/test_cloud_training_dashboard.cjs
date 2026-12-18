@@ -25,14 +25,14 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
     assert.ok(html.includes('id="' + id + '"'));
   }
   assert.ok(html.includes("setInterval(refresh,15000)"));
-  assert.ok(html.includes("sherlock-ai-v2-1-metrics/resolve/main/metrics.json"));
+  assert.ok(html.includes("/api/training/metrics"));
   assert.ok(html.includes("sherlock-ai-cloud-metrics"));
   assert.ok(html.includes("document.history"));
   assert.doesNotMatch(html, /SUPABASE|Supabase|supabase/);
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.14"));
+  assert.ok(html.includes("v0.26.0"));
   assert.ok(html.includes('session_minutes:parts.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -134,7 +134,7 @@ test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
  assert.ok(html.includes('"/api/training/dispatch"'));
  assert.ok(html.includes("sherlockCloudLaunchTicketV1"));
  assert.ok(!html.includes("sherlockCloudLaunchPlanV1"));
- assert.ok(html.includes("v0.25.14"));
+ assert.ok(html.includes("v0.26.0"));
 });
 
 
