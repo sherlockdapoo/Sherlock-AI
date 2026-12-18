@@ -11,7 +11,7 @@ const playgroundCss=fs.readFileSync(path.join(root,"playground","workspace.css")
 const runtimeValidator=fs.readFileSync(path.join(root,"scripts","validate_conversation_runtime.py"),"utf8");
 
 test("research workspace has a distinct, structured information architecture",()=>{
- for(const id of ["cloudTelemetry","cloudOperations","cloudDiagnostics","cloudPlayground"])assert.ok(html.includes('id="'+id+'"'),"missing section "+id);
+ for(const id of ["cloudTelemetry","cloudOperations","cloudDiagnostics","cloudPlayground","playgroundPanel"])assert.ok(html.includes('id="'+id+'"'),"missing section "+id);
  for(const label of ["DATASET REVISION","MODEL COMPATIBILITY","TRAIN / VALIDATION","CHECKPOINT REPOSITORY"])assert.ok(html.includes(label));
  assert.ok(html.includes("sherlock-public-conversation-v2.1-2026-12"));
  assert.ok(html.includes("sherlock-conversation-corpus-v2.1-model-2026-12"));
@@ -20,7 +20,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("0.0001"));
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
- assert.ok(html.includes("v0.26.1"));
+ assert.ok(html.includes("v0.26.2"));
  assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.26\.0">/);
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
@@ -33,7 +33,7 @@ test("cloud telemetry controls and existing graph bindings remain present",()=>{
  assert.ok(html.includes("/api/training/metrics"));
  assert.ok(html.includes("document.history"));
  assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
- assert.ok(css.includes("v0.26.1 · focused research-workspace refinement"));
+ assert.ok(css.includes("v0.26.2 · focused research-workspace refinement"));
  assert.match(html,/canvas\.onpointermove/);
  assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
  assert.ok(html.includes("tooltip.textContent"));
