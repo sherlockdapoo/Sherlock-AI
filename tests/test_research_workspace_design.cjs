@@ -21,7 +21,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.ok(html.includes("v0.26.2"));
- assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.26\.0">/);
+ assert.match(html,/<link rel="stylesheet" href="workspace\.css\?v=0\.26\.2">/);
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
  assert.match(css,/background:linear-gradient\(145deg,#eaf1eb,#dce8df\)!important/);
