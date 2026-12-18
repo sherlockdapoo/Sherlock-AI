@@ -10,6 +10,7 @@ const root = path.join(__dirname, "..");
 const runner = path.join(root, "scripts", "cloud-training-runner.cjs");
 
 const runnerSource = fs.readFileSync(runner, "utf8");
+const trainingWorkflow = fs.readFileSync(path.join(root, ".github/workflows/sherlock-cpu-cloud-training.yml"), "utf8");
 const metricsStoreSource = fs.readFileSync(path.join(root, "scripts", "hf-metrics-store.py"), "utf8");
 
 test("cloud remote retry and log formatting guards remain correct", () => {
@@ -24,6 +25,13 @@ test("cloud remote retry and log formatting guards remain correct", () => {
   assert.match(warningLogLine, /\\n"\);$/, "warning events must end with a real newline");
   assert.match(metricsStoreSource, /history exceeds the 2500-row retention limit/);
   assert.doesNotMatch(metricsStoreSource, /history exceeds the 500-row retention limit/);
+});
+
+test("fresh model bootstrap requires an explicit workflow approval",()=>{
+  assert.match(trainingWorkflow,/allow_fresh_model:[\s\S]*?required: true[\s\S]*?default: false[\s\S]*?type: boolean/);
+  assert.match(trainingWorkflow,/SH_CLOUD_ALLOW_FRESH_MODEL: \$\{\{ inputs\.allow_fresh_model && '1' \|\| '0' \}\}/);
+  assert.match(runnerSource,/if \(!resumeDocument && !freshModelApprovalGranted\)/);
+  assert.match(runnerSource,/supportedLearningRates\.has\(Number\(m\.learningRate\)\)/);
 });
 
 function runSession(checkpointPath, resumePath, extraEnv = {}) {
