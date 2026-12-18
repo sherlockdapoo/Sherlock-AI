@@ -212,9 +212,24 @@ async def dispatch_training(
             headers=headers,
             json={"ref": "main", "inputs": inputs},
         )
-    if response.status_code == 204:
+    # GitHub's current workflow_dispatch REST response is HTTP 200 with
+    # workflow_run_id/run URLs. Older API behavior returned 204; accept both.
+    if response.status_code in (200, 204):
         last_dispatch_at = time.time()
-        return {"accepted": True, "workflow": WORKFLOW, "message": "Training workflow dispatched."}
+        result = {"accepted": True, "workflow": WORKFLOW, "message": "Training workflow dispatched."}
+        if response.status_code == 200:
+            try:
+                dispatch_data = response.json()
+            except ValueError:
+                dispatch_data = {}
+            run_id = dispatch_data.get("workflow_run_id") if isinstance(dispatch_data, dict) else None
+            if isinstance(run_id, int):
+                result["workflow_run_id"] = run_id
+            for key in ("run_url", "html_url"):
+                value = dispatch_data.get(key) if isinstance(dispatch_data, dict) else None
+                if isinstance(value, str) and value.startswith("https://github.com/"):
+                    result[key] = value
+        return result
     if response.status_code == 429:
         raise HTTPException(status_code=503, detail="GitHub is rate limiting workflow starts. Please retry shortly.")
     if response.status_code in (401, 403):
