@@ -32,7 +32,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.13"));
+  assert.ok(html.includes("v0.25.14"));
   assert.ok(html.includes('session_minutes:parts.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -192,7 +192,7 @@ test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
  assert.ok(html.includes('"/api/training/dispatch"'));
  assert.ok(html.includes("sherlockCloudLaunchTicketV1"));
  assert.ok(!html.includes("sherlockCloudLaunchPlanV1"));
- assert.ok(html.includes("v0.25.13"));
+ assert.ok(html.includes("v0.25.14"));
 });
 
 
@@ -228,4 +228,12 @@ test("Start training submits in-page without navigating away",()=>{
  assert.ok(!startHandler.includes("window.location.assign"));
  assert.ok(!startHandler.includes("window.open("));
  assert.ok(html.includes('id="cloudStartAction" type="button">Start training</button>'));
+});
+
+test("GitHub sign-in control is available before OAuth and replaced by signed-in status",()=>{
+ assert.ok(html.includes('<button class="cloud-action" id="cloudSignInAction" type="button">Sign in with GitHub ↗</button>'));
+ assert.ok(html.includes('<span class="cloud-action" id="cloudSignedInState" role="status" hidden>✓ Signed in</span>'));
+ assert.ok(html.includes('if(signIn)signIn.hidden=true'));
+ assert.ok(html.includes('if(signedState)signedState.hidden=false'));
+ assert.ok(html.includes('Sign in with GitHub first. After successful sign-in'));
 });
