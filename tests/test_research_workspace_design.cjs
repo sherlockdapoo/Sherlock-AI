@@ -3,6 +3,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
+const vm=require("node:vm");
 const root=path.resolve(__dirname,"..");
 const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
 const css=fs.readFileSync(path.join(root,"workspace.css"),"utf8");
@@ -125,4 +126,17 @@ test("workspace markup has unique IDs and no broken tab-panel labels",()=>{
   for(const id of match[1].split(/\s+/))assert.ok(idSet.has(id),"missing aria-labelledby target: "+id);
  }
  assert.equal(html.includes("\\n<link rel=\"stylesheet\""),false,"stylesheet tags must be separated by a real newline, not literal backslash-n text");
+});
+
+
+test("all inline classic scripts in the website and Playground parse successfully",()=>{
+ const documents=[["index.html",html],["playground/index.html",playground]];
+ for(const [filename,source] of documents){
+  const scripts=[...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  for(let index=0;index<scripts.length;index++){
+   const attributes=scripts[index][1];
+   if(/\bsrc\s*=/.test(attributes)||/type\s*=\s*["'](?:module|application\/json|application\/ld\+json)["']/i.test(attributes))continue;
+   new vm.Script(scripts[index][2],{filename:filename+":inline-"+(index+1)});
+  }
+ }
 });
