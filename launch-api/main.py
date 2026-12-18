@@ -15,7 +15,7 @@ from urllib.parse import quote
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 APPROVED_GITHUB_LOGIN = "sherlockdapoo"
@@ -24,6 +24,10 @@ WORKFLOW = "sherlock-cpu-cloud-training.yml"
 GITHUB_API = "https://api.github.com"
 TICKET_TTL_SECONDS = 120
 DISPATCH_COOLDOWN_SECONDS = 60
+METRICS_URL = "https://huggingface.co/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics/resolve/main/metrics.json"
+METRICS_CACHE_TTL_SECONDS = 10
+metrics_cache_payload: dict | None = None
+metrics_cache_at = 0.0
 tickets: dict[str, dict] = {}
 last_dispatch_at = 0.0
 
@@ -99,6 +103,43 @@ async def healthz():
         "GITHUB_OAUTH_CLIENT_ID", "GITHUB_OAUTH_CLIENT_SECRET", "GITHUB_ACTIONS_TOKEN", "OAUTH_CALLBACK_URL", "FRONTEND_ORIGIN", "FRONTEND_URL"
     ))
     return {"ok": True, "configured": configured, "service": "sherlock-training-launcher"}
+
+
+@app.get("/api/training/metrics")
+async def training_metrics():
+    """Serve the public metrics feed through the launcher's configured CORS origin."""
+    global metrics_cache_payload, metrics_cache_at
+    now = time.time()
+    if metrics_cache_payload is not None and now - metrics_cache_at < METRICS_CACHE_TTL_SECONDS:
+        return JSONResponse(metrics_cache_payload, headers={"Cache-Control": "no-store"})
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+            response = await client.get(METRICS_URL, headers={"Accept": "application/json", "Cache-Control": "no-cache"})
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="The cloud metrics source timed out.") from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="The cloud metrics source could not be reached.") from exc
+
+    if response.status_code != 200:
+        raise HTTPException(status_code=502, detail=f"The cloud metrics source returned HTTP {response.status_code}.")
+    try:
+        document = response.json()
+    except ValueError as exc:
+        raise HTTPException(status_code=502, detail="The cloud metrics source returned invalid JSON.") from exc
+    if (
+        not isinstance(document, dict)
+        or document.get("schema") != "sherlock-ai-cloud-metrics"
+        or document.get("schema_version") != 1
+        or not isinstance(document.get("status"), dict)
+        or not isinstance(document.get("history"), list)
+        or len(document["history"]) > 2500
+    ):
+        raise HTTPException(status_code=502, detail="The cloud metrics document failed schema validation.")
+
+    metrics_cache_payload = document
+    metrics_cache_at = time.time()
+    return JSONResponse(document, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/auth/login")
