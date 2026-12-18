@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'workspace.css'
+      - 'human.css'
       - 'playground/**'
       - 'launch-api/**'
       - 'tests/test_cloud_training_dashboard.cjs'
