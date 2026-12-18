@@ -1,6 +1,5 @@
-/* Sherlock AI research workspace · v0.25.0
-   A purpose-built instrument interface: paper, graphite, deep teal and copper.
-   Kept separate from the legacy application styles so the visual system is auditable. */
+/* Sherlock AI workspace layout primitives · v0.27.1
+   Layout and component rules only. The authoritative palette lives in human.css. */
 
 html,body{background:var(--workspace-paper)!important;color:var(--workspace-ink)!important}
 body{background-image:none!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-size:14px;line-height:1.5}
