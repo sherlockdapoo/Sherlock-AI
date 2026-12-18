@@ -108,7 +108,7 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  const defined=new Set([...human.matchAll(/(--[\w-]+)\s*:/g)].map(match=>match[1]));
  for(const token of referenced)assert.ok(defined.has(token),"undefined theme token: "+token);
  assert.match(workspaceWorkflow,/pull_request:[\s\S]*?human\.css/);
- assert.match(human,/\\.stats\\[hidden\\]\\{display:none!important\\}/);
+ assert.match(human, /\.stats\[hidden\]\{display:none!important\}/);
  assert.match(human,/\.workspace-shell\{grid-template-columns:216px minmax\(0,1fr\)/);
  assert.match(human,/\.cloud-hero\{[\s\S]*?background:#eaf1e9/);
  assert.match(human,/@media\(max-width:900px\)/);
