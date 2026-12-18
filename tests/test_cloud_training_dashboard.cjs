@@ -32,8 +32,8 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.25.12"));
-  assert.ok(html.includes('durationConfig.sessionMinutes.join(",")'));
+  assert.ok(html.includes("v0.25.13"));
+  assert.ok(html.includes('session_minutes:parts.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
   assert.ok(html.includes("id=\"cloudDurationMinutes\""));
@@ -149,7 +149,7 @@ test("Start training remains clickable while duration is edited and validates on
 test("Duration planner places the real Start training action immediately after the duration controls",()=>{
  assert.ok(html.includes('id="cloudDurationHours"'));
  assert.ok(html.includes('id="cloudDurationMinutes"'));
- assert.ok(html.includes('id="cloudStartAction" type="button">Start training ↗'));
+ assert.ok(html.includes('id="cloudStartAction" type="button">Start training</button>'));
  assert.ok(html.includes("if(durationStart)durationStart.disabled=false;"));
   assert.ok(html.includes('id="cloudStartAction"'));
 });
@@ -192,13 +192,15 @@ test("Cloud launch separates GitHub sign-in from training dispatch",()=>{
  assert.ok(html.includes('"/api/training/dispatch"'));
  assert.ok(html.includes("sherlockCloudLaunchTicketV1"));
  assert.ok(!html.includes("sherlockCloudLaunchPlanV1"));
- assert.ok(html.includes("v0.25.12"));
+ assert.ok(html.includes("v0.25.13"));
 });
 
 
 test("Training controls keep the primary action prominent and disabled copy readable",()=>{
  assert.ok(html.includes(".duration-actions #cloudStartAction{order:-1;width:100%;min-height:56px"));
- assert.ok(html.includes(".duration-actions #cloudCopyDuration:disabled{opacity:1"));
+ assert.ok(!html.includes("cloudCopyDuration"));
+ assert.ok(html.includes(".duration-launcher{display:grid;gap:12px"));
+ assert.ok(html.includes("background:linear-gradient(135deg,#168b78,#086b5f)"));
 });
 test("Signed-in state deterministically suppresses the GitHub sign-in control",()=>{
  assert.ok(html.includes(".cloud-control-grid.is-signed-in #cloudSignInAction{display:none!important}"));
@@ -209,4 +211,21 @@ test("Signed-in state deterministically suppresses the GitHub sign-in control",(
 test("The duplicate GitHub sign-in button is removed from the training controls",()=>{
  assert.ok(!html.includes('<button class="cloud-action" id="cloudSignInAction"'));
  assert.ok(html.includes('id="cloudSignedInState" role="status"'));
+});
+
+
+test("Duration controls use the page palette and have no copy-settings action",()=>{
+ assert.ok(!html.includes("cloudCopyDuration"));
+ assert.ok(!html.includes("Copy calculated settings"));
+ assert.ok(html.includes(".duration-launcher{display:grid;gap:12px"));
+ assert.ok(html.includes(".duration-launcher input{width:100%;min-height:48px"));
+});
+test("Start training submits in-page without navigating away",()=>{
+ const clickHandler=html.slice(html.indexOf('document.addEventListener("click",async event=>{'),html.indexOf('window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"))'));
+ const startHandler=clickHandler.slice(clickHandler.indexOf('const hr=String(get("cloudDurationHours")?.value??"").trim()'));
+ assert.ok(clickHandler.includes('event.preventDefault();event.stopImmediatePropagation();'));
+ assert.ok(startHandler.includes('window.fetch(API+"/api/training/dispatch"'));
+ assert.ok(!startHandler.includes("window.location.assign"));
+ assert.ok(!startHandler.includes("window.open("));
+ assert.ok(html.includes('id="cloudStartAction" type="button">Start training</button>'));
 });

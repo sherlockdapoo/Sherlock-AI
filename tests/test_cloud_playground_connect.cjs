@@ -32,7 +32,7 @@ test("Cloud Training starts through the authenticated OAuth launcher",()=>{
  assert.ok(main.includes("sherlock_launch_ticket"));
  assert.ok(main.includes("/api/training/dispatch"));
  assert.ok(main.includes("METRICS_URL"));
- assert.ok(main.includes("v0.25.12"));
+ assert.ok(main.includes("v0.25.13"));
  assert.doesNotMatch(main,/sherlock-cloud-training-dispatch|SUPABASE|Supabase|supabase/);
  assert.doesNotMatch(main,/id="cloudSessions"|id="cloudMinutes"|id="cloudMaxSteps"/);
  assert.ok(main.includes('id="cloudPlaygroundFrame"'));
@@ -46,7 +46,7 @@ test("legacy dispatch function is isolated from the active dashboard",()=>{
 });
 test("active dashboard does not send training inputs through Supabase",()=>{
  assert.doesNotMatch(main,/SUPABASE|Supabase|supabase/);
- assert.ok(main.includes("Live status and metrics connect through Hugging Face and GitHub Actions"));
+ assert.ok(main.includes("Enter a duration above and press Start training"));
  assert.ok(main.includes("WORKFLOW_URL"));
 });
 test("throughput chart uses robust scaling and compact y-axis labels",()=>{
