@@ -41,7 +41,7 @@ on:
         type: boolean
       allow_fresh_model:
         description: "Explicitly approve starting a new model only when no compatible checkpoint exists. Leave false to require automatic resume."
-        required: true
+        required: false
         default: false
         type: boolean
 
