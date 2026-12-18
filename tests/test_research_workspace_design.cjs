@@ -21,7 +21,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.ok(html.includes("v0.26.4"));
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.26.3">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.26.4">'));
  assert.match(css,/--workspace-paper:#f1f2ed/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
  assert.match(css,/background:linear-gradient\(145deg,#eaf1eb,#dce8df\)!important/);
@@ -74,7 +74,7 @@ test("all active workspace panels use the same light palette and accessible disa
  assert.match(css,/#settingsPanel input,#settingsPanel select,#settingsPanel textarea/);
  assert.match(css,/#cloudPanel button:disabled/);
  assert.match(css,/--workspace-danger:#8a443b/);
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.26.3">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.26.4">'));
 });
 test("left navigation stays vertical on tablet and mobile drawer widths",()=>{
  assert.match(css,/@media\(max-width:980px\)\{[\s\S]*?\.sidebar \.tabs\{[^}]*flex-direction:column/s);
