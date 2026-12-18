@@ -9,6 +9,7 @@ const css=fs.readFileSync(path.join(root,"workspace.css"),"utf8");
 const playground=fs.readFileSync(path.join(root,"playground","index.html"),"utf8");
 const playgroundCss=fs.readFileSync(path.join(root,"playground","workspace.css"),"utf8");
 const runtimeValidator=fs.readFileSync(path.join(root,"scripts","validate_conversation_runtime.py"),"utf8");
+const workspaceWorkflow=fs.readFileSync(path.join(root,".github","workflows","validate-workspace.yml"),"utf8");
 
 test("research workspace has a distinct, structured information architecture",()=>{
  for(const id of ["cloudTelemetry","cloudOperations","cloudDiagnostics","cloudPlayground","playgroundPanel"])assert.ok(html.includes('id="'+id+'"'),"missing section "+id);
@@ -102,6 +103,12 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  assert.equal((html.match(/:root/g)||[]).length,0,"legacy inline styles must not redefine the palette");
  assert.equal((css.match(/:root/g)||[]).length,0,"workspace.css must not redefine the palette");
  assert.equal((human.match(/:root/g)||[]).length,1,"human.css must be the sole theme token source");
+ const cssSources=[html,css,human].join("\\n");
+ const referenced=new Set([...cssSources.matchAll(/var\\(\\s*(--[\\w-]+)/g)].map(match=>match[1]));
+ const defined=new Set([...human.matchAll(/(--[\\w-]+)\\s*:/g)].map(match=>match[1]));
+ for(const token of referenced)assert.ok(defined.has(token),"undefined theme token: "+token);
+ assert.match(workspaceWorkflow,/pull_request:[\\s\\S]*?human\\.css/);
+ assert.match(human,/\\.stats\\[hidden\\]\\{display:none!important\\}/);
  assert.match(human,/\.workspace-shell\{grid-template-columns:216px minmax\(0,1fr\)/);
  assert.match(human,/\.cloud-hero\{[\s\S]*?background:#eaf1e9/);
  assert.match(human,/@media\(max-width:900px\)/);
