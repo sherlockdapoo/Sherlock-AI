@@ -103,11 +103,11 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  assert.equal((html.match(/:root/g)||[]).length,0,"legacy inline styles must not redefine the palette");
  assert.equal((css.match(/:root/g)||[]).length,0,"workspace.css must not redefine the palette");
  assert.equal((human.match(/:root/g)||[]).length,1,"human.css must be the sole theme token source");
- const cssSources=[html,css,human].join("\\n");
- const referenced=new Set([...cssSources.matchAll(/var\\(\\s*(--[\\w-]+)/g)].map(match=>match[1]));
- const defined=new Set([...human.matchAll(/(--[\\w-]+)\\s*:/g)].map(match=>match[1]));
+ const cssSources=[html,css,human].join("\n");
+ const referenced=new Set([...cssSources.matchAll(/var\(\s*(--[\w-]+)/g)].map(match=>match[1]));
+ const defined=new Set([...human.matchAll(/(--[\w-]+)\s*:/g)].map(match=>match[1]));
  for(const token of referenced)assert.ok(defined.has(token),"undefined theme token: "+token);
- assert.match(workspaceWorkflow,/pull_request:[\\s\\S]*?human\\.css/);
+ assert.match(workspaceWorkflow,/pull_request:[\s\S]*?human\.css/);
  assert.match(human,/\\.stats\\[hidden\\]\\{display:none!important\\}/);
  assert.match(human,/\.workspace-shell\{grid-template-columns:216px minmax\(0,1fr\)/);
  assert.match(human,/\.cloud-hero\{[\s\S]*?background:#eaf1e9/);
