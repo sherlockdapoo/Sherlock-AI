@@ -143,6 +143,33 @@ test("read-only preflight validates an existing V2.1 latest checkpoint without c
   }finally{await new Promise(resolve=>mock.server.close(resolve));}
 });
 
+test("preflight accepts and validates an explicitly selected manual resume artifact", {timeout:1000000}, async () => {
+  const directory=fs.mkdtempSync(path.join(root,"tests",".manual-resume-"));
+  const resumePath=path.join(directory,"checkpoint.json");
+  const modelBytes=Buffer.alloc(167008*3*4,9);
+  const checkpoint={
+    schema:"sherlock-cloud-checkpoint",schema_version:1,checkpoint_version:12,
+    dataset_revision:datasetRevision,model_compatibility:compatibility,dataset_index_sha256:indexSha256,
+    parameter_count:167008,model_buffer_bytes:modelBytes.length,
+    model_buffer_sha256:crypto.createHash("sha256").update(modelBytes).digest("hex"),
+    model_buffer_base64:modelBytes.toString("base64"),
+    metadata:{optimizer:"adamw",learningRate:0.0005,steps:88},saved_at:"2026-12-15T00:00:00.000Z"
+  };
+  fs.writeFileSync(resumePath,JSON.stringify(checkpoint));
+  const mock=await mockHuggingFace(null);
+  try{
+    const result=await runPreflight(mock.base,{resumePath});
+    assert.equal(result.checkpoint.available,true);
+    assert.equal(result.checkpoint.source,"manual-artifact");
+    assert.equal(result.checkpoint.steps,88);
+    assert.equal(result.requiresFreshModelApproval,false);
+    assert.equal(result.freshModelApprovalGranted,false);
+  }finally{
+    await new Promise(resolve=>mock.server.close(resolve));
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
+});
+
 const previousFallbackBytes = Buffer.alloc(167008*3*4,7);
 const previousFallbackHash = crypto.createHash("sha256").update(previousFallbackBytes).digest("hex");
 const previousFallbackCheckpoint = {
