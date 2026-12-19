@@ -49,11 +49,6 @@ on:
         required: true
         default: true
         type: boolean
-      continuation_count:
-        description: "Internal continuation counter; do not change for normal starts."
-        required: true
-        default: "0"
-        type: string
 
 permissions:
   contents: read
@@ -277,8 +272,7 @@ jobs:
           (needs.train-2.result == 'success' || needs.train-2.result == 'skipped') &&
           (needs.train-3.result == 'success' || needs.train-3.result == 'skipped') &&
           inputs.auto_continue &&
-          inputs.max_steps == '0' &&
-          fromJSON(inputs.continuation_count) < 1000 }}
+          inputs.max_steps == '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -287,11 +281,6 @@ jobs:
         with:
           script: |
             const current = context.payload.inputs || {};
-            const count = Number(current.continuation_count || 0);
-            if (!Number.isSafeInteger(count) || count < 0 || count >= 1000) {
-              core.setFailed("Continuation counter is invalid or reached its safety ceiling.");
-              return;
-            }
             // Let the current concurrency slot release before the next run queues.
             await new Promise(resolve => setTimeout(resolve, 15000));
             await github.rest.actions.createWorkflowDispatch({
@@ -309,7 +298,6 @@ jobs:
                 detailed_profile: String(current.detailed_profile || "false"),
                 allow_fresh_model: "false",
                 auto_continue: "true",
-                continuation_count: String(count + 1)
               }
             });
             core.notice("Next training workflow queued. It will restore the latest compatible private Hugging Face checkpoint.");

@@ -23,8 +23,8 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.match(html,/<section class="stats" aria-label="Legacy local model metrics" hidden>/);
- assert.ok(html.includes("v0.27.2"));
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.1">'));
+ assert.ok(html.includes("v0.27.3"));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.3">'));
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-paper:#f5f4ef/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
  assert.match(css,/background:linear-gradient\(145deg,#eaf1eb,#dce8df\)!important/);
@@ -32,7 +32,7 @@ test("research workspace has a distinct, structured information architecture",()
 });
 
 test("cloud telemetry controls and existing graph bindings remain present",()=>{
- for(const id of ["cloudLossChart","cloudSpeedChart","cloudSteps","cloudSpeed","cloudTrainLoss","cloudValLoss","cloudAccuracy","cloudBestAccuracy","cloudStartAction","cloudManageAction","cloudCopyResume","cloudRefresh","cloudWeightStatus","cloudWeightHash","cloudReportHistory","cloudRuntimeProfile","cloudPlaygroundFrame"])assert.ok(html.includes('id="'+id+'"'),"missing binding "+id);
+ for(const id of ["cloudLossChart","cloudSpeedChart","cloudSteps","cloudSpeed","cloudTrainLoss","cloudValLoss","cloudAccuracy","cloudBestAccuracy","cloudStartAction","cloudStopAction","cloudWeightStatus","cloudWeightHash","cloudReportHistory","cloudRuntimeProfile","cloudPlaygroundFrame"])assert.ok(html.includes('id="'+id+'"'),"missing binding "+id);
  assert.ok(html.includes("/api/training/metrics"));
  assert.ok(html.includes("document.history"));
  assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
@@ -82,7 +82,7 @@ test("all active workspace panels use the same light palette and accessible disa
  assert.match(css,/#settingsPanel input,#settingsPanel select,#settingsPanel textarea/);
  assert.match(css,/#cloudPanel button:disabled/);
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-danger:#8a443b/);
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.1">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.3">'));
 });
 test("left navigation stays vertical on tablet and mobile drawer widths",()=>{
  assert.match(css,/@media\(max-width:980px\)\{[\s\S]*?\.sidebar \.tabs\{[^}]*flex-direction:column/s);
@@ -95,14 +95,14 @@ test("legacy embedded dark tokens are overridden by one authoritative light pale
  assert.match(css,/body :is\(\.card,\.stat,\.visual-card/);
  assert.match(css,/body :is\(\.field,input,select,textarea\)/);
  assert.match(css,/body :is\(\.btn-secondary,\.tab,\.cloud-action:not\(\.primary\)/);
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.1">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.3">'));
 });
 
 test("human workspace refinement is loaded after legacy styles and keeps the existing layout responsive",()=>{
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
- assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.1">'));
- assert.ok(html.indexOf('workspace.css?v=0.27.1')<html.indexOf('human.css?v=0.27.1'));
- assert.ok(html.includes('Website version 0.27.2'));
+ assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.3">'));
+ assert.ok(html.indexOf('workspace.css?v=0.27.3')<html.indexOf('human.css?v=0.27.3'));
+ assert.ok(html.includes('Website version 0.27.3'));
  assert.match(human,/--human-bg:#f5f4ef/);
  assert.match(human,/--bg:#f5f4ef/);
  assert.match(human,/--workspace-paper:#f5f4ef/);

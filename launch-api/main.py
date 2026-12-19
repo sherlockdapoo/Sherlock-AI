@@ -285,3 +285,48 @@ async def _dispatch_training_locked(payload: LaunchRequest):
     if response.status_code in (401, 403):
         raise HTTPException(status_code=403, detail="GitHub did not grant permission to start this workflow.")
     raise HTTPException(status_code=502, detail="GitHub did not accept the training workflow request.")
+
+
+@app.post("/api/training/stop")
+async def stop_training(
+    request: Request,
+    authorization: str = Header(default=""),
+    origin: str = Header(default=""),
+):
+    """Cancel all queued/running training workflow runs for the approved account."""
+    if origin.rstrip("/") != frontend_origin:
+        raise HTTPException(status_code=403, detail="Origin is not allowed.")
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="A fresh GitHub sign-in is required.")
+    ticket = authorization[7:].strip()
+    clean_tickets()
+    entry = tickets.pop(ticket, None)
+    if not entry or entry["expires_at"] <= time.time():
+        raise HTTPException(status_code=401, detail="Stop ticket expired. Sign in again.")
+    if entry["login"] != APPROVED_GITHUB_LOGIN:
+        raise HTTPException(status_code=403, detail="GitHub account is not allowed.")
+
+    async with dispatch_lock:
+        actions_token = required_env("GITHUB_ACTIONS_TOKEN")
+        headers = {"Authorization": "Bearer " + actions_token, "Accept": "application/vnd.github+json",
+                   "X-GitHub-Api-Version": "2022-11-28"}
+        cancelled = []
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            for status in ("queued", "in_progress"):
+                response = await client.get(
+                    f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/runs",
+                    params={"per_page": 100, "status": status}, headers=headers,
+                )
+                if response.status_code != 200:
+                    raise HTTPException(status_code=503, detail="Could not list active training runs; stop was not confirmed.")
+                for run in response.json().get("workflow_runs", []):
+                    run_id = run.get("id")
+                    if not isinstance(run_id, int) or run.get("status") not in ("queued", "in_progress"):
+                        continue
+                    cancel = await client.post(f"{GITHUB_API}/repos/{REPOSITORY}/actions/runs/{run_id}/cancel",headers=headers)
+                    if cancel.status_code in (202,409):
+                        cancelled.append(run_id)
+                    elif cancel.status_code != 404:
+                        raise HTTPException(status_code=503, detail="GitHub could not cancel every active training run.")
+        return {"accepted": True, "cancelled_runs": len(set(cancelled)),
+                "message": "Training stop requested. Existing private checkpoints are preserved."}
