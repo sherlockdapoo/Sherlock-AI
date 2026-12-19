@@ -1980,7 +1980,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  function beginOAuth(action){try{sessionStorage.setItem(STORAGE,JSON.stringify({action}));}catch(_){note("This browser blocked session storage. Allow it and try again.");return;}note("Connecting your approved GitHub account securely…");window.location.assign(API+"/auth/login");}
  async function perform(action,retryAuth){
   const token=takeTicket();if(!token){beginOAuth(action);return;}
-  const stop=action==="stop",button=stop?"cloudStopAction":"cloudStartAction";
+  const stop=action==="stop";
   setButton("cloudStartAction",stop?"Starting…":"Starting training…",true);setButton("cloudStopAction",stop?"Stopping safely…":"Stopping…",true);
   note(stop?"Requesting a safe stop for cloud training…":"Starting continuous training from the latest compatible checkpoint…");
   try{
@@ -2106,7 +2106,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 <button class="cloud-action primary" id="cloudStartAction" type="button">Start training</button>
                 <button class="cloud-action" id="cloudStopAction" type="button">Stop training</button>
               </div>
-              <span class="cloud-action" id="cloudSignedInState" role="status" hidden>✓ Signed in</span>
             </div>
             <p class="cloud-control-note" id="cloudControlNote" role="status" aria-live="polite">Press Start training to run continuously. Press Stop training to cancel training safely; the latest compatible checkpoint is preserved.</p>
           </article>
