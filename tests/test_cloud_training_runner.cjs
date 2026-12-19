@@ -345,7 +345,7 @@ test("runner always clears its time-budget timer when worker start or completion
   assert.ok(runnerSource.includes("if (remoteCheckpointFailure) throw new Error"));
 });
 
-test("automatic continuation is checkpoint-first, opt-out/cancellable, bounded, and disabled for step-limited tests",()=>{
+test("automatic continuation is checkpoint-first and continues until the user cancels the workflow",()=>{
   assert.match(trainingWorkflow,/auto_continue:[\s\S]*?default: true[\s\S]*?type: boolean/);
   assert.match(trainingWorkflow,/continuation_count:[\s\S]*?default: "0"/);
   assert.match(trainingWorkflow,/actions: write/);
