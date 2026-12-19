@@ -84,6 +84,20 @@ test("worker rejects an unsupported requested learning rate before starting trai
  assert.equal(worker.messages.some(message=>message.type==="started"),false);
 });
 
+test("worker rejects checkpoints with a different batch size or weight decay",async()=>{
+ const worker=createWorker();
+ const ready=await send(worker,{type:"init",trainBuffer:bytes(corpus),validationBuffer:bytes(corpus)});
+ assert.equal(ready.type,"ready");
+ const base={type:"load-model",optimizer:"adamw",learningRate:0.0005,checkpointVersion:12,
+  parameterCount:167008,modelBuffer:new ArrayBuffer(167008*3*Float32Array.BYTES_PER_ELEMENT)};
+ const batchResult=await send(worker,{...base,batchSize:64});
+ assert.equal(batchResult.type,"error");
+ assert.match(batchResult.message,/batch size does not match/);
+ const decayResult=await send(worker,{...base,batchSize:32,weightDecay:0.001});
+ assert.equal(decayResult.type,"error");
+ assert.match(decayResult.message,/weight decay does not match/);
+});
+
 test("worker performs a training batch before running startup diagnostics", async () => {
   const worker = createWorker();
   const ready = await send(worker, {
