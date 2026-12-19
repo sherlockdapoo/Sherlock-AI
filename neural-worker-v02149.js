@@ -135,6 +135,15 @@ let trainingUnknownRate = 0;
 let validationUnknownRate = 0;
 let mathUnknownRate = 0;
 let parameters = new Float32Array(PARAMS);
+// Cache embedding row views once instead of allocating 48 subarray views per example.
+let embeddingRowViews = Array.from({length: VOCAB}, (_, code) =>
+  parameters.subarray(EMBED_OFFSET + code * EMBED, EMBED_OFFSET + (code + 1) * EMBED)
+);
+function refreshEmbeddingRowViews() {
+  embeddingRowViews = Array.from({length: VOCAB}, (_, code) =>
+    parameters.subarray(EMBED_OFFSET + code * EMBED, EMBED_OFFSET + (code + 1) * EMBED)
+  );
+}
 let gradients = new Float32Array(PARAMS);
 let firstMoment = new Float32Array(PARAMS);
 let secondMoment = new Float32Array(PARAMS);
@@ -753,10 +762,9 @@ function forwardContext(training = false) {
   const profileStart = detailedProfileActive ? performance.now() : 0;
   for (let slot = 0; slot < CONTEXT; slot++) {
     const code = contextCodes[slot] < vocabularySize ? contextCodes[slot] : UNK_ID;
-    const source = EMBED_OFFSET + code * EMBED;
     const destination = slot * EMBED;
     // Use the native typed-array copy for each contiguous embedding row.
-    inputVector.set(parameters.subarray(source, source + EMBED), destination);
+    inputVector.set(embeddingRowViews[code], destination);
   }
 
   const embeddingEnd = detailedProfileActive ? performance.now() : 0;
@@ -1411,7 +1419,7 @@ function runBatch() {
 
     // Process a small slice of batches before yielding to the worker event queue.
     // This reduces repeated setTimeout scheduling overhead while keeping Stop
-    // responsive: the worker yields after at most four normal batches.
+    // responsive: the worker checks Stop between batches and yields after 16.
     for (let sliceBatch = 0; sliceBatch < BATCHES_PER_SLICE; sliceBatch++) {
       if (!running) return;
       const batchProfileStart = performance.now();
@@ -2328,6 +2336,7 @@ self.addEventListener("message", async event => {
       if (restoredState.length !== PARAMS * 3 || Number(message.parameterCount) !== PARAMS)
         throw new Error("The saved word-token training state does not match this model version.");
       parameters = restoredState.slice(0, PARAMS);
+      refreshEmbeddingRowViews();
       firstMoment.set(restoredState.subarray(PARAMS, PARAMS * 2));
       secondMoment.set(restoredState.subarray(PARAMS * 2, PARAMS * 3));
       gradients.fill(0);
