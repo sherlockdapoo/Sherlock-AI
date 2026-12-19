@@ -1981,17 +1981,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  async function perform(action,retryAuth){
   const token=takeTicket();if(!token){beginOAuth(action);return;}
   const stop=action==="stop",button=stop?"cloudStopAction":"cloudStartAction";
-  setButton(button,stop?"Stopping safely…":"Starting training…",true);
+  setButton("cloudStartAction",stop?"Starting…":"Starting training…",true);setButton("cloudStopAction",stop?"Stopping safely…":"Stopping…",true);
   note(stop?"Requesting a safe stop for cloud training…":"Starting continuous training from the latest compatible checkpoint…");
   try{
    const response=await window.fetch(API+(stop?"/api/training/stop":"/api/training/dispatch"),{method:"POST",credentials:"omit",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(stop?{}:{sessions:"3",training_minutes:345,session_minutes:"345,345,345",max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"}),cache:"no-store"});
    let data={};try{data=await response.json();}catch(_){}
    if(!response.ok){if(response.status===401&&retryAuth){sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);beginOAuth(action);return;}throw new Error(data.detail||("HTTP "+response.status));}
    sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);sessionStorage.removeItem(STORAGE);
-   setButton(button,stop?"Stop training":"Start training",false);
+   setButton("cloudStartAction","Start training",false);setButton("cloudStopAction","Stop training",false);
    note(stop?(data.cancelled_runs+" active or queued training run(s) cancelled. The latest saved checkpoint is preserved."):"Training started. It will continue through checkpointed sessions until you press Stop training.");
    window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"));
-  }catch(error){setButton(button,stop?"Stop training":"Start training",false);note((stop?"Could not stop training: ":"Training was not started: ")+String(error&&error.message||error).slice(0,220)+". Retry when ready.");}
+  }catch(error){setButton("cloudStartAction","Start training",false);setButton("cloudStopAction","Stop training",false);note((stop?"Could not stop training: ":"Training was not started: ")+String(error&&error.message||error).slice(0,220)+". Retry when ready.");}
  }
  const params=new URLSearchParams(String(window.location&&window.location.hash||"").slice(1));
  const returnedTicket=params.get("sherlock_launch_ticket")||"",authError=params.get("sherlock_launch_error")||"";
