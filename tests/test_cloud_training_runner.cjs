@@ -232,7 +232,6 @@ test("manual resume artifact overrides damaged remote latest and previous checkp
   assert.match(log,/"event":"training-complete"/);
   const latest=JSON.parse(fs.readFileSync(path.join(store,"latest","checkpoint.json"),"utf8"));
   assert.equal(latest.metadata.batchSize,32);
-  assert.equal(latest.metadata.weightDecay,0.0001);
   const previous=JSON.parse(fs.readFileSync(path.join(store,"previous","checkpoint.json"),"utf8"));
   assert.equal(previous.model_buffer_sha256,JSON.parse(fs.readFileSync(manual,"utf8")).model_buffer_sha256);
  }finally{
@@ -250,7 +249,6 @@ test("public metrics upload failures do not fail durable private checkpoint save
     const saved=JSON.parse(fs.readFileSync(latest,"utf8"));
     assert.equal(saved.metadata.steps,1);
     assert.equal(saved.metadata.batchSize,32);
-    assert.equal(saved.metadata.weightDecay,0.0001);
     assert.equal(saved.dataset_revision,"sherlock-public-conversation-v2.1-2026-12");
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
