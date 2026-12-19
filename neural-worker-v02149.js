@@ -2316,9 +2316,11 @@ self.addEventListener("message", async event => {
     } else if (message.type === "load-model") {
       if (message.batchSize !== undefined && Number(message.batchSize) !== DEFAULT_BATCH_SIZE)
         throw new Error("Saved checkpoint batch size does not match the worker's 32-token configuration.");
-      if (message.weightDecay !== undefined && Number(message.weightDecay) !== ADAMW_WEIGHT_DECAY)
-        throw new Error("Saved checkpoint weight decay does not match the worker's AdamW configuration.");
-      activeOptimizer = message.optimizer === "adamw" ? "adamw" : "adam";
+      const restoredOptimizer = message.optimizer === "adamw" ? "adamw" : "adam";
+      const expectedWeightDecay = restoredOptimizer === "adamw" ? ADAMW_WEIGHT_DECAY : 0;
+      if (message.weightDecay !== undefined && Number(message.weightDecay) !== expectedWeightDecay)
+        throw new Error("Saved checkpoint weight decay does not match the selected optimizer configuration.");
+      activeOptimizer = restoredOptimizer;
       activeLearningRate = parseLearningRate(message.learningRate, "Saved checkpoint learning rate");
       activeBatchSize = DEFAULT_BATCH_SIZE;
       activeMaxSteps = PERMANENT_MAX_STEPS;
