@@ -140,3 +140,24 @@ test("all inline classic scripts in the website and Playground parse successfull
   }
  }
 });
+
+test("website and Playground local asset and ARIA references resolve",()=>{
+ const documents=[["index.html",html],["playground/index.html",playground]];
+ for(const [filename,source] of documents){
+  const ids=new Set([...source.matchAll(/\bid=["']([^"']+)["']/g)].map(match=>match[1]));
+  for(const attribute of ["aria-labelledby","aria-controls"]){
+   for(const match of source.matchAll(new RegExp(attribute+"=[\\\"']([^\\\"']+)[\\\"']","g"))){
+    for(const id of match[1].split(/\s+/))assert.ok(ids.has(id),filename+" has missing "+attribute+" target: "+id);
+   }
+  }
+  for(const match of source.matchAll(/(?:src|href)=["']([^"']+)["']/gi)){
+   const url=match[1];
+   if(!url||/^(https?:|data:|mailto:|tel:|#|javascript:)/i.test(url))continue;
+   const local=url.split(/[?#]/)[0];
+   if(!local)continue;
+   let target=path.resolve(root,path.dirname(filename),local);
+   if(local.endsWith("/"))target=path.join(target,"index.html");
+   assert.ok(fs.existsSync(target),filename+" references missing local asset: "+url);
+  }
+ }
+});
