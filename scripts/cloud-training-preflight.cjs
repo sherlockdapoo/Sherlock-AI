@@ -241,17 +241,24 @@ async function readCloudCheckpoint(storeContext = null) {
       const checkpoint = validateCheckpoint(previousDocument);
       return {available:true,source:"previous",fallback:true,store:"huggingface-private",repository:repoId,metrics:metricsSummary,...checkpoint};
     } catch (error) {
-      throw new Error("Latest private checkpoint was missing or invalid (" +
-        String(latestError && (latestError.message || latestError) || "not found").slice(0,250) +
-        "), and the previous checkpoint failed validation (" +
-        String(error.message || error).slice(0,350) + ").");
+      return {
+        available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary,
+        reason:"Latest private checkpoint was missing or invalid (" +
+          String(latestError && (latestError.message || latestError) || "not found").slice(0,250) +
+          "), and the previous checkpoint failed validation (" +
+          String(error.message || error).slice(0,350) + ")."
+      };
     }
   }
   if (latestError) {
-    throw new Error("Latest private checkpoint failed validation and no previous checkpoint is available: " +
-      String(latestError.message || latestError).slice(0,400));
+    return {
+      available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary,
+      reason:"Latest private checkpoint failed validation and no previous checkpoint is available: " +
+        String(latestError.message || latestError).slice(0,400)
+    };
   }
-  return {available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary};
+  return {available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary,
+    reason:"No latest or previous compatible private checkpoint was found."};
 }
 async function main() {
   const config = verifyTrainingConfiguration();
@@ -275,7 +282,8 @@ async function main() {
   }
   const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   if (!checkpoint.available && !freshModelApprovalGranted) {
-    fail("No compatible private V2.1 checkpoint is available. Fresh-model training is blocked unless allow_fresh_model is explicitly approved.");
+    fail("No compatible private V2.1 checkpoint is available. Fresh-model training is blocked unless allow_fresh_model is explicitly approved. " +
+      String(checkpoint.reason || "").slice(0,500));
   }
   const result = {
     event: "cloud-training-preflight-passed",
