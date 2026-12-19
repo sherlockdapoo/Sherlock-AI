@@ -115,6 +115,16 @@ test("preflight blocks a fresh model when no compatible checkpoint or explicit a
   }finally{await new Promise(resolve=>mock.server.close(resolve));}
 });
 
+test("explicit fresh-model approval permits bootstrap when both private checkpoint slots are incompatible",{timeout:1000000},async()=>{
+  const mock=await mockHuggingFace({corrupt:true},{previousCheckpoint:{alsoCorrupt:true}});
+  try{
+    const result=await runPreflight(mock.base,{allowFreshModel:true});
+    assert.equal(result.checkpoint.available,false);
+    assert.match(result.checkpoint.reason,/previous checkpoint failed validation/);
+    assert.equal(result.freshModelApprovalGranted,true);
+  }finally{await new Promise(resolve=>mock.server.close(resolve));}
+});
+
 test("manual checkpoint recovery still verifies private and public Hugging Face stores",{timeout:1000000},async()=>{
   const directory=fs.mkdtempSync(path.join(root,"tests",".manual-resume-metrics-"));
   const resumePath=path.join(directory,"checkpoint.json");
