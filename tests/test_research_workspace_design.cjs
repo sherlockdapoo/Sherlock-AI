@@ -115,6 +115,7 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  assert.match(human,/@media\(max-width:900px\)/);
  assert.match(human,/prefers-reduced-motion:reduce/);
  assert.match(human,/focus-visible/);
+ assert.match(html,/const benchmarkStatus = \$\('gsm8kBenchmarkStatus'\);[\s\S]*?if \(!benchmarkStatus \|\| !benchmarkButton\) return;/);
  assert.ok(html.includes('Track training progress, review results and check that your saved model is healthy.'));
 });
 
