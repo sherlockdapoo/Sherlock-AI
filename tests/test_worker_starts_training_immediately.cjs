@@ -61,6 +61,29 @@ const records = [
 ];
 const corpus = records.join("\n\n") + "\n\n";
 
+test("worker rejects an unsupported checkpoint learning rate instead of silently resetting it",async()=>{
+ const worker=createWorker();
+ const ready=await send(worker,{type:"init",trainBuffer:bytes(corpus),validationBuffer:bytes(corpus)});
+ assert.equal(ready.type,"ready");
+ const result=await send(worker,{
+  type:"load-model",optimizer:"adamw",learningRate:0.0001,checkpointVersion:12,
+  parameterCount:167008,modelBuffer:new ArrayBuffer(167008*3*Float32Array.BYTES_PER_ELEMENT)
+ });
+ assert.equal(result.type,"error");
+ assert.match(result.message,/Saved checkpoint learning rate is unsupported/);
+ assert.equal(vm.runInContext("activeLearningRate",worker.context),0.0005);
+});
+
+test("worker rejects an unsupported requested learning rate before starting training",async()=>{
+ const worker=createWorker();
+ const ready=await send(worker,{type:"init",trainBuffer:bytes(corpus),validationBuffer:bytes(corpus)});
+ assert.equal(ready.type,"ready");
+ const result=await send(worker,{type:"start",optimizer:"adamw",learningRate:0.0001,maxSteps:1});
+ assert.equal(result.type,"error");
+ assert.match(result.message,/Requested learning rate is unsupported/);
+ assert.equal(worker.messages.some(message=>message.type==="started"),false);
+});
+
 test("worker performs a training batch before running startup diagnostics", async () => {
   const worker = createWorker();
   const ready = await send(worker, {
