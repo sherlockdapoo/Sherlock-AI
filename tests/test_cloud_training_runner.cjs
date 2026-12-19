@@ -344,3 +344,23 @@ test("runner always clears its time-budget timer when worker start or completion
   assert.ok(runnerSource.includes("done.catch(() => {});"));
   assert.ok(runnerSource.includes("if (remoteCheckpointFailure) throw new Error"));
 });
+
+test("automatic continuation is checkpoint-first, opt-out/cancellable, bounded, and disabled for step-limited tests",()=>{
+  assert.match(trainingWorkflow,/auto_continue:[\\s\\S]*?default: true[\\s\\S]*?type: boolean/);
+  assert.match(trainingWorkflow,/continuation_count:[\\s\\S]*?default: "0"/);
+  assert.match(trainingWorkflow,/actions: write/);
+  assert.match(trainingWorkflow,/needs: \\[train-1, train-2, train-3\\]/);
+  assert.match(trainingWorkflow,/inputs\\.auto_continue/);
+  assert.match(trainingWorkflow,/inputs\\.max_steps == '0'/);
+  assert.match(trainingWorkflow,/fromJSON\\(inputs\\.continuation_count\\) < 1000/);
+  assert.match(trainingWorkflow,/createWorkflowDispatch/);
+  assert.match(trainingWorkflow,/resume_run_id: ""/);
+  assert.match(trainingWorkflow,/max_steps: "0"/);
+  assert.match(trainingWorkflow,/Cancel the queued\\/running workflow in Actions to stop/);
+  assert.equal((trainingWorkflow.match(/Restore verified V2\\.1 corpus cache/g)||[]).length,3,
+    "each isolated job should restore the same immutable dataset cache");
+  assert.equal((trainingWorkflow.match(/Cache Python package downloads/g)||[]).length,3,
+    "each isolated job should reuse pip downloads");
+  assert.match(trainingWorkflow,/range-index\\.json/);
+  assert.match(trainingWorkflow,/manifest\\.json/);
+});
