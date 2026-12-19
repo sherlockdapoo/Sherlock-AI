@@ -2007,7 +2007,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false" role="img"><circle cx="21" cy="20" r="13.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M30.8 30.1 41 40.3" fill="none" stroke="#d8a06e" stroke-width="4" stroke-linecap="round"/><path d="M27.6 13.8c-1.7-2-4-2.8-6.7-2.8-3.8 0-6.3 1.9-6.3 4.8 0 2.8 2.1 4 6.5 4.8 4.3.8 6.2 2.1 6.2 4.8 0 3-2.6 5-6.6 5-2.9 0-5.5-1.1-7.4-3.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="20" r="18.3" fill="none" stroke="#9bc7b3" stroke-opacity=".6" stroke-width="1"/></svg></div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.2, human conversation corpus v2.1">v0.27.2</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.2, human conversation corpus v2.1">v0.27.3</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -7313,61 +7313,15 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       await fetchGithubRun();
     }finally{refreshing=false;}
   }
-  const durationHours=$c("cloudDurationHours"),durationMinutes=$c("cloudDurationMinutes"),durationPlan=$c("cloudDurationPlan"),durationStatus=$c("cloudDurationStatus"),durationStart=$c("cloudStartAction");
-  let durationConfig=null;
-  function parseTrainingDuration(hoursValue,minutesValue){
-    const rawHours=String(hoursValue??"").trim(),rawMinutes=String(minutesValue??"").trim();
-    const hoursText=rawHours===""?"0":rawHours,minutesText=rawMinutes===""?"0":rawMinutes;
-    if(!/^\d+$/.test(hoursText)||!/^\d+$/.test(minutesText))return null;
-    const hours=Number(hoursText),minutes=Number(minutesText);
-    if(!Number.isSafeInteger(hours)||!Number.isSafeInteger(minutes)||hours<0||hours>17||minutes<0||minutes>59)return null;
-    const total=hours*60+minutes;if(total<1||total>1035)return null;
-    const sessions=Math.ceil(total/345),baseMinutes=Math.floor(total/sessions),remainder=total%sessions;
-    const sessionMinutes=Array.from({length:sessions},(_,i)=>baseMinutes+(i<remainder?1:0));
-    if(sessionMinutes.some(value=>value<1||value>345)||sessionMinutes.reduce((sum,value)=>sum+value,0)!==total)return null;
-    return {totalMinutes:total,sessions,sessionMinutes,minutesPerSession:Math.max(...sessionMinutes),scheduledMinutes:total};
-  }
-  function updateDurationPlan(){
-    if(!durationHours||!durationMinutes||!durationPlan)return;
-    durationConfig=parseTrainingDuration(durationHours.value,durationMinutes.value);
-    durationPlan.hidden=!durationConfig;if(durationStart)durationStart.disabled=false;
-    if(durationConfig){
-      set("cloudDurationSessions",String(durationConfig.sessions));
-      set("cloudDurationPerSession",durationConfig.sessionMinutes.join(" + ")+" min");
-      durationStatus.classList.remove("duration-error");
-      durationStatus.textContent="Exact plan: "+durationConfig.sessionMinutes.join(" + ")+" minutes across "+durationConfig.sessions+" chained session(s), "+durationConfig.totalMinutes+" minutes total. The latest compatible checkpoint resumes each session.";
-    }else{
-      durationStatus.classList.add("duration-error");
-      durationStatus.textContent="Enter whole numbers. Minutes must be 0–59, and total duration must be between 1 minute and 17 hours 15 minutes.";
-    }
-  }
-  durationHours?.addEventListener("input",updateDurationPlan);durationMinutes?.addEventListener("input",updateDurationPlan);updateDurationPlan();
-
   // Cloud-start click handling lives in the early capture script in <head>.
 
   function completeOAuthLaunch(){
     const params=new URLSearchParams(window.location.hash.slice(1)),ticket=params.get("sherlock_launch_ticket"),error=params.get("sherlock_launch_error");
-    if(!ticket&&!error){
-      let savedTicket="",expires=0;
-      try{savedTicket=sessionStorage.getItem("sherlockCloudLaunchTicketV1")||"";expires=Number(sessionStorage.getItem("sherlockCloudLaunchTicketExpiryV1")||0);}catch(_){}
-      if(savedTicket&&Number.isFinite(expires)&&expires>Date.now()){
-        const signIn=$c("cloudSignInAction"),signedState=$c("cloudSignedInState"),startButton=$c("cloudStartAction");
-        if(signIn)signIn.hidden=true;if(signedState)signedState.hidden=false;if(signIn&&signIn.parentElement)signIn.parentElement.classList.add("is-signed-in");
-        if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}
-        set("cloudControlNote","Your GitHub sign-in is still valid in this tab. Choose a duration, then press Start training.");
-      }else{
-        try{sessionStorage.removeItem("sherlockCloudLaunchTicketV1");sessionStorage.removeItem("sherlockCloudLaunchTicketExpiryV1");}catch(_){}
-      }
-      return;
-    }
+    if(!ticket&&!error)return;
     window.history.replaceState(null,document.title,window.location.pathname+window.location.search);
-    const signIn=$c("cloudSignInAction"),signedState=$c("cloudSignedInState"),startButton=$c("cloudStartAction");
-    if(error){if(signIn){signIn.hidden=false;signIn.textContent="Sign in with GitHub ↗";signIn.disabled=false;if(signIn.parentElement)signIn.parentElement.classList.remove("is-signed-in");}if(signedState)signedState.hidden=true;set("cloudControlNote","GitHub sign-in could not be confirmed ("+error.replace(/[^a-z0-9_-]/gi,"")+"). Check your GitHub account and try again.");return;}
+    if(error){set("cloudControlNote","GitHub sign-in could not be confirmed ("+error.replace(/[^a-z0-9_-]/gi,"")+"). Try again.");return;}
     try{sessionStorage.setItem("sherlockCloudLaunchTicketV1",ticket);sessionStorage.setItem("sherlockCloudLaunchTicketExpiryV1",String(Date.now()+110000));}
-    catch(_){if(signIn){signIn.hidden=false;signIn.disabled=false;}set("cloudControlNote","GitHub confirmed your account, but this browser blocked session storage. Allow session storage and sign in again.");return;}
-    if(signIn)signIn.hidden=true;if(signedState)signedState.hidden=false;
-    if(startButton){startButton.textContent="Start training ↗";startButton.disabled=false;}
-    set("cloudControlNote","Signed in to the approved GitHub account. The sign-in button is now hidden. Choose a duration above, then press Start training. This one-use sign-in ticket expires after about two minutes.");
+    catch(_){set("cloudControlNote","GitHub confirmed your account, but this browser blocked session storage. Allow session storage and try again.");}
   }
   completeOAuthLaunch();
   set("cloudLiveText","Checking public metrics…");
