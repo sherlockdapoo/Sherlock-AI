@@ -220,14 +220,26 @@ function queueCloudCheckpoint(doc) {
   const bytes = Buffer.from(JSON.stringify(doc));
   remoteQueue = remoteQueue.then(async () => {
     const currentFile = checkpointPath + ".hf-current", previousFile = checkpointPath + ".hf-previous";
-    if (previousRemoteCheckpoint) {
-      writeAtomic(previousFile, JSON.stringify(previousRemoteCheckpoint));
-      runHfCheckpointStore("upload-previous", previousFile);
-      fs.rmSync(previousFile, {force:true});
-    }
+    // The newest checkpoint is the durability priority. Upload it before the
+    // optional rollback copy so a Hugging Face 429 on the backup slot cannot
+    // prevent the current training state from reaching private storage.
     writeAtomic(currentFile, JSON.stringify(doc));
     runHfCheckpointStore("upload", currentFile);
     fs.rmSync(currentFile, {force:true});
+    if (previousRemoteCheckpoint) {
+      writeAtomic(previousFile, JSON.stringify(previousRemoteCheckpoint));
+      try {
+        runHfCheckpointStore("upload-previous", previousFile);
+      } catch (error) {
+        // A failed backup must not invalidate a successfully persisted latest
+        // checkpoint. Keep the existing previous slot untouched and continue.
+        process.stdout.write(JSON.stringify({event:"cloud-checkpoint-previous-warning",
+          error:String(error.message || error).slice(0,500),
+          latestCheckpointPersisted:true}) + "\n");
+      } finally {
+        fs.rmSync(previousFile, {force:true});
+      }
+    }
     previousRemoteCheckpoint = doc;
     const terminalStatus = metricsDocument.status.status === "completed" || metricsDocument.status.status === "failed";
     const terminalMessage = metricsDocument.status.message;

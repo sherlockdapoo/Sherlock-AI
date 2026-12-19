@@ -190,6 +190,30 @@ test("CPU runner resumes the private checkpoint and publishes bounded public met
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
 
+test("CPU runner keeps the latest checkpoint durable when the previous-slot upload is rate-limited", {timeout: 1000000}, async () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-previous-rate-limit-"));
+  const checkpoint = path.join(directory, "checkpoint.json");
+  const store = path.join(directory, "hf-store", "Sherlockpoo", "sherlock-ai-v2-1-checkpoints", "v2.1");
+  try {
+    await runSession(checkpoint, "", {SH_CLOUD_MAX_STEPS:"1"});
+    const previousPath = path.join(store, "previous", "checkpoint.json");
+    const previousBefore = JSON.parse(fs.readFileSync(previousPath, "utf8"));
+    const log = await runSession(checkpoint, "", {
+      SH_CLOUD_MAX_STEPS:"1",
+      SH_HF_TEST_FAIL_PREVIOUS_UPLOAD:"1"
+    });
+    assert.match(log, /"event":"cloud-checkpoint-previous-warning".*"latestCheckpointPersisted":true/);
+    assert.match(log, /"event":"training-complete"/);
+    const latest = JSON.parse(fs.readFileSync(path.join(store, "latest", "checkpoint.json"), "utf8"));
+    assert.equal(latest.metadata.steps, 2, "the newest checkpoint must be uploaded before attempting its optional backup");
+    const previousAfter = JSON.parse(fs.readFileSync(previousPath, "utf8"));
+    assert.equal(previousAfter.model_buffer_sha256, previousBefore.model_buffer_sha256,
+      "a failed backup upload must leave the existing previous checkpoint untouched");
+  } finally {
+    fs.rmSync(directory, {recursive:true, force:true});
+  }
+});
+
 test("CPU runner falls back to the previous private checkpoint when latest is corrupt", {timeout: 1000000}, async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-fallback-"));
   const checkpoint = path.join(directory, "checkpoint.json");
