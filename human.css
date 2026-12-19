@@ -325,3 +325,28 @@ table{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto!important}
 }
+
+/* v0.27.5 · remove inherited navy alert and finish the paper/graphite theme. */
+body .visual-caution{background:#edf3ed!important;border:1px solid #d3dfd5!important;border-left:3px solid #6d9c82!important;border-radius:10px!important;color:#52645a!important;box-shadow:none!important}
+body .visual-caution strong{color:#253b32!important}
+body .visual-caution-icon{color:#477a61!important}
+.settings-page{width:100%!important;max-width:none!important;gap:18px!important}
+.settings-heading h2{font-size:clamp(25px,2.6vw,34px)!important;line-height:1.12!important}
+.settings-heading p{font-size:13px!important;line-height:1.5!important}
+.settings-section{width:100%!important;gap:11px!important}
+.settings-section-heading h3{font-size:18px!important;letter-spacing:-.35px!important}
+.settings-section-heading span{font-size:10px!important}
+.settings-section-heading>small{font-size:11px!important}
+.settings-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important}
+.settings-item{min-height:88px!important;gap:7px!important;padding:15px!important;border-radius:10px!important}
+.settings-item>span{font:650 10px/1.35 system-ui,-apple-system,sans-serif!important;letter-spacing:.055em!important}
+.settings-item>strong{font:650 13px/1.45 system-ui,-apple-system,sans-serif!important}
+.settings-item>small{font-size:12px!important;line-height:1.5!important}
+.settings-item>a{font-size:11px!important}
+.settings-danger{padding:17px!important;border-radius:10px!important}
+.settings-danger h3{font-size:15px!important}
+.settings-danger p{font-size:12px!important}
+#settingsPanel .btn-secondary{min-height:42px!important;padding:10px 14px!important;font-size:12px!important;border-radius:8px!important}
+@media(max-width:1180px){.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.settings-item-wide{grid-column:span 2!important}}
+@media(max-width:760px){.settings-page{gap:16px!important}.settings-heading{align-items:flex-start!important;flex-direction:column!important}.settings-heading h2{font-size:27px!important}.settings-section-heading{align-items:flex-start!important;flex-direction:column!important;gap:4px!important}.settings-section-heading>small{text-align:left!important}.settings-item{min-height:unset!important;padding:13px!important}}
+@media(max-width:480px){.settings-grid{grid-template-columns:minmax(0,1fr)!important}.settings-item-wide{grid-column:auto!important}}
