@@ -762,7 +762,6 @@ function forwardContext(training = false) {
   const profileStart = detailedProfileActive ? performance.now() : 0;
   for (let slot = 0; slot < CONTEXT; slot++) {
     const code = contextCodes[slot] < vocabularySize ? contextCodes[slot] : UNK_ID;
-    const source = EMBED_OFFSET + code * EMBED;
     const destination = slot * EMBED;
     // Use the native typed-array copy for each contiguous embedding row.
     inputVector.set(embeddingRowViews[code], destination);
