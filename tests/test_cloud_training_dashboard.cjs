@@ -21,7 +21,7 @@ test("Cloud Training is the default home and Settings remains reachable", () => 
 });
 
 test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", () => {
-  for (const id of ["cloudLossChart", "cloudSpeedChart", "cloudTrainLoss", "cloudValLoss", "cloudAccuracy", "cloudBestAccuracy", "cloudReportHistory", "cloudRuntimeProfile", "cloudProfileMeta"]) {
+  for (const id of ["cloudLossChart", "cloudSpeedChart", "cloudAccuracyChart", "cloudTrainLoss", "cloudValLoss", "cloudAccuracy", "cloudBestAccuracy", "cloudReportHistory", "cloudRuntimeProfile", "cloudProfileMeta"]) {
     assert.ok(html.includes('id="' + id + '"'));
   }
   assert.ok(html.includes("setInterval(refresh,15000)"));

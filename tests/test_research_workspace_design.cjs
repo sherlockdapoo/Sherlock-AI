@@ -23,7 +23,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.match(html,/<section class="stats" aria-label="Legacy local model metrics" hidden>/);
- assert.ok(html.includes("v0.27.1"));
+ assert.ok(html.includes("v0.27.2"));
  assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.1">'));
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-paper:#f5f4ef/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
@@ -38,11 +38,16 @@ test("cloud telemetry controls and existing graph bindings remain present",()=>{
  assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
  assert.ok(css.includes("v0.27.1"));
  assert.match(html,/canvas\.onpointermove/);
- assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
+ assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,3);
  assert.ok(html.includes("tooltip.textContent"));
  assert.ok(html.includes('event.pointerType!=="touch"'));
  assert.match(html,/options\.steps\?\.length/);
  assert.match(html,/Update 1 → /);
+ assert.ok(html.includes('id="cloudAccuracyChart"'));
+ assert.ok(html.includes('id="cloudAccuracyRange"'));
+ assert.ok(html.includes("fixedMin:0,fixedMax:100"));
+ assert.ok(html.includes("Number(row.accuracy)"));
+ assert.ok(html.includes("No validation accuracy samples have been published yet"));
 });
 
 test("full cloud metric history remains intact and chart decimation preserves endpoints",()=>{
@@ -97,7 +102,7 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
  assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.1">'));
  assert.ok(html.indexOf('workspace.css?v=0.27.1')<html.indexOf('human.css?v=0.27.1'));
- assert.ok(html.includes('Website version 0.27.1'));
+ assert.ok(html.includes('Website version 0.27.2'));
  assert.match(human,/--human-bg:#f5f4ef/);
  assert.match(human,/--bg:#f5f4ef/);
  assert.match(human,/--workspace-paper:#f5f4ef/);

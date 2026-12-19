@@ -2042,7 +2042,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false" role="img"><circle cx="21" cy="20" r="13.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M30.8 30.1 41 40.3" fill="none" stroke="#d8a06e" stroke-width="4" stroke-linecap="round"/><path d="M27.6 13.8c-1.7-2-4-2.8-6.7-2.8-3.8 0-6.3 1.9-6.3 4.8 0 2.8 2.1 4 6.5 4.8 4.3.8 6.2 2.1 6.2 4.8 0 3-2.6 5-6.6 5-2.9 0-5.5-1.1-7.4-3.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="20" r="18.3" fill="none" stroke="#9bc7b3" stroke-opacity=".6" stroke-width="1"/></svg></div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.1, human conversation corpus v2.1">v0.27.1</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.2, human conversation corpus v2.1">v0.27.2</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2122,6 +2122,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <div class="cloud-card-head"><div><h3>Throughput history</h3><p>Measured worker processing rate</p></div><span id="cloudSpeedRange">Examples / sec</span></div>
             <canvas id="cloudSpeedChart" aria-label="Cloud training throughput history" role="img"></canvas><div class="cloud-chart-tooltip" role="tooltip" aria-live="polite" hidden></div>
             <div class="cloud-legend"><span><i class="legend-speed"></i> Examples / second</span></div>
+          </article>
+          <article class="cloud-card cloud-chart-card cloud-accuracy-card" style="grid-column:1/-1">
+            <div class="cloud-card-head"><div><h3>Validation accuracy history</h3><p>Held-out accuracy at each published evaluation. The vertical axis stays at 0–100%.</p></div><span id="cloudAccuracyRange">Waiting for accuracy samples</span></div>
+            <canvas id="cloudAccuracyChart" aria-label="Cloud training validation accuracy history from 0 to 100 percent" role="img"></canvas><div class="cloud-chart-tooltip" role="tooltip" aria-live="polite" hidden></div>
+            <div class="cloud-legend"><span><i class="legend-validation"></i> Validation accuracy</span></div>
           </article>
         </div>
       </section>
@@ -7119,9 +7124,11 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       ctx.beginPath();ctx.moveTo(x,p.t);ctx.lineTo(x,p.t+ph);ctx.stroke();
     }
     const all=series.flatMap(s=>s.values.filter(v=>Number.isFinite(v)));
-    if(!all.length){ctx.fillStyle="#65746e";ctx.textAlign="center";ctx.fillText("No throughput samples have been published yet",w/2,h/2);return;}
+    if(!all.length){ctx.fillStyle="#65746e";ctx.textAlign="center";ctx.fillText(options.emptyMessage||"No metric samples have been published yet",w/2,h/2);return;}
     let min=Math.min(...all),max=Math.max(...all),axisMax=max;
-    if(options.robustY&&all.length>=8){
+    if(Number.isFinite(options.fixedMin)&&Number.isFinite(options.fixedMax)&&options.fixedMax>options.fixedMin){
+      min=options.fixedMin;axisMax=options.fixedMax;
+    }else if(options.robustY&&all.length>=8){
       const sorted=all.slice().sort((a,b)=>a-b);
       const p95=sorted[Math.min(sorted.length-1,Math.ceil((sorted.length-1)*.95))];
       min=Math.max(0,min);
@@ -7132,7 +7139,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     const span=axisMax-min||1;
     const axisLabel=value=>{
       if(options.compactAxis&&Math.abs(value)>=1000)return (value/1000).toFixed(value>=10000?0:1)+"k";
-      return fmt(value,options.compactAxis?0:1);
+      return fmt(value,options.compactAxis?0:1)+(options.suffix||"");
     };
     ctx.fillStyle="#65746e";ctx.textAlign="right";
     for(let k=0;k<5;k++)ctx.fillText(axisLabel(axisMax-span*k/4),p.l-8,p.t+ph*k/4+4);
@@ -7205,7 +7212,16 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     const validSpeeds=speedValues.filter(Number.isFinite);
     const latest=validSpeeds.length?validSpeeds[validSpeeds.length-1]:null;
     const average=validSpeeds.length?validSpeeds.reduce((sum,value)=>sum+value,0)/validSpeeds.length:null;
-    drawChart("cloudSpeedChart",[{label:"Throughput",values:speedValues,color:"#287a73"}],"Examples / sec",{robustY:true,compactAxis:true,steps:sample.map(x=>x.steps)});
+    drawChart("cloudSpeedChart",[{label:"Throughput",values:speedValues,color:"#287a73"}],"Examples / sec",{robustY:true,compactAxis:true,steps:sample.map(x=>x.steps),emptyMessage:"No throughput samples have been published yet"});
+    const accuracyValues=sample.map(row=>{
+      const value=Number(row.accuracy);
+      return row.accuracy!==null&&row.accuracy!==undefined&&row.accuracy!==""&&Number.isFinite(value)&&value>=0&&value<=100?value:NaN;
+    });
+    const validAccuracy=accuracyValues.filter(Number.isFinite);
+    drawChart("cloudAccuracyChart",[{label:"Validation accuracy",values:accuracyValues,color:"#287a73"}],"%",{fixedMin:0,fixedMax:100,suffix:"%",steps:sample.map(x=>x.steps),emptyMessage:"No validation accuracy samples have been published yet"});
+    const latestAccuracy=validAccuracy.length?validAccuracy[validAccuracy.length-1]:null;
+    const bestAccuracy=validAccuracy.length?Math.max(...validAccuracy):null;
+    set("cloudAccuracyRange",latestAccuracy===null?"Waiting for accuracy samples":fmt(latestAccuracy,2)+"% latest · "+fmt(bestAccuracy,2)+"% peak · "+validAccuracy.length+" evaluations");
     const sortedSpeeds=validSpeeds.slice().sort((a,b)=>a-b);
     const median=sortedSpeeds.length?(sortedSpeeds.length%2?sortedSpeeds[(sortedSpeeds.length-1)/2]:(sortedSpeeds[sortedSpeeds.length/2-1]+sortedSpeeds[sortedSpeeds.length/2])/2):null;
     const clipped=sortedSpeeds.length>=8?sortedSpeeds.filter(v=>v>sortedSpeeds[Math.ceil((sortedSpeeds.length-1)*.95)]*1.14).length:0;
