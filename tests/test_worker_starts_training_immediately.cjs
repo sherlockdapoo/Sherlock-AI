@@ -6,6 +6,11 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "neural-worker-v02149.js"), "utf8");
 
+test("CPU worker uses the tuned slice size while retaining exact per-batch step-limit checks", () => {
+  assert.match(source, /const BATCHES_PER_SLICE = 16;/);
+  assert.match(source, /if \(activeMaxSteps > 0 && steps - runStartSteps >= activeMaxSteps\)/);
+});
+
 function createWorker() {
   const messages = [];
   const timers = [];

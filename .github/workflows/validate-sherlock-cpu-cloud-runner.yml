@@ -23,6 +23,7 @@ on:
       - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
       - 'data/public-conversation-v2.1/**'
       - 'neural-worker-v02149.js'
+      - 'tests/test_worker_starts_training_immediately.cjs'
       - 'task-family-classifier-v1.js'
       - 'data/public-conversation-v2/**'
       - '.github/workflows/sherlock-cpu-cloud-training.yml'
@@ -86,6 +87,8 @@ jobs:
         run: node --test tests/test_full_corpus_streamed_worker.cjs
       - name: Full v2.1 corpus streamed worker parity regression
         run: node --test tests/test_v2_1_streamed_worker_parity.cjs
+      - name: CPU worker scheduling and exact step-limit regression
+        run: node --test tests/test_worker_starts_training_immediately.cjs
       - name: Read-only cloud training preflight regression
         run: node --test tests/test_cloud_training_preflight.cjs
       - name: Verify private checkpoints and public Hugging Face metrics access
