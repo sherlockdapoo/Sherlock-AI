@@ -124,6 +124,7 @@ async function restoreTrainingSeriesId() {
     previousRemoteCheckpoint = null;
     return;
   }
+  const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   const remotePath = checkpointPath + ".hf-download";
   const downloaded = runHfCheckpointStore("download", remotePath);
   let doc = null;
@@ -149,12 +150,21 @@ async function restoreTrainingSeriesId() {
           reason:latestError ? String(latestError.message || latestError).slice(0,300) : "latest checkpoint not found"}) + "\n");
       } catch (error) {
         fs.rmSync(remotePath, {force:true});
-        throw new Error("Latest private checkpoint was unavailable or invalid, and the previous checkpoint also failed validation: " +
-          String(error.message || error).slice(0,400));
+        if (!freshModelApprovalGranted) {
+          throw new Error("Latest private checkpoint was unavailable or invalid, and the previous checkpoint also failed validation: " +
+            String(error.message || error).slice(0,400));
+        }
+        process.stdout.write(JSON.stringify({event:"checkpoint-incompatible",reason:String(error.message || error).slice(0,350),
+          action:"Explicit fresh-model approval permits a new model."}) + "\n");
+        doc = null;
       }
     } else if (latestError) {
-      throw new Error("Latest private checkpoint failed validation and no previous checkpoint is available: " +
-        String(latestError.message || latestError).slice(0,400));
+      if (!freshModelApprovalGranted) {
+        throw new Error("Latest private checkpoint failed validation and no previous checkpoint is available: " +
+          String(latestError.message || latestError).slice(0,400));
+      }
+      process.stdout.write(JSON.stringify({event:"checkpoint-incompatible",reason:String(latestError.message || latestError).slice(0,350),
+        action:"Explicit fresh-model approval permits a new model."}) + "\n");
     }
   }
   if (!doc) {
