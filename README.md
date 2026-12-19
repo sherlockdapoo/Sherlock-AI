@@ -20,11 +20,11 @@ In the repository, open **Settings → Secrets and variables → Actions**.
 
 1. Add or update `HF_TOKEN`: it must have read/write access to the private V2.1 checkpoint repository and write access to the public V2.1 metrics repository. It is used only by GitHub Actions; never paste it into chat, website JavaScript, or source files.
 
-The read-only preflight verifies private checkpoint repository access, checks whether a compatible V2.1 checkpoint exists, and verifies that the public metrics repository and its JSON document are readable and valid. If no V2.1 checkpoint exists, the approved fresh V2.1 model can start from its initial weights. A mismatched or corrupted checkpoint stops preflight.
+The read-only preflight verifies private checkpoint repository access, checks whether a compatible V2.1 checkpoint exists, and verifies that the public metrics repository and its JSON document are readable and valid. If no compatible V2.1 checkpoint exists, preflight now stops by default; it never silently starts from initial weights. A deliberate bootstrap requires the optional `allow_fresh_model` checkbox on the GitHub Actions workflow. Leave it unchecked for normal automatic resume. A mismatched or corrupted checkpoint stops preflight.
 
 ## Starting or resuming cloud training
 
-Open the [Sherlock AI CPU cloud training workflow](https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/sherlock-cpu-cloud-training.yml) and select **Run workflow**. Choose one to three chained sessions. Leave the optional manual resume run ID blank to restore the latest compatible checkpoint from private Hugging Face storage automatically. A manual artifact override is available when recovering a specific earlier workflow run.
+Open the [Sherlock AI CPU cloud training workflow](https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/sherlock-cpu-cloud-training.yml) and select **Run workflow**. Choose one to three chained sessions. Leave the optional manual resume run ID blank to restore the latest compatible checkpoint from private Hugging Face storage automatically. A manual artifact override is available when recovering a specific earlier workflow run. Keep `allow_fresh_model` unchecked for normal runs; only enable it when intentionally bootstrapping a new model after confirming no compatible checkpoint should be resumed.
 
 Each session stops at a safe checkpoint boundary. The runner saves the latest model weights to the private Hugging Face repository and publishes status/metrics to the separate public metrics repository. Metrics are updated at most once every 30 seconds during normal progress and immediately at checkpoint/session boundaries. Training is not started by website visits, dataset syncs, or preflight checks.
 
@@ -34,7 +34,7 @@ The former local Neural Lab and standalone Playground are historical browser-bas
 
 ## Historical releases and experiments
 
-The remaining sections below document earlier curriculum and model versions. Their old data and worker files are retained only where archived experiment pages or historical notes still reference them.
+The root `main.py` and `backend/main.py` files are an older experimental Markov API, not the active V2.1 cloud trainer or Render launcher. The Render launcher is deployed from `launch-api/`. The remaining sections below document earlier curriculum and model versions. Their old data and worker files are retained only where archived experiment pages or historical notes still reference them.
 
 ## Historical model v0.19.0 upgrade
 - The expanded model uses a 48-token context, 12-dimensional embeddings and 96 hidden neurons (167,008 trainable parameters).
