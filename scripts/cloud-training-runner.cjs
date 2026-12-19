@@ -550,7 +550,6 @@ async function main(){
   const resumeDocument = resumePath
     ? JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"))
     : remoteResumeCheckpoint;
-  if (resumePath && resumeDocument) previousRemoteCheckpoint = resumeDocument;
   const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   if (!resumeDocument && !freshModelApprovalGranted) {
     throw new Error("No compatible saved checkpoint was found. Refusing to start a fresh model without explicit allow_fresh_model approval.");
