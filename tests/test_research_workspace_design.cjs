@@ -102,7 +102,7 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
  assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.3">'));
  assert.ok(html.indexOf('workspace.css?v=0.27.3')<html.indexOf('human.css?v=0.27.3'));
- assert.ok(html.includes('Website version 0.27.2'));
+ assert.ok(html.includes('Website version 0.27.3'));
  assert.match(human,/--human-bg:#f5f4ef/);
  assert.match(human,/--bg:#f5f4ef/);
  assert.match(human,/--workspace-paper:#f5f4ef/);
