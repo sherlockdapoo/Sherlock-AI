@@ -173,7 +173,7 @@ function validateCheckpoint(doc) {
   };
 }
 
-async function readCloudCheckpoint() {
+async function verifyCloudStores() {
   const token = process.env.HF_TOKEN || "";
   assert(token.length >= 20, "HF_TOKEN is missing or too short; private V2.1 checkpoint storage cannot be verified.");
   const repoId = "Sherlockpoo/sherlock-ai-v2-1-checkpoints";
@@ -199,6 +199,15 @@ async function readCloudCheckpoint() {
   assert(metrics.status && Array.isArray(metrics.history) && metrics.history.length <= 2500,
     "Public Hugging Face metrics document structure or retention limit is invalid.");
 
+  return {
+    token, repoId, metricsRepoId, resolveBase, headers,
+    metricsSummary:{repository:metricsRepoId,public:true,historyRows:metrics.history.length,updatedAt:metrics.updated_at || null}
+  };
+}
+
+async function readCloudCheckpoint(storeContext = null) {
+  const stores = storeContext || await verifyCloudStores();
+  const {repoId,resolveBase,headers,metricsSummary} = stores;
   async function readCheckpointSlot(slot) {
     const response = await fetch(resolveBase + "/" + repoId + "/resolve/main/v2.1/" + slot + "/checkpoint.json",
       {headers,redirect:"follow",signal:AbortSignal.timeout(30000)});
@@ -212,7 +221,6 @@ async function readCloudCheckpoint() {
       throw error;
     }
   }
-  const metricsSummary = {repository:metricsRepoId,public:true,historyRows:metrics.history.length,updatedAt:metrics.updated_at || null};
   let latestDocument = null, latestError = null;
   try { latestDocument = await readCheckpointSlot("latest"); }
   catch (error) {
@@ -245,10 +253,10 @@ async function readCloudCheckpoint() {
   }
   return {available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary};
 }
-
 async function main() {
   const config = verifyTrainingConfiguration();
   const corpus = await verifyCorpus();
+  const stores = await verifyCloudStores();
   const manualResumePath = String(process.env.SH_CLOUD_RESUME || "").trim();
   let checkpoint;
   if (manualResumePath) {
@@ -259,10 +267,11 @@ async function main() {
       available: true,
       source: "manual-artifact",
       store: "workflow-artifact",
+      metrics: stores.metricsSummary,
       ...validateCheckpoint(manualDocument)
     };
   } else {
-    checkpoint = await readCloudCheckpoint();
+    checkpoint = await readCloudCheckpoint(stores);
   }
   const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   if (!checkpoint.available && !freshModelApprovalGranted) {
