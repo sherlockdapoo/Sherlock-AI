@@ -4619,21 +4619,28 @@ updateNeuralControls();
       renderNeuralLiveView();
     } else if (data.type === 'math-evaluation') {
       if (data.id === gsm8kBenchmarkPendingId) {
+        const benchmarkStatus = $('gsm8kBenchmarkStatus');
+        const benchmarkButton = $('gsm8kBenchmarkBtn');
+        if (!benchmarkStatus || !benchmarkButton) {
+          gsm8kBenchmarkPending = false;
+          gsm8kBenchmarkPendingId = null;
+          return;
+        }
         try {
           recordGsm8kBenchmark(data);
           const problemCount = Number(data.problems) || 0;
-          $('gsm8kBenchmarkStatus').textContent =
+          benchmarkStatus.textContent =
             'Check complete: ' + problemCount.toLocaleString() +
             ' held-out GSM8K questions represented in the test text · model step ' +
             Number(data.steps).toLocaleString() + '. Run again after more training to compare.';
         } catch (error) {
-          $('gsm8kBenchmarkStatus').textContent = 'Benchmark result could not be saved: ' +
+          benchmarkStatus.textContent = 'Benchmark result could not be saved: ' +
             (error && error.message ? error.message : String(error));
         }
         gsm8kBenchmarkPending = false;
         gsm8kBenchmarkPendingId = null;
-        $('gsm8kBenchmarkBtn').disabled = false;
-        $('gsm8kBenchmarkBtn').textContent = 'Run again';
+        benchmarkButton.disabled = false;
+        benchmarkButton.textContent = 'Run again';
       }
     } else if (data.type === 'unknown-token-diagnosis' && data.id === neuralUnknownDiagnosisId) {
       neuralUnknownDiagnosisPending = false;
@@ -4692,9 +4699,13 @@ updateNeuralControls();
       if (data.id === gsm8kBenchmarkPendingId) {
         gsm8kBenchmarkPending = false;
         gsm8kBenchmarkPendingId = null;
-        $('gsm8kBenchmarkStatus').textContent = 'Benchmark failed: ' + (data.message || 'Unknown worker error');
-        $('gsm8kBenchmarkBtn').disabled = false;
-        $('gsm8kBenchmarkBtn').textContent = 'Try again';
+        const benchmarkStatus = $('gsm8kBenchmarkStatus');
+        const benchmarkButton = $('gsm8kBenchmarkBtn');
+        if (benchmarkStatus) benchmarkStatus.textContent = 'Benchmark failed: ' + (data.message || 'Unknown worker error');
+        if (benchmarkButton) {
+          benchmarkButton.disabled = false;
+          benchmarkButton.textContent = 'Try again';
+        }
       } else if (data.id !== undefined) {
         const pending = neuralPendingRequests.get(data.id);
         if (pending) {
@@ -5886,6 +5897,9 @@ function recordGsm8kBenchmark(data) {
 }
 
 async function runGsm8kBenchmark() {
+  const benchmarkStatus = $('gsm8kBenchmarkStatus');
+  const benchmarkButton = $('gsm8kBenchmarkBtn');
+  if (!benchmarkStatus || !benchmarkButton) return;
   if (gsm8kBenchmarkPending) return;
   if (!neuralWorker || !neuralWorkerInitialized || (!neuralTraining && !neuralModelReady)) {
     $('gsm8kBenchmarkStatus').textContent = 'Start neural training first, or restore a trained checkpoint, before running the benchmark.';
