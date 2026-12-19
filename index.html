@@ -1971,68 +1971,33 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <link rel="stylesheet" href="workspace.css?v=0.27.1">
 <link rel="stylesheet" href="human.css?v=0.27.1">
 <script id="cloud-launch-capture">
-/* Single-click cloud launcher: Start training initiates OAuth only when the
-   launcher has no fresh ticket, then automatically dispatches the saved plan. */
 (function(){
  const API="https://sherlock-ai-launcher.onrender.com",get=id=>document.getElementById(id);
- const STORAGE="sherlockCloudPendingPlanV1",TICKET="sherlockCloudLaunchTicketV1",EXPIRY="sherlockCloudLaunchTicketExpiryV1";
+ const STORAGE="sherlockCloudPendingActionV2",TICKET="sherlockCloudLaunchTicketV1",EXPIRY="sherlockCloudLaunchTicketExpiryV1";
  function note(message){const el=get("cloudControlNote");if(el)el.textContent=message;}
- function setButton(label,disabled){const el=get("cloudStartAction");if(!el)return;el.textContent=label;el.disabled=!!disabled;if(disabled)el.setAttribute("aria-busy","true");else el.removeAttribute("aria-busy");}
- function setSigned(value){const el=get("cloudSignedInState");if(el)el.hidden=!value;}
+ function setButton(id,label,disabled){const el=get(id);if(!el)return;el.textContent=label;el.disabled=!!disabled;if(disabled)el.setAttribute("aria-busy","true");else el.removeAttribute("aria-busy");}
  function takeTicket(){try{const token=sessionStorage.getItem(TICKET)||"",expires=Number(sessionStorage.getItem(EXPIRY)||0);if(!token||!Number.isFinite(expires)||expires<=Date.now()){sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);return "";}return token;}catch(_){return "";}}
- function savePlan(plan){try{sessionStorage.setItem(STORAGE,JSON.stringify(plan));return true;}catch(_){note("This browser blocked session storage, so the training request could not be kept during secure sign-in.");return false;}}
- function beginOAuth(plan){if(plan&&!savePlan(plan))return;note("Connecting your approved GitHub account securely. You will return here and training will start automatically.");window.location.assign(API+"/auth/login");}
- function makePlan(){
-  const hr=String(get("cloudDurationHours")?.value??"").trim(),mr=String(get("cloudDurationMinutes")?.value??"").trim(),ht=hr===""?"0":hr,mt=mr===""?"0":mr,h=Number(ht),m=Number(mt),total=h*60+m;
-  if(!/^\d+$/.test(ht)||!/^\d+$/.test(mt)||!Number.isSafeInteger(h)||!Number.isSafeInteger(m)||h<0||h>17||m<0||m>59||total<1||total>1035){
-   const status=get("cloudDurationStatus");if(status){status.classList.add("duration-error");status.textContent="Enter whole numbers. Minutes must be 0–59, and total duration must be between 1 minute and 17 hours 15 minutes.";}return null;
-  }
-  const count=Math.ceil(total/345),base=Math.floor(total/count),rem=total%count,parts=Array.from({length:count},(_,i)=>base+(i<rem?1:0));
-  return {sessions:String(count),training_minutes:345,session_minutes:parts.join(","),max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3",_total:total};
- }
- async function dispatch(plan,retryAuth){
-  const token=takeTicket();
-  if(!token){beginOAuth(plan);return;}
-  setSigned(true);setButton("Submitting training…",true);
-  note("Sending your "+plan._total+"-minute training plan securely…");
-  const payload={...plan};delete payload._total;
+ function beginOAuth(action){try{sessionStorage.setItem(STORAGE,JSON.stringify({action}));}catch(_){note("This browser blocked session storage. Allow it and try again.");return;}note("Connecting your approved GitHub account securely…");window.location.assign(API+"/auth/login");}
+ async function perform(action,retryAuth){
+  const token=takeTicket();if(!token){beginOAuth(action);return;}
+  const stop=action==="stop",button=stop?"cloudStopAction":"cloudStartAction";
+  setButton(button,stop?"Stopping safely…":"Starting training…",true);
+  note(stop?"Requesting a safe stop for cloud training…":"Starting continuous training from the latest compatible checkpoint…");
   try{
-   const response=await window.fetch(API+"/api/training/dispatch",{method:"POST",credentials:"omit",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+   const response=await window.fetch(API+(stop?"/api/training/stop":"/api/training/dispatch"),{method:"POST",credentials:"omit",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(stop?{}:{sessions:"3",training_minutes:345,session_minutes:"345,345,345",max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"}),cache:"no-store"});
    let data={};try{data=await response.json();}catch(_){}
-   if(!response.ok){
-    if(response.status===401&&retryAuth){sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);beginOAuth(plan);return;}
-    throw new Error(data.detail||("HTTP "+response.status));
-   }
+   if(!response.ok){if(response.status===401&&retryAuth){sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);beginOAuth(action);return;}throw new Error(data.detail||("HTTP "+response.status));}
    sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);sessionStorage.removeItem(STORAGE);
-   setButton("Training started ✓",true);note("GitHub accepted the "+plan._total+"-minute training workflow across "+plan.sessions+" session(s). This page will remain open and update training status.");
+   setButton(button,stop?"Stop training":"Start training",false);
+   note(stop?(data.cancelled_runs+" active or queued training run(s) cancelled. The latest saved checkpoint is preserved."):"Training started. It will continue through checkpointed sessions until you press Stop training.");
    window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"));
-  }catch(error){
-   setButton("Start training",false);note("Training was not started: "+String(error&&error.message||error).slice(0,200)+". Press Start training to retry.");
-  }
+  }catch(error){setButton(button,stop?"Stop training":"Start training",false);note((stop?"Could not stop training: ":"Training was not started: ")+String(error&&error.message||error).slice(0,220)+". Retry when ready.");}
  }
- // Capture OAuth result before the main application script starts.
  const params=new URLSearchParams(String(window.location&&window.location.hash||"").slice(1));
  const returnedTicket=params.get("sherlock_launch_ticket")||"",authError=params.get("sherlock_launch_error")||"";
- if(returnedTicket||authError){
-  window.history.replaceState(null,document.title,window.location.pathname+window.location.search);
-  if(returnedTicket){try{sessionStorage.setItem(TICKET,returnedTicket);sessionStorage.setItem(EXPIRY,String(Date.now()+110000));}catch(_){}}
-  else{try{sessionStorage.removeItem(STORAGE);}catch(_){};note("GitHub could not verify the approved account ("+authError.replace(/[^a-z0-9_-]/gi,"")+"). Press Start training to try again.");}
- }
- document.addEventListener("click",async event=>{
-  const target=event.target&&event.target.closest?event.target.closest("#cloudStartAction"):null;
-  if(!target)return;
-  event.preventDefault();event.stopImmediatePropagation();
-  const plan=makePlan();if(!plan)return;
-  await dispatch(plan,true);
- },true);
- // A successful OAuth return resumes the exact duration the user selected.
- if(returnedTicket&&!authError){
-  const resume=()=>{try{const raw=sessionStorage.getItem(STORAGE);if(!raw)return;const plan=JSON.parse(raw);if(!plan||typeof plan!=="object"||!Number.isInteger(plan._total)||plan._total<1||plan._total>1035)throw new Error("Invalid saved training plan");dispatch(plan,true);}catch(_){sessionStorage.removeItem(STORAGE);}};
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",resume,{once:true});else resume();
- }else{
-  // An old one-use ticket must never leave the button in a false ready state.
-  if(!takeTicket())setSigned(false);
- }
+ if(returnedTicket||authError){window.history.replaceState(null,document.title,window.location.pathname+window.location.search);if(returnedTicket){try{sessionStorage.setItem(TICKET,returnedTicket);sessionStorage.setItem(EXPIRY,String(Date.now()+110000));}catch(_){}}else{try{sessionStorage.removeItem(STORAGE);}catch(_){};note("GitHub sign-in failed ("+authError.replace(/[^a-z0-9_-]/gi,"")+"). Try again.");}}
+ document.addEventListener("click",async event=>{const start=event.target&&event.target.closest?event.target.closest("#cloudStartAction"):null;const stop=event.target&&event.target.closest?event.target.closest("#cloudStopAction"):null;if(!start&&!stop)return;event.preventDefault();event.stopImmediatePropagation();await perform(stop?"stop":"start",true);},true);
+ if(returnedTicket&&!authError){const resume=()=>{try{const saved=JSON.parse(sessionStorage.getItem(STORAGE)||"null");if(saved&&["start","stop"].includes(saved.action))perform(saved.action,true);}catch(_){sessionStorage.removeItem(STORAGE);}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",resume,{once:true});else resume();}
 })();
 </script>
 </head>
@@ -2136,29 +2101,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="cloud-lower-grid">
           <article class="cloud-card cloud-control-card">
             <div class="cloud-card-head"><div><h3>Training controls</h3><p>Sign in securely and start a cloud training workflow.</p></div><span class="cloud-secure-tag">WORKFLOW</span></div>
-            <div class="duration-launcher" aria-labelledby="durationLauncherTitle">
-              <label id="durationLauncherTitle">How long should Sherlock train?</label>
-              <div class="duration-inputs">
-                <div><label for="cloudDurationHours">Hours</label><input id="cloudDurationHours" type="number" inputmode="numeric" min="0" max="17" step="1" value="2" aria-describedby="cloudDurationHint cloudDurationStatus"></div>
-                <div><label for="cloudDurationMinutes">Minutes</label><input id="cloudDurationMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-describedby="cloudDurationHint cloudDurationStatus"></div>
-              </div>
-              <p class="duration-hint" id="cloudDurationHint">Enter hours and minutes as numbers. You can leave either box blank; the maximum is 17 hours 15 minutes.</p>
-              <div class="duration-plan" id="cloudDurationPlan" hidden>
-                <div><span>Chained sessions</span><strong id="cloudDurationSessions">—</strong></div>
-                <div><span>Minutes per session</span><strong id="cloudDurationPerSession">—</strong></div>
-              </div>
-              <p class="duration-hint" id="cloudDurationStatus" role="status" aria-live="polite">Your current model, dataset, optimizer and checkpoint settings stay unchanged.</p>
+            <div class="duration-launcher" aria-label="Training controls">
               <div class="duration-actions">
                 <button class="cloud-action primary" id="cloudStartAction" type="button">Start training</button>
+                <button class="cloud-action" id="cloudStopAction" type="button">Stop training</button>
               </div>
-            </div>
-            <div class="cloud-control-grid">
               <span class="cloud-action" id="cloudSignedInState" role="status" hidden>✓ Signed in</span>
-              <a class="cloud-action" id="cloudManageAction" href="https://github.com/sherlockdapoo/Sherlock-AI/actions" target="_blank" rel="noopener">View / stop active run ↗</a>
-              <button class="cloud-action" id="cloudCopyResume" type="button" disabled>Copy manual resume details</button>
-              <button class="cloud-action" id="cloudRefresh" type="button">Refresh telemetry</button>
             </div>
-            <p class="cloud-control-note" id="cloudControlNote" role="status" aria-live="polite">Enter a duration above and press Start training. The secure launcher submits the cloud workflow in the background; this page stays open and updates the run status.</p>
+            <p class="cloud-control-note" id="cloudControlNote" role="status" aria-live="polite">Press Start training to run continuously. Press Stop training to cancel training safely; the latest compatible checkpoint is preserved.</p>
           </article>
           <article class="cloud-card cloud-weight-card">
             <div class="cloud-card-head"><div><h3>Checkpoint storage</h3><p>Private model weights with compatibility checks.</p></div><span class="cloud-lock">PRIVATE</span></div>
