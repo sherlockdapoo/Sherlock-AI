@@ -20,6 +20,11 @@ const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_M
 const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
 const detailedProfiling = process.env.SH_CLOUD_DETAILED_PROFILE === "1";
 const parameterCount = 167008;
+const supportedLearningRates = new Set([
+  0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875,
+  0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075,
+  0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005
+]);
 const hfCheckpointScript = path.join(root, "scripts/hf-checkpoint-store.py");
 function runHfCheckpointStore(action, file) {
   if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for private V2.1 checkpoint storage.");
@@ -117,6 +122,14 @@ async function restoreTrainingSeriesId() {
   } finally {
     fs.rmSync(metricsDownload, {force:true});
   }
+  // An explicitly selected artifact is the recovery source of truth. Do not
+  // let a corrupt remote latest/previous checkpoint prevent that manual restore.
+  if (process.env.SH_CLOUD_RESUME) {
+    remoteResumeCheckpoint = null;
+    previousRemoteCheckpoint = null;
+    return;
+  }
+  const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   const remotePath = checkpointPath + ".hf-download";
   const downloaded = runHfCheckpointStore("download", remotePath);
   let doc = null;
@@ -142,12 +155,21 @@ async function restoreTrainingSeriesId() {
           reason:latestError ? String(latestError.message || latestError).slice(0,300) : "latest checkpoint not found"}) + "\n");
       } catch (error) {
         fs.rmSync(remotePath, {force:true});
-        throw new Error("Latest private checkpoint was unavailable or invalid, and the previous checkpoint also failed validation: " +
-          String(error.message || error).slice(0,400));
+        if (!freshModelApprovalGranted) {
+          throw new Error("Latest private checkpoint was unavailable or invalid, and the previous checkpoint also failed validation: " +
+            String(error.message || error).slice(0,400));
+        }
+        process.stdout.write(JSON.stringify({event:"checkpoint-incompatible",reason:String(error.message || error).slice(0,350),
+          action:"Explicit fresh-model approval permits a new model."}) + "\n");
+        doc = null;
       }
     } else if (latestError) {
-      throw new Error("Latest private checkpoint failed validation and no previous checkpoint is available: " +
-        String(latestError.message || latestError).slice(0,400));
+      if (!freshModelApprovalGranted) {
+        throw new Error("Latest private checkpoint failed validation and no previous checkpoint is available: " +
+          String(latestError.message || latestError).slice(0,400));
+      }
+      process.stdout.write(JSON.stringify({event:"checkpoint-incompatible",reason:String(latestError.message || latestError).slice(0,350),
+        action:"Explicit fresh-model approval permits a new model."}) + "\n");
     }
   }
   if (!doc) {
@@ -502,10 +524,15 @@ function restorePayload(doc) {
   const m=doc.metadata;
   if (!m || m.optimizer !== "adamw")
     throw new Error("Checkpoint optimizer is incompatible; expected AdamW.");
-  if (!Number.isFinite(Number(m.learningRate)) || Number(m.learningRate) <= 0)
-    throw new Error("Checkpoint learning rate is invalid.");
+  if (m.batchSize !== undefined && Number(m.batchSize) !== 32)
+    throw new Error("Checkpoint batch size does not match the preserved 32-token configuration.");
+  if (m.weightDecay !== undefined && Number(m.weightDecay) !== 0.0001)
+    throw new Error("Checkpoint weight decay does not match the preserved 0.0001 configuration.");
+  if (!Number.isFinite(Number(m.learningRate)) || !supportedLearningRates.has(Number(m.learningRate)))
+    throw new Error("Checkpoint learning rate is unsupported by the worker; refusing a silent reset.");
   return {type:"load-model",checkpointVersion:12,parameterCount,modelBuffer:ab(bytes),
-    optimizer:m.optimizer,learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
+    optimizer:m.optimizer,batchSize:Number(m.batchSize||32),weightDecay:Number(m.weightDecay??0.0001),
+    learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
     validationLoss:m.validationLoss,bestValidationLoss:m.bestValidationLoss,perplexity:m.perplexity,
     evaluations:m.evaluations,validationSamples:m.validationSamples,steps:m.steps,examples:m.examples,
     totalExamples:m.totalExamples,loss:m.loss,bestMacroValidationLoss:m.bestMacroValidationLoss,
@@ -538,6 +565,10 @@ async function main(){
   const resumeDocument = resumePath
     ? JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"))
     : remoteResumeCheckpoint;
+  const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
+  if (!resumeDocument && !freshModelApprovalGranted) {
+    throw new Error("No compatible saved checkpoint was found. Refusing to start a fresh model without explicit allow_fresh_model approval.");
+  }
   if(resumeDocument){
     const loaded=await send(w,restorePayload(resumeDocument),"model-loaded");
     resumeLearningRate=loaded.learningRate;
@@ -545,7 +576,7 @@ async function main(){
     await remoteQueue;
     process.stdout.write(JSON.stringify({event:"checkpoint-restored",source:resumePath?"manual-artifact":remoteCheckpointSource,steps:loaded.steps,learningRate:resumeLearningRate,cloudCheckpointPersisted:true,checkpointStore:"huggingface-private"})+"\n");
   } else {
-    process.stdout.write(JSON.stringify({event:"checkpoint-not-found",message:"No compatible saved checkpoint was found; starting a fresh model."})+"\n");
+    process.stdout.write(JSON.stringify({event:"checkpoint-not-found",freshModelApprovalGranted:true,message:"No compatible saved checkpoint was found; explicit approval permits a fresh model."})+"\n");
   }
   const requestSafeStop=(reason)=>{if(stopRequestedBySignal)return;stopRequestedBySignal=true;process.stdout.write(JSON.stringify({event:"safe-stop-requested",reason})+"\n");w.handler({data:{type:"stop"}}).catch(stoppedReject);};
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));

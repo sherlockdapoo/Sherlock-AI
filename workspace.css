@@ -1,20 +1,6 @@
-/* Sherlock AI research workspace · v0.25.0
-   A purpose-built instrument interface: paper, graphite, deep teal and copper.
-   Kept separate from the legacy application styles so the visual system is auditable. */
-:root{
-  color-scheme:light;
-  --workspace-paper:#f1f2ed;
-  --workspace-surface:#fbfcf9;
-  --workspace-ink:#1b2b29;
-  --workspace-muted:#65746e;
-  --workspace-line:#d8dfd8;
-  --workspace-teal:#176c63;
-  --workspace-teal-dark:#123c39;
-  --workspace-copper:#a9673e;
-  --workspace-green:#34765a;
-  --workspace-amber:#a56b2f;
-  --workspace-shadow:0 1px 2px rgba(23,43,39,.04),0 8px 24px rgba(23,43,39,.035);
-}
+/* Sherlock AI workspace layout primitives · v0.27.1
+   Layout and component rules only. The authoritative palette lives in human.css. */
+
 html,body{background:var(--workspace-paper)!important;color:var(--workspace-ink)!important}
 body{background-image:none!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-size:14px;line-height:1.5}
 .app{width:min(1680px,100%);padding:18px clamp(14px,2.2vw,34px) 46px}
@@ -303,12 +289,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 
 /* v0.26.2 · focused research-workspace refinement */
-:root{
-  --workspace-paper:#f3f5f0;--workspace-surface:#fcfdfa;--workspace-ink:#1d302b;
-  --workspace-muted:#66766e;--workspace-line:#d8e0d8;--workspace-teal:#176c63;
-  --workspace-teal-dark:#123c39;--workspace-copper:#a9673e;
-  --workspace-shadow:0 1px 2px rgba(23,43,39,.035),0 5px 16px rgba(23,43,39,.035);
-}
+
 html,body{background:var(--workspace-paper)!important;color:var(--workspace-ink)!important}
 body{font-size:14px;line-height:1.55}
 .workspace-shell{grid-template-columns:196px minmax(0,1fr)!important;gap:27px!important;max-width:1760px;margin-inline:auto}
@@ -397,23 +378,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #playgroundPanel .cloud-card-head p,#playgroundPanel .cloud-section-heading>small{color:#596b63!important}
 #playgroundPanel .cloud-playground-embed{border-color:#d3ddd5!important}
 
-/* v0.26.4 · complete light-theme colour and contrast normalisation.
+/* v0.27.1 · consolidated human workspace theme.
    This final layer intentionally follows legacy component rules so no old
    dark palette leaks into the active workspace panels. */
-:root{
-  color-scheme:light;
-  --workspace-paper:#f3f5f0;
-  --workspace-surface:#fcfdfa;
-  --workspace-surface-muted:#f1f5f0;
-  --workspace-ink:#1d302b;
-  --workspace-muted:#617169;
-  --workspace-subtle:#718078;
-  --workspace-line:#d8e0d8;
-  --workspace-teal:#176c63;
-  --workspace-teal-dark:#123c39;
-  --workspace-copper:#98613c;
-  --workspace-danger:#8a443b;
-}
+
 html,body{background:var(--workspace-paper)!important;color:var(--workspace-ink)!important;color-scheme:light!important}
 body{background-image:none!important}
 #cloudPanel,#playgroundPanel,#settingsPanel{background:transparent!important;color:var(--workspace-ink)!important}
@@ -497,13 +465,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    The original embedded application still declared a navy/dark palette while
    later workspace styles declared paper/light colours. These global component
    rules remove that split rather than patching only the cloud panel. */
-:root{
- color-scheme:light!important;
- --bg:#f1f2ed!important;--panel:#fbfcf9!important;--panel2:#f1f2ed!important;
- --line:#d8dfd8!important;--text:#1b2b29!important;--muted:#65746e!important;
- --blue:#176c63!important;--blue2:#123c39!important;--green:#287a62!important;
- --amber:#98613c!important;--shadow:0 1px 2px rgba(23,43,39,.035),0 5px 16px rgba(23,43,39,.035)!important;
-}
+
 html,body{color-scheme:light!important;background:#f1f2ed!important;color:#1b2b29!important}
 body{background-image:none!important}
 body :is(.app,.workspace-shell,.workspace-content,.panel,.visual-page,.settings-page,.cloud-page){color:#1b2b29}

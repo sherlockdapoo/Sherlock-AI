@@ -18,13 +18,15 @@ const metricsDocument = {
   history:[]
 };
 
-function runPreflight(base) {
+function runPreflight(base, options = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [preflight], {
       cwd:root,
       env:{
         ...process.env,
         HF_TOKEN:"test-hf-token-for-private-repo",
+        SH_CLOUD_ALLOW_FRESH_MODEL:options.allowFreshModel ? "1" : "0",
+        SH_CLOUD_RESUME:options.resumePath || "",
         HF_API_BASE_URL:base+"/api",
         HF_RESOLVE_BASE_URL:base
       },
@@ -74,10 +76,10 @@ function mockHuggingFace(checkpoint, options={}) {
   })));
 }
 
-test("read-only preflight verifies V2.1 corpus and public metrics when no checkpoint exists",{timeout:1000000},async()=>{
+test("read-only preflight verifies V2.1 corpus when fresh-model approval is explicit",{timeout:1000000},async()=>{
   const mock=await mockHuggingFace(null);
   try{
-    const result=await runPreflight(mock.base);
+    const result=await runPreflight(mock.base,{allowFreshModel:true});
     assert.equal(result.event,"cloud-training-preflight-passed");
     assert.equal(result.readOnly,true);
     assert.equal(result.noTrainingStarted,true);
@@ -96,13 +98,49 @@ test("read-only preflight verifies V2.1 corpus and public metrics when no checkp
     assert.equal(result.checkpoint.available,false);
     assert.equal(result.checkpoint.metrics.repository,"Sherlockpoo/sherlock-ai-v2-1-metrics");
     assert.equal(result.checkpoint.metrics.public,true);
-    assert.equal(result.requiresFreshModelApproval,true);
+    assert.equal(result.requiresFreshModelApproval,false);
+    assert.equal(result.freshModelApprovalGranted,true);
     assert.ok(mock.calls.every(call=>call.method==="GET"),"preflight must be read-only");
     const checkpointCall=mock.calls.find(call=>call.url.startsWith("/api/models/"));
     assert.equal(checkpointCall.authorization,"Bearer test-hf-token-for-private-repo");
     const publicCalls=mock.calls.filter(call=>call.url.startsWith("/api/datasets/")||call.url.startsWith("/datasets/"));
     assert.ok(publicCalls.every(call=>!call.authorization),"public metrics reads must not require a token");
   }finally{await new Promise(resolve=>mock.server.close(resolve));}
+});
+
+test("preflight blocks a fresh model when no compatible checkpoint or explicit approval exists",{timeout:1000000},async()=>{
+  const mock=await mockHuggingFace(null);
+  try{
+    await assert.rejects(runPreflight(mock.base),/Fresh-model training is blocked unless allow_fresh_model is explicitly approved/);
+  }finally{await new Promise(resolve=>mock.server.close(resolve));}
+});
+
+test("explicit fresh-model approval permits bootstrap when both private checkpoint slots are incompatible",{timeout:1000000},async()=>{
+  const mock=await mockHuggingFace({corrupt:true},{previousCheckpoint:{alsoCorrupt:true}});
+  try{
+    const result=await runPreflight(mock.base,{allowFreshModel:true});
+    assert.equal(result.checkpoint.available,false);
+    assert.match(result.checkpoint.reason,/previous checkpoint failed validation/);
+    assert.equal(result.freshModelApprovalGranted,true);
+  }finally{await new Promise(resolve=>mock.server.close(resolve));}
+});
+
+test("manual checkpoint recovery still verifies private and public Hugging Face stores",{timeout:1000000},async()=>{
+  const directory=fs.mkdtempSync(path.join(root,"tests",".manual-resume-metrics-"));
+  const resumePath=path.join(directory,"checkpoint.json");
+  fs.writeFileSync(resumePath,JSON.stringify({placeholder:true}));
+  const mock=await mockHuggingFace(null,{metricsPrivate:true});
+  try{
+    await assert.rejects(
+      runPreflight(mock.base,{resumePath}),
+      /V2\.1 metrics repository must be public/
+    );
+    assert.ok(mock.calls.some(call=>call.url==="/api/models/Sherlockpoo/sherlock-ai-v2-1-checkpoints"));
+    assert.ok(mock.calls.some(call=>call.url==="/api/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics"));
+  }finally{
+    await new Promise(resolve=>mock.server.close(resolve));
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
 });
 
 test("preflight rejects a metrics repository that is not public",{timeout:1000000},async()=>{
@@ -131,6 +169,33 @@ test("read-only preflight validates an existing V2.1 latest checkpoint without c
     assert.equal(result.requiresFreshModelApproval,false);
     assert.ok(mock.calls.every(call=>call.method==="GET"),"checkpoint validation must remain read-only");
   }finally{await new Promise(resolve=>mock.server.close(resolve));}
+});
+
+test("preflight accepts and validates an explicitly selected manual resume artifact", {timeout:1000000}, async () => {
+  const directory=fs.mkdtempSync(path.join(root,"tests",".manual-resume-"));
+  const resumePath=path.join(directory,"checkpoint.json");
+  const modelBytes=Buffer.alloc(167008*3*4,9);
+  const checkpoint={
+    schema:"sherlock-cloud-checkpoint",schema_version:1,checkpoint_version:12,
+    dataset_revision:datasetRevision,model_compatibility:compatibility,dataset_index_sha256:indexSha256,
+    parameter_count:167008,model_buffer_bytes:modelBytes.length,
+    model_buffer_sha256:crypto.createHash("sha256").update(modelBytes).digest("hex"),
+    model_buffer_base64:modelBytes.toString("base64"),
+    metadata:{optimizer:"adamw",learningRate:0.0005,steps:88},saved_at:"2026-12-15T00:00:00.000Z"
+  };
+  fs.writeFileSync(resumePath,JSON.stringify(checkpoint));
+  const mock=await mockHuggingFace(null);
+  try{
+    const result=await runPreflight(mock.base,{resumePath});
+    assert.equal(result.checkpoint.available,true);
+    assert.equal(result.checkpoint.source,"manual-artifact");
+    assert.equal(result.checkpoint.steps,88);
+    assert.equal(result.requiresFreshModelApproval,false);
+    assert.equal(result.freshModelApprovalGranted,false);
+  }finally{
+    await new Promise(resolve=>mock.server.close(resolve));
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
 });
 
 const previousFallbackBytes = Buffer.alloc(167008*3*4,7);

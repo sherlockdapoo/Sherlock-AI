@@ -6,6 +6,7 @@ single-use launch ticket to the static website.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 import secrets
 import time
@@ -30,6 +31,7 @@ metrics_cache_payload: dict | None = None
 metrics_cache_at = 0.0
 tickets: dict[str, dict] = {}
 last_dispatch_at = 0.0
+dispatch_lock = asyncio.Lock()
 
 app = FastAPI(title="Sherlock AI secure training launcher", version="1.0.0")
 frontend_origin = os.environ.get("FRONTEND_ORIGIN", "https://sherlockdapoo.github.io").rstrip("/")
@@ -206,7 +208,6 @@ async def dispatch_training(
     authorization: str = Header(default=""),
     origin: str = Header(default=""),
 ):
-    global last_dispatch_at
     if origin.rstrip("/") != frontend_origin:
         raise HTTPException(status_code=403, detail="Origin is not allowed.")
     if not authorization.startswith("Bearer "):
@@ -219,6 +220,14 @@ async def dispatch_training(
     if entry["login"] != APPROVED_GITHUB_LOGIN:
         raise HTTPException(status_code=403, detail="GitHub account is not allowed.")
 
+    # Serialize the active-run check and workflow dispatch. Without this lock,
+    # simultaneous requests can both observe an idle workflow and enqueue two runs.
+    async with dispatch_lock:
+        return await _dispatch_training_locked(payload)
+
+
+async def _dispatch_training_locked(payload: LaunchRequest):
+    global last_dispatch_at
     now = time.time()
     if now - last_dispatch_at < DISPATCH_COOLDOWN_SECONDS:
         raise HTTPException(status_code=429, detail="Please wait before starting another training run.")

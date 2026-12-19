@@ -1,3 +1,4 @@
+import asyncio
 import os
 import sys
 import unittest
@@ -12,6 +13,7 @@ os.environ.setdefault("GITHUB_OAUTH_CLIENT_SECRET", "test-secret")
 os.environ.setdefault("GITHUB_ACTIONS_TOKEN", "test-actions-token")
 os.environ.setdefault("OAUTH_CALLBACK_URL", "https://launcher.example/auth/callback")
 
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 import main
 
@@ -20,6 +22,7 @@ class LauncherSecurityTests(unittest.TestCase):
     def setUp(self):
         main.tickets.clear()
         main.last_dispatch_at = 0
+        main.dispatch_lock = asyncio.Lock()
         main.metrics_cache_payload = None
         main.metrics_cache_at = 0.0
         self.client = TestClient(main.app)
@@ -176,6 +179,51 @@ class LauncherSecurityTests(unittest.TestCase):
         self.assertEqual(fake_client.post.call_args.kwargs["json"]["inputs"]["session_minutes"], "220,220")
         self.assertEqual(fake_client.post.call_args.kwargs["json"]["ref"], "main")
         self.assertEqual(fake_client.post.call_args.kwargs["headers"]["Authorization"], "Bearer test-actions-token")
+
+    def test_concurrent_dispatch_requests_cannot_enqueue_two_training_runs(self):
+        tickets = ["concurrent-ticket-a", "concurrent-ticket-b"]
+        for ticket in tickets:
+            main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
+
+        workflow_response = type("Response", (), {"status_code": 200, "json": lambda self: {"state": "active"}})()
+        runs_response = type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": []}})()
+        dispatch_response = type("Response", (), {"status_code": 204, "json": lambda self: {}})()
+        fake_client = AsyncMock()
+
+        async def fake_get(url, **kwargs):
+            await asyncio.sleep(0.02)
+            if url.endswith("/actions/workflows/" + main.WORKFLOW):
+                return workflow_response
+            return runs_response
+
+        async def fake_post(*args, **kwargs):
+            await asyncio.sleep(0.02)
+            return dispatch_response
+
+        fake_client.get.side_effect = fake_get
+        fake_client.post.side_effect = fake_post
+
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+
+        async def dispatch_both():
+            with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
+                payload = main.LaunchRequest(sessions="1", session_minutes="60")
+                return await asyncio.gather(
+                    main.dispatch_training(payload, None, authorization="Bearer " + tickets[0], origin="https://sherlockdapoo.github.io"),
+                    main.dispatch_training(payload, None, authorization="Bearer " + tickets[1], origin="https://sherlockdapoo.github.io"),
+                    return_exceptions=True,
+                )
+
+        results = asyncio.run(dispatch_both())
+        accepted = [result for result in results if isinstance(result, dict) and result.get("accepted")]
+        rejected = [result for result in results if isinstance(result, HTTPException)]
+        self.assertEqual(len(accepted), 1, results)
+        self.assertEqual(len(rejected), 1, results)
+        self.assertEqual(rejected[0].status_code, 429)
+        self.assertEqual(fake_client.post.await_count, 1, "only one GitHub workflow dispatch may be sent")
+        self.assertTrue(all(ticket not in main.tickets for ticket in tickets))
 
 
 if __name__ == "__main__":

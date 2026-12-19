@@ -10,6 +10,9 @@ const root = path.join(__dirname, "..");
 const runner = path.join(root, "scripts", "cloud-training-runner.cjs");
 
 const runnerSource = fs.readFileSync(runner, "utf8");
+const preflightSource = fs.readFileSync(path.join(root, "scripts", "cloud-training-preflight.cjs"), "utf8");
+const workerSource = fs.readFileSync(path.join(root, "neural-worker-v02149.js"), "utf8");
+const trainingWorkflow = fs.readFileSync(path.join(root, ".github/workflows/sherlock-cpu-cloud-training.yml"), "utf8");
 const metricsStoreSource = fs.readFileSync(path.join(root, "scripts", "hf-metrics-store.py"), "utf8");
 
 test("cloud remote retry and log formatting guards remain correct", () => {
@@ -26,6 +29,24 @@ test("cloud remote retry and log formatting guards remain correct", () => {
   assert.doesNotMatch(metricsStoreSource, /history exceeds the 500-row retention limit/);
 });
 
+test("worker, runner and preflight use the same supported learning-rate set",()=>{
+ const readRates=(source,name)=>{
+  const start=source.indexOf("const "+name+" = new Set([");
+  assert.ok(start>=0,"missing supported learning-rate set: "+name);
+  const end=source.indexOf("]);",start);
+  assert.ok(end>start,"unterminated supported learning-rate set: "+name);
+  return [...source.slice(start,end).matchAll(/\d+\.\d+/g)].map(value=>Number(value[0])).sort((a,b)=>a-b);
+ };
+ assert.deepEqual(readRates(runnerSource,"supportedLearningRates"),readRates(preflightSource,"supportedLearningRates"));
+ assert.deepEqual(readRates(runnerSource,"supportedLearningRates"),readRates(workerSource,"SUPPORTED_LEARNING_RATES"));
+});
+test("fresh model bootstrap requires an explicit workflow approval",()=>{
+  assert.match(trainingWorkflow,/allow_fresh_model:[\s\S]*?required: false[\s\S]*?default: false[\s\S]*?type: boolean/);
+  assert.match(trainingWorkflow,/SH_CLOUD_ALLOW_FRESH_MODEL: \$\{\{ inputs\.allow_fresh_model && '1' \|\| '0' \}\}/);
+  assert.match(runnerSource,/if \(!resumeDocument && !freshModelApprovalGranted\)/);
+  assert.match(runnerSource,/supportedLearningRates\.has\(Number\(m\.learningRate\)\)/);
+});
+
 function runSession(checkpointPath, resumePath, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const env = {
@@ -37,6 +58,7 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
       SH_CLOUD_TRAINING_MINUTES: "2",
       SH_CLOUD_MAX_STEPS: "1",
       SH_CLOUD_DETAILED_PROFILE: "1",
+      SH_CLOUD_ALLOW_FRESH_MODEL: "1",
       SH_CLOUD_RESUME: resumePath || "",
       ...extraEnv
     };
@@ -53,6 +75,21 @@ function runSession(checkpointPath, resumePath, extraEnv = {}) {
     });
   });
 }
+
+
+test("CPU cloud runner refuses to start a fresh model without explicit approval",{timeout:1000000},async()=>{
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-no-fresh-"));
+  const checkpoint=path.join(directory,"checkpoint.json");
+  try{
+    await assert.rejects(
+      runSession(checkpoint,"",{SH_CLOUD_ALLOW_FRESH_MODEL:"0"}),
+      /Refusing to start a fresh model without explicit allow_fresh_model approval/
+    );
+    assert.equal(fs.existsSync(checkpoint),false,"a blocked fresh start must not write a checkpoint");
+  }finally{
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
+});
 
 test("CPU cloud runner trains on full v2.1 corpus and resumes its latest checkpoint", {timeout: 1000000}, async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-runner-"));
@@ -177,6 +214,49 @@ test("CPU runner falls back to the previous private checkpoint when latest is co
   }
 });
 
+test("explicit fresh-model approval can recover when both remote checkpoint slots are incompatible",{timeout:1000000},async()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-corrupt-slots-"));
+ const checkpoint=path.join(directory,"checkpoint.json");
+ const store=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1");
+ try{
+  for(const slot of ["latest","previous"]){
+   const target=path.join(store,slot);
+   fs.mkdirSync(target,{recursive:true});
+   fs.writeFileSync(path.join(target,"checkpoint.json"),JSON.stringify({corrupt:true}));
+  }
+  const log=await runSession(checkpoint,"");
+  assert.match(log,/"event":"checkpoint-incompatible"/);
+  assert.match(log,/"event":"training-complete"/);
+  const saved=JSON.parse(fs.readFileSync(checkpoint,"utf8"));
+  assert.equal(saved.metadata.batchSize,32);
+ }finally{fs.rmSync(directory,{recursive:true,force:true});}
+});
+
+test("manual resume artifact overrides damaged remote latest and previous checkpoint slots",{timeout:1000000},async()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-manual-recovery-"));
+ const checkpoint=path.join(directory,"checkpoint.json");
+ const manual=path.join(directory,"manual-checkpoint.json");
+ const store=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1");
+ try{
+  await runSession(checkpoint,"");
+  fs.copyFileSync(checkpoint,manual);
+  for(const slot of ["latest","previous"]){
+   const target=path.join(store,slot);
+   fs.mkdirSync(target,{recursive:true});
+   fs.writeFileSync(path.join(target,"checkpoint.json"),JSON.stringify({corrupt:true}));
+  }
+  const log=await runSession(checkpoint,manual);
+  assert.match(log,/"event":"checkpoint-restored","source":"manual-artifact"/);
+  assert.match(log,/"event":"training-complete"/);
+  const latest=JSON.parse(fs.readFileSync(path.join(store,"latest","checkpoint.json"),"utf8"));
+  assert.equal(latest.metadata.batchSize,32);
+  const previous=JSON.parse(fs.readFileSync(path.join(store,"previous","checkpoint.json"),"utf8"));
+  assert.equal(previous.model_buffer_sha256,JSON.parse(fs.readFileSync(manual,"utf8")).model_buffer_sha256);
+ }finally{
+  fs.rmSync(directory,{recursive:true,force:true});
+ }
+});
+
 test("public metrics upload failures do not fail durable private checkpoint saves", {timeout: 1000000}, async () => {
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-metrics-upload-failure-"));
   const checkpoint=path.join(directory,"checkpoint.json");
@@ -186,6 +266,7 @@ test("public metrics upload failures do not fail durable private checkpoint save
     const latest=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1","latest","checkpoint.json");
     const saved=JSON.parse(fs.readFileSync(latest,"utf8"));
     assert.equal(saved.metadata.steps,1);
+    assert.equal(saved.metadata.batchSize,32);
     assert.equal(saved.dataset_revision,"sherlock-public-conversation-v2.1-2026-12");
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });

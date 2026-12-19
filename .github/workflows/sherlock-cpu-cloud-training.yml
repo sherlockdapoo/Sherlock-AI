@@ -39,6 +39,11 @@ on:
         required: true
         default: false
         type: boolean
+      allow_fresh_model:
+        description: "Explicitly approve starting a new model only when no compatible checkpoint exists. Leave false to require automatic resume."
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -57,6 +62,7 @@ jobs:
       SH_CLOUD_SESSION_NUMBER: "1"
       SH_CLOUD_SESSIONS_TOTAL: ${{ inputs.sessions }}
       SH_CLOUD_DETAILED_PROFILE: ${{ inputs.detailed_profile && '1' || '0' }}
+      SH_CLOUD_ALLOW_FRESH_MODEL: ${{ inputs.allow_fresh_model && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -85,6 +91,8 @@ jobs:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
         run: node scripts/cloud-training-runner.cjs
       - name: Run read-only cloud preflight before session 1
+        env:
+          SH_CLOUD_RESUME: ${{ inputs.resume_run_id != '' && './resume-checkpoint/checkpoint.json' || '' }}
         run: node scripts/cloud-training-preflight.cjs
       - name: Resolve session 1 duration
         id: resolve-duration-1
@@ -138,6 +146,8 @@ jobs:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
         run: node scripts/cloud-training-runner.cjs
       - name: Run read-only cloud preflight before session 2
+        env:
+          SH_CLOUD_RESUME: ./resume-checkpoint/checkpoint.json
         run: node scripts/cloud-training-preflight.cjs
       - name: Resolve session 2 duration
         id: resolve-duration-2
@@ -191,6 +201,8 @@ jobs:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
         run: node scripts/cloud-training-runner.cjs
       - name: Run read-only cloud preflight before session 3
+        env:
+          SH_CLOUD_RESUME: ./resume-checkpoint/checkpoint.json
         run: node scripts/cloud-training-preflight.cjs
       - name: Resolve session 3 duration
         id: resolve-duration-3

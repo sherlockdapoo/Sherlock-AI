@@ -39,6 +39,18 @@ let activeBatchSize = DEFAULT_BATCH_SIZE;
 let activeMaxSteps = 0;
 let runStartSteps = 0;
 const DEFAULT_LEARNING_RATE = 0.0005;
+const SUPPORTED_LEARNING_RATES = new Set([
+  0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875,
+  0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075,
+  0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005
+]);
+function parseLearningRate(value, label) {
+  if (value === undefined || value === null || value === "") return DEFAULT_LEARNING_RATE;
+  const learningRate = Number(value);
+  if (!Number.isFinite(learningRate) || !SUPPORTED_LEARNING_RATES.has(learningRate))
+    throw new Error(label + " is unsupported by this worker; refusing a silent reset.");
+  return learningRate;
+}
 let activeLearningRate = DEFAULT_LEARNING_RATE;
 const ADAMW_WEIGHT_DECAY = 0.0001;
 let activeOptimizer = "adamw";
@@ -951,7 +963,8 @@ function postLatestCheckpoint() {
     validationLoss: latestValidationLoss,
     bestValidationLoss: Number.isFinite(bestValidationLoss) ? bestValidationLoss : null,
     perplexity: latestPerplexity, evaluations: evaluationCount, validationSamples,
-    steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: lossInitialized ? movingLoss : null, batchSize: activeBatchSize,
+    steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: lossInitialized ? movingLoss : null,
+    batchSize: activeBatchSize,
     bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
     bestCheckpointSteps: bestSteps,
     validationChecksWithoutImprovement,
@@ -2301,9 +2314,14 @@ self.addEventListener("message", async event => {
       initialized = true;
       self.postMessage({type: "ready", parameters: PARAMS, ...dataInfo});
     } else if (message.type === "load-model") {
-      activeOptimizer = message.optimizer === "adamw" ? "adamw" : "adam";
-      activeLearningRate = [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(message.learningRate))
-        ? Number(message.learningRate) : DEFAULT_LEARNING_RATE;
+      if (message.batchSize !== undefined && Number(message.batchSize) !== DEFAULT_BATCH_SIZE)
+        throw new Error("Saved checkpoint batch size does not match the worker's 32-token configuration.");
+      const restoredOptimizer = message.optimizer === "adamw" ? "adamw" : "adam";
+      const expectedWeightDecay = restoredOptimizer === "adamw" ? ADAMW_WEIGHT_DECAY : 0;
+      if (message.weightDecay !== undefined && Number(message.weightDecay) !== expectedWeightDecay)
+        throw new Error("Saved checkpoint weight decay does not match the selected optimizer configuration.");
+      activeOptimizer = restoredOptimizer;
+      activeLearningRate = parseLearningRate(message.learningRate, "Saved checkpoint learning rate");
       activeBatchSize = DEFAULT_BATCH_SIZE;
       activeMaxSteps = PERMANENT_MAX_STEPS;
       const restoredState = new Float32Array(message.modelBuffer);
@@ -2396,8 +2414,7 @@ self.addEventListener("message", async event => {
       if (!initialized) throw new Error("Load or restore the neural model first.");
       const requestedBackend = message.backend === "cpu" ? "cpu" : "webgpu";
       const requestedOptimizer = message.optimizer === "adamw" || (message.optimizer == null && activeOptimizer === "adamw") ? "adamw" : "adam";
-      const requestedLearningRate = [0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875, 0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075, 0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005].includes(Number(message.learningRate))
-        ? Number(message.learningRate) : DEFAULT_LEARNING_RATE;
+      const requestedLearningRate = parseLearningRate(message.learningRate, "Requested learning rate");
       activeLearningRate = requestedLearningRate;
       detailedProfiling = message.detailedProfiling === true;
       profileForwardMs = profileOutputMs = profileBackpropMs = profileEmbeddingMs = 0;

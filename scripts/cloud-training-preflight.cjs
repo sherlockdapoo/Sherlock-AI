@@ -23,6 +23,11 @@ const expected = {
   weightDecay: 0.0001
 };
 const indexSha256 = crypto.createHash("sha256").update(JSON.stringify(index)).digest("hex");
+const supportedLearningRates = new Set([
+  0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875,
+  0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075,
+  0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005
+]);
 
 function fail(message) { throw new Error(message); }
 function sha256(bytes) { return crypto.createHash("sha256").update(bytes).digest("hex"); }
@@ -151,19 +156,24 @@ function validateCheckpoint(doc) {
     bytes.length === doc.model_buffer_bytes, "Latest checkpoint byte length is invalid.");
   assert(sha256(bytes) === doc.model_buffer_sha256, "Latest checkpoint SHA-256 is invalid.");
   assert(doc.metadata && doc.metadata.optimizer === "adamw", "Latest checkpoint was not saved with AdamW.");
-  assert(Number.isFinite(Number(doc.metadata.learningRate)) && Number(doc.metadata.learningRate) > 0,
-    "Latest checkpoint learning rate is invalid.");
+  if (doc.metadata.batchSize !== undefined)
+    assert(Number(doc.metadata.batchSize) === 32, "Latest checkpoint batch size does not match the preserved 32-token configuration.");
+  if (doc.metadata.weightDecay !== undefined)
+    assert(Number(doc.metadata.weightDecay) === 0.0001, "Latest checkpoint weight decay does not match the preserved 0.0001 configuration.");
+  const learningRate = Number(doc.metadata.learningRate);
+  assert(Number.isFinite(learningRate) && supportedLearningRates.has(learningRate),
+    "Latest checkpoint learning rate is unsupported by the worker; refusing a silent reset.");
   return {
     steps: Number(doc.metadata.steps) || 0,
     optimizer: doc.metadata.optimizer,
-    learningRate: Number(doc.metadata.learningRate),
+    learningRate,
     savedAt: doc.saved_at,
     bytes: bytes.length,
     sha256: doc.model_buffer_sha256
   };
 }
 
-async function readCloudCheckpoint() {
+async function verifyCloudStores() {
   const token = process.env.HF_TOKEN || "";
   assert(token.length >= 20, "HF_TOKEN is missing or too short; private V2.1 checkpoint storage cannot be verified.");
   const repoId = "Sherlockpoo/sherlock-ai-v2-1-checkpoints";
@@ -189,6 +199,15 @@ async function readCloudCheckpoint() {
   assert(metrics.status && Array.isArray(metrics.history) && metrics.history.length <= 2500,
     "Public Hugging Face metrics document structure or retention limit is invalid.");
 
+  return {
+    token, repoId, metricsRepoId, resolveBase, headers,
+    metricsSummary:{repository:metricsRepoId,public:true,historyRows:metrics.history.length,updatedAt:metrics.updated_at || null}
+  };
+}
+
+async function readCloudCheckpoint(storeContext = null) {
+  const stores = storeContext || await verifyCloudStores();
+  const {repoId,resolveBase,headers,metricsSummary} = stores;
   async function readCheckpointSlot(slot) {
     const response = await fetch(resolveBase + "/" + repoId + "/resolve/main/v2.1/" + slot + "/checkpoint.json",
       {headers,redirect:"follow",signal:AbortSignal.timeout(30000)});
@@ -202,7 +221,6 @@ async function readCloudCheckpoint() {
       throw error;
     }
   }
-  const metricsSummary = {repository:metricsRepoId,public:true,historyRows:metrics.history.length,updatedAt:metrics.updated_at || null};
   let latestDocument = null, latestError = null;
   try { latestDocument = await readCheckpointSlot("latest"); }
   catch (error) {
@@ -223,23 +241,50 @@ async function readCloudCheckpoint() {
       const checkpoint = validateCheckpoint(previousDocument);
       return {available:true,source:"previous",fallback:true,store:"huggingface-private",repository:repoId,metrics:metricsSummary,...checkpoint};
     } catch (error) {
-      throw new Error("Latest private checkpoint was missing or invalid (" +
-        String(latestError && (latestError.message || latestError) || "not found").slice(0,250) +
-        "), and the previous checkpoint failed validation (" +
-        String(error.message || error).slice(0,350) + ").");
+      return {
+        available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary,
+        reason:"Latest private checkpoint was missing or invalid (" +
+          String(latestError && (latestError.message || latestError) || "not found").slice(0,250) +
+          "), and the previous checkpoint failed validation (" +
+          String(error.message || error).slice(0,350) + ")."
+      };
     }
   }
   if (latestError) {
-    throw new Error("Latest private checkpoint failed validation and no previous checkpoint is available: " +
-      String(latestError.message || latestError).slice(0,400));
+    return {
+      available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary,
+      reason:"Latest private checkpoint failed validation and no previous checkpoint is available: " +
+        String(latestError.message || latestError).slice(0,400)
+    };
   }
-  return {available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary};
+  return {available:false,store:"huggingface-private",repository:repoId,metrics:metricsSummary,
+    reason:"No latest or previous compatible private checkpoint was found."};
 }
-
 async function main() {
   const config = verifyTrainingConfiguration();
   const corpus = await verifyCorpus();
-  const checkpoint = await readCloudCheckpoint();
+  const stores = await verifyCloudStores();
+  const manualResumePath = String(process.env.SH_CLOUD_RESUME || "").trim();
+  let checkpoint;
+  if (manualResumePath) {
+    const resolvedResumePath = path.resolve(root, manualResumePath);
+    assert(fs.existsSync(resolvedResumePath), "The selected manual resume checkpoint artifact is missing.");
+    const manualDocument = JSON.parse(fs.readFileSync(resolvedResumePath, "utf8"));
+    checkpoint = {
+      available: true,
+      source: "manual-artifact",
+      store: "workflow-artifact",
+      metrics: stores.metricsSummary,
+      ...validateCheckpoint(manualDocument)
+    };
+  } else {
+    checkpoint = await readCloudCheckpoint(stores);
+  }
+  const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
+  if (!checkpoint.available && !freshModelApprovalGranted) {
+    fail("No compatible private V2.1 checkpoint is available. Fresh-model training is blocked unless allow_fresh_model is explicitly approved. " +
+      String(checkpoint.reason || "").slice(0,500));
+  }
   const result = {
     event: "cloud-training-preflight-passed",
     readOnly: true,
@@ -248,7 +293,8 @@ async function main() {
     corpus,
     trainingConfig: config,
     checkpoint,
-    requiresFreshModelApproval: !checkpoint.available
+    requiresFreshModelApproval: !checkpoint.available && !freshModelApprovalGranted,
+    freshModelApprovalGranted: !checkpoint.available && freshModelApprovalGranted
   };
   process.stdout.write(JSON.stringify(result) + "\n");
 }
