@@ -222,11 +222,6 @@ body :is(button,input,select,textarea):disabled{opacity:.58!important;cursor:not
 
 /* v0.27.4 · final interface refinement
    Reduce dashboard noise, strengthen hierarchy and make the mobile drawer usable. */
-:root{
-  --human-radius-sm:8px;
-  --human-radius-md:12px;
-  --human-radius-lg:16px;
-}
 html{scroll-padding-top:20px;scroll-behavior:smooth}
 body{background:var(--human-bg)!important}
 .app{width:min(1480px,100%)!important;padding:22px clamp(15px,2.4vw,34px) calc(42px + env(safe-area-inset-bottom))!important}
