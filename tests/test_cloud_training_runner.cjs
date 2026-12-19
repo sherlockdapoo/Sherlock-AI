@@ -214,6 +214,24 @@ test("CPU runner falls back to the previous private checkpoint when latest is co
   }
 });
 
+test("explicit fresh-model approval can recover when both remote checkpoint slots are incompatible",{timeout:1000000},async()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-corrupt-slots-"));
+ const checkpoint=path.join(directory,"checkpoint.json");
+ const store=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1");
+ try{
+  for(const slot of ["latest","previous"]){
+   const target=path.join(store,slot);
+   fs.mkdirSync(target,{recursive:true});
+   fs.writeFileSync(path.join(target,"checkpoint.json"),JSON.stringify({corrupt:true}));
+  }
+  const log=await runSession(checkpoint,"");
+  assert.match(log,/"event":"checkpoint-incompatible"/);
+  assert.match(log,/"event":"training-complete"/);
+  const saved=JSON.parse(fs.readFileSync(checkpoint,"utf8"));
+  assert.equal(saved.metadata.batchSize,32);
+ }finally{fs.rmSync(directory,{recursive:true,force:true});}
+});
+
 test("manual resume artifact overrides damaged remote latest and previous checkpoint slots",{timeout:1000000},async()=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-manual-recovery-"));
  const checkpoint=path.join(directory,"checkpoint.json");
