@@ -17,7 +17,7 @@ test("Cloud Training is the default home and Settings remains reachable", () => 
   assert.ok(html.includes('id="neuralPanel"'));
   assert.ok(html.includes('id="legacyNeuralLink"'));
   assert.ok(html.includes('id="cloudStartAction"'));
-  assert.ok(html.includes('id="cloudManageAction"'));
+  assert.ok(html.includes('id="cloudStopAction"'));
 });
 
 test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", () => {
@@ -33,7 +33,7 @@ test("Cloud dashboard reads public Hugging Face metrics and shows diagnostics", 
   assert.ok(html.includes("runtime_profile"));
   assert.ok(html.includes("comparable_diagnostics"));
   assert.ok(html.includes("Worker Bottleneck Profile"));
-  assert.ok(html.includes("v0.26.4"));
+  assert.ok(html.includes("v0.27.3"));
   assert.ok(html.includes('session_minutes:parts.join(",")'));
   assert.ok(html.includes('METRICS_URL+"?t="+Date.now()'));
   assert.ok(html.includes("id=\"cloudDurationHours\""));
@@ -161,3 +161,12 @@ test("Duration controls use the page palette and have no copy-settings action",(
  assert.ok(html.includes(".duration-launcher input{width:100%;min-height:48px"));
 });
 
+
+test("Cloud training controls contain only Start and Stop with continuous checkpointed sessions",()=>{
+ assert.ok(html.includes('id="cloudStartAction" type="button">Start training</button>'));
+ assert.ok(html.includes('id="cloudStopAction" type="button">Stop training</button>'));
+ assert.doesNotMatch(html,/cloudDurationHours|cloudDurationMinutes|cloudDurationPlan|parseTrainingDuration/);
+ assert.ok(html.includes('session_minutes:"345,345,345"'));
+ assert.ok(html.includes('"/api/training/stop"'));
+ assert.ok(html.includes("It will continue through checkpointed sessions until you press Stop training"));
+});
