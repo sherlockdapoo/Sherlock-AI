@@ -11,6 +11,30 @@ test("CPU worker uses the tuned slice size while retaining exact per-batch step-
   assert.match(source, /if \(activeMaxSteps > 0 && steps - runStartSteps >= activeMaxSteps\)/);
 });
 
+test("forward pass reuses cached embedding views and refreshes them after checkpoint restore", () => {
+  const worker = createWorker();
+  const result = vm.runInContext(`(() => {
+    parameters.fill(0);
+    for (let j = 0; j < EMBED; j++) parameters[EMBED_OFFSET + 7 * EMBED + j] = 700 + j;
+    contextCodes.fill(7);
+    const firstView = embeddingRowViews[7];
+    forwardContext(false);
+    const firstValues = Array.from(inputVector.slice(0, EMBED));
+    forwardContext(false);
+    const reusedView = firstView === embeddingRowViews[7];
+    parameters = new Float32Array(PARAMS);
+    for (let j = 0; j < EMBED; j++) parameters[EMBED_OFFSET + 7 * EMBED + j] = 7000 + j;
+    refreshEmbeddingRowViews();
+    const refreshedView = firstView !== embeddingRowViews[7];
+    forwardContext(false);
+    return {firstValues, restoredValues: Array.from(inputVector.slice(0, EMBED)), reusedView, refreshedView};
+  })()`, worker.context);
+  assert.deepEqual(result.firstValues, Array.from({length: 12}, (_, j) => 700 + j));
+  assert.deepEqual(result.restoredValues, Array.from({length: 12}, (_, j) => 7000 + j));
+  assert.equal(result.reusedView, true, "normal forward passes must reuse the same embedding row view");
+  assert.equal(result.refreshedView, true, "restoring parameters must rebuild views against the restored array");
+});
+
 function createWorker() {
   const messages = [];
   const timers = [];
