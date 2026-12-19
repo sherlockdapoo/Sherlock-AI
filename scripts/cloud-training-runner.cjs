@@ -233,9 +233,9 @@ function queueCloudCheckpoint(doc) {
       } catch (error) {
         // A failed backup must not invalidate a successfully persisted latest
         // checkpoint. Keep the existing previous slot untouched and continue.
-        process.stderr.write(JSON.stringify({event:"cloud-checkpoint-previous-warning",
+        process.stdout.write(JSON.stringify({event:"cloud-checkpoint-previous-warning",
           error:String(error.message || error).slice(0,500),
-          latestCheckpointPersisted:true}) + "\\n");
+          latestCheckpointPersisted:true}) + "\n");
       } finally {
         fs.rmSync(previousFile, {force:true});
       }
