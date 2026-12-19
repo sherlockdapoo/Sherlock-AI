@@ -201,6 +201,32 @@ test("CPU runner falls back to the previous private checkpoint when latest is co
   }
 });
 
+test("manual resume artifact overrides damaged remote latest and previous checkpoint slots",{timeout:1000000},async()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-manual-recovery-"));
+ const checkpoint=path.join(directory,"checkpoint.json");
+ const manual=path.join(directory,"manual-checkpoint.json");
+ const store=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1");
+ try{
+  await runSession(checkpoint,"");
+  fs.copyFileSync(checkpoint,manual);
+  for(const slot of ["latest","previous"]){
+   const target=path.join(store,slot);
+   fs.mkdirSync(target,{recursive:true});
+   fs.writeFileSync(path.join(target,"checkpoint.json"),JSON.stringify({corrupt:true}));
+  }
+  const log=await runSession(checkpoint,manual);
+  assert.match(log,/"event":"checkpoint-restored","source":"manual-artifact"/);
+  assert.match(log,/"event":"training-complete"/);
+  const latest=JSON.parse(fs.readFileSync(path.join(store,"latest","checkpoint.json"),"utf8"));
+  assert.equal(latest.metadata.batchSize,32);
+  assert.equal(latest.metadata.weightDecay,0.0001);
+  const previous=JSON.parse(fs.readFileSync(path.join(store,"previous","checkpoint.json"),"utf8"));
+  assert.equal(previous.model_buffer_sha256,JSON.parse(fs.readFileSync(manual,"utf8")).model_buffer_sha256);
+ }finally{
+  fs.rmSync(directory,{recursive:true,force:true});
+ }
+});
+
 test("public metrics upload failures do not fail durable private checkpoint saves", {timeout: 1000000}, async () => {
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),"sherlock-cloud-metrics-upload-failure-"));
   const checkpoint=path.join(directory,"checkpoint.json");
