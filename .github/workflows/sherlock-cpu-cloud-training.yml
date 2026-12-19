@@ -44,10 +44,20 @@ on:
         required: false
         default: false
         type: boolean
+      auto_continue:
+        description: "Automatically queue the next checkpoint-resuming workflow after all sessions finish. Cancel the queued/running workflow in Actions to stop."
+        required: true
+        default: true
+        type: boolean
+      continuation_count:
+        description: "Internal continuation counter; do not change for normal starts."
+        required: true
+        default: "0"
+        type: string
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 concurrency:
   group: sherlock-cpu-cloud-training
@@ -65,6 +75,16 @@ jobs:
       SH_CLOUD_ALLOW_FRESH_MODEL: ${{ inputs.allow_fresh_model && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Restore verified V2.1 corpus cache
+        uses: actions/cache@v4
+        with:
+          path: data/public-conversation-v2.1/*.txt
+          key: sherlock-v2.1-corpus-${{ hashFiles('data/public-conversation-v2.1/range-index.json', 'data/public-conversation-v2.1/manifest.json') }}
+      - name: Cache Python package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: sherlock-hf-pip-${{ runner.os }}-huggingface-hub-v1
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -131,6 +151,16 @@ jobs:
       SH_CLOUD_DETAILED_PROFILE: ${{ inputs.detailed_profile && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Restore verified V2.1 corpus cache
+        uses: actions/cache@v4
+        with:
+          path: data/public-conversation-v2.1/*.txt
+          key: sherlock-v2.1-corpus-${{ hashFiles('data/public-conversation-v2.1/range-index.json', 'data/public-conversation-v2.1/manifest.json') }}
+      - name: Cache Python package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: sherlock-hf-pip-${{ runner.os }}-huggingface-hub-v1
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -186,6 +216,16 @@ jobs:
       SH_CLOUD_DETAILED_PROFILE: ${{ inputs.detailed_profile && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Restore verified V2.1 corpus cache
+        uses: actions/cache@v4
+        with:
+          path: data/public-conversation-v2.1/*.txt
+          key: sherlock-v2.1-corpus-${{ hashFiles('data/public-conversation-v2.1/range-index.json', 'data/public-conversation-v2.1/manifest.json') }}
+      - name: Cache Python package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: sherlock-hf-pip-${{ runner.os }}-huggingface-hub-v1
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -228,3 +268,48 @@ jobs:
           path: ./cloud-checkpoint/checkpoint.json
           if-no-files-found: error
           retention-days: 30
+
+  continue-training:
+    needs: [train-1, train-2, train-3]
+    if: >-
+      ${{ always() &&
+          needs.train-1.result == 'success' &&
+          (needs.train-2.result == 'success' || needs.train-2.result == 'skipped') &&
+          (needs.train-3.result == 'success' || needs.train-3.result == 'skipped') &&
+          inputs.auto_continue &&
+          inputs.max_steps == '0' &&
+          fromJSON(inputs.continuation_count) < 1000 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Queue next checkpoint-resuming training workflow
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const current = context.payload.inputs || {};
+            const count = Number(current.continuation_count || 0);
+            if (!Number.isSafeInteger(count) || count < 0 || count >= 1000) {
+              core.setFailed("Continuation counter is invalid or reached its safety ceiling.");
+              return;
+            }
+            // Let the current concurrency slot release before the next run queues.
+            await new Promise(resolve => setTimeout(resolve, 15000));
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "sherlock-cpu-cloud-training.yml",
+              ref: "main",
+              inputs: {
+                sessions: String(current.sessions || "3"),
+                resume_run_id: "",
+                resume_session: "3",
+                training_minutes: String(current.training_minutes || "345"),
+                session_minutes: String(current.session_minutes || ""),
+                max_steps: "0",
+                detailed_profile: String(current.detailed_profile || "false"),
+                allow_fresh_model: "false",
+                auto_continue: "true",
+                continuation_count: String(count + 1)
+              }
+            });
+            core.notice("Next training workflow queued. It will restore the latest compatible private Hugging Face checkpoint.");
