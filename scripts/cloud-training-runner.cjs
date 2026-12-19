@@ -117,6 +117,13 @@ async function restoreTrainingSeriesId() {
   } finally {
     fs.rmSync(metricsDownload, {force:true});
   }
+  // An explicitly selected artifact is the recovery source of truth. Do not
+  // let a corrupt remote latest/previous checkpoint prevent that manual restore.
+  if (process.env.SH_CLOUD_RESUME) {
+    remoteResumeCheckpoint = null;
+    previousRemoteCheckpoint = null;
+    return;
+  }
   const remotePath = checkpointPath + ".hf-download";
   const downloaded = runHfCheckpointStore("download", remotePath);
   let doc = null;
@@ -543,6 +550,7 @@ async function main(){
   const resumeDocument = resumePath
     ? JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"))
     : remoteResumeCheckpoint;
+  if (resumePath && resumeDocument) previousRemoteCheckpoint = resumeDocument;
   const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   if (!resumeDocument && !freshModelApprovalGranted) {
     throw new Error("No compatible saved checkpoint was found. Refusing to start a fresh model without explicit allow_fresh_model approval.");
