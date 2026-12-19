@@ -502,10 +502,15 @@ function restorePayload(doc) {
   const m=doc.metadata;
   if (!m || m.optimizer !== "adamw")
     throw new Error("Checkpoint optimizer is incompatible; expected AdamW.");
+  if (m.batchSize !== undefined && Number(m.batchSize) !== 32)
+    throw new Error("Checkpoint batch size does not match the preserved 32-token configuration.");
+  if (m.weightDecay !== undefined && Number(m.weightDecay) !== 0.0001)
+    throw new Error("Checkpoint weight decay does not match the preserved 0.0001 configuration.");
   if (!Number.isFinite(Number(m.learningRate)) || !supportedLearningRates.has(Number(m.learningRate)))
     throw new Error("Checkpoint learning rate is unsupported by the worker; refusing a silent reset.");
   return {type:"load-model",checkpointVersion:12,parameterCount,modelBuffer:ab(bytes),
-    optimizer:m.optimizer,learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
+    optimizer:m.optimizer,batchSize:Number(m.batchSize||32),weightDecay:Number(m.weightDecay??0.0001),
+    learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
     validationLoss:m.validationLoss,bestValidationLoss:m.bestValidationLoss,perplexity:m.perplexity,
     evaluations:m.evaluations,validationSamples:m.validationSamples,steps:m.steps,examples:m.examples,
     totalExamples:m.totalExamples,loss:m.loss,bestMacroValidationLoss:m.bestMacroValidationLoss,
