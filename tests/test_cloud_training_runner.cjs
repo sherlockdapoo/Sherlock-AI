@@ -31,14 +31,15 @@ test("cloud remote retry and log formatting guards remain correct", () => {
 
 test("worker, runner and preflight use the same supported learning-rate set",()=>{
  const readRates=(source,name)=>{
-  const match=source.match(new RegExp("const "+name+" = new Set\\\\(\\\\[([\\\\s\\\\S]*?)\\\\]\\\\)"));
-  assert.ok(match,"missing supported learning-rate set: "+name);
-  return [...match[1].matchAll(/0\\.\\d+/g)].map(value=>Number(value[0])).sort((a,b)=>a-b);
+  const start=source.indexOf("const "+name+" = new Set([");
+  assert.ok(start>=0,"missing supported learning-rate set: "+name);
+  const end=source.indexOf("]);",start);
+  assert.ok(end>start,"unterminated supported learning-rate set: "+name);
+  return [...source.slice(start,end).matchAll(/\d+\.\d+/g)].map(value=>Number(value[0])).sort((a,b)=>a-b);
  };
  assert.deepEqual(readRates(runnerSource,"supportedLearningRates"),readRates(preflightSource,"supportedLearningRates"));
  assert.deepEqual(readRates(runnerSource,"supportedLearningRates"),readRates(workerSource,"SUPPORTED_LEARNING_RATES"));
 });
-
 test("fresh model bootstrap requires an explicit workflow approval",()=>{
   assert.match(trainingWorkflow,/allow_fresh_model:[\s\S]*?required: false[\s\S]*?default: false[\s\S]*?type: boolean/);
   assert.match(trainingWorkflow,/SH_CLOUD_ALLOW_FRESH_MODEL: \$\{\{ inputs\.allow_fresh_model && '1' \|\| '0' \}\}/);
