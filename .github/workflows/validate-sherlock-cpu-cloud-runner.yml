@@ -44,6 +44,7 @@ on:
       - '.github/workflows/sherlock-cpu-cloud-preflight.yml'
       - 'data/public-conversation-v2.1/**'
       - 'neural-worker-v02149.js'
+      - 'tests/test_worker_starts_training_immediately.cjs'
       - 'task-family-classifier-v1.js'
       - 'data/public-conversation-v2/**'
 
