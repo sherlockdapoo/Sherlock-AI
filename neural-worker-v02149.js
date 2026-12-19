@@ -964,7 +964,7 @@ function postLatestCheckpoint() {
     bestValidationLoss: Number.isFinite(bestValidationLoss) ? bestValidationLoss : null,
     perplexity: latestPerplexity, evaluations: evaluationCount, validationSamples,
     steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: lossInitialized ? movingLoss : null,
-    batchSize: activeBatchSize, weightDecay: activeOptimizer === "adamw" ? ADAMW_WEIGHT_DECAY : 0,
+    batchSize: activeBatchSize,
     bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
     bestCheckpointSteps: bestSteps,
     validationChecksWithoutImprovement,
