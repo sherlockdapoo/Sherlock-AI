@@ -20,6 +20,11 @@ const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_M
 const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
 const detailedProfiling = process.env.SH_CLOUD_DETAILED_PROFILE === "1";
 const parameterCount = 167008;
+const supportedLearningRates = new Set([
+  0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875,
+  0.00025, 0.0003125, 0.000375, 0.0005, 0.000625, 0.00075,
+  0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005
+]);
 const hfCheckpointScript = path.join(root, "scripts/hf-checkpoint-store.py");
 function runHfCheckpointStore(action, file) {
   if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for private V2.1 checkpoint storage.");
