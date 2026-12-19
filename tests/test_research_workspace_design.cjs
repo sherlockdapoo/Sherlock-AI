@@ -162,3 +162,20 @@ test("website and Playground local asset and ARIA references resolve",()=>{
   }
  }
 });
+
+
+test("retired Neural Lab and benchmark DOM references are guarded",()=>{
+ const referenced=[...html.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)].map(match=>match[1]);
+ const ids=new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match=>match[1]));
+ const missing=[...new Set(referenced.filter(id=>!ids.has(id)))].sort();
+ const expected=[
+  "benchmarkFrame","gsm8kBenchmarkAccuracy","gsm8kBenchmarkBtn","gsm8kBenchmarkComparison",
+  "gsm8kBenchmarkHistory","gsm8kBenchmarkLoss","gsm8kBenchmarkSamples","gsm8kBenchmarkStatus",
+  "networkCanvas","networkConnectionCount","networkMaxActivation","networkTopCharacter","networkVisualStatus"
+ ].sort();
+ assert.deepEqual(missing,expected);
+ assert.match(html,/if \(!benchmarkFrame\) return;/);
+ assert.match(html,/const canvas = \$\('networkCanvas'\);\s*if \(!canvas\) return;/);
+ assert.match(html,/const benchmarkStatus = \$\('gsm8kBenchmarkStatus'\);\s*const benchmarkButton = \$\('gsm8kBenchmarkBtn'\);\s*if \(!benchmarkStatus \|\| !benchmarkButton\) return;/);
+ assert.match(html,/const accuracy = \$\('gsm8kBenchmarkAccuracy'\);\s*if \(!accuracy\) return;/);
+});
