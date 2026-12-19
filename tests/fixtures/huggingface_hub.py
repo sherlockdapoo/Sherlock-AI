@@ -20,6 +20,8 @@ class HfApi:
             raise RuntimeError("HTTP 429 Too Many Requests")
         if repo_type == "dataset" and os.environ.get("SH_HF_TEST_FAIL_METRICS_UPLOAD") == "1":
             raise RuntimeError("simulated public metrics upload failure")
+        if path_in_repo == "v2.1/previous/checkpoint.json" and os.environ.get("SH_HF_TEST_FAIL_PREVIOUS_UPLOAD") == "1":
+            raise RuntimeError("HTTP 429 Too Many Requests (simulated previous-slot rate limit)")
         if _UPLOAD_429_REMAINING > 0:
             _UPLOAD_429_REMAINING -= 1
             raise RuntimeError("HTTP 429 Too Many Requests")
