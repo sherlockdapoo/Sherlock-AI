@@ -58,7 +58,7 @@ test("full cloud metric history remains intact and chart decimation preserves en
 
 test("Playground is versioned and retains its device-local inference contract",()=>{
  assert.ok(playground.includes("<title>Sherlock AI · Playground 1.44</title>"));
- assert.ok(playground.includes("PLAYGROUND 1.43"));
+ assert.ok(playground.includes("PLAYGROUND 1.44"));
  assert.ok(playground.includes("Saved on this device"));
  assert.ok(playground.includes("findSavedCheckpoint"));
  assert.ok(playground.includes("Retry requested. Checking this browser"));
@@ -71,8 +71,8 @@ test("Playground is versioned and retains its device-local inference contract",(
  assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase|fetchCloudCheckpoint|playground-model-checkpoint/);
  assert.match(playground,/<link rel="stylesheet" href="workspace\.css\?v=1\.43">/);
  assert.ok(playgroundCss.includes("--bg:#f1f2ed"));
- assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.43</title>"));
- assert.ok(runtimeValidator.includes("PLAYGROUND 1.43"));
+ assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.44</title>"));
+ assert.ok(runtimeValidator.includes("PLAYGROUND 1.44"));
  assert.ok(playground.includes("playground-stage-label"));
 });
 
