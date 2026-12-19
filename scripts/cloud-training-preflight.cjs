@@ -156,6 +156,10 @@ function validateCheckpoint(doc) {
     bytes.length === doc.model_buffer_bytes, "Latest checkpoint byte length is invalid.");
   assert(sha256(bytes) === doc.model_buffer_sha256, "Latest checkpoint SHA-256 is invalid.");
   assert(doc.metadata && doc.metadata.optimizer === "adamw", "Latest checkpoint was not saved with AdamW.");
+  if (doc.metadata.batchSize !== undefined)
+    assert(Number(doc.metadata.batchSize) === 32, "Latest checkpoint batch size does not match the preserved 32-token configuration.");
+  if (doc.metadata.weightDecay !== undefined)
+    assert(Number(doc.metadata.weightDecay) === 0.0001, "Latest checkpoint weight decay does not match the preserved 0.0001 configuration.");
   const learningRate = Number(doc.metadata.learningRate);
   assert(Number.isFinite(learningRate) && supportedLearningRates.has(learningRate),
     "Latest checkpoint learning rate is unsupported by the worker; refusing a silent reset.");
