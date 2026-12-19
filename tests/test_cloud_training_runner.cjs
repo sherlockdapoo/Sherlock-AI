@@ -10,6 +10,8 @@ const root = path.join(__dirname, "..");
 const runner = path.join(root, "scripts", "cloud-training-runner.cjs");
 
 const runnerSource = fs.readFileSync(runner, "utf8");
+const preflightSource = fs.readFileSync(path.join(root, "scripts", "cloud-training-preflight.cjs"), "utf8");
+const workerSource = fs.readFileSync(path.join(root, "neural-worker-v02149.js"), "utf8");
 const trainingWorkflow = fs.readFileSync(path.join(root, ".github/workflows/sherlock-cpu-cloud-training.yml"), "utf8");
 const metricsStoreSource = fs.readFileSync(path.join(root, "scripts", "hf-metrics-store.py"), "utf8");
 
@@ -25,6 +27,16 @@ test("cloud remote retry and log formatting guards remain correct", () => {
   assert.match(warningLogLine, /\\n"\);$/, "warning events must end with a real newline");
   assert.match(metricsStoreSource, /history exceeds the 2500-row retention limit/);
   assert.doesNotMatch(metricsStoreSource, /history exceeds the 500-row retention limit/);
+});
+
+test("worker, runner and preflight use the same supported learning-rate set",()=>{
+ const readRates=(source,name)=>{
+  const match=source.match(new RegExp("const "+name+" = new Set\\\\(\\\\[([\\\\s\\\\S]*?)\\\\]\\\\)"));
+  assert.ok(match,"missing supported learning-rate set: "+name);
+  return [...match[1].matchAll(/0\\.\\d+/g)].map(value=>Number(value[0])).sort((a,b)=>a-b);
+ };
+ assert.deepEqual(readRates(runnerSource,"supportedLearningRates"),readRates(preflightSource,"supportedLearningRates"));
+ assert.deepEqual(readRates(runnerSource,"supportedLearningRates"),readRates(workerSource,"SUPPORTED_LEARNING_RATES"));
 });
 
 test("fresh model bootstrap requires an explicit workflow approval",()=>{
