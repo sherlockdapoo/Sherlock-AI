@@ -210,6 +210,8 @@ test("public metrics upload failures do not fail durable private checkpoint save
     const latest=path.join(directory,"hf-store","Sherlockpoo","sherlock-ai-v2-1-checkpoints","v2.1","latest","checkpoint.json");
     const saved=JSON.parse(fs.readFileSync(latest,"utf8"));
     assert.equal(saved.metadata.steps,1);
+    assert.equal(saved.metadata.batchSize,32);
+    assert.equal(saved.metadata.weightDecay,0.0001);
     assert.equal(saved.dataset_revision,"sherlock-public-conversation-v2.1-2026-12");
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
