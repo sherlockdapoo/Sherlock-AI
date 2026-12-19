@@ -38,11 +38,16 @@ test("cloud telemetry controls and existing graph bindings remain present",()=>{
  assert.doesNotMatch(html,/SUPABASE|Supabase|supabase/);
  assert.ok(css.includes("v0.27.1"));
  assert.match(html,/canvas\.onpointermove/);
- assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,2);
+ assert.equal((html.match(/class="cloud-chart-tooltip"/g)||[]).length,3);
  assert.ok(html.includes("tooltip.textContent"));
  assert.ok(html.includes('event.pointerType!=="touch"'));
  assert.match(html,/options\.steps\?\.length/);
  assert.match(html,/Update 1 → /);
+ assert.ok(html.includes('id="cloudAccuracyChart"'));
+ assert.ok(html.includes('id="cloudAccuracyRange"'));
+ assert.ok(html.includes("fixedMin:0,fixedMax:100"));
+ assert.ok(html.includes("Number(row.accuracy)"));
+ assert.ok(html.includes("No validation accuracy samples have been published yet"));
 });
 
 test("full cloud metric history remains intact and chart decimation preserves endpoints",()=>{
