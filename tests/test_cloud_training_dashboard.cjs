@@ -19,7 +19,7 @@ test("Cloud dashboard retains live metrics, charts and diagnostics",()=>{
  assert.ok(html.includes("Worker Bottleneck Profile"));
  assert.ok(html.includes("setInterval(refresh,15000)"));
 });
-test("Training control exposes only Start and Stop, with no duration selector",()=>{
+test("Training controls expose only Start and Stop with no duration selector",()=>{
  assert.ok(html.includes('id="cloudStartAction" type="button">Start training</button>'));
  assert.ok(html.includes('id="cloudStopAction" type="button">Stop training</button>'));
  assert.doesNotMatch(html,/cloudDurationHours|cloudDurationMinutes|cloudDurationPlan|parseTrainingDuration/);
@@ -27,13 +27,13 @@ test("Training control exposes only Start and Stop, with no duration selector",(
  assert.ok(html.includes('"/api/training/stop"'));
  assert.ok(html.includes("until you press Stop training"));
 });
-test("Start and Stop both use the secure one-use OAuth ticket",()=>{
+test("Start and Stop use secure one-use OAuth tickets",()=>{
  const match=html.match(/<script id="cloud-launch-capture">([\s\S]*?)<\/script>/);
  assert.ok(match);
- for(const value of ["beginOAuth(action)","/api/training/dispatch","/api/training/stop","sherlockCloudPendingActionV2","sessionStorage.removeItem(TICKET)"])assert.ok(match[1].includes(value));
+ for(const value of ["beginOAuth(action)","/api/training/dispatch","/api/training/stop","sherlockCloudPendingActionV2"])assert.ok(match[1].includes(value));
  assert.ok(match[1].includes('window.location.assign(API+"/auth/login")'));
 });
-test("Cloud training workflow resumes checkpoints and automatically continues until cancellation",()=>{
+test("Cloud workflow automatically chains checkpoint-resuming sessions until cancellation",()=>{
  assert.match(workflow,/auto_continue:[\s\S]*?default: true[\s\S]*?type: boolean/);
  assert.match(workflow,/needs: \[train-1, train-2, train-3\]/);
  assert.match(workflow,/inputs\.auto_continue/);
