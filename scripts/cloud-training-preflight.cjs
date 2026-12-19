@@ -249,9 +249,8 @@ async function readCloudCheckpoint() {
 async function main() {
   const config = verifyTrainingConfiguration();
   const corpus = await verifyCorpus();
-  const remoteCheckpoint = await readCloudCheckpoint();
-  let checkpoint = remoteCheckpoint;
   const manualResumePath = String(process.env.SH_CLOUD_RESUME || "").trim();
+  let checkpoint;
   if (manualResumePath) {
     const resolvedResumePath = path.resolve(root, manualResumePath);
     assert(fs.existsSync(resolvedResumePath), "The selected manual resume checkpoint artifact is missing.");
@@ -262,6 +261,8 @@ async function main() {
       store: "workflow-artifact",
       ...validateCheckpoint(manualDocument)
     };
+  } else {
+    checkpoint = await readCloudCheckpoint();
   }
   const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   if (!checkpoint.available && !freshModelApprovalGranted) {
