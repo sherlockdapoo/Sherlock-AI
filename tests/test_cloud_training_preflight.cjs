@@ -115,6 +115,24 @@ test("preflight blocks a fresh model when no compatible checkpoint or explicit a
   }finally{await new Promise(resolve=>mock.server.close(resolve));}
 });
 
+test("manual checkpoint recovery still verifies private and public Hugging Face stores",{timeout:1000000},async()=>{
+  const directory=fs.mkdtempSync(path.join(root,"tests",".manual-resume-metrics-"));
+  const resumePath=path.join(directory,"checkpoint.json");
+  fs.writeFileSync(resumePath,JSON.stringify({placeholder:true}));
+  const mock=await mockHuggingFace(null,{metricsPrivate:true});
+  try{
+    await assert.rejects(
+      runPreflight(mock.base,{resumePath}),
+      /V2\.1 metrics repository must be public/
+    );
+    assert.ok(mock.calls.some(call=>call.url==="/api/models/Sherlockpoo/sherlock-ai-v2-1-checkpoints"));
+    assert.ok(mock.calls.some(call=>call.url==="/api/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics"));
+  }finally{
+    await new Promise(resolve=>mock.server.close(resolve));
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
+});
+
 test("preflight rejects a metrics repository that is not public",{timeout:1000000},async()=>{
   const mock=await mockHuggingFace(null,{metricsPrivate:true});
   try{await assert.rejects(runPreflight(mock.base),/V2.1 metrics repository must be public/);}
