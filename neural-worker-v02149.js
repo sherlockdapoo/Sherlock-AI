@@ -963,7 +963,8 @@ function postLatestCheckpoint() {
     validationLoss: latestValidationLoss,
     bestValidationLoss: Number.isFinite(bestValidationLoss) ? bestValidationLoss : null,
     perplexity: latestPerplexity, evaluations: evaluationCount, validationSamples,
-    steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: lossInitialized ? movingLoss : null, batchSize: activeBatchSize,
+    steps, examples: examplesSeen, totalExamples: totalExamplesSeen, loss: lossInitialized ? movingLoss : null,
+    batchSize: activeBatchSize, weightDecay: activeOptimizer === "adamw" ? ADAMW_WEIGHT_DECAY : 0,
     bestMacroValidationLoss: Number.isFinite(bestMacroValidationLoss) ? bestMacroValidationLoss : null,
     bestCheckpointSteps: bestSteps,
     validationChecksWithoutImprovement,
@@ -2313,6 +2314,10 @@ self.addEventListener("message", async event => {
       initialized = true;
       self.postMessage({type: "ready", parameters: PARAMS, ...dataInfo});
     } else if (message.type === "load-model") {
+      if (message.batchSize !== undefined && Number(message.batchSize) !== DEFAULT_BATCH_SIZE)
+        throw new Error("Saved checkpoint batch size does not match the worker's 32-token configuration.");
+      if (message.weightDecay !== undefined && Number(message.weightDecay) !== ADAMW_WEIGHT_DECAY)
+        throw new Error("Saved checkpoint weight decay does not match the worker's AdamW configuration.");
       activeOptimizer = message.optimizer === "adamw" ? "adamw" : "adam";
       activeLearningRate = parseLearningRate(message.learningRate, "Saved checkpoint learning rate");
       activeBatchSize = DEFAULT_BATCH_SIZE;
