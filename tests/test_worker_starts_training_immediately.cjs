@@ -13,7 +13,7 @@ test("CPU worker uses the tuned slice size while retaining exact per-batch step-
 
 test("forward pass reuses cached embedding views and refreshes them after checkpoint restore", () => {
   const worker = createWorker();
-  const result = vm.runInContext(`(() => {
+  const result = JSON.parse(vm.runInContext(`JSON.stringify((() => {
     parameters.fill(0);
     for (let j = 0; j < EMBED; j++) parameters[EMBED_OFFSET + 7 * EMBED + j] = 700 + j;
     contextCodes.fill(7);
@@ -28,7 +28,7 @@ test("forward pass reuses cached embedding views and refreshes them after checkp
     const refreshedView = firstView !== embeddingRowViews[7];
     forwardContext(false);
     return {firstValues, restoredValues: Array.from(inputVector.slice(0, EMBED)), reusedView, refreshedView};
-  })()`, worker.context);
+  })())`, worker.context));
   assert.deepEqual(result.firstValues, Array.from({length: 12}, (_, j) => 700 + j));
   assert.deepEqual(result.restoredValues, Array.from({length: 12}, (_, j) => 7000 + j));
   assert.equal(result.reusedView, true, "normal forward passes must reuse the same embedding row view");
