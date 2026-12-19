@@ -10,8 +10,9 @@ cloud-training workflow without putting any GitHub token in browser JavaScript.
 - A separate fine-grained GitHub token is stored only in the Render environment. It is restricted to the single Sherlock-AI repository and Actions read/write permission.
 - The browser receives only a random, single-use launch ticket that expires after two minutes.
 - The ticket is sent to the static site in the URL fragment, which is not sent in HTTP requests or referrer headers.
-- The dispatch endpoint requires the exact GitHub Pages Origin, validates inputs, checks for queued/running workflows, and enforces a cooldown.
+- The dispatch endpoint requires the exact GitHub Pages Origin, validates inputs, checks for queued/running workflows, serializes concurrent dispatch attempts, and enforces a cooldown.
 - No training job is started automatically by deployment or health checks.
+- Short-lived OAuth launch tickets and the dispatch lock are process-local; keep this Render service at one instance. Horizontal scaling requires shared ticket/lock storage.
 
 ## Render deployment
 
