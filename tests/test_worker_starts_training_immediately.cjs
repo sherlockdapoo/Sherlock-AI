@@ -14,6 +14,7 @@ test("CPU worker uses the tuned slice size while retaining exact per-batch step-
 test("forward pass reuses cached embedding views and refreshes them after checkpoint restore", () => {
   const worker = createWorker();
   const result = JSON.parse(vm.runInContext(`JSON.stringify((() => {
+    vocabularySize = VOCAB;
     parameters.fill(0);
     for (let j = 0; j < EMBED; j++) parameters[EMBED_OFFSET + 7 * EMBED + j] = 700 + j;
     contextCodes.fill(7);
