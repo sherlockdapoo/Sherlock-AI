@@ -226,5 +226,28 @@ class LauncherSecurityTests(unittest.TestCase):
         self.assertTrue(all(ticket not in main.tickets for ticket in tickets))
 
 
+
+    def test_stop_cancels_queued_and_running_workflow_runs(self):
+        ticket = "stop-active-ticket"
+        main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
+        queued = {"id": 101, "status": "queued"}
+        running = {"id": 202, "status": "in_progress"}
+        responses = [
+            type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": [queued]}})(),
+            type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": [running]}})(),
+        ]
+        fake_client = AsyncMock()
+        fake_client.get.side_effect = responses
+        fake_client.post.return_value = type("Response", (), {"status_code": 202})()
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
+            response = self.client.post("/api/training/stop",headers={"Origin":"https://sherlockdapoo.github.io","Authorization":"Bearer "+ticket},json={})
+        self.assertEqual(response.status_code,200,response.text)
+        self.assertEqual(response.json()["cancelled_runs"],2)
+        self.assertEqual(fake_client.post.await_count,2)
+        self.assertNotIn(ticket,main.tickets)
+
 if __name__ == "__main__":
     unittest.main()
