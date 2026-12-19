@@ -69,7 +69,7 @@ test("Playground is versioned and retains its device-local inference contract",(
  assert.ok(playground.includes('circle cx="17" cy="16" r="10.5"'));
  assert.ok(playground.includes("Device storage only"));
  assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase|fetchCloudCheckpoint|playground-model-checkpoint/);
- assert.match(playground,/<link rel="stylesheet" href="workspace\.css\?v=1\.43">/);
+ assert.match(playground,/<link rel="stylesheet" href="workspace\.css\?v=1\.44">/);
  assert.ok(playgroundCss.includes("--bg:#f1f2ed"));
  assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.44</title>"));
  assert.ok(runtimeValidator.includes("PLAYGROUND 1.44"));
