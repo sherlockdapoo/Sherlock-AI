@@ -7,8 +7,8 @@ on:
       - '.github/workflows/cleanup-old-artifacts.yml'
   workflow_dispatch:
   schedule:
-    # Run weekly on Sunday at 03:17 UTC instead of after every build/deployment.
-    - cron: "17 3 * * 0"
+    # Run once per hour; active-run artifacts are always protected below.
+    - cron: "0 * * * *"
 
 permissions:
   actions: write
