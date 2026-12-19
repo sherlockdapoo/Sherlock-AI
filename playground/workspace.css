@@ -93,3 +93,26 @@ footer a,a{color:#176c63}
 .mark{background:linear-gradient(145deg,#eaf1eb,#dce8df)!important;border-color:#a9c2b4!important;color:#174d46!important;}
 .mark svg{overflow:visible;}
 .mark svg path,.mark svg circle{vector-effect:non-scaling-stroke;}
+
+/* Playground 1.44 · fully retire the inherited navy palette. */
+:root{color-scheme:light!important;--bg:#f1f2ed;--panel:#fbfcf9;--panel2:#f6f8f4;--line:#d8dfd8;--text:#1b2b29;--muted:#65746e;--blue:#176c63;--blue2:#8eb39a;--green:#39785e;--amber:#a77937;--red:#b34e4e}
+html,body{background:#f1f2ed!important;background-image:none!important;color:#1b2b29!important;color-scheme:light!important}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.card,.trace-panel{background:#fbfcf9!important;border:1px solid #d8dfd8!important;color:#1b2b29!important;box-shadow:0 2px 12px rgba(23,43,39,.045)!important}
+.mark{background:#e4ece6!important;color:#174d46!important;border-color:#cbd9ce!important;box-shadow:none!important}
+.version,.statusbar,.metric,.historyitem,.trace-box,.output,.notice{background:#f6f8f4!important;border-color:#d8dfd8!important;color:#1b2b29!important}
+#statusText,.metric-value,.historyanswer,.output,.sectionhead h2,.trace-head h2,.trace-box strong{color:#263b33!important}
+.sub,.intro,.statusdetail,.metric-label,.counter,.meta,.hint,.historyprompt,.emptyhistory,.trace-note,footer{color:#65746e!important}
+textarea,select{background:#fff!important;color:#1b2b29!important;border-color:#cbd7ce!important}
+textarea::placeholder{color:#89968e!important}
+textarea:focus,select:focus{border-color:#176c63!important;box-shadow:0 0 0 3px rgba(23,108,99,.12)!important}
+.primary{background:#176c63!important;border-color:#176c63!important;color:#fff!important}
+.secondary,.ghost,.example{background:#eef3ed!important;border-color:#cbd7ce!important;color:#365148!important}
+.secondary:hover,.ghost:hover,.example:hover{background:#e5eee6!important;border-color:#9ab8a8!important}
+.trace-state{background:#edf3ed!important;border-color:#d2ded5!important;color:#426a5c!important}
+.trace-candidate{color:#3e574b!important;border-bottom-color:#e5ebe5!important}
+.notice{border:1px solid #d8dfd8!important}
+.notice strong{color:#30463c!important}
+a,footer a{color:#176c63!important}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #267c71!important;outline-offset:2px!important}
+@media(max-width:620px){main{width:100%!important;padding:12px 11px calc(24px + env(safe-area-inset-bottom))!important}.card{padding:13px!important;border-radius:12px!important}}
