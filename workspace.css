@@ -512,3 +512,7 @@ body a{color:#176c63}
 body a:hover{color:#123c39}
 body :is(button,a,input,select,textarea,.tab):focus-visible{outline:2px solid #176c63!important;outline-offset:3px!important}
 ::selection{background:#cce2d5!important;color:#173b32!important}
+
+/* v0.27.5 · embedded Playground frame follows the workspace palette. */
+.cloud-playground-embed iframe{background:#f7f8f4!important;border:1px solid #d8dfd8!important;border-radius:10px!important;height:clamp(680px,88vh,960px)!important}
+@media(max-width:600px){.cloud-playground-embed iframe{height:820px!important}}
