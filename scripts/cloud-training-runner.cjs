@@ -315,6 +315,7 @@ function publishProgress(m) {
     loss:Number.isFinite(m.loss)?m.loss:null,
     validation_loss:Number.isFinite(m.validationLoss)?m.validationLoss:null,
     accuracy:Number.isFinite(m.accuracy)?m.accuracy:null,
+    accuracy_scope:m.accuracyScope || "conversation-only-next-token",
     best_accuracy:Number.isFinite(m.bestAccuracy)?m.bestAccuracy:null,
     learning_rate:Number.isFinite(m.learningRate)?m.learningRate:null,
     optimizer:m.optimizer||"adamw", backend:m.backend||"cpu",
@@ -324,7 +325,7 @@ function publishProgress(m) {
     message:"Training is active on the GitHub-hosted CPU runner."
   };
   lastTelemetry = row;
-  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,recorded_at:new Date().toISOString()};
+  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,accuracy_scope:row.accuracy_scope,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,recorded_at:new Date().toISOString()};
   queueCloudReport(sample, m.type === "stopped");
   queueCloudStatus(row);
 }
@@ -559,12 +560,18 @@ function restorePayload(doc) {
     throw new Error("Checkpoint weight decay does not match the preserved 0.0001 configuration.");
   if (!Number.isFinite(Number(m.learningRate)) || !supportedLearningRates.has(Number(m.learningRate)))
     throw new Error("Checkpoint learning rate is unsupported by the worker; refusing a silent reset.");
+  const sameValidationObjective = m.checkpointObjective === "conversation-only-v1";
   return {type:"load-model",checkpointVersion:12,parameterCount,modelBuffer:ab(bytes),
     optimizer:m.optimizer,batchSize:Number(m.batchSize||32),weightDecay:Number(m.weightDecay??0.0001),
-    learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
-    validationLoss:m.validationLoss,bestValidationLoss:m.bestValidationLoss,perplexity:m.perplexity,
-    evaluations:m.evaluations,validationSamples:m.validationSamples,steps:m.steps,examples:m.examples,
-    totalExamples:m.totalExamples,loss:m.loss,bestMacroValidationLoss:m.bestMacroValidationLoss,
+    learningRate:m.learningRate,accuracy:sameValidationObjective ? m.accuracy : undefined,
+    bestAccuracy:sameValidationObjective ? m.bestAccuracy : undefined,
+    validationLoss:sameValidationObjective ? m.validationLoss : undefined,
+    bestValidationLoss:sameValidationObjective ? m.bestValidationLoss : undefined,
+    perplexity:sameValidationObjective ? m.perplexity : undefined,
+    evaluations:sameValidationObjective ? m.evaluations : 0,
+    validationSamples:sameValidationObjective ? m.validationSamples : 0,steps:m.steps,examples:m.examples,
+    totalExamples:m.totalExamples,loss:m.loss,
+    bestMacroValidationLoss:m.checkpointObjective === "conversation-only-v1" ? m.bestMacroValidationLoss : null,
     bestCheckpointSteps:m.bestCheckpointSteps,validationChecksWithoutImprovement:m.validationChecksWithoutImprovement,
     adaptiveLearningRateReductions:m.adaptiveLearningRateReductions,optimizerStep:m.optimizerStep,randomState:m.randomState};
 }
@@ -594,6 +601,13 @@ async function main(){
   const resumeDocument = resumePath
     ? JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"))
     : remoteResumeCheckpoint;
+  if (resumeDocument && (resumeDocument.metadata?.checkpointObjective !== "conversation-only-v1" ||
+      metricsDocument.status?.accuracy_scope !== "conversation-only-next-token")) {
+    const previousTrainingSeriesId = trainingSeriesId;
+    trainingSeriesId = githubRunId || Date.now();
+    process.stdout.write(JSON.stringify({event:"training-series-reset",reason:"validation-objective-changed",
+      previousTrainingSeriesId,trainingSeriesId}) + String.fromCharCode(10));
+  }
   const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   if (!resumeDocument && !freshModelApprovalGranted) {
     throw new Error("No compatible saved checkpoint was found. Refusing to start a fresh model without explicit allow_fresh_model approval.");

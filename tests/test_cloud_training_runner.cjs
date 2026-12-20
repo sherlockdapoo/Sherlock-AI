@@ -370,3 +370,25 @@ test("automatic continuation is checkpoint-first and continues until the user ca
   assert.match(trainingWorkflow,/range-index\.json/);
   assert.match(trainingWorkflow,/manifest\.json/);
 });
+
+
+test("conversation-first fine-tuning excludes unrelated task families from sampling and checkpoint selection",()=>{
+  assert.ok(workerSource.includes("const CONVERSATION_FAMILY_INDEX = 6;"));
+  assert.ok(workerSource.includes("const familyIndex = CONVERSATION_FAMILY_INDEX;"));
+  assert.ok(workerSource.includes("samplingWeight: Math.sqrt(groupedExamples.length)"));
+  assert.ok(workerSource.includes("const totalWeight = subtasks.reduce((sum, subtask) => sum + subtask.samplingWeight, 0)"));
+  assert.ok(workerSource.includes("activeTrainingFamilyIndices = trainExamplesByFamily[CONVERSATION_FAMILY_INDEX]"));
+  assert.ok(workerSource.includes("if (familyIndex !== CONVERSATION_FAMILY_INDEX) continue;"));
+  assert.ok(workerSource.includes('checkpointMetric: "conversation-family macro validation loss"'));
+  assert.ok(workerSource.includes('trainingSamplingPolicy: "conversation-only-sqrt-subtask-uniform-example"'));
+  assert.ok(workerSource.includes('accuracyScope: "conversation-only-next-token"'));
+  assert.ok(workerSource.includes('checkpointObjective: "conversation-only-v1"'));
+  assert.ok(runnerSource.includes('m.checkpointObjective === "conversation-only-v1" ? m.bestMacroValidationLoss : null'));
+  assert.ok(runnerSource.includes('const sameValidationObjective = m.checkpointObjective === "conversation-only-v1"'));
+  assert.ok(runnerSource.includes("accuracy:sameValidationObjective ? m.accuracy : undefined"));
+  assert.ok(!workerSource.includes("activeTrainingFamilyIndices[randomInt(activeTrainingFamilyIndices.length)]"));
+  assert.ok(runnerSource.includes("accuracy_scope:m.accuracyScope || \"conversation-only-next-token\""));
+  assert.ok(runnerSource.includes('resumeDocument.metadata?.checkpointObjective !== "conversation-only-v1"'));
+  assert.ok(runnerSource.includes('metricsDocument.status?.accuracy_scope !== "conversation-only-next-token"'));
+  assert.ok(runnerSource.includes('reason:"validation-objective-changed"'));
+});
