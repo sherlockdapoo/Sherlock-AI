@@ -51,7 +51,7 @@ class HuggingFaceCheckpointRetryTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "429"):
                 module.retry_transient(rate_limited, "test", sleep=waits.append)
             self.assertEqual(len(calls), 8)
-            self.assertEqual(waits, [1, 2, 4, 8, 16, 32, 64])
+            self.assertEqual(waits, [1, 2, 4, 8, 16, 30, 30])
         finally:
             sys.path.remove(str(FIXTURE))
 
