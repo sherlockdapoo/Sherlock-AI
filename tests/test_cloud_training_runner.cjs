@@ -375,10 +375,12 @@ test("automatic continuation is checkpoint-first and continues until the user ca
 test("conversation-first fine-tuning excludes unrelated task families from sampling and checkpoint selection",()=>{
   assert.ok(workerSource.includes("const CONVERSATION_FAMILY_INDEX = 6;"));
   assert.ok(workerSource.includes("const familyIndex = CONVERSATION_FAMILY_INDEX;"));
+  assert.ok(workerSource.includes("samplingWeight: Math.sqrt(groupedExamples.length)"));
+  assert.ok(workerSource.includes("const totalWeight = subtasks.reduce((sum, subtask) => sum + subtask.samplingWeight, 0)"));
   assert.ok(workerSource.includes("activeTrainingFamilyIndices = trainExamplesByFamily[CONVERSATION_FAMILY_INDEX]"));
   assert.ok(workerSource.includes("if (familyIndex !== CONVERSATION_FAMILY_INDEX) continue;"));
   assert.ok(workerSource.includes('checkpointMetric: "conversation-family macro validation loss"'));
-  assert.ok(workerSource.includes('trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example"'));
+  assert.ok(workerSource.includes('trainingSamplingPolicy: "conversation-only-sqrt-subtask-uniform-example"'));
   assert.ok(workerSource.includes('accuracyScope: "conversation-only-next-token"'));
   assert.ok(workerSource.includes('checkpointObjective: "conversation-only-v1"'));
   assert.ok(runnerSource.includes('m.checkpointObjective === "conversation-only-v1" ? m.bestMacroValidationLoss : null'));
