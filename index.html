@@ -1968,8 +1968,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 </style>
-<link rel="stylesheet" href="workspace.css?v=0.27.6">
-<link rel="stylesheet" href="human.css?v=0.27.6">
+<link rel="stylesheet" href="workspace.css?v=0.27.7">
+<link rel="stylesheet" href="human.css?v=0.27.7">
 <script id="cloud-launch-capture">
 (function(){
  const API="https://sherlock-ai-launcher.onrender.com",get=id=>document.getElementById(id);
@@ -2007,7 +2007,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false" role="img"><circle cx="21" cy="20" r="13.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M30.8 30.1 41 40.3" fill="none" stroke="#d8a06e" stroke-width="4" stroke-linecap="round"/><path d="M27.6 13.8c-1.7-2-4-2.8-6.7-2.8-3.8 0-6.3 1.9-6.3 4.8 0 2.8 2.1 4 6.5 4.8 4.3.8 6.2 2.1 6.2 4.8 0 3-2.6 5-6.6 5-2.9 0-5.5-1.1-7.4-3.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="20" r="18.3" fill="none" stroke="#9bc7b3" stroke-opacity=".6" stroke-width="1"/></svg></div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.6, human conversation corpus v2.1">v0.27.6</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.7, human conversation corpus v2.1">v0.27.7</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>
@@ -2065,7 +2065,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <div class="cloud-hero-kicker"><span class="cloud-pulse"></span> GITHUB ACTIONS CPU WORKER <span>·</span> CORPUS V2.1</div>
             <h3 id="cloudHeroStatus">Waiting for cloud telemetry</h3>
             <p id="cloudHeroMessage">The dashboard reads the latest run state and published metrics from GitHub Actions and Hugging Face.</p>
-            <div class="cloud-hero-meta"><span id="cloudRunMeta">No run detected</span><span id="cloudUpdatedMeta">Awaiting first update</span></div>
+            <div class="cloud-hero-meta"><span id="cloudRunMeta">No run detected</span><span id="cloudUpdatedMeta">Awaiting first update</span><a id="cloudManageAction" href="https://github.com/sherlockdapoo/Sherlock-AI/actions" target="_blank" rel="noopener noreferrer">Open GitHub Actions ↗</a></div>
           </div>
           <div class="cloud-hero-side"><span class="cloud-session-label">SESSION</span><strong id="cloudSessionValue">—</strong><small id="cloudSessionCaption">No active session</small><div class="cloud-progress"><i id="cloudProgressFill"></i></div><small id="cloudProgressLabel">Waiting for worker</small></div>
         </section>
@@ -7214,7 +7214,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
     set("cloudProfileMeta",(profile.detailed?"Detailed profile":"Standard profile")+" · "+fmt(profile.batches,0)+" batches · "+fmt(total,1)+" ms total"+(parts.length?" · "+parts.join(" · "):"")+(backendReason?" · "+String(backendReason):""));
     set("cloudProfileUpdated",updatedAt?"Updated "+new Date(updatedAt).toLocaleTimeString():"Latest worker sample");
   }
-  function renderReport(row){if(!row)return;const s=String(row.status||"idle");statusPill(s);set("cloudHeroStatus",s==="running"?"Sherlock is training in the cloud":s==="queued"?"Training job queued":s==="completed"?"Training session completed":s==="failed"?"Training stopped with an error":s==="cancelled"?"Training safely cancelled":"Cloud training is ready");set("cloudHeroMessage",row.message||"Cloud worker telemetry is connected.");set("cloudRunMeta",row.run_id?"GitHub run #"+row.run_id:"No run detected");set("cloudUpdatedMeta",row.updated_at?"Updated "+new Date(row.updated_at).toLocaleTimeString():"Awaiting first update");set("cloudSessionValue",row.session_number?row.session_number+" / "+(row.sessions_total||3):"—");set("cloudSessionCaption",row.session_number?"Chained CPU training session":"No active session");set("cloudProgressLabel",fmt(row.examples,0)+" examples processed");const fill=$c("cloudProgressFill");if(fill)fill.style.width=row.examples?Math.min(100,Number(row.examples)/47650*100)+"%":"0%";set("cloudSteps",fmt(row.steps,0));set("cloudSpeed",fmt(row.examples_per_second,1));set("cloudTrainLoss",fmt(row.loss,4));set("cloudValLoss",fmt(row.validation_loss,4));const accuracy=Number(row.accuracy),bestAccuracy=Number(row.best_accuracy);set("cloudAccuracy",row.accuracy!==null&&row.accuracy!==undefined&&Number.isFinite(accuracy)&&accuracy>=0&&accuracy<=100?fmt(accuracy,2)+"%":"—");set("cloudBestAccuracy",row.best_accuracy!==null&&row.best_accuracy!==undefined&&Number.isFinite(bestAccuracy)&&bestAccuracy>=0&&bestAccuracy<=100?fmt(bestAccuracy,2)+"%":"—");set("cloudOptimizer",row.optimizer||"AdamW");set("cloudLearningRate",fmt(row.learning_rate,7));set("cloudBackend",row.backend||"CPU");set("cloudReportTimestamp",row.updated_at?"Latest report · "+new Date(row.updated_at).toLocaleString():"No report yet");const hash=String(row.checkpoint_sha256||"");set("cloudWeightHash",hash?hash.slice(0,12)+"…"+hash.slice(-8):"Not saved");set("cloudWeightTime",row.checkpoint_saved_at?new Date(row.checkpoint_saved_at).toLocaleString():"—");if(hash){set("cloudWeightStatus","Checkpoint saved privately");set("cloudWeightDetail",fmt((row.checkpoint_bytes||0)/1048576,2)+" MB · SHA-256 verified");set("cloudStorageNote","Latest model weights are stored in the separate private Hugging Face checkpoint repository.");}else{set("cloudWeightStatus","Cloud checkpoint not connected");set("cloudWeightDetail","Waiting for a worker with storage credentials.");set("cloudStorageNote","Private Hugging Face checkpoint storage is configured. The latest checkpoint appears here after the next worker heartbeat.");}const runUrl=row.workflow_run_url||(row.run_id?"https://github.com/sherlockdapoo/Sherlock-AI/actions/runs/"+row.run_id:"");$c("cloudManageAction").href=runUrl||"https://github.com/sherlockdapoo/Sherlock-AI/actions";$c("cloudCopyResume").disabled=!row.run_id;$c("cloudCopyResume").dataset.runId=row.run_id||"";$c("cloudCopyResume").dataset.session=row.session_number||3;renderRuntimeProfile(row.runtime_profile,row.comparable_diagnostics,row.backend_reason,row.updated_at);}
+  function renderReport(row){if(!row)return;const s=String(row.status||"idle");statusPill(s);set("cloudHeroStatus",s==="running"?"Sherlock is training in the cloud":s==="queued"?"Training job queued":s==="completed"?"Training session completed":s==="failed"?"Training stopped with an error":s==="cancelled"?"Training safely cancelled":"Cloud training is ready");set("cloudHeroMessage",row.message||"Cloud worker telemetry is connected.");set("cloudRunMeta",row.run_id?"GitHub run #"+row.run_id:"No run detected");set("cloudUpdatedMeta",row.updated_at?"Updated "+new Date(row.updated_at).toLocaleTimeString():"Awaiting first update");set("cloudSessionValue",row.session_number?row.session_number+" / "+(row.sessions_total||3):"—");set("cloudSessionCaption",row.session_number?"Chained CPU training session":"No active session");set("cloudProgressLabel",fmt(row.examples,0)+" examples processed");const fill=$c("cloudProgressFill");if(fill)fill.style.width=row.examples?Math.min(100,Number(row.examples)/47650*100)+"%":"0%";set("cloudSteps",fmt(row.steps,0));set("cloudSpeed",fmt(row.examples_per_second,1));set("cloudTrainLoss",fmt(row.loss,4));set("cloudValLoss",fmt(row.validation_loss,4));const accuracy=Number(row.accuracy),bestAccuracy=Number(row.best_accuracy);set("cloudAccuracy",row.accuracy!==null&&row.accuracy!==undefined&&Number.isFinite(accuracy)&&accuracy>=0&&accuracy<=100?fmt(accuracy,2)+"%":"—");set("cloudBestAccuracy",row.best_accuracy!==null&&row.best_accuracy!==undefined&&Number.isFinite(bestAccuracy)&&bestAccuracy>=0&&bestAccuracy<=100?fmt(bestAccuracy,2)+"%":"—");set("cloudOptimizer",row.optimizer||"AdamW");set("cloudLearningRate",fmt(row.learning_rate,7));set("cloudBackend",row.backend||"CPU");set("cloudReportTimestamp",row.updated_at?"Latest report · "+new Date(row.updated_at).toLocaleString():"No report yet");const hash=String(row.checkpoint_sha256||"");set("cloudWeightHash",hash?hash.slice(0,12)+"…"+hash.slice(-8):"Not saved");set("cloudWeightTime",row.checkpoint_saved_at?new Date(row.checkpoint_saved_at).toLocaleString():"—");if(hash){set("cloudWeightStatus","Checkpoint saved privately");set("cloudWeightDetail",fmt((row.checkpoint_bytes||0)/1048576,2)+" MB · SHA-256 verified");set("cloudStorageNote","Latest model weights are stored in the separate private Hugging Face checkpoint repository.");}else{set("cloudWeightStatus","Cloud checkpoint not connected");set("cloudWeightDetail","Waiting for a worker with storage credentials.");set("cloudStorageNote","Private Hugging Face checkpoint storage is configured. The latest checkpoint appears here after the next worker heartbeat.");}const runUrl=row.workflow_run_url||(row.run_id?"https://github.com/sherlockdapoo/Sherlock-AI/actions/runs/"+row.run_id:"");const manageAction=$c("cloudManageAction");if(manageAction)manageAction.href=runUrl||"https://github.com/sherlockdapoo/Sherlock-AI/actions";const copyResume=$c("cloudCopyResume");if(copyResume){copyResume.disabled=!row.run_id;copyResume.dataset.runId=row.run_id||"";copyResume.dataset.session=row.session_number||3;}renderRuntimeProfile(row.runtime_profile,row.comparable_diagnostics,row.backend_reason,row.updated_at);}
   async function fetchMetrics(){
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
     try{
@@ -7258,9 +7258,9 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
       const metricsAge=lastStatus?.updated_at?Date.now()-Date.parse(lastStatus.updated_at):Infinity;
       const metricsFresh=Number(lastStatus?.run_id)===Number(run.id)&&Number.isFinite(metricsAge)&&metricsAge<90000;
       set("cloudRunMeta","GitHub run #"+run.run_number);
-      $c("cloudManageAction").href=run.html_url;
-      $c("cloudCopyResume").disabled=false;
-      $c("cloudCopyResume").dataset.runId=String(run.id);
+      $c("cloudManageAction")?.setAttribute("href",run.html_url||"https://github.com/sherlockdapoo/Sherlock-AI/actions");
+      const copyResume=$c("cloudCopyResume");
+      if(copyResume){copyResume.disabled=false;copyResume.dataset.runId=String(run.id);}
       if(!metricsFresh){
         statusPill(status);
         set("cloudHeroStatus",status==="running"?"GitHub runner is active":
@@ -7284,7 +7284,7 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
           if(match)session=Number(match[1]);
         }
       }catch(_){}
-      $c("cloudCopyResume").dataset.session=String(session);
+      if(copyResume)copyResume.dataset.session=String(session);
     }catch(error){
       lastGithubPoll=Date.now()-20000;
       if(!lastStatus||Date.now()-Date.parse(lastStatus.updated_at||"")>90000){
