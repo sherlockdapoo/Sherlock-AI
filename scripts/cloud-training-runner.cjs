@@ -565,7 +565,8 @@ function restorePayload(doc) {
     learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
     validationLoss:m.validationLoss,bestValidationLoss:m.bestValidationLoss,perplexity:m.perplexity,
     evaluations:m.evaluations,validationSamples:m.validationSamples,steps:m.steps,examples:m.examples,
-    totalExamples:m.totalExamples,loss:m.loss,bestMacroValidationLoss:m.bestMacroValidationLoss,
+    totalExamples:m.totalExamples,loss:m.loss,
+    bestMacroValidationLoss:m.checkpointObjective === "conversation-only-v1" ? m.bestMacroValidationLoss : null,
     bestCheckpointSteps:m.bestCheckpointSteps,validationChecksWithoutImprovement:m.validationChecksWithoutImprovement,
     adaptiveLearningRateReductions:m.adaptiveLearningRateReductions,optimizerStep:m.optimizerStep,randomState:m.randomState};
 }
