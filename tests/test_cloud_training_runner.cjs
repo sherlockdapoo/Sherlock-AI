@@ -373,11 +373,13 @@ test("automatic continuation is checkpoint-first and continues until the user ca
 
 
 test("conversation-first fine-tuning excludes unrelated task families from sampling and checkpoint selection",()=>{
-  assert.match(workerSource,/const CONVERSATION_FAMILY_INDEX = 6;/);
-  assert.match(workerSource,/const familyIndex = CONVERSATION_FAMILY_INDEX;/);
-  assert.match(workerSource,/activeTrainingFamilyIndices = trainExamplesByFamily\\[CONVERSATION_FAMILY_INDEX\\]/);
-  assert.match(workerSource,/if \\(familyIndex !== CONVERSATION_FAMILY_INDEX\\) continue;/);
-  assert.match(workerSource,/checkpointMetric: "conversation-family macro validation loss"/);
-  assert.match(workerSource,/trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example"/);
-  assert.doesNotMatch(workerSource,/activeTrainingFamilyIndices\\[randomInt\\(activeTrainingFamilyIndices.length\\)\\]/);
+  assert.ok(workerSource.includes("const CONVERSATION_FAMILY_INDEX = 6;"));
+  assert.ok(workerSource.includes("const familyIndex = CONVERSATION_FAMILY_INDEX;"));
+  assert.ok(workerSource.includes("activeTrainingFamilyIndices = trainExamplesByFamily[CONVERSATION_FAMILY_INDEX]"));
+  assert.ok(workerSource.includes("if (familyIndex !== CONVERSATION_FAMILY_INDEX) continue;"));
+  assert.ok(workerSource.includes('checkpointMetric: "conversation-family macro validation loss"'));
+  assert.ok(workerSource.includes('trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example"'));
+  assert.ok(workerSource.includes('accuracyScope: "conversation-only-next-token"'));
+  assert.ok(!workerSource.includes("activeTrainingFamilyIndices[randomInt(activeTrainingFamilyIndices.length)]"));
+  assert.ok(runnerSource.includes("accuracy_scope:m.accuracyScope || \"conversation-only-next-token\""));
 });
