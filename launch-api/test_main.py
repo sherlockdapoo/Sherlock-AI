@@ -241,7 +241,7 @@ class LauncherSecurityTests(unittest.TestCase):
         fake_client = AsyncMock()
         fake_client.get.side_effect = [
             response([queued]), response([running]),
-            response([]), response([]),
+            response([]), response([]), response([]), response([]),
         ]
         fake_client.post.return_value = type("Response", (), {"status_code": 202})()
 
@@ -260,7 +260,7 @@ class LauncherSecurityTests(unittest.TestCase):
         self.assertTrue(response_result.json()["stopped"])
         self.assertEqual(response_result.json()["cancelled_runs"], 2)
         self.assertEqual(fake_client.post.await_count, 2)
-        self.assertEqual(fake_client.get.await_count, 4, "the endpoint must recheck both queued and running states")
+        self.assertEqual(fake_client.get.await_count, 6, "the endpoint must verify two consecutive idle snapshots after cancellation")
         self.assertNotIn(ticket, main.tickets)
 
     def test_stop_with_no_active_runs_returns_verified_idle_not_a_fake_cancellation(self):
@@ -274,7 +274,8 @@ class LauncherSecurityTests(unittest.TestCase):
             async def __aenter__(self): return fake_client
             async def __aexit__(self, *args): return False
 
-        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()), \
+             patch.object(main.asyncio, "sleep", new=AsyncMock()):
             response_result = self.client.post(
                 "/api/training/stop",
                 headers={"Origin": "https://sherlockdapoo.github.io", "Authorization": "Bearer " + ticket},
@@ -284,6 +285,7 @@ class LauncherSecurityTests(unittest.TestCase):
         self.assertTrue(response_result.json()["stopped"])
         self.assertEqual(response_result.json()["cancelled_runs"], 0)
         self.assertEqual(fake_client.post.await_count, 0)
+        self.assertEqual(fake_client.get.await_count, 4, "idle must be confirmed in two separate snapshots")
 
     def test_stop_does_not_claim_success_when_github_cannot_list_active_runs(self):
         ticket = "stop-verification-failure-ticket"
