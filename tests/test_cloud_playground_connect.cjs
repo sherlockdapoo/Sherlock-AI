@@ -56,7 +56,9 @@ test("legacy dispatch function is isolated from the active dashboard",()=>{
 });
 test("active dashboard does not send training inputs through Supabase",()=>{
  assert.doesNotMatch(main,/SUPABASE|Supabase|supabase/);
- assert.ok(main.includes("Press Start training to run continuously"));\n assert.ok(main.includes("data.stopped!==true"));\n assert.ok(main.includes("verified that training is idle"));
+ assert.ok(main.includes("Press Start training to run continuously"));
+ assert.ok(main.includes("data.stopped!==true"));
+ assert.ok(main.includes("verified that training is idle"));
  assert.ok(main.includes("WORKFLOW_URL"));
 });
 test("throughput chart uses robust scaling and compact y-axis labels",()=>{
