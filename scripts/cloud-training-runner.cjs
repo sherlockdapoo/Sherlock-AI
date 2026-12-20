@@ -222,7 +222,10 @@ function queueCloudReport(sample, force) {
 }
 function queueCloudCheckpoint(doc, force = false) {
   const checkpointSteps = Math.max(0, Number(doc && doc.metadata && doc.metadata.steps) || 0);
-  if (!force && checkpointSteps - lastRemoteCheckpointQueuedSteps < REMOTE_CHECKPOINT_INTERVAL_STEPS)
+  // Always persist the first checkpoint of each workflow session. This seeds
+  // latest/previous slots for fresh runs and manual-artifact recovery.
+  if (!force && lastRemoteCheckpointQueuedSteps >= 0 &&
+      checkpointSteps - lastRemoteCheckpointQueuedSteps < REMOTE_CHECKPOINT_INTERVAL_STEPS)
     return remoteQueue;
   // If this exact checkpoint is already queued, the caller can await that write.
   if (force && checkpointSteps <= lastRemoteCheckpointQueuedSteps) return remoteQueue;
