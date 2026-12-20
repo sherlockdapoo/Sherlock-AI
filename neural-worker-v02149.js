@@ -553,7 +553,7 @@ function evaluateComparableAsync() {
         }
         latestComparableDiagnostics = {
           steps: snapshot.steps, evaluatedAt: new Date().toISOString(),
-          sampling: "Up to 8 complete conversational answers per shared conversation subtask; scored from an immutable model snapshot in 96-token slices while training continues; per-example mean token cross-entropy; dropout disabled; equal subtask weighting",
+          sampling: "Up to 8 complete conversational answers per shared conversation subtask; scored from an immutable model snapshot in 96-token slices while training continues; per-example mean token cross-entropy; dropout disabled; square-root subtask weighting",
           evaluationUnit: "complete-answer", checkpointMetric: "conversation-family macro validation loss",
           checkpointImproved: macroImproved && !preserveExistingBestForBaseline,
           baselineEstablished: preserveExistingBestForBaseline, bestMacroValidationLoss,
@@ -602,7 +602,15 @@ function sampleBalancedTrainingPosition() {
     throw new Error("Conversation-first training has no usable conversational examples.");
   const familyIndex = CONVERSATION_FAMILY_INDEX;
   const subtasks = trainExamplesByFamilyAndSubtask[familyIndex] || [];
-  const examples = subtasks[randomInt(subtasks.length)].examples;
+  const totalWeight = subtasks.reduce((sum, subtask) => sum + subtask.samplingWeight, 0);
+  if (!(totalWeight > 0)) throw new Error("Conversation-first training has no weighted conversational subtasks.");
+  let draw = randomUnit() * totalWeight;
+  let selectedSubtask = subtasks[subtasks.length - 1];
+  for (const subtask of subtasks) {
+    draw -= subtask.samplingWeight;
+    if (draw < 0) { selectedSubtask = subtask; break; }
+  }
+  const examples = selectedSubtask.examples;
   const example = examples[randomInt(examples.length)];
   if (!example || !example.positions || !example.positions.length)
     throw new Error("Balanced Learning selected an empty conversation response.");
@@ -2033,8 +2041,9 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
       if (!grouped.has(key)) grouped.set(key, []);
       grouped.get(key).push(example);
     }
-    return Array.from(grouped, ([subtask, groupedExamples]) => ({subtask, examples: groupedExamples}))
-      .sort((a, b) => a.subtask.localeCompare(b.subtask));
+    return Array.from(grouped, ([subtask, groupedExamples]) => ({
+      subtask, examples: groupedExamples, samplingWeight: Math.sqrt(groupedExamples.length)
+    })).sort((a, b) => a.subtask.localeCompare(b.subtask));
   });
   trainContextStartByPosition = trainingTargets.contextStartByPosition;
   validationTargetPositions = validationTargets.positions;
@@ -2064,7 +2073,7 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
     balancedTargetTokensByFamily: trainTargetPositionsByFamily.map(group => group.length),
     balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
       groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
-    trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example",
+    trainingSamplingPolicy: "conversation-only-sqrt-subtask-uniform-example",
     excludedTrainingFamilies: TASK_FAMILY_NAMES.filter((_, index) => index !== CONVERSATION_FAMILY_INDEX),
     vocabularySize,
     trainingUnknownRate,
@@ -2256,8 +2265,9 @@ function finishStreamingDataset() {
       if (!grouped.has(key)) grouped.set(key, []);
       grouped.get(key).push(example);
     }
-    return Array.from(grouped, ([subtask, groupedExamples]) => ({subtask, examples: groupedExamples}))
-      .sort((a, b) => a.subtask.localeCompare(b.subtask));
+    return Array.from(grouped, ([subtask, groupedExamples]) => ({
+      subtask, examples: groupedExamples, samplingWeight: Math.sqrt(groupedExamples.length)
+    })).sort((a, b) => a.subtask.localeCompare(b.subtask));
   });
   trainingUnknownRate = state.train.tokenCount ? state.train.unknownTokens * 100 / state.train.tokenCount : 0;
   validationUnknownRate = state.validation.tokenCount ? state.validation.unknownTokens * 100 / state.validation.tokenCount : 0;
@@ -2282,7 +2292,7 @@ function finishStreamingDataset() {
     balancedTargetTokensByFamily: trainTargetPositionsByFamily.map(group => group.length),
     balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
       groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
-    trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example",
+    trainingSamplingPolicy: "conversation-only-sqrt-subtask-uniform-example",
     excludedTrainingFamilies: TASK_FAMILY_NAMES.filter((_, index) => index !== CONVERSATION_FAMILY_INDEX),
     tokenCountCorrections,
     vocabularySize,
