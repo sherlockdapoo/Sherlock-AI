@@ -29,6 +29,14 @@ test("cloud remote retry and log formatting guards remain correct", () => {
   assert.doesNotMatch(metricsStoreSource, /history exceeds the 500-row retention limit/);
 });
 
+test("Hugging Face checkpoint uploads are paced while stop and errors force the newest save", () => {
+  assert.match(runnerSource, /const REMOTE_CHECKPOINT_INTERVAL_STEPS = 250/);
+  assert.match(runnerSource, /checkpointSteps - lastRemoteCheckpointQueuedSteps < REMOTE_CHECKPOINT_INTERVAL_STEPS/);
+  assert.match(runnerSource, /\(m\.type===\"stopped\" \|\| m\.type===\"error\"\) && latest/);
+  assert.match(runnerSource, /queueCloudCheckpoint\(latest, true\)/);
+  assert.match(runnerSource, /if\(m\.type===\"latest-checkpoint\"\)saveCheckpoint\(m\)/);
+});
+
 test("worker, runner and preflight use the same supported learning-rate set",()=>{
  const readRates=(source,name)=>{
   const start=source.indexOf("const "+name+" = new Set([");
