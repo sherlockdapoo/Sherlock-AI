@@ -315,6 +315,7 @@ function publishProgress(m) {
     loss:Number.isFinite(m.loss)?m.loss:null,
     validation_loss:Number.isFinite(m.validationLoss)?m.validationLoss:null,
     accuracy:Number.isFinite(m.accuracy)?m.accuracy:null,
+    accuracy_scope:m.accuracyScope || "conversation-only-next-token",
     best_accuracy:Number.isFinite(m.bestAccuracy)?m.bestAccuracy:null,
     learning_rate:Number.isFinite(m.learningRate)?m.learningRate:null,
     optimizer:m.optimizer||"adamw", backend:m.backend||"cpu",
@@ -324,7 +325,7 @@ function publishProgress(m) {
     message:"Training is active on the GitHub-hosted CPU runner."
   };
   lastTelemetry = row;
-  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,recorded_at:new Date().toISOString()};
+  const sample = {steps:row.steps,examples:row.examples,examples_per_second:row.examples_per_second,loss:row.loss,validation_loss:row.validation_loss,accuracy:row.accuracy,accuracy_scope:row.accuracy_scope,best_accuracy:row.best_accuracy,learning_rate:row.learning_rate,recorded_at:new Date().toISOString()};
   queueCloudReport(sample, m.type === "stopped");
   queueCloudStatus(row);
 }
