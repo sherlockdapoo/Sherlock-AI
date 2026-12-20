@@ -384,6 +384,8 @@ test("conversation-first fine-tuning excludes unrelated task families from sampl
   assert.ok(workerSource.includes('accuracyScope: "conversation-only-next-token"'));
   assert.ok(workerSource.includes('checkpointObjective: "conversation-only-v1"'));
   assert.ok(runnerSource.includes('m.checkpointObjective === "conversation-only-v1" ? m.bestMacroValidationLoss : null'));
+  assert.ok(runnerSource.includes('const sameValidationObjective = m.checkpointObjective === "conversation-only-v1"'));
+  assert.ok(runnerSource.includes("accuracy:sameValidationObjective ? m.accuracy : undefined"));
   assert.ok(!workerSource.includes("activeTrainingFamilyIndices[randomInt(activeTrainingFamilyIndices.length)]"));
   assert.ok(runnerSource.includes("accuracy_scope:m.accuracyScope || \"conversation-only-next-token\""));
   assert.ok(runnerSource.includes('resumeDocument.metadata?.checkpointObjective !== "conversation-only-v1"'));
