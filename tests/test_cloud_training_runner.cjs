@@ -387,5 +387,6 @@ test("conversation-first fine-tuning excludes unrelated task families from sampl
   assert.ok(!workerSource.includes("activeTrainingFamilyIndices[randomInt(activeTrainingFamilyIndices.length)]"));
   assert.ok(runnerSource.includes("accuracy_scope:m.accuracyScope || \"conversation-only-next-token\""));
   assert.ok(runnerSource.includes('resumeDocument.metadata?.checkpointObjective !== "conversation-only-v1"'));
+  assert.ok(runnerSource.includes('metricsDocument.status?.accuracy_scope !== "conversation-only-next-token"'));
   assert.ok(runnerSource.includes('reason:"validation-objective-changed"'));
 });
