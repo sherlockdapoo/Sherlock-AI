@@ -596,7 +596,8 @@ async function main(){
   const resumeDocument = resumePath
     ? JSON.parse(fs.readFileSync(path.resolve(resumePath),"utf8"))
     : remoteResumeCheckpoint;
-  if (resumeDocument && resumeDocument.metadata?.checkpointObjective !== "conversation-only-v1") {
+  if (resumeDocument && (resumeDocument.metadata?.checkpointObjective !== "conversation-only-v1" ||
+      metricsDocument.status?.accuracy_scope !== "conversation-only-next-token")) {
     const previousTrainingSeriesId = trainingSeriesId;
     trainingSeriesId = githubRunId || Date.now();
     process.stdout.write(JSON.stringify({event:"training-series-reset",reason:"validation-objective-changed",
