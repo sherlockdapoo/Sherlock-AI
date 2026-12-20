@@ -973,6 +973,7 @@ function postLatestCheckpoint() {
   const checkpointBuffer = checkpointState.buffer;
   self.postMessage({
     type: 'latest-checkpoint', optimizer: activeOptimizer, learningRate: activeLearningRate,
+    checkpointObjective: "conversation-only-v1",
     accuracyScope: "conversation-only-next-token",
     accuracy: latestAccuracy, bestAccuracy,
     validationLoss: latestValidationLoss,
@@ -1022,6 +1023,7 @@ function postBestCheckpoint() {
   const checkpointBuffer = checkpointState.buffer;
   self.postMessage({
     type: "checkpoint",
+    checkpointObjective: "conversation-only-v1",
     accuracyScope: "conversation-only-next-token",
     optimizer: activeOptimizer,
     learningRate: activeLearningRate,
