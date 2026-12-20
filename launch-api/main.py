@@ -347,7 +347,7 @@ async def stop_training(
                             "message": "No queued or running training workflows remain across consecutive checks. Latest and previous private checkpoints are preserved.",
                         }
                     if time.monotonic() >= deadline:
-                        break
+                        raise HTTPException(status_code=503, detail="GitHub has not confirmed a stable idle state. Check Actions before starting another run.")
                     await asyncio.sleep(STOP_POLL_INTERVAL_SECONDS)
                     continue
 
