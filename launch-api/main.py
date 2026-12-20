@@ -314,6 +314,7 @@ async def stop_training(
                    "X-GitHub-Api-Version": "2022-11-28"}
         cancel_requested: set[int] = set()
         deadline = time.monotonic() + STOP_VERIFY_TIMEOUT_SECONDS
+        consecutive_idle_checks = 0
 
         async with httpx.AsyncClient(timeout=20.0) as client:
             while True:
@@ -337,13 +338,20 @@ async def stop_training(
                         page += 1
 
                 if not active_runs:
-                    return {
-                        "accepted": True,
-                        "stopped": True,
-                        "cancelled_runs": len(cancel_requested),
-                        "message": "No queued or running training workflows remain. Latest and previous private checkpoints are preserved.",
-                    }
+                    consecutive_idle_checks += 1
+                    if consecutive_idle_checks >= 2:
+                        return {
+                            "accepted": True,
+                            "stopped": True,
+                            "cancelled_runs": len(cancel_requested),
+                            "message": "No queued or running training workflows remain across consecutive checks. Latest and previous private checkpoints are preserved.",
+                        }
+                    if time.monotonic() >= deadline:
+                        break
+                    await asyncio.sleep(STOP_POLL_INTERVAL_SECONDS)
+                    continue
 
+                consecutive_idle_checks = 0
                 for run_id in active_runs:
                     if run_id in cancel_requested:
                         continue
