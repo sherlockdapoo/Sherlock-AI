@@ -370,3 +370,14 @@ test("automatic continuation is checkpoint-first and continues until the user ca
   assert.match(trainingWorkflow,/range-index\.json/);
   assert.match(trainingWorkflow,/manifest\.json/);
 });
+
+
+test("conversation-first fine-tuning excludes unrelated task families from sampling and checkpoint selection",()=>{
+  assert.match(workerSource,/const CONVERSATION_FAMILY_INDEX = 6;/);
+  assert.match(workerSource,/const familyIndex = CONVERSATION_FAMILY_INDEX;/);
+  assert.match(workerSource,/activeTrainingFamilyIndices = trainExamplesByFamily\\[CONVERSATION_FAMILY_INDEX\\]/);
+  assert.match(workerSource,/if \\(familyIndex !== CONVERSATION_FAMILY_INDEX\\) continue;/);
+  assert.match(workerSource,/checkpointMetric: "conversation-family macro validation loss"/);
+  assert.match(workerSource,/trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example"/);
+  assert.doesNotMatch(workerSource,/activeTrainingFamilyIndices\\[randomInt\\(activeTrainingFamilyIndices.length\\)\\]/);
+});
