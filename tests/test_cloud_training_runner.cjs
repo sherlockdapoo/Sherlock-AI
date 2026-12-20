@@ -380,6 +380,8 @@ test("conversation-first fine-tuning excludes unrelated task families from sampl
   assert.ok(workerSource.includes('checkpointMetric: "conversation-family macro validation loss"'));
   assert.ok(workerSource.includes('trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example"'));
   assert.ok(workerSource.includes('accuracyScope: "conversation-only-next-token"'));
+  assert.ok(workerSource.includes('checkpointObjective: "conversation-only-v1"'));
+  assert.ok(runnerSource.includes('m.checkpointObjective === "conversation-only-v1" ? m.bestMacroValidationLoss : null'));
   assert.ok(!workerSource.includes("activeTrainingFamilyIndices[randomInt(activeTrainingFamilyIndices.length)]"));
   assert.ok(runnerSource.includes("accuracy_scope:m.accuracyScope || \"conversation-only-next-token\""));
 });
