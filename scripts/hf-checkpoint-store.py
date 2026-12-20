@@ -5,6 +5,8 @@ import os
 import re
 import sys
 import time
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from huggingface_hub import HfApi, hf_hub_download
@@ -12,7 +14,7 @@ from huggingface_hub import HfApi, hf_hub_download
 REPO_ID = os.environ.get("SH_HF_CHECKPOINT_REPO", "Sherlockpoo/sherlock-ai-v2-1-checkpoints")
 TOKEN = os.environ.get("HF_TOKEN", "")
 TRANSIENT_STATUSES = {408, 425, 429, 500, 502, 503, 504}
-MAX_ATTEMPTS = 6
+MAX_ATTEMPTS = 8
 
 
 def _status_code(exc):
@@ -35,10 +37,16 @@ def _retry_after_seconds(exc, fallback):
     value = headers.get("Retry-After") or headers.get("retry-after")
     if value:
         try:
-            return max(0.0, min(60.0, float(value)))
+            return max(0.0, min(600.0, float(value)))
         except (TypeError, ValueError):
-            pass
-    return min(30.0, fallback)
+            try:
+                retry_at = parsedate_to_datetime(str(value))
+                if retry_at.tzinfo is None:
+                    retry_at = retry_at.replace(tzinfo=timezone.utc)
+                return max(0.0, min(600.0, (retry_at - datetime.now(timezone.utc)).total_seconds()))
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return min(300.0, fallback)
 
 
 def retry_transient(operation, label, sleep=time.sleep):

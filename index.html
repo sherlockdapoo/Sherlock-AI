@@ -1968,8 +1968,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 </style>
-<link rel="stylesheet" href="workspace.css?v=0.27.5">
-<link rel="stylesheet" href="human.css?v=0.27.5">
+<link rel="stylesheet" href="workspace.css?v=0.27.6">
+<link rel="stylesheet" href="human.css?v=0.27.6">
 <script id="cloud-launch-capture">
 (function(){
  const API="https://sherlock-ai-launcher.onrender.com",get=id=>document.getElementById(id);
@@ -1981,15 +1981,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  async function perform(action,retryAuth){
   const token=takeTicket();if(!token){beginOAuth(action);return;}
   const stop=action==="stop";
-  setButton("cloudStartAction",stop?"Starting…":"Starting training…",true);setButton("cloudStopAction",stop?"Stopping safely…":"Stopping…",true);
+  setButton("cloudStartAction",stop?"Start training":"Starting training…",true);setButton("cloudStopAction",stop?"Stopping safely…":"Stop training",true);
   note(stop?"Requesting a safe stop for cloud training…":"Starting continuous training from the latest compatible checkpoint…");
   try{
    const response=await window.fetch(API+(stop?"/api/training/stop":"/api/training/dispatch"),{method:"POST",credentials:"omit",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(stop?{}:{sessions:"3",training_minutes:345,session_minutes:"345,345,345",max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"}),cache:"no-store"});
    let data={};try{data=await response.json();}catch(_){}
-   if(!response.ok){if(response.status===401&&retryAuth){sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);beginOAuth(action);return;}throw new Error(data.detail||("HTTP "+response.status));}
+   if(!response.ok){if(response.status===401&&retryAuth){sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);beginOAuth(action);return;}throw new Error(data.detail||("HTTP "+response.status));}if(stop&&data.stopped!==true)throw new Error("The launcher did not verify that every training workflow stopped.");
    sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);sessionStorage.removeItem(STORAGE);
    setButton("cloudStartAction","Start training",false);setButton("cloudStopAction","Stop training",false);
-   note(stop?(data.cancelled_runs+" active or queued training run(s) cancelled. The latest saved checkpoint is preserved."):"Training started. It will continue through checkpointed sessions until you press Stop training.");
+   note(stop?(data.cancelled_runs>0?"Training is confirmed stopped. "+data.cancelled_runs+" workflow run(s) received cancellation requests; saved checkpoints are preserved.":"No active training run was found; the launcher verified that training is idle. Saved checkpoints are preserved."):"Training started. It will continue through checkpointed sessions until you press Stop training.");
    window.dispatchEvent(new CustomEvent("sherlock-cloud-run-accepted"));
   }catch(error){setButton("cloudStartAction","Start training",false);setButton("cloudStopAction","Stop training",false);note((stop?"Could not stop training: ":"Training was not started: ")+String(error&&error.message||error).slice(0,220)+". Retry when ready.");}
  }
@@ -2007,7 +2007,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false" role="img"><circle cx="21" cy="20" r="13.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M30.8 30.1 41 40.3" fill="none" stroke="#d8a06e" stroke-width="4" stroke-linecap="round"/><path d="M27.6 13.8c-1.7-2-4-2.8-6.7-2.8-3.8 0-6.3 1.9-6.3 4.8 0 2.8 2.1 4 6.5 4.8 4.3.8 6.2 2.1 6.2 4.8 0 3-2.6 5-6.6 5-2.9 0-5.5-1.1-7.4-3.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="20" r="18.3" fill="none" stroke="#9bc7b3" stroke-opacity=".6" stroke-width="1"/></svg></div>
-      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.5, human conversation corpus v2.1">v0.27.5</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
+      <div><h1 class="brand-title">Sherlock AI <span class="brand-version" aria-label="Website version 0.27.6, human conversation corpus v2.1">v0.27.6</span></h1><p class="brand-sub">ML research workspace · cloud training, evaluation and inference</p></div>
     </div>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebar"><span aria-hidden="true">☰</span> Sections</button>
   <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Not trained</span></div>

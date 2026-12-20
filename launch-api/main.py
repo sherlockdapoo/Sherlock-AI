@@ -25,6 +25,8 @@ WORKFLOW = "sherlock-cpu-cloud-training.yml"
 GITHUB_API = "https://api.github.com"
 TICKET_TTL_SECONDS = 120
 DISPATCH_COOLDOWN_SECONDS = 60
+STOP_VERIFY_TIMEOUT_SECONDS = 60
+STOP_POLL_INTERVAL_SECONDS = 2
 METRICS_URL = "https://huggingface.co/datasets/Sherlockpoo/sherlock-ai-v2-1-metrics/resolve/main/metrics.json"
 METRICS_CACHE_TTL_SECONDS = 10
 metrics_cache_payload: dict | None = None
@@ -293,7 +295,7 @@ async def stop_training(
     authorization: str = Header(default=""),
     origin: str = Header(default=""),
 ):
-    """Cancel all queued/running training workflow runs for the approved account."""
+    """Cancel active training runs and verify that automatic continuation has stopped."""
     if origin.rstrip("/") != frontend_origin:
         raise HTTPException(status_code=403, detail="Origin is not allowed.")
     if not authorization.startswith("Bearer "):
@@ -310,23 +312,63 @@ async def stop_training(
         actions_token = required_env("GITHUB_ACTIONS_TOKEN")
         headers = {"Authorization": "Bearer " + actions_token, "Accept": "application/vnd.github+json",
                    "X-GitHub-Api-Version": "2022-11-28"}
-        cancelled = []
+        cancel_requested: set[int] = set()
+        deadline = time.monotonic() + STOP_VERIFY_TIMEOUT_SECONDS
+        consecutive_idle_checks = 0
+
         async with httpx.AsyncClient(timeout=20.0) as client:
-            for status in ("queued", "in_progress"):
-                response = await client.get(
-                    f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/runs",
-                    params={"per_page": 100, "status": status}, headers=headers,
-                )
-                if response.status_code != 200:
-                    raise HTTPException(status_code=503, detail="Could not list active training runs; stop was not confirmed.")
-                for run in response.json().get("workflow_runs", []):
-                    run_id = run.get("id")
-                    if not isinstance(run_id, int) or run.get("status") not in ("queued", "in_progress"):
+            while True:
+                active_runs: dict[int, dict] = {}
+                for status in ("queued", "in_progress"):
+                    page = 1
+                    while True:
+                        response = await client.get(
+                            f"{GITHUB_API}/repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/runs",
+                            params={"per_page": 100, "page": page, "status": status}, headers=headers,
+                        )
+                        if response.status_code != 200:
+                            raise HTTPException(status_code=503, detail="Could not verify active training runs; stop was not confirmed.")
+                        runs = response.json().get("workflow_runs", [])
+                        for run in runs:
+                            run_id = run.get("id")
+                            if isinstance(run_id, int) and run.get("status") in ("queued", "in_progress"):
+                                active_runs[run_id] = run
+                        if len(runs) < 100:
+                            break
+                        page += 1
+
+                if not active_runs:
+                    consecutive_idle_checks += 1
+                    if consecutive_idle_checks >= 2:
+                        return {
+                            "accepted": True,
+                            "stopped": True,
+                            "cancelled_runs": len(cancel_requested),
+                            "message": "No queued or running training workflows remain across consecutive checks. Latest and previous private checkpoints are preserved.",
+                        }
+                    if time.monotonic() >= deadline:
+                        raise HTTPException(status_code=503, detail="GitHub has not confirmed a stable idle state. Check Actions before starting another run.")
+                    await asyncio.sleep(STOP_POLL_INTERVAL_SECONDS)
+                    continue
+
+                consecutive_idle_checks = 0
+                for run_id in active_runs:
+                    if run_id in cancel_requested:
                         continue
-                    cancel = await client.post(f"{GITHUB_API}/repos/{REPOSITORY}/actions/runs/{run_id}/cancel",headers=headers)
-                    if cancel.status_code in (202,409):
-                        cancelled.append(run_id)
+                    cancel = await client.post(
+                        f"{GITHUB_API}/repos/{REPOSITORY}/actions/runs/{run_id}/cancel",
+                        headers=headers,
+                    )
+                    if cancel.status_code in (202, 409):
+                        cancel_requested.add(run_id)
                     elif cancel.status_code != 404:
-                        raise HTTPException(status_code=503, detail="GitHub could not cancel every active training run.")
-        return {"accepted": True, "cancelled_runs": len(set(cancelled)),
-                "message": "Training stop requested. Existing private checkpoints are preserved."}
+                        raise HTTPException(status_code=503, detail="GitHub could not request cancellation for every active training run; stop was not confirmed.")
+
+                if time.monotonic() >= deadline:
+                    raise HTTPException(
+                        status_code=503,
+                        detail="GitHub has not confirmed that every training workflow stopped. Check Actions before starting another run.",
+                    )
+                # Recheck repeatedly: the continuation job can queue its successor
+                # while the current workflow is processing the cancellation request.
+                await asyncio.sleep(STOP_POLL_INTERVAL_SECONDS)

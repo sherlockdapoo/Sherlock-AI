@@ -227,27 +227,85 @@ class LauncherSecurityTests(unittest.TestCase):
 
 
 
-    def test_stop_cancels_queued_and_running_workflow_runs(self):
+    def test_stop_cancels_runs_and_waits_until_successor_workflows_are_gone(self):
         ticket = "stop-active-ticket"
         main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
         queued = {"id": 101, "status": "queued"}
         running = {"id": 202, "status": "in_progress"}
-        responses = [
-            type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": [queued]}})(),
-            type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": [running]}})(),
-        ]
+        empty = {"workflow_runs": []}
+        def response(runs):
+            return type("Response", (), {
+                "status_code": 200,
+                "json": lambda self: {"workflow_runs": runs},
+            })()
         fake_client = AsyncMock()
-        fake_client.get.side_effect = responses
+        fake_client.get.side_effect = [
+            response([queued]), response([running]),
+            response([]), response([]), response([]), response([]),
+        ]
         fake_client.post.return_value = type("Response", (), {"status_code": 202})()
+
         class ClientContext:
             async def __aenter__(self): return fake_client
             async def __aexit__(self, *args): return False
+
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()), \
+             patch.object(main.asyncio, "sleep", new=AsyncMock()):
+            response_result = self.client.post(
+                "/api/training/stop",
+                headers={"Origin": "https://sherlockdapoo.github.io", "Authorization": "Bearer " + ticket},
+                json={},
+            )
+        self.assertEqual(response_result.status_code, 200, response_result.text)
+        self.assertTrue(response_result.json()["stopped"])
+        self.assertEqual(response_result.json()["cancelled_runs"], 2)
+        self.assertEqual(fake_client.post.await_count, 2)
+        self.assertEqual(fake_client.get.await_count, 6, "the endpoint must verify two consecutive idle snapshots after cancellation")
+        self.assertNotIn(ticket, main.tickets)
+
+    def test_stop_with_no_active_runs_returns_verified_idle_not_a_fake_cancellation(self):
+        ticket = "stop-idle-ticket"
+        main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
+        empty = type("Response", (), {"status_code": 200, "json": lambda self: {"workflow_runs": []}})()
+        fake_client = AsyncMock()
+        fake_client.get.return_value = empty
+
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+
+        with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()), \
+             patch.object(main.asyncio, "sleep", new=AsyncMock()):
+            response_result = self.client.post(
+                "/api/training/stop",
+                headers={"Origin": "https://sherlockdapoo.github.io", "Authorization": "Bearer " + ticket},
+                json={},
+            )
+        self.assertEqual(response_result.status_code, 200, response_result.text)
+        self.assertTrue(response_result.json()["stopped"])
+        self.assertEqual(response_result.json()["cancelled_runs"], 0)
+        self.assertEqual(fake_client.post.await_count, 0)
+        self.assertEqual(fake_client.get.await_count, 4, "idle must be confirmed in two separate snapshots")
+
+    def test_stop_does_not_claim_success_when_github_cannot_list_active_runs(self):
+        ticket = "stop-verification-failure-ticket"
+        main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
+        failed = type("Response", (), {"status_code": 503, "json": lambda self: {}})()
+        fake_client = AsyncMock()
+        fake_client.get.return_value = failed
+
+        class ClientContext:
+            async def __aenter__(self): return fake_client
+            async def __aexit__(self, *args): return False
+
         with patch.object(main.httpx, "AsyncClient", return_value=ClientContext()):
-            response = self.client.post("/api/training/stop",headers={"Origin":"https://sherlockdapoo.github.io","Authorization":"Bearer "+ticket},json={})
-        self.assertEqual(response.status_code,200,response.text)
-        self.assertEqual(response.json()["cancelled_runs"],2)
-        self.assertEqual(fake_client.post.await_count,2)
-        self.assertNotIn(ticket,main.tickets)
+            response_result = self.client.post(
+                "/api/training/stop",
+                headers={"Origin": "https://sherlockdapoo.github.io", "Authorization": "Bearer " + ticket},
+                json={},
+            )
+        self.assertEqual(response_result.status_code, 503)
+        self.assertNotIn("stopped", response_result.json())
 
 if __name__ == "__main__":
     unittest.main()

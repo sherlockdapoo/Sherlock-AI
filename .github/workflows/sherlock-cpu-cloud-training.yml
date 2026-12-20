@@ -267,7 +267,7 @@ jobs:
   continue-training:
     needs: [train-1, train-2, train-3]
     if: >-
-      ${{ always() &&
+      ${{ !cancelled() &&
           needs.train-1.result == 'success' &&
           (needs.train-2.result == 'success' || needs.train-2.result == 'skipped') &&
           (needs.train-3.result == 'success' || needs.train-3.result == 'skipped') &&

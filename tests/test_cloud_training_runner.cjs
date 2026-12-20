@@ -346,6 +346,7 @@ test("runner always clears its time-budget timer when worker start or completion
 });
 
 test("automatic continuation is checkpoint-first and continues until the user cancels the workflow",()=>{
+  assert.match(trainingWorkflow,/if:\s*>-[\s\S]*?!cancelled\(\)/);
   assert.match(trainingWorkflow,/auto_continue:[\s\S]*?default: true[\s\S]*?type: boolean/);
   assert.match(trainingWorkflow,/actions: write/);
   assert.match(trainingWorkflow,/needs: \[train-1, train-2, train-3\]/);
