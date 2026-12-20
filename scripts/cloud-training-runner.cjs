@@ -600,7 +600,7 @@ async function main(){
     const previousTrainingSeriesId = trainingSeriesId;
     trainingSeriesId = githubRunId || Date.now();
     process.stdout.write(JSON.stringify({event:"training-series-reset",reason:"validation-objective-changed",
-      previousTrainingSeriesId,trainingSeriesId}) + "\\n");
+      previousTrainingSeriesId,trainingSeriesId}) + String.fromCharCode(10));
   }
   const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   if (!resumeDocument && !freshModelApprovalGranted) {
