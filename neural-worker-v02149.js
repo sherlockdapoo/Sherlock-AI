@@ -118,6 +118,9 @@ let corpusTrigramCounts = new Map();
 let corpusFourgramCounts = new Map();
 let corpusContextIndexReady = false;
 
+// Conversation is the target behaviour for this assistant. Other task families remain
+// in the corpus for audit visibility, but are not mixed into conversational fine-tuning.
+const CONVERSATION_FAMILY_INDEX = 6;
 const TASK_FAMILY_NAMES = [
   "arithmetic",
   "percentages",
@@ -415,6 +418,7 @@ function evaluateComparableAsync() {
     return grouped;
   };
   for (let familyIndex = 0; familyIndex < TASK_FAMILY_NAMES.length; familyIndex++) {
+    if (familyIndex !== CONVERSATION_FAMILY_INDEX) continue;
     const trainGroups = groupBySubtask(trainExamplesByFamily[familyIndex] || []);
     const validationGroups = groupBySubtask(validationExamplesByFamily[familyIndex] || []);
     const sharedSubtasks = Array.from(trainGroups.keys()).filter(key => validationGroups.has(key)).sort();
@@ -549,8 +553,8 @@ function evaluateComparableAsync() {
         }
         latestComparableDiagnostics = {
           steps: snapshot.steps, evaluatedAt: new Date().toISOString(),
-          sampling: "Up to 8 complete answers per shared subtask; scored from an immutable model snapshot in 96-token slices while training continues; per-example mean token cross-entropy; dropout disabled; equal subtask weighting within each family and equal family weighting",
-          evaluationUnit: "complete-answer", checkpointMetric: "present-family macro validation loss",
+          sampling: "Up to 8 complete conversational answers per shared conversation subtask; scored from an immutable model snapshot in 96-token slices while training continues; per-example mean token cross-entropy; dropout disabled; equal subtask weighting",
+          evaluationUnit: "complete-answer", checkpointMetric: "conversation-family macro validation loss",
           checkpointImproved: macroImproved && !preserveExistingBestForBaseline,
           baselineEstablished: preserveExistingBestForBaseline, bestMacroValidationLoss,
           learningRate: activeLearningRate, learningRateReductions: adaptiveLearningRateReductions,
@@ -594,7 +598,9 @@ function evaluateIndividualExampleLossAudit() {
 function sampleBalancedTrainingPosition() {
   if (!activeTrainingFamilyIndices.length)
     throw new Error("Balanced Learning has no available conversation categories.");
-  const familyIndex = activeTrainingFamilyIndices[randomInt(activeTrainingFamilyIndices.length)];
+  if (!activeTrainingFamilyIndices.includes(CONVERSATION_FAMILY_INDEX))
+    throw new Error("Conversation-first training has no usable conversational examples.");
+  const familyIndex = CONVERSATION_FAMILY_INDEX;
   const subtasks = trainExamplesByFamilyAndSubtask[familyIndex] || [];
   const examples = subtasks[randomInt(subtasks.length)].examples;
   const example = examples[randomInt(examples.length)];
@@ -2037,10 +2043,11 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
     throw new Error("The tokenized training or validation text is too short.");
   if (!trainTargetPositions.length || !validationTargetPositions.length)
     throw new Error("Assistant-response targets were not found. Expected user: and sherlock: turns.");
-  activeTrainingFamilyIndices = trainTargetPositionsByFamily
-    .map((group, index) => group && group.length ? index : -1).filter(index => index >= 0);
+  activeTrainingFamilyIndices = trainExamplesByFamily[CONVERSATION_FAMILY_INDEX]?.length &&
+    validationExamplesByFamily[CONVERSATION_FAMILY_INDEX]?.length
+    ? [CONVERSATION_FAMILY_INDEX] : [];
   if (!activeTrainingFamilyIndices.length)
-    throw new Error("No conversation categories contain assistant-response training targets.");
+    throw new Error("Conversation-first training requires assistant-response examples in both train and validation splits.");
   return {
     trainTokens: trainData.length,
     validationTokens: validationData.length,
@@ -2051,7 +2058,8 @@ function setDatasetBuffers(trainBuffer, validationBuffer) {
     balancedTargetTokensByFamily: trainTargetPositionsByFamily.map(group => group.length),
     balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
       groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
-    trainingSamplingPolicy: "uniform-family-uniform-subtask-uniform-example",
+    trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example",
+    excludedTrainingFamilies: TASK_FAMILY_NAMES.filter((_, index) => index !== CONVERSATION_FAMILY_INDEX),
     vocabularySize,
     trainingUnknownRate,
     validationUnknownRate
@@ -2253,10 +2261,11 @@ function finishStreamingDataset() {
     throw new Error("The streamed training or validation text is too short.");
   if (!trainTargetPositions.length || !validationTargetPositions.length)
     throw new Error("Assistant-response targets were not found in the streamed dataset.");
-  activeTrainingFamilyIndices = trainTargetPositionsByFamily
-    .map((group, index) => group && group.length ? index : -1).filter(index => index >= 0);
+  activeTrainingFamilyIndices = trainExamplesByFamily[CONVERSATION_FAMILY_INDEX]?.length &&
+    validationExamplesByFamily[CONVERSATION_FAMILY_INDEX]?.length
+    ? [CONVERSATION_FAMILY_INDEX] : [];
   if (!activeTrainingFamilyIndices.length)
-    throw new Error("No conversation categories contain assistant-response training targets.");
+    throw new Error("Conversation-first training requires assistant-response examples in both train and validation splits.");
   const dataInfo = {
     trainTokens: trainData.length,
     validationTokens: validationData.length,
@@ -2267,7 +2276,8 @@ function finishStreamingDataset() {
     balancedTargetTokensByFamily: trainTargetPositionsByFamily.map(group => group.length),
     balancedTrainingSubtasksByFamily: trainExamplesByFamilyAndSubtask.map(groups =>
       groups.map(group => ({subtask: group.subtask, examples: group.examples.length}))),
-    trainingSamplingPolicy: "uniform-family-uniform-subtask-uniform-example",
+    trainingSamplingPolicy: "conversation-only-uniform-subtask-uniform-example",
+    excludedTrainingFamilies: TASK_FAMILY_NAMES.filter((_, index) => index !== CONVERSATION_FAMILY_INDEX),
     tokenCountCorrections,
     vocabularySize,
     trainingUnknownRate,
