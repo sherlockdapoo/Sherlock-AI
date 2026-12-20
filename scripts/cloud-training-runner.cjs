@@ -42,6 +42,10 @@ let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false, remoteCheckpointSource = "latest-private-cloud";
 let remoteQueue = Promise.resolve(), metricsQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0, lastMetricSampleAt = 0;
 let remoteCheckpointFailure = null, metricsStoreAvailable = true;
+// Keep local worker checkpoints frequent, but write to Hugging Face every 250 updates.
+// Stop/error always flushes the newest local state to durable private storage.
+const REMOTE_CHECKPOINT_INTERVAL_STEPS = 250;
+let lastRemoteCheckpointQueuedSteps = -1;
 let lastTelemetry = {};
 let lastThroughputSample = null;
 let metricsDocument = {
@@ -216,7 +220,13 @@ function queueCloudReport(sample, force) {
   if (metricsDocument.history.length  > 2500) metricsDocument.history.splice(0, metricsDocument.history.length - 2500);
   return publishMetrics(false);
 }
-function queueCloudCheckpoint(doc) {
+function queueCloudCheckpoint(doc, force = false) {
+  const checkpointSteps = Math.max(0, Number(doc && doc.metadata && doc.metadata.steps) || 0);
+  if (!force && checkpointSteps - lastRemoteCheckpointQueuedSteps < REMOTE_CHECKPOINT_INTERVAL_STEPS)
+    return remoteQueue;
+  // If this exact checkpoint is already queued, the caller can await that write.
+  if (force && checkpointSteps <= lastRemoteCheckpointQueuedSteps) return remoteQueue;
+  lastRemoteCheckpointQueuedSteps = checkpointSteps;
   const bytes = Buffer.from(JSON.stringify(doc));
   remoteQueue = remoteQueue.then(async () => {
     const currentFile = checkpointPath + ".hf-current", previousFile = checkpointPath + ".hf-previous";
@@ -344,6 +354,10 @@ function makeWorker() {
     addEventListener(type,fn){if(type==="message")handler=fn;},
     postMessage(m){
       if(m.type==="latest-checkpoint")saveCheckpoint(m);
+      // The worker posts its final latest-checkpoint immediately before stopped/error.
+      // Force that exact state to Hugging Face even when it falls between 250-step intervals.
+      if((m.type==="stopped" || m.type==="error") && latest)
+        queueCloudCheckpoint(latest, true);
       if(["stream-started","stream-block-accepted","stream-tokenizer-ready","ready","model-loaded","started","stopped","error"].includes(m.type))messages.push(m);
       if(m.type==="training-backend-status"){
         activeBackendReason=String(m.reason||m.message||"").slice(0,500)||null;
