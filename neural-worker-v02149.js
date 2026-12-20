@@ -973,6 +973,7 @@ function postLatestCheckpoint() {
   const checkpointBuffer = checkpointState.buffer;
   self.postMessage({
     type: 'latest-checkpoint', optimizer: activeOptimizer, learningRate: activeLearningRate,
+    accuracyScope: "conversation-only-next-token",
     accuracy: latestAccuracy, bestAccuracy,
     validationLoss: latestValidationLoss,
     bestValidationLoss: Number.isFinite(bestValidationLoss) ? bestValidationLoss : null,
@@ -1021,6 +1022,7 @@ function postBestCheckpoint() {
   const checkpointBuffer = checkpointState.buffer;
   self.postMessage({
     type: "checkpoint",
+    accuracyScope: "conversation-only-next-token",
     optimizer: activeOptimizer,
     learningRate: activeLearningRate,
     accuracy: bestAccuracy,
@@ -1054,12 +1056,13 @@ function postBestCheckpoint() {
   return true;
 }
 function evaluateAsync() {
-  if (!validationData || validationTargetPositions.length === 0)
+  const conversationalValidationPositions = validationTargetPositionsByFamily[CONVERSATION_FAMILY_INDEX] || new Uint32Array(0);
+  if (!validationData || conversationalValidationPositions.length === 0)
     return Promise.resolve(null);
   if (evaluationInProgress)
     return Promise.reject(new Error("A validation pass is already running."));
   evaluationInProgress = true;
-  const count = Math.min(EVAL_SAMPLES, validationTargetPositions.length);
+  const count = Math.min(EVAL_SAMPLES, conversationalValidationPositions.length);
   const stride = Math.max(1, Math.floor(validationTargetPositions.length / count));
   let cursor = 0;
   let correct = 0;
@@ -1079,7 +1082,7 @@ function evaluateAsync() {
       try {
         const end = Math.min(count, cursor + EVAL_CHUNK_SIZE);
         for (; cursor < end; cursor++) {
-          const position = validationTargetPositions[Math.min(cursor * stride, validationTargetPositions.length - 1)];
+          const position = conversationalValidationPositions[Math.min(cursor * stride, conversationalValidationPositions.length - 1)];
           const result = predict(validationData, position, validationContextStartByPosition[position]);
           const target = tokenAt(validationData, position);
           if (result.token === target) correct++;
@@ -1120,6 +1123,7 @@ function evaluateAsync() {
         // Always report the completed check, including when a new best checkpoint was saved.
         self.postMessage({
           type: "evaluation",
+          accuracyScope: "conversation-only-next-token",
           optimizer: activeOptimizer,
           learningRate: activeLearningRate,
           accuracy: score,
