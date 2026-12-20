@@ -560,11 +560,16 @@ function restorePayload(doc) {
     throw new Error("Checkpoint weight decay does not match the preserved 0.0001 configuration.");
   if (!Number.isFinite(Number(m.learningRate)) || !supportedLearningRates.has(Number(m.learningRate)))
     throw new Error("Checkpoint learning rate is unsupported by the worker; refusing a silent reset.");
+  const sameValidationObjective = m.checkpointObjective === "conversation-only-v1";
   return {type:"load-model",checkpointVersion:12,parameterCount,modelBuffer:ab(bytes),
     optimizer:m.optimizer,batchSize:Number(m.batchSize||32),weightDecay:Number(m.weightDecay??0.0001),
-    learningRate:m.learningRate,accuracy:m.accuracy,bestAccuracy:m.bestAccuracy,
-    validationLoss:m.validationLoss,bestValidationLoss:m.bestValidationLoss,perplexity:m.perplexity,
-    evaluations:m.evaluations,validationSamples:m.validationSamples,steps:m.steps,examples:m.examples,
+    learningRate:m.learningRate,accuracy:sameValidationObjective ? m.accuracy : undefined,
+    bestAccuracy:sameValidationObjective ? m.bestAccuracy : undefined,
+    validationLoss:sameValidationObjective ? m.validationLoss : undefined,
+    bestValidationLoss:sameValidationObjective ? m.bestValidationLoss : undefined,
+    perplexity:sameValidationObjective ? m.perplexity : undefined,
+    evaluations:sameValidationObjective ? m.evaluations : 0,
+    validationSamples:sameValidationObjective ? m.validationSamples : 0,steps:m.steps,examples:m.examples,
     totalExamples:m.totalExamples,loss:m.loss,
     bestMacroValidationLoss:m.checkpointObjective === "conversation-only-v1" ? m.bestMacroValidationLoss : null,
     bestCheckpointSteps:m.bestCheckpointSteps,validationChecksWithoutImprovement:m.validationChecksWithoutImprovement,
