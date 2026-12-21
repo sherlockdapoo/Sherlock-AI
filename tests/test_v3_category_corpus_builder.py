@@ -32,6 +32,8 @@ class V3CorpusBuilderTests(unittest.TestCase):
                 self.assertEqual(result["audit"]["possible_pii_or_link"], 1)
                 shard = result["shards"]["train"][0]
                 self.assertEqual(len(shard["sha256"]), 64)
+                self.assertEqual(len(shard["provenance_sha256"]), 64)
+                self.assertGreater(shard["provenance_bytes"], 0)
                 provenance = (Path(temporary) / shard["provenance"]).read_text(encoding="utf-8")
                 record = json.loads(provenance)
                 self.assertEqual(record["category"], "math")
