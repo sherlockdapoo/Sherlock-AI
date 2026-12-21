@@ -1269,6 +1269,14 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 @media(max-width:760px){.neural-monitor-grid{grid-template-columns:1fr}.neural-checkpoint-card{grid-column:auto}}
 @media(max-width:520px){.neural-live-card{padding:12px}.neural-live-card .visual-chart-wrap{padding:6px 5px 4px}.neural-live-value strong{font-size:23px}.neural-checkpoint-card{padding:14px}}
  
+.v3-split-list{display:grid;gap:8px;margin-top:14px}
+.v3-split-row{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(150px,1fr) minmax(105px,.8fr);align-items:center;gap:12px;padding:11px 13px;border:1px solid #263c58;border-radius:11px;background:#101e30}
+.v3-split-row strong{display:block;color:#e4efff;font-size:12px}
+.v3-split-row small{display:block;margin-top:4px;color:#8298b6;font-size:10px}
+.v3-split-row>span{color:#9fc2e7;font-size:10px;text-align:right}
+.v3-model-copies{display:flex;gap:5px;flex-wrap:wrap}
+.v3-model-copies i{display:grid;place-items:center;min-width:34px;padding:5px 4px;border:1px solid #355579;border-radius:7px;background:#172d47;color:#c8e1ff;font-size:9px;font-style:normal;font-weight:800}
+@media(max-width:720px){.v3-split-row{grid-template-columns:1fr auto}.v3-split-row>span{grid-column:1/-1;text-align:left}}
 .v3-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .v3-category{min-width:0;padding:15px;border:1px solid #2a405d;border-radius:13px;background:linear-gradient(145deg,#14243a,#101c2e)}
 .v3-category span{display:block;color:#8fa7c6;font-size:10px;font-weight:800;letter-spacing:.7px}
@@ -2732,6 +2740,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="cloud-context-item"><span>TRAINING POLICY</span><strong>Category-isolated</strong><small>Same category corpus; independent training and validation</small></div>
         <div class="cloud-context-item"><span>CHECKPOINTS</span><strong>V3 namespace only</strong><small>No V2.1 checkpoint reuse</small></div>
         <div class="cloud-context-item"><span>MODEL MERGING</span><strong>Disabled</strong><small>Wait for explicit approval</small></div>
+      </section>
+      <section class="visual-card" aria-labelledby="v3SplitTitle">
+        <div class="visual-card-head"><div><h3 id="v3SplitTitle">V3 model split design</h3><p>Six isolated groups · four independently trained copies in each group.</p></div><span class="visual-mini-tag">24 PLANNED MODELS</span></div>
+        <div class="v3-split-list">
+          <div class="v3-split-row"><div><strong>01 · Conversation</strong><small>Conversation corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best chat model</span></div>
+          <div class="v3-split-row"><div><strong>02 · Mathematics</strong><small>Math corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best maths model</span></div>
+          <div class="v3-split-row"><div><strong>03 · Science</strong><small>Science corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best science model</span></div>
+          <div class="v3-split-row"><div><strong>04 · Commonsense</strong><small>Commonsense corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best commonsense model</span></div>
+          <div class="v3-split-row"><div><strong>05 · Logical reasoning</strong><small>Logic corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best logic model</span></div>
+          <div class="v3-split-row"><div><strong>06 · Coding</strong><small>MBPP + approved APPS records</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best coding model</span></div>
+        </div>
+        <p class="v3-note">All copies start from the same approved V3 base checkpoint and shared tokenizer, but keep independent weights, optimiser state, seeds and checkpoints. Copies are compared only against their own category validation split. The six category winners stay separate; merging is disabled until you explicitly request it. Training concurrency starts at one model at a time on the hosted CPU.</p>
       </section>
       <section class="visual-card" aria-labelledby="v3CorpusTitle">
         <div class="visual-card-head"><div><h3 id="v3CorpusTitle">Category corpus counter</h3><p>Counts are populated from a validated V3 manifest. They are not estimated.</p></div><span class="visual-mini-tag">6 CATEGORIES</span></div>
