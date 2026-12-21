@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build isolated, provenance-preserving category datasets for Sherlock AI V3."""
 from __future__ import annotations
-import argparse, hashlib, json, re, time
+import argparse, hashlib, json, re, time, shutil
 from collections import Counter
 from pathlib import Path
 
@@ -203,6 +203,10 @@ def main():
     args = parser.parse_args()
     OUT = args.output.resolve()
     OUT.mkdir(parents=True, exist_ok=True)
+    for category_id in ("conversation", "mathematics", "science", "commonsense_reasoning", "logical_reasoning", "coding"):
+        shutil.rmtree(OUT / category_id, ignore_errors=True)
+    for generated in ("manifest.json", "ATTRIBUTION.md", "tokenizer.json"):
+        (OUT / generated).unlink(missing_ok=True)
     started = time.time()
     builders = {"conversation": build_conversation, "mathematics": build_math,
                 "science": build_science, "commonsense_reasoning": build_commonsense,
