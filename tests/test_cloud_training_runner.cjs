@@ -392,3 +392,47 @@ test("conversation-first fine-tuning excludes unrelated task families from sampl
   assert.ok(runnerSource.includes('metricsDocument.status?.accuracy_scope !== "conversation-only-next-token"'));
   assert.ok(runnerSource.includes('reason:"validation-objective-changed"'));
 });
+
+
+test("Hugging Face persistence runs asynchronously so uploads cannot freeze worker progress", {timeout: 1000000}, async () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "sherlock-cloud-async-upload-"));
+  const checkpoint = path.join(directory, "checkpoint.json");
+  try {
+    const log = await runSession(checkpoint, "", {
+      SH_CLOUD_MAX_STEPS: "550",
+      SH_HF_TEST_UPLOAD_DELAY_SECONDS: "3"
+    });
+    const rows = log.split(/\\r?\\n/).filter(Boolean).map(line => {
+      try { return JSON.parse(line); } catch { return null; }
+    }).filter(Boolean);
+    const firstPersist = rows.findIndex(row => row.event === "cloud-checkpoint-persisted");
+    assert.ok(firstPersist >= 0, "the delayed private checkpoint upload must complete");
+    assert.ok(rows.slice(0, firstPersist).some(row =>
+      row.type === "progress" && Number(row.steps) > 500
+    ), "training must continue past the 500-step checkpoint while its upload is in flight");
+    assert.ok(rows.some(row => row.event === "training-complete"),
+      "the run must finish after queued checkpoint writes drain");
+  } finally {
+    fs.rmSync(directory, {recursive:true, force:true});
+  }
+});
+
+test("cloud runner has bounded asynchronous Hub commands and a worker-stall safe stop", () => {
+  assert.match(runnerSource, /const execFileAsync = promisify\\(execFile\\)/);
+  assert.doesNotMatch(runnerSource, /execFileSync/);
+  assert.match(runnerSource, /timeout:HF_CHECKPOINT_COMMAND_TIMEOUT_MS/);
+  assert.match(runnerSource, /timeout:HF_METRICS_COMMAND_TIMEOUT_MS/);
+  assert.match(runnerSource, /WORKER_STALL_TIMEOUT_MS = 180 \\* 1000/);
+  assert.match(runnerSource, /worker-stall-detected/);
+  assert.match(runnerSource, /requestSafeStop\\("worker-stall"\\)/);
+  assert.match(runnerSource, /clearInterval\\(stallTimer\\)/);
+});
+
+test("session training limit reserves time for setup, checkpoint persistence and shutdown", () => {
+  assert.match(runnerSource, /Math\\.min\\(330, Number\\(process\\.env\\.SH_CLOUD_TRAINING_MINUTES\\) \\|\\| 330\\)/);
+  assert.match(trainingWorkflow, /training_minutes:[\\s\\S]*?default: "330"/);
+  assert.match(trainingWorkflow, /fallback>330/);
+  assert.match(trainingWorkflow, /v<1\\|\\|v>330/);
+  assert.equal((trainingWorkflow.match(/timeout-minutes: 360/g) || []).length, 3,
+    "each isolated training job must retain the six-hour hosted-runner hard limit");
+});
