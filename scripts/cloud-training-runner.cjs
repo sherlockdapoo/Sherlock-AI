@@ -4,7 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
-const {execFileSync} = require("node:child_process");
+const {execFile} = require("node:child_process");
+const {promisify} = require("node:util");
+const execFileAsync = promisify(execFile);
 const {performance} = require("node:perf_hooks");
 const root = path.resolve(__dirname, "..");
 const dataDir = path.join(root, "data/public-conversation-v2.1");
@@ -16,9 +18,13 @@ const indexHash = crypto.createHash("sha256").update(JSON.stringify(index)).dige
 const workerSource = fs.readFileSync(path.join(root, "neural-worker-v02149.js"), "utf8");
 const checkpointPath = path.resolve(process.env.SH_CLOUD_CHECKPOINT || "cloud-checkpoint/checkpoint.json");
 const resumePath = process.env.SH_CLOUD_RESUME || "";
-const minutes = Math.max(1, Math.min(345, Number(process.env.SH_CLOUD_TRAINING_MINUTES) || 345));
+const minutes = Math.max(1, Math.min(330, Number(process.env.SH_CLOUD_TRAINING_MINUTES) || 330));
 const maxSteps = Math.max(0, Math.floor(Number(process.env.SH_CLOUD_MAX_STEPS) || 0));
 const detailedProfiling = process.env.SH_CLOUD_DETAILED_PROFILE === "1";
+const HF_CHECKPOINT_COMMAND_TIMEOUT_MS = 8 * 60 * 1000;
+const HF_METRICS_COMMAND_TIMEOUT_MS = 2 * 60 * 1000;
+const WORKER_STALL_TIMEOUT_MS = 180 * 1000;
+const WORKER_STALL_CHECK_INTERVAL_MS = 30 * 1000;
 const parameterCount = 167008;
 const supportedLearningRates = new Set([
   0.0000625, 0.000078125, 0.00009375, 0.000125, 0.00015625, 0.0001875,
@@ -26,10 +32,21 @@ const supportedLearningRates = new Set([
   0.001, 0.00125, 0.0015, 0.0025, 0.003, 0.005
 ]);
 const hfCheckpointScript = path.join(root, "scripts/hf-checkpoint-store.py");
-function runHfCheckpointStore(action, file) {
+async function runHfCheckpointStore(action, file) {
   if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for private V2.1 checkpoint storage.");
-  try { return execFileSync(process.env.PYTHON || "python3", [hfCheckpointScript, action, file], {cwd:root, env:process.env, encoding:"utf8", stdio:["ignore","pipe","pipe"]}); }
-  catch (error) { if ((action === "download" || action === "download-previous") && error.status === 3) return ""; throw new Error("Hugging Face checkpoint " + action + " failed: " + String(error.stderr || error.message).slice(0,500)); }
+  try {
+    const result = await execFileAsync(process.env.PYTHON || "python3", [hfCheckpointScript, action, file], {
+      cwd:root, env:process.env, encoding:"utf8", timeout:HF_CHECKPOINT_COMMAND_TIMEOUT_MS,
+      killSignal:"SIGTERM", maxBuffer:8 * 1024 * 1024
+    });
+    return result.stdout;
+  } catch (error) {
+    if ((action === "download" || action === "download-previous") && error.status === 3) return "";
+    const detail = error.killed || error.code === "ETIMEDOUT"
+      ? "command exceeded " + Math.round(HF_CHECKPOINT_COMMAND_TIMEOUT_MS / 1000) + " seconds"
+      : String(error.stderr || error.message || error);
+    throw new Error("Hugging Face checkpoint " + action + " failed: " + detail.slice(0,500));
+  }
 }
 const hfMetricsScript = path.join(root, "scripts/hf-metrics-store.py");
 const metricsPath = checkpointPath + ".metrics.json";
@@ -40,6 +57,7 @@ const sessionNumber = Math.max(1, Number(process.env.SH_CLOUD_SESSION_NUMBER) ||
 const sessionsTotal = Math.max(1, Number(process.env.SH_CLOUD_SESSIONS_TOTAL) || 1);
 let trainingSeriesId = githubRunId || Date.now();
 let latest = null, stoppedResolve, stoppedReject, activeWorker = null, stopRequestedBySignal = false, remoteCheckpointSource = "latest-private-cloud";
+let lastWorkerActivityAt = Date.now();
 let remoteQueue = Promise.resolve(), metricsQueue = Promise.resolve(), previousRemoteCheckpoint = null, remoteResumeCheckpoint = null, lastStatusPublishAt = 0, lastMetricsPublishAt = 0, lastMetricSampleAt = 0;
 let remoteCheckpointFailure = null, metricsStoreAvailable = true;
 // Keep local worker checkpoints frequent, but write to Hugging Face every 250 updates.
@@ -62,19 +80,24 @@ let metricsDocument = {
 let lastRuntimeProfile = null;
 let lastComparableDiagnostics = null;
 
-function runHfMetricsStore(action, file) {
+async function runHfMetricsStore(action, file) {
   if (!process.env.HF_TOKEN) throw new Error("HF_TOKEN is required for public V2.1 metrics publishing.");
   try {
-    return execFileSync(process.env.PYTHON || "python3", [hfMetricsScript, action, file], {
-      cwd:root, env:process.env, encoding:"utf8", stdio:["ignore","pipe","pipe"]
+    const result = await execFileAsync(process.env.PYTHON || "python3", [hfMetricsScript, action, file], {
+      cwd:root, env:process.env, encoding:"utf8", timeout:HF_METRICS_COMMAND_TIMEOUT_MS,
+      killSignal:"SIGTERM", maxBuffer:8 * 1024 * 1024
     });
+    return result.stdout;
   } catch (error) {
     if (action === "download" && error.status === 3) return "";
     const details = String(error.stderr || error.message || error);
     if (action === "download" && /LocalEntryNotFoundError|LocalEntryNotFound/i.test(details)) {
       throw new Error("LocalEntryNotFoundError: local cache miss while downloading public metrics; refusing to treat it as a missing remote file.");
     }
-    throw new Error("Hugging Face metrics " + action + " failed: " + details.slice(0,500));
+    const reason = error.killed || error.code === "ETIMEDOUT"
+      ? "command exceeded " + Math.round(HF_METRICS_COMMAND_TIMEOUT_MS / 1000) + " seconds"
+      : details;
+    throw new Error("Hugging Face metrics " + action + " failed: " + reason.slice(0,500));
   }
 }
 function enqueueRemote(task) {
@@ -102,7 +125,7 @@ async function restoreTrainingSeriesId() {
   const metricsDownload = metricsPath + ".hf-download";
   let hasMetrics = "";
   try {
-    hasMetrics = runHfMetricsStore("download", metricsDownload);
+    hasMetrics = await runHfMetricsStore("download", metricsDownload);
     if (hasMetrics) {
       const saved = JSON.parse(fs.readFileSync(metricsDownload, "utf8"));
       if (saved.schema !== "sherlock-ai-cloud-metrics" || saved.schema_version !== 1 ||
@@ -135,7 +158,7 @@ async function restoreTrainingSeriesId() {
   }
   const freshModelApprovalGranted = process.env.SH_CLOUD_ALLOW_FRESH_MODEL === "1";
   const remotePath = checkpointPath + ".hf-download";
-  const downloaded = runHfCheckpointStore("download", remotePath);
+  const downloaded = await runHfCheckpointStore("download", remotePath);
   let doc = null;
   let latestError = null;
   if (downloaded) {
@@ -149,7 +172,7 @@ async function restoreTrainingSeriesId() {
     }
   }
   if (!doc) {
-    const previousDownloaded = runHfCheckpointStore("download-previous", remotePath);
+    const previousDownloaded = await runHfCheckpointStore("download-previous", remotePath);
     if (previousDownloaded) {
       try {
         doc = JSON.parse(fs.readFileSync(remotePath, "utf8"));
@@ -195,7 +218,7 @@ function publishMetrics(force) {
   const payload = JSON.stringify(metricsDocument);
   return enqueueRemote(async () => {
     writeAtomic(metricsPath, payload);
-    runHfMetricsStore("upload", metricsPath);
+    await runHfMetricsStore("upload", metricsPath);
     process.stdout.write(JSON.stringify({event:"cloud-metrics-persisted",store:"huggingface-public",historyRows:metricsDocument.history.length}) + "\n");
   });
 }
@@ -237,12 +260,12 @@ function queueCloudCheckpoint(doc, force = false) {
     // optional rollback copy so a Hugging Face 429 on the backup slot cannot
     // prevent the current training state from reaching private storage.
     writeAtomic(currentFile, JSON.stringify(doc));
-    runHfCheckpointStore("upload", currentFile);
+    await runHfCheckpointStore("upload", currentFile);
     fs.rmSync(currentFile, {force:true});
     if (previousRemoteCheckpoint) {
       writeAtomic(previousFile, JSON.stringify(previousRemoteCheckpoint));
       try {
-        runHfCheckpointStore("upload-previous", previousFile);
+        await runHfCheckpointStore("upload-previous", previousFile);
       } catch (error) {
         // A failed backup must not invalidate a successfully persisted latest
         // checkpoint. Keep the existing previous slot untouched and continue.
@@ -357,6 +380,7 @@ function makeWorker() {
   const self={
     addEventListener(type,fn){if(type==="message")handler=fn;},
     postMessage(m){
+      if(["started","progress","evaluation","stopped","error"].includes(m.type)) lastWorkerActivityAt = Date.now();
       if(m.type==="latest-checkpoint")saveCheckpoint(m);
       // The worker posts its final latest-checkpoint immediately before stopped/error.
       // Force that exact state to Hugging Face even when it falls between 250-step intervals.
@@ -625,12 +649,21 @@ async function main(){
   process.once("SIGINT",()=>requestSafeStop("SIGINT"));
   process.once("SIGTERM",()=>requestSafeStop("SIGTERM"));
   const stopTimer=setTimeout(()=>{process.stdout.write(JSON.stringify({event:"time-budget-reached"})+"\n");requestSafeStop("time-budget");},minutes*60000);
+  const stallTimer=setInterval(()=>{
+    if(stopRequestedBySignal || !activeWorker) return;
+    const idleMs=Date.now()-lastWorkerActivityAt;
+    if(idleMs>=WORKER_STALL_TIMEOUT_MS){
+      process.stdout.write(JSON.stringify({event:"worker-stall-detected",idle_ms:idleMs,threshold_ms:WORKER_STALL_TIMEOUT_MS})+"\n");
+      requestSafeStop("worker-stall");
+    }
+  },WORKER_STALL_CHECK_INTERVAL_MS);
   let result;
   try {
     await send(w,{type:"start",backend:"cpu",optimizer:"adamw",learningRate:resumeLearningRate,maxSteps,detailedProfiling},"started");
     result = await done;
   } finally {
     clearTimeout(stopTimer);
+    clearInterval(stallTimer);
     activeWorker = null;
   }
   if(!latest)throw new Error("Training stopped without a durable latest checkpoint.");
