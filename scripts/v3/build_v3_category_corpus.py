@@ -68,11 +68,14 @@ class CategoryWriter:
         state["text"].close()
         state["meta"].close()
         raw = state["path"].read_bytes()
+        provenance_raw = state["provenance"].read_bytes()
         self.shards[split].append({
             "path": str(state["path"].relative_to(OUT)),
             "provenance": str(state["provenance"].relative_to(OUT)),
             "examples": state["examples"], "bytes": len(raw),
-            "sha256": hashlib.sha256(raw).hexdigest()
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "provenance_bytes": len(provenance_raw),
+            "provenance_sha256": hashlib.sha256(provenance_raw).hexdigest()
         })
 
     def add(self, split, prompt, response, source, source_id, license_name, extra=None):
