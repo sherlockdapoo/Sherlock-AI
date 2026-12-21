@@ -32,7 +32,10 @@ def validate_category(category_id: str, record: dict, root: Path):
             blocks = [part.strip() for part in raw.decode("utf-8").split("\n\n") if part.strip()]
             if len(blocks) != shard["examples"]:
                 raise AssertionError(f"{category_id}: example count mismatch in {relative}")
-            provenance = [json.loads(line) for line in (root / provenance_relative).read_text(encoding="utf-8").splitlines() if line.strip()]
+            provenance_raw = (root / provenance_relative).read_bytes()
+            if len(provenance_raw) != shard.get("provenance_bytes") or digest(provenance_raw) != shard.get("provenance_sha256"):
+                raise AssertionError(f"{category_id}: provenance size/SHA-256 mismatch in {provenance_relative}")
+            provenance = [json.loads(line) for line in provenance_raw.decode("utf-8").splitlines() if line.strip()]
             if len(provenance) != len(blocks):
                 raise AssertionError(f"{category_id}: provenance row count mismatch in {provenance_relative}")
             for block, source in zip(blocks, provenance):
