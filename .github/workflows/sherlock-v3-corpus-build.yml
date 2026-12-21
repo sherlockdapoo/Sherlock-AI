@@ -58,7 +58,7 @@ jobs:
         run: python scripts/v3/build_v3_category_corpus.py --output data/public-v3
 
       - name: Validate V3 shards, checksums, provenance and split isolation
-        run: python scripts/v3/validate_v3_category_corpus.py --data data/public-v3
+        run: python scripts/v3/validate_v3_category_corpus.py
 
       - name: Upload validated V3 corpus and manifest
         uses: actions/upload-artifact@v4
