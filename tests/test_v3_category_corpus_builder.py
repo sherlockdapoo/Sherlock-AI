@@ -42,6 +42,24 @@ class V3CorpusBuilderTests(unittest.TestCase):
             finally:
                 builder.OUT = original
 
+
+    def test_conversation_provenance_checks_pinned_source_metadata(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "provenance.jsonl"
+            path.write_text(json.dumps({
+                "row": 0, "source": "oasst1", "dataset": "OpenAssistant/oasst1",
+                "license": "Apache-2.0", "source_split": "train", "source_id": "row-0"
+            }) + "\n", encoding="utf-8")
+            sources = {"oasst1": {
+                "dataset": "OpenAssistant/oasst1", "license": "Apache-2.0",
+                "revision": "immutable-revision"
+            }}
+            rows = builder.read_conversation_provenance(path, 1, sources)
+            self.assertEqual(rows[0]["source"], "oasst1")
+            sources["oasst1"]["revision"] = ""
+            with self.assertRaises(RuntimeError):
+                builder.read_conversation_provenance(path, 1, sources)
+
     def test_unsuitable_examples_are_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             original = builder.OUT
