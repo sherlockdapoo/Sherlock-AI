@@ -22,7 +22,7 @@ on:
       training_minutes:
         description: "Legacy fallback minutes for each session when session_minutes is blank"
         required: true
-        default: "345"
+        default: "330"
         type: string
       session_minutes:
         description: "Optional exact minutes per session, comma-separated (for example 220,220). Must match the sessions count."
@@ -100,7 +100,7 @@ jobs:
           SESSIONS: ${{ inputs.sessions }}
           MAX_STEPS: ${{ inputs.max_steps }}
         run: |
-          node -e "const fallback=Number(process.env.TRAINING_MINUTES),count=Number(process.env.SESSIONS),raw=String(process.env.SESSION_MINUTES||'').trim(),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(fallback),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(fallback)||fallback<1||fallback>345)throw Error('training_minutes fallback must be 1..345');if(values.length!==count||values.some(v=>!Number.isInteger(v)||v<1||v>345))throw Error('session_minutes must contain exactly one whole-number value from 1 to 345 for each selected session');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
+          node -e "const fallback=Number(process.env.TRAINING_MINUTES),count=Number(process.env.SESSIONS),raw=String(process.env.SESSION_MINUTES||'').trim(),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(fallback),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(fallback)||fallback<1||fallback>330)throw Error('training_minutes fallback must be 1..345');if(values.length!==count||values.some(v=>!Number.isInteger(v)||v<1||v>330))throw Error('session_minutes must contain exactly one whole-number value from 1 to 345 for each selected session');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
       - name: Sync and verify V2.1 dataset before session 1
         env:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
@@ -117,7 +117,7 @@ jobs:
           SESSION_INDEX: "1"
           SESSIONS: ${{ inputs.sessions }}
         run: |
-          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>345)throw Error('Invalid duration for session 1');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\n');"
+          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>330)throw Error('Invalid duration for session 1');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\n');"
       - name: Train session 1
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
@@ -182,7 +182,7 @@ jobs:
           SESSION_INDEX: "2"
           SESSIONS: ${{ inputs.sessions }}
         run: |
-          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>345)throw Error('Invalid duration for session 2');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\n');"
+          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>330)throw Error('Invalid duration for session 2');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\n');"
       - name: Train session 2
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
@@ -247,7 +247,7 @@ jobs:
           SESSION_INDEX: "3"
           SESSIONS: ${{ inputs.sessions }}
         run: |
-          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>345)throw Error('Invalid duration for session 3');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\n');"
+          node -e "const fs=require('node:fs'),raw=String(process.env.SESSION_MINUTES||'').trim(),count=Number(process.env.SESSIONS),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(Number(process.env.FALLBACK_MINUTES)),minutes=values[Number(process.env.SESSION_INDEX)-1];if(!Number.isInteger(minutes)||minutes<1||minutes>330)throw Error('Invalid duration for session 3');fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\n');"
       - name: Train session 3
         env:
           SH_CLOUD_CHECKPOINT: ./cloud-checkpoint/checkpoint.json
@@ -292,7 +292,7 @@ jobs:
                 sessions: String(current.sessions || "3"),
                 resume_run_id: "",
                 resume_session: "3",
-                training_minutes: String(current.training_minutes || "345"),
+                training_minutes: String(current.training_minutes || "330"),
                 session_minutes: String(current.session_minutes || ""),
                 max_steps: "0",
                 detailed_profile: String(current.detailed_profile || "false"),
