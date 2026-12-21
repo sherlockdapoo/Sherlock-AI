@@ -14,6 +14,13 @@ test("V3 is a separate workspace tab and panel",()=>{
  assert.match(html,/V2\.1 training and checkpoints remain separate/);
 });
 
+test("V3 model split is six isolated groups of four independent copies",()=>{
+ for(const category of ["Conversation","Mathematics","Science","Commonsense","Logical reasoning","Coding"])
+  assert.ok(html.includes(category));
+ assert.equal((html.match(/<i>M0[1-4]<\\/i>/g)||[]).length,24);
+ assert.match(html,/24 PLANNED MODELS/);
+ assert.match(html,/merging is disabled until you explicitly request it/i);
+});
 test("V3 corpus counter exposes all six categories and refuses estimated counts",()=>{
  for(const id of ["Conversation","Mathematics","Science","Commonsense","Logic","Coding"])
   assert.ok(html.includes('id="v3Count'+id+'"'));
