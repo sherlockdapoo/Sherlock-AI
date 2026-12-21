@@ -402,7 +402,7 @@ test("Hugging Face persistence runs asynchronously so uploads cannot freeze work
       SH_CLOUD_MAX_STEPS: "550",
       SH_HF_TEST_UPLOAD_DELAY_SECONDS: "3"
     });
-    const rows = log.split(/\\r?\\n/).filter(Boolean).map(line => {
+    const rows = log.split(/\r?\n/).filter(Boolean).map(line => {
       try { return JSON.parse(line); } catch { return null; }
     }).filter(Boolean);
     const firstPersist = rows.findIndex(row => row.event === "cloud-checkpoint-persisted");
@@ -418,21 +418,21 @@ test("Hugging Face persistence runs asynchronously so uploads cannot freeze work
 });
 
 test("cloud runner has bounded asynchronous Hub commands and a worker-stall safe stop", () => {
-  assert.match(runnerSource, /const execFileAsync = promisify\\(execFile\\)/);
+  assert.match(runnerSource, /const execFileAsync = promisify\(execFile\)/);
   assert.doesNotMatch(runnerSource, /execFileSync/);
   assert.match(runnerSource, /timeout:HF_CHECKPOINT_COMMAND_TIMEOUT_MS/);
   assert.match(runnerSource, /timeout:HF_METRICS_COMMAND_TIMEOUT_MS/);
-  assert.match(runnerSource, /WORKER_STALL_TIMEOUT_MS = 180 \\* 1000/);
+  assert.match(runnerSource, /WORKER_STALL_TIMEOUT_MS = 180 \* 1000/);
   assert.match(runnerSource, /worker-stall-detected/);
-  assert.match(runnerSource, /requestSafeStop\\("worker-stall"\\)/);
-  assert.match(runnerSource, /clearInterval\\(stallTimer\\)/);
+  assert.match(runnerSource, /requestSafeStop\("worker-stall"\)/);
+  assert.match(runnerSource, /clearInterval\(stallTimer\)/);
 });
 
 test("session training limit reserves time for setup, checkpoint persistence and shutdown", () => {
-  assert.match(runnerSource, /Math\\.min\\(330, Number\\(process\\.env\\.SH_CLOUD_TRAINING_MINUTES\\) \\|\\| 330\\)/);
-  assert.match(trainingWorkflow, /training_minutes:[\\s\\S]*?default: "330"/);
+  assert.match(runnerSource, /Math\.min\(330, Number\(process\.env\.SH_CLOUD_TRAINING_MINUTES\) \|\| 330\)/);
+  assert.match(trainingWorkflow, /training_minutes:[\s\S]*?default: "330"/);
   assert.match(trainingWorkflow, /fallback>330/);
-  assert.match(trainingWorkflow, /v<1\\|\\|v>330/);
+  assert.match(trainingWorkflow, /v<1\|\|v>330/);
   assert.equal((trainingWorkflow.match(/timeout-minutes: 360/g) || []).length, 3,
     "each isolated training job must retain the six-hour hosted-runner hard limit");
 });
