@@ -29,6 +29,71 @@ The existing classifier's arithmetic, percentages, unit conversions, word proble
 
 Six initial categories mean 24 independent model copies: four for each category. The orchestration engine defaults to one active model at a time on the current hosted CPU runner. This avoids running 24 workers simultaneously and exhausting CPU or memory. Parallelism can only increase after resource tests.
 
+## Concrete model split design
+
+The split is **by dataset category first, then by independent model copy**. It is not one model per dataset source, and it is not six datasets mixed into one training stream.
+
+```text
+                         V3 shared bootstrap
+                 one architecture + one tokenizer
+                     one immutable base checkpoint
+                                  |
+          +-----------------------+-----------------------+
+          |                       |                       |
+     Conversation             Mathematics              Science
+     4 independent            4 independent            4 independent
+     model copies             model copies             model copies
+     same chat corpus         same maths corpus        same science corpus
+          |                       |                       |
+     compare on chat          compare on maths          compare on science
+     validation only          validation only           validation only
+          |                       |                       |
+     best chat model          best maths model          best science model
+
+          +-----------------------+-----------------------+
+          |                       |                       |
+   Commonsense reasoning    Logical reasoning             Coding
+     4 independent            4 independent            4 independent
+     model copies             model copies             model copies
+     same CS corpus           same logic corpus        same coding corpus
+          |                       |                       |
+   compare on CS validation  compare on logic validation compare on coding validation
+          |                       |                       |
+     best CS model            best logic model          best coding model
+
+             Six category winners remain six separate models.
+                 No cross-category weight merge in V3 phase 1.
+```
+
+### Exact allocation
+
+| Category group | Model copies | Shared training data within group | Comparison set |
+|---|---:|---|---|
+| Conversation | 4 | Conversation train split | Conversation validation |
+| Mathematics | 4 | Mathematics train split | Mathematics validation |
+| Science | 4 | Science train split | Science validation |
+| Commonsense reasoning | 4 | Commonsense train split | Commonsense validation |
+| Logical reasoning | 4 | Logical train split | Logical validation |
+| Coding | 4 | Coding train split (MBPP + approved APPS records) | Coding validation |
+
+Initial target is **24 independent copies** when all six category corpora pass readiness checks. Each category is its own group. The four copies in a group see the same immutable train/validation dataset revisions; only model ID, random seed, shuffle/order and optimiser state differ. A model never receives another category's data.
+
+### What is shared and what is separate
+
+- Shared and immutable: architecture/parameter layout, tokenizer vocabulary and fingerprint, bootstrap checkpoint, checkpoint schema, and the category dataset revision within each group.
+- Separate per model: parameter buffers after training begins, optimiser state, random seed, data-order state, step counter, checkpoint URI and validation result.
+- Separate per category: corpus manifest, train/validation/test shards, evaluation scorecard and best-copy pointer.
+- Bounded scheduling: one model trains at a time on the current hosted CPU runner. Four-way or 24-way parallelism is not enabled until measured CPU and memory tests justify it.
+- Round comparison: all four copies receive the same update budget and are scored on the same validation split. Lower validation loss wins; accuracy is the tie-breaker. Test data remains untouched for final evaluation.
+
+### Readiness and start gate
+
+A category is not trainable merely because its corpus counter is non-zero. It must have a built and validated manifest, verified provenance/checksums, non-empty train and validation splits, a completed shared V3 tokenizer fingerprint, and an explicitly approved compatible V3 bootstrap checkpoint. Until those gates pass, it remains `candidate` and no model roster is created for it.
+
+### Expansion to eight copies
+
+The later expansion creates copies 05–08 within each existing category group, with new stable seeds and separate optimiser/checkpoint state. It does not change the category dataset, combine groups, or replace the original four results. Compare all eight within the same category and retain all checkpoints.
+
 ## Compatibility contract
 
 All model copies must use one immutable base checkpoint, identical model architecture and parameter layout, one global V3 tokenizer/fingerprint, one checkpoint format and compatibility ID. Each copy receives an independent random seed, data order and optimiser state. Each category has its own dataset revision and category-only training input.
