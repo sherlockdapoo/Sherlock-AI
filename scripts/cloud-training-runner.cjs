@@ -41,7 +41,7 @@ async function runHfCheckpointStore(action, file) {
     });
     return result.stdout;
   } catch (error) {
-    if ((action === "download" || action === "download-previous") && error.status === 3) return "";
+    if ((action === "download" || action === "download-previous") && (error.status === 3 || error.code === 3)) return "";
     const detail = error.killed || error.code === "ETIMEDOUT"
       ? "command exceeded " + Math.round(HF_CHECKPOINT_COMMAND_TIMEOUT_MS / 1000) + " seconds"
       : String(error.stderr || error.message || error);
@@ -89,7 +89,7 @@ async function runHfMetricsStore(action, file) {
     });
     return result.stdout;
   } catch (error) {
-    if (action === "download" && error.status === 3) return "";
+    if (action === "download" && (error.status === 3 || error.code === 3)) return "";
     const details = String(error.stderr || error.message || error);
     if (action === "download" && /LocalEntryNotFoundError|LocalEntryNotFound/i.test(details)) {
       throw new Error("LocalEntryNotFoundError: local cache miss while downloading public metrics; refusing to treat it as a missing remote file.");
