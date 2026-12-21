@@ -1,5 +1,5 @@
 from pathlib import Path
-import os, shutil
+import os, shutil, time
 class EntryNotFoundError(Exception): pass
 class RemoteEntryNotFoundError(Exception): pass
 class LocalEntryNotFoundError(Exception): pass
@@ -27,6 +27,8 @@ class HfApi:
             raise RuntimeError("HTTP 429 Too Many Requests")
         if os.environ.get("SH_HF_TEST_FAIL_LATEST_UPLOAD") == "1" and path_in_repo == "v2.1/latest/checkpoint.json":
             raise RuntimeError("simulated private latest checkpoint upload failure")
+        if repo_type == "model" and path_in_repo == "v2.1/latest/checkpoint.json":
+            time.sleep(float(os.environ.get("SH_HF_TEST_UPLOAD_DELAY_SECONDS", "0")))
         target = Path(os.environ["SH_HF_TEST_STORE_DIR"]) / repo_id / path_in_repo
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path_or_fileobj, target)
