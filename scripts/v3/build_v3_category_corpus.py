@@ -34,7 +34,7 @@ def clean(value):
 def normalise(value):
     value = clean(value).lower().replace("’", "'")
     value = re.sub(r"https?://\S+|www\.\S+", " URL ", value)
-    return re.sub(r"[^a-z0-9 ]+", " ", value).strip()
+    return re.sub(r"\\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", value)).strip()
 
 def stable_bucket(value, modulus=10):
     digest = hashlib.sha256(str(value).encode("utf-8")).hexdigest()
@@ -79,7 +79,7 @@ class CategoryWriter:
         if split not in self.shards:
             raise ValueError(f"Unsupported split: {split}")
         prompt, response = clean(prompt), clean(response)
-        if len(prompt) < 2 or len(response) < 2:
+        if len(prompt) < 2 or not response:
             self.audit["empty_or_short"] += 1
             return
         if len(prompt) > 6000 or len(response) > 6000:
