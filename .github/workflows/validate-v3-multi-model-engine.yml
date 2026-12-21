@@ -1,0 +1,53 @@
+name: Validate Sherlock V3 multi-model engine
+
+on:
+  pull_request:
+    paths:
+      - "scripts/v3/**"
+      - "tests/test_v3_*.cjs"
+      - "tests/test_v3_*.py"
+      - ".github/workflows/validate-v3-multi-model-engine.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/v3/**"
+      - "tests/test_v3_*.cjs"
+      - "tests/test_v3_*.py"
+      - ".github/workflows/validate-v3-multi-model-engine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sherlock-v3-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run V3 engine and tokenizer tests
+        run: node --test tests/test_v3_*.cjs
+
+  python-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check Python syntax
+        run: python -m py_compile scripts/v3/build_v3_category_corpus.py scripts/v3/validate_v3_category_corpus.py
+      - name: Run V3 corpus builder unit tests
+        run: python tests/test_v3_category_corpus_builder.py

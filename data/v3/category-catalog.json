@@ -1,0 +1,136 @@
+{
+  "schema": "sherlock-v3-category-catalog",
+  "schemaVersion": 1,
+  "status": "research-catalog-only-not-yet-trainable",
+  "modelCompatibilityId": "sherlock-v3-shared-167008-param-text-model-v1",
+  "tokenizerFingerprint": "pending-global-v3-tokenizer-build",
+  "baseCheckpointRef": "pending-explicit-v3-bootstrap-checkpoint",
+  "modelsPerCategory": 4,
+  "plannedExpansionModelsPerCategory": 8,
+  "categories": {
+    "conversation": {
+      "name": "Conversation",
+      "status": "candidate",
+      "datasetRevision": "sherlock-public-conversation-v2.1-2026-12",
+      "sources": [
+        {
+          "id": "sherlockdapoo/Sherlock-AI:data/public-conversation-v2.1",
+          "license": "Mixed; per-source attribution retained",
+          "train": "47,650 examples",
+          "validation": "3,983 examples",
+          "notes": "Existing V2.1 immutable corpus from ten public sources; keep its provenance sidecars."
+        }
+      ]
+    },
+    "mathematics": {
+      "name": "Mathematics",
+      "status": "candidate",
+      "datasetRevision": "sherlock-v3-math-pinned-v1",
+      "sources": [
+        {
+          "id": "meta-math/MetaMathQA",
+          "revision": "aa4f34d3d2d3231299b5b03d9b3e5a20da45aa18",
+          "license": "MIT",
+          "train": "395,000 rows; deterministic held-out validation split from upstream train",
+          "validation": "deterministic 10% of upstream train",
+          "notes": "MetaMathQA declares that it is augmented from GSM8K and MATH training sets, not their test sets."
+        },
+        {
+          "id": "openai/gsm8k",
+          "revision": "740312add88f781978c0658806c59bc2815b9866",
+          "license": "MIT",
+          "train": null,
+          "validation": null,
+          "test": "main/test 1,319 rows; final evaluation only",
+          "notes": "Do not also ingest GSM8K train because MetaMathQA is derived from it."
+        }
+      ]
+    },
+    "science": {
+      "name": "Science",
+      "status": "candidate",
+      "datasetRevision": "sherlock-v3-science-pinned-v1",
+      "sources": [
+        {
+          "id": "allenai/ai2_arc",
+          "revision": "210d026faf9955653af8916fad021475a3f00453",
+          "license": "CC-BY-SA-4.0",
+          "train": "ARC-Challenge 1,119 + ARC-Easy 2,251",
+          "validation": "ARC-Challenge 299 + ARC-Easy 570",
+          "test": "ARC-Challenge 1,172 + ARC-Easy 2,376",
+          "notes": "Multiple-choice science questions; preserve attribution and share-alike terms."
+        }
+      ]
+    },
+    "commonsense_reasoning": {
+      "name": "Commonsense reasoning",
+      "status": "candidate",
+      "datasetRevision": "sherlock-v3-commonsense-pinned-v1",
+      "sources": [
+        {
+          "id": "tau/commonsense_qa",
+          "revision": "94630fe30dad47192a8546eb75f094926d47e155",
+          "license": "MIT",
+          "train": "9,741",
+          "validation": "1,221",
+          "test": "1,140"
+        }
+      ]
+    },
+    "logical_reasoning": {
+      "name": "Logical reasoning",
+      "status": "candidate",
+      "datasetRevision": "sherlock-v3-logic-pinned-v1",
+      "sources": [
+        {
+          "id": "tasksource/babi_nli",
+          "revision": "f8d061148ea5612c32b87a4a635c5697bbd4ecfe",
+          "license": "BSD",
+          "train": "20 configs × 1,000",
+          "validation": "20 configs × 500",
+          "test": "20 configs × 500",
+          "notes": "Premise/hypothesis/label; preserve each task configuration."
+        }
+      ]
+    },
+    "coding": {
+      "name": "Coding",
+      "status": "candidate",
+      "datasetRevision": "sherlock-v3-coding-pinned-v1",
+      "sources": [
+        {
+          "id": "google-research-datasets/mbpp",
+          "revision": "4bb6404fdc6cacfda99d4ac4205087b89d32030c",
+          "license": "CC-BY-4.0",
+          "train": "full/train 374",
+          "validation": "full/validation 90",
+          "test": "full/test 500",
+          "notes": "Beginner Python tasks; keep tests out of training."
+        }
+      ]
+    }
+  },
+  "legacyTaskFamilies": {
+    "arithmetic": "mathematics",
+    "percentages": "mathematics",
+    "unit_conversions": "mathematics",
+    "word_problems": "mathematics",
+    "number_sequences": "mathematics",
+    "letter_instruction_tasks": "instruction_following",
+    "conversation": "conversation"
+  },
+  "excludedCandidates": [
+    {
+      "id": "allenai/sciq",
+      "reason": "CC-BY-NC-3.0; excluded because it carries a non-commercial restriction."
+    },
+    {
+      "id": "allenai/openbookqa",
+      "reason": "Hugging Face metadata reports an unknown licence; exclude until verified."
+    },
+    {
+      "id": "code-search-net/code_search_net",
+      "reason": "Licence metadata is 'other' and code provenance needs review."
+    }
+  ]
+}
