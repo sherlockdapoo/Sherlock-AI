@@ -155,7 +155,7 @@ class LauncherSecurityTests(unittest.TestCase):
             response = self.client.post(
                 "/api/training/dispatch",
                 headers={"Origin": "https://sherlockdapoo.github.io", "Authorization": "Bearer " + ticket},
-                json={"sessions": "1", "session_minutes": "120", "training_minutes": 345},
+                json={"sessions": "1", "session_minutes": "120", "training_minutes": 330},
             )
         self.assertEqual(response.status_code, 200, response.text)
         self.assertTrue(response.json()["accepted"])
@@ -179,7 +179,7 @@ class LauncherSecurityTests(unittest.TestCase):
             response = self.client.post(
                 "/api/training/dispatch",
                 headers={"Origin": "https://sherlockdapoo.github.io", "Authorization": "Bearer " + ticket},
-                json={"sessions": "2", "session_minutes": "220,220", "training_minutes": 345}
+                json={"sessions": "2", "session_minutes": "220,220", "training_minutes": 330}
             )
         self.assertEqual(response.status_code, 200, response.text)
         self.assertTrue(response.json()["accepted"])
