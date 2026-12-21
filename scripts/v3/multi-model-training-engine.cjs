@@ -27,7 +27,11 @@ function validateCatalog(catalog) {
     validateDatasetRef(category.validation, id + " validation");
     if (category.train.datasetId !== category.validation.datasetId) fail(id + " train and validation must belong to the same dataset bundle.");
     if (category.train.uri === category.validation.uri || category.train.split === category.validation.split) fail(id + " train and validation references must be distinct.");
-    if (!category.datasetRevision) fail(id + " requires an immutable datasetRevision.");
+    if (!category.datasetRevision || category.train.revision !== category.validation.revision || category.train.revision !== category.datasetRevision) fail(id + " train/validation revisions must match the immutable datasetRevision.");
+    if (category.test) {
+      validateDatasetRef(category.test, id + " test");
+      if (category.test.datasetId !== category.train.datasetId || category.test.revision !== category.datasetRevision || category.test.split === category.train.split || category.test.split === category.validation.split) fail(id + " test split must remain isolated in the same immutable dataset bundle.");
+    }
   }
   return catalog;
 }
@@ -120,7 +124,7 @@ async function runTrainingRound(options) {
       baseCheckpointRef: spec.baseCheckpointRef, validation
     };
     const checkpoint = await model.saveCheckpoint({metadata});
-    if (!checkpoint || !checkpoint.uri || !/^[a-f0-9]{64}$/i.test(checkpoint.sha256 || "")) fail(spec.modelId + " checkpoint must return a URI and SHA-256.");
+    if (!checkpoint || typeof checkpoint.uri !== "string" || !checkpoint.uri.trim() || !/^[a-f0-9]{64}$/i.test(checkpoint.sha256 || "")) fail(spec.modelId + " checkpoint must return a URI and SHA-256.");
     if (checkpoint.modelCompatibilityId !== spec.modelCompatibilityId || checkpoint.tokenizerFingerprint !== spec.tokenizerFingerprint) fail(spec.modelId + " checkpoint compatibility does not match the shared V3 contract.");
     return {categoryId: spec.categoryId, modelId: spec.modelId, round, steps: trained.steps,
       datasetRevision: spec.datasetRevision, validation,
