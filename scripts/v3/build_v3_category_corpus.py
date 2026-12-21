@@ -34,7 +34,7 @@ def clean(value):
 def normalise(value):
     value = clean(value).lower().replace("’", "'")
     value = re.sub(r"https?://\S+|www\.\S+", " URL ", value)
-    return re.sub(r"\\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", value)).strip()
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", value)).strip()
 
 def stable_bucket(value, modulus=10):
     digest = hashlib.sha256(str(value).encode("utf-8")).hexdigest()
