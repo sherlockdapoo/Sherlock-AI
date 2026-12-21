@@ -1,5 +1,5 @@
 from pathlib import Path
-import os, shutil
+import os, shutil, time
 class EntryNotFoundError(Exception): pass
 class RemoteEntryNotFoundError(Exception): pass
 class LocalEntryNotFoundError(Exception): pass
