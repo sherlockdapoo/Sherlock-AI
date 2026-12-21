@@ -23,7 +23,9 @@ test("Training controls expose only Start and Stop with no duration selector",()
  assert.ok(html.includes('id="cloudStartAction" type="button">Start training</button>'));
  assert.ok(html.includes('id="cloudStopAction" type="button">Stop training</button>'));
  assert.doesNotMatch(html,/cloudDurationHours|cloudDurationMinutes|cloudDurationPlan|parseTrainingDuration/);
- assert.ok(html.includes('session_minutes:"345,345,345"'));
+ assert.ok(html.includes('session_minutes:"330,330,330"'));
+ assert.ok(html.includes("training_minutes:330"));
+ assert.doesNotMatch(html,/training_minutes:345|session_minutes:"345,345,345"/);
  assert.ok(html.includes('"/api/training/stop"'));
  assert.ok(html.includes("until you press Stop training"));
 });

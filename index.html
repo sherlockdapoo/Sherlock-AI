@@ -1984,7 +1984,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   setButton("cloudStartAction",stop?"Start training":"Starting training…",true);setButton("cloudStopAction",stop?"Stopping safely…":"Stop training",true);
   note(stop?"Requesting a safe stop for cloud training…":"Starting continuous training from the latest compatible checkpoint…");
   try{
-   const response=await window.fetch(API+(stop?"/api/training/stop":"/api/training/dispatch"),{method:"POST",credentials:"omit",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(stop?{}:{sessions:"3",training_minutes:345,session_minutes:"345,345,345",max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"}),cache:"no-store"});
+   const response=await window.fetch(API+(stop?"/api/training/stop":"/api/training/dispatch"),{method:"POST",credentials:"omit",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(stop?{}:{sessions:"3",training_minutes:330,session_minutes:"330,330,330",max_steps:0,detailed_profile:false,resume_run_id:"",resume_session:"3"}),cache:"no-store"});
    let data={};try{data=await response.json();}catch(_){}
    if(!response.ok){if(response.status===401&&retryAuth){sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);beginOAuth(action);return;}throw new Error(data.detail||("HTTP "+response.status));}if(stop&&data.stopped!==true)throw new Error("The launcher did not verify that every training workflow stopped.");
    sessionStorage.removeItem(TICKET);sessionStorage.removeItem(EXPIRY);sessionStorage.removeItem(STORAGE);
@@ -2713,7 +2713,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="settings-section-heading"><div><span>01 / EXECUTION</span><h3 id="settingsRuntimeTitle">Training runtime</h3></div><small>Cloud-managed · no local training</small></div>
         <div class="settings-grid">
           <article class="settings-item"><span>Compute backend</span><strong>GitHub Actions hosted CPU</strong><small>The website is a control and monitoring surface.</small></article>
-          <article class="settings-item"><span>Session policy</span><strong>Up to 3 chained sessions</strong><small>Maximum 345 minutes per session.</small></article>
+          <article class="settings-item"><span>Session policy</span><strong>Up to 3 chained sessions</strong><small>Maximum 330 minutes per session.</small></article>
           <article class="settings-item"><span>Preflight</span><strong>Before every session</strong><small>Read-only checks for dataset, model and storage compatibility.</small></article>
           <article class="settings-item"><span>Training trigger</span><strong>Manual GitHub Actions dispatch</strong><small>Opening the dashboard never starts training.</small></article>
         </div>
