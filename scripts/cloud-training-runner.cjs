@@ -288,7 +288,7 @@ function queueCloudCheckpoint(doc, force = false) {
       message:terminalStatus ? terminalMessage : "Latest checkpoint saved to private Hugging Face storage."};
     metricsDocument.updated_at = new Date().toISOString();
     lastMetricsPublishAt = Date.now();
-    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\n");
+    process.stdout.write(JSON.stringify({event:"cloud-checkpoint-persisted",store:"huggingface-private",steps:checkpointSteps,sha256:doc.model_buffer_sha256,bytes:bytes.length}) + "\n");
     // Public metrics are observational. Queue them separately so a telemetry
     // outage or rate limit cannot fail or delay a durable private checkpoint.
     publishMetrics(true);
