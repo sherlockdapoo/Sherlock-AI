@@ -60,6 +60,35 @@ class V3CorpusBuilderTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 builder.read_conversation_provenance(path, 1, sources)
 
+    def test_apps_rows_are_added_to_coding_with_pinned_provenance(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            original_out = builder.OUT
+            original_load_rows = builder.load_rows
+            builder.OUT = Path(temporary)
+            builder.load_rows = lambda repo, config, split, revision: iter([{
+                "problem_id": 42,
+                "question": "Write a function that adds two integers.",
+                "solutions": '["def add(a, b):\\n    return a + b"]',
+                "difficulty": "introductory",
+                "url": "https://example.invalid/problem/42",
+                "starter_code": ""
+            }]) if repo == "codeparrot/apps" else iter([])
+            try:
+                writer = builder.CategoryWriter("coding")
+                builder.build_coding(writer)
+                result = writer.finish()
+                self.assertEqual(result["train_examples"] + result["validation_examples"], 1)
+                split = "train" if result["train_examples"] else "validation"
+                shard = result["shards"][split][0]
+                record = json.loads((Path(temporary) / shard["provenance"]).read_text(encoding="utf-8"))
+                self.assertEqual(record["dataset"], "codeparrot/apps")
+                self.assertEqual(record["license"], "MIT")
+                self.assertEqual(record["upstream_revision"], builder.SOURCES["apps"][1])
+                self.assertEqual(record["upstream_split"], "train")
+            finally:
+                builder.OUT = original_out
+                builder.load_rows = original_load_rows
+
     def test_unsuitable_examples_are_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             original = builder.OUT
