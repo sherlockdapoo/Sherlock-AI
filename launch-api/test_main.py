@@ -112,6 +112,14 @@ class LauncherSecurityTests(unittest.TestCase):
         payload = main.LaunchRequest(sessions="2", session_minutes="220,220")
         self.assertEqual(payload.workflow_inputs()["session_minutes"], "220,220")
 
+    def test_launcher_enforces_the_workflow_330_minute_ceiling(self):
+        payload = main.LaunchRequest(sessions="3", training_minutes=330, session_minutes="330,330,330")
+        self.assertEqual(payload.workflow_inputs()["session_minutes"], "330,330,330")
+        with self.assertRaises(ValueError):
+            main.LaunchRequest(training_minutes=331)
+        with self.assertRaisesRegex(ValueError, "1 to 330"):
+            main.LaunchRequest(sessions="1", session_minutes="331").workflow_inputs()
+
     def test_dispatch_rejects_wrong_origin_without_consuming_ticket(self):
         ticket = "test-ticket"
         main.tickets[ticket] = {"login": "sherlockdapoo", "expires_at": 9999999999}
