@@ -272,9 +272,9 @@ def build_coding(writer):
             writer.audit["apps_missing_solution"] += 1
             continue
         split = "validation" if stable_bucket("apps:" + question) == 0 else "train"
-        prompt = "Write a Python solution for this programming problem:\\n" + question
+        prompt = "Write a Python solution for this programming problem:\n" + question
         if row.get("starter_code"):
-            prompt += "\\nStarter code:\\n" + clean(row["starter_code"])
+            prompt += "\nStarter code:\n" + clean(row["starter_code"])
         writer.add(split, prompt, solution, repo, row.get("problem_id"), license_name,
                    {"dataset": repo, "upstream_revision": revision, "upstream_split": "train",
                     "difficulty": clean(row.get("difficulty")), "source_url": clean(row.get("url"))})
