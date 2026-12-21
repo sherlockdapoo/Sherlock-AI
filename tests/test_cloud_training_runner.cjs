@@ -400,16 +400,16 @@ test("Hugging Face persistence runs asynchronously so uploads cannot freeze work
   try {
     const log = await runSession(checkpoint, "", {
       SH_CLOUD_MAX_STEPS: "550",
-      SH_HF_TEST_UPLOAD_DELAY_SECONDS: "3"
+      SH_HF_TEST_UPLOAD_DELAY_SECONDS: "30"
     });
     const rows = log.split(/\r?\n/).filter(Boolean).map(line => {
       try { return JSON.parse(line); } catch { return null; }
     }).filter(Boolean);
-    const firstPersist = rows.findIndex(row => row.event === "cloud-checkpoint-persisted");
-    assert.ok(firstPersist >= 0, "the delayed private checkpoint upload must complete");
-    assert.ok(rows.slice(0, firstPersist).some(row =>
+    const delayedPersist = rows.findIndex(row => row.event === "cloud-checkpoint-persisted" && Number(row.steps) >= 250);
+    assert.ok(delayedPersist >= 0, "the delayed 250-step private checkpoint upload must complete");
+    assert.ok(rows.slice(0, delayedPersist).some(row =>
       row.type === "progress" && Number(row.steps) > 500
-    ), "training must continue past the 500-step checkpoint while its upload is in flight");
+    ), "training must continue past 500 steps while the 250-step checkpoint upload is still in flight");
     assert.ok(rows.some(row => row.event === "training-complete"),
       "the run must finish after queued checkpoint writes drain");
   } finally {
