@@ -1269,6 +1269,19 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 @media(max-width:760px){.neural-monitor-grid{grid-template-columns:1fr}.neural-checkpoint-card{grid-column:auto}}
 @media(max-width:520px){.neural-live-card{padding:12px}.neural-live-card .visual-chart-wrap{padding:6px 5px 4px}.neural-live-value strong{font-size:23px}.neural-checkpoint-card{padding:14px}}
  
+.v3-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.v3-category{min-width:0;padding:15px;border:1px solid #2a405d;border-radius:13px;background:linear-gradient(145deg,#14243a,#101c2e)}
+.v3-category span{display:block;color:#8fa7c6;font-size:10px;font-weight:800;letter-spacing:.7px}
+.v3-category strong{display:block;margin:8px 0 4px;color:#eaf4ff;font-size:25px;font-variant-numeric:tabular-nums}
+.v3-category small{color:#8298b6;font-size:10px}
+.v3-total{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding:13px 15px;border:1px solid #31506f;border-radius:12px;background:#0c1b2d;color:#a9c4e3;font-size:12px}
+.v3-total strong{color:#eaf4ff;font-size:18px;font-variant-numeric:tabular-nums}
+.v3-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.v3-actions a{text-decoration:none}
+.v3-note{margin:13px 0 0;color:#91a6c2;font-size:11px;line-height:1.6}
+@media(max-width:720px){.v3-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v3-actions{display:grid}.v3-actions a{width:100%}}
+@media(max-width:420px){.v3-category{padding:12px}.v3-category strong{font-size:21px}}
+
 /* v0.22.03 · unified technical workstation visual system.
    CSS-only presentation layer. No DOM, worker, training, dataset, storage or chart logic changes. */
 
@@ -2024,6 +2037,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="tabs-wrap">
         <nav class="tabs" role="tablist" aria-label="Sherlock AI sections">
           <button class="tab" id="cloudTab" type="button" role="tab" data-tab="cloud" aria-selected="true" aria-controls="cloudPanel"><span class="tab-icon" aria-hidden="true">01</span> Cloud training</button>
+          <button class="tab" id="v3Tab" type="button" role="tab" data-tab="v3" aria-selected="false" aria-controls="v3Panel"><span class="tab-icon" aria-hidden="true">02</span> V3 cloud training</button>
           <button class="tab" id="playgroundTab" type="button" role="tab" data-tab="playground" aria-selected="false" aria-controls="playgroundPanel"><span class="tab-icon" aria-hidden="true">02</span> Playground</button>
           <button class="tab" id="settingsTab" type="button" role="tab" data-tab="settings" aria-selected="false" aria-controls="settingsPanel"><span class="tab-icon" aria-hidden="true">03</span> Settings</button>
         </nav>
@@ -2706,6 +2720,42 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </section>
     </div>
   </section>
+  <section class="panel v3-panel" id="v3Panel" role="tabpanel" aria-labelledby="v3Tab" hidden>
+    <div class="cloud-page">
+      <header class="cloud-heading">
+        <div><div class="cloud-eyebrow">Independent V3 workspace</div><h2>V3 cloud training</h2>
+          <p>Six isolated category corpora and independent model groups. V2.1 training and checkpoints remain separate.</p></div>
+        <div class="cloud-live-pill"><i></i><span id="v3CorpusStatus">Corpus not built yet</span></div>
+      </header>
+      <section class="cloud-context-strip" aria-label="V3 training configuration">
+        <div class="cloud-context-item"><span>MODEL GROUPS</span><strong>4 models per category</strong><small>24 independent copies when all six categories are ready</small></div>
+        <div class="cloud-context-item"><span>TRAINING POLICY</span><strong>Category-isolated</strong><small>Same category corpus; independent training and validation</small></div>
+        <div class="cloud-context-item"><span>CHECKPOINTS</span><strong>V3 namespace only</strong><small>No V2.1 checkpoint reuse</small></div>
+        <div class="cloud-context-item"><span>MODEL MERGING</span><strong>Disabled</strong><small>Wait for explicit approval</small></div>
+      </section>
+      <section class="visual-card" aria-labelledby="v3CorpusTitle">
+        <div class="visual-card-head"><div><h3 id="v3CorpusTitle">Category corpus counter</h3><p>Counts are populated from a validated V3 manifest. They are not estimated.</p></div><span class="visual-mini-tag">6 CATEGORIES</span></div>
+        <div class="v3-category-grid">
+          <article class="v3-category"><span>01 · CONVERSATION</span><strong id="v3CountConversation">—</strong><small id="v3MetaConversation">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>02 · MATHEMATICS</span><strong id="v3CountMathematics">—</strong><small id="v3MetaMathematics">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>03 · SCIENCE</span><strong id="v3CountScience">—</strong><small id="v3MetaScience">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>04 · COMMONSENSE</span><strong id="v3CountCommonsense">—</strong><small id="v3MetaCommonsense">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>05 · LOGICAL REASONING</span><strong id="v3CountLogic">—</strong><small id="v3MetaLogic">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>06 · CODING</span><strong id="v3CountCoding">—</strong><small id="v3MetaCoding">Awaiting validated manifest</small></article>
+        </div>
+        <div class="v3-total"><span>Total validated examples</span><strong id="v3CountTotal">—</strong></div>
+        <p class="v3-note" id="v3CorpusNote">The first V3 corpus build has not been published. This counter will not substitute V2.1 counts or guessed totals.</p>
+      </section>
+      <section class="visual-card">
+        <div class="visual-card-head"><div><h3>V3 corpus pipeline</h3><p>Build and validate the category corpora before enabling model training.</p></div><span class="visual-mini-tag">SEPARATE WORKFLOW</span></div>
+        <div class="v3-actions">
+          <a class="btn btn-primary" href="https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/sherlock-v3-corpus-build.yml" target="_blank" rel="noopener">Open V3 corpus build workflow ↗</a>
+          <a class="btn btn-secondary" href="https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/validate-v3-multi-model-engine.yml" target="_blank" rel="noopener">V3 validation checks ↗</a>
+        </div>
+        <p class="v3-note">The corpus workflow builds the six categories and stores a downloadable, checksummed artifact. Model training controls will be enabled only after the V3 model adapter, checkpoint storage and live metrics path are implemented and tested.</p>
+      </section>
+    </div>
+  </section>
   <section class="panel settings-panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
     <div class="settings-page">
       <header class="settings-heading"><div><div class="cloud-eyebrow">Workspace settings</div><h2>System configuration</h2><p>Read-only reference for the active V2.1 training and storage pipeline.</p></div><span class="settings-readonly">READ ONLY</span></header>
@@ -3129,6 +3179,7 @@ function comparePlaygroundRuns() {
 
 const workspaceTabs = {
   cloud: ['cloudTab', 'cloudPanel'],
+  v3: ['v3Tab', 'v3Panel'],
   playground: ['playgroundTab', 'playgroundPanel'],
   neural: ['neuralTab', 'neuralPanel'],
   settings: ['settingsTab', 'settingsPanel']
