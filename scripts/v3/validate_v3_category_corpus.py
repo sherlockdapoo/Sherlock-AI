@@ -51,7 +51,7 @@ def validate_category(category_id: str, record: dict, root: Path):
                 if prompt_hash in seen_prompts:
                     raise AssertionError(f"{category_id}: prompt duplicated across splits/shards")
                 seen_prompts.add(prompt_hash)
-                if source.get("category") != category_id or source.get("split") != split or not source.get("source") or not source.get("license"):
+                if source.get("category") != category_id or source.get("split") != split or not source.get("source") or not source.get("dataset") or not source.get("upstream_revision") or not source.get("license"):
                     raise AssertionError(f"{category_id}: missing or mismatched provenance")
             totals[split] += len(blocks)
     for split, field in (("train","train_examples"),("validation","validation_examples"),("test","test_examples")):
