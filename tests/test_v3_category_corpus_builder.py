@@ -12,6 +12,7 @@ SPEC.loader.exec_module(builder)
 class V3CorpusBuilderTests(unittest.TestCase):
     def test_normalisation_and_deterministic_validation_bucket(self):
         self.assertEqual(builder.normalise("  Hello, WORLD!  "), "hello world")
+        self.assertEqual(builder.normalise("What is 2 plus 2?"), "what is 2 plus 2")
         self.assertEqual(builder.stable_bucket("same-question"), builder.stable_bucket("same-question"))
         self.assertNotEqual(builder.stable_bucket("question-a"), builder.stable_bucket("question-b"))
 
