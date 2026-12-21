@@ -100,7 +100,7 @@ jobs:
           SESSIONS: ${{ inputs.sessions }}
           MAX_STEPS: ${{ inputs.max_steps }}
         run: |
-          node -e "const fallback=Number(process.env.TRAINING_MINUTES),count=Number(process.env.SESSIONS),raw=String(process.env.SESSION_MINUTES||'').trim(),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(fallback),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(fallback)||fallback<1||fallback>330)throw Error('training_minutes fallback must be 1..345');if(values.length!==count||values.some(v=>!Number.isInteger(v)||v<1||v>330))throw Error('session_minutes must contain exactly one whole-number value from 1 to 345 for each selected session');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
+          node -e "const fallback=Number(process.env.TRAINING_MINUTES),count=Number(process.env.SESSIONS),raw=String(process.env.SESSION_MINUTES||'').trim(),values=raw?raw.split(',').map(v=>Number(v.trim())):Array(count).fill(fallback),s=Number(process.env.MAX_STEPS);if(!Number.isInteger(fallback)||fallback<1||fallback>330)throw Error('training_minutes fallback must be 1..330');if(values.length!==count||values.some(v=>!Number.isInteger(v)||v<1||v>330))throw Error('session_minutes must contain exactly one whole-number value from 1 to 330 for each selected session');if(!Number.isSafeInteger(s)||s<0)throw Error('max_steps must be a non-negative integer')"
       - name: Sync and verify V2.1 dataset before session 1
         env:
           SH_CLOUD_DATASET_SYNC_ONLY: "1"
