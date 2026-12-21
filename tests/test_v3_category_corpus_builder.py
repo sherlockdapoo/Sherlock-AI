@@ -1,0 +1,56 @@
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "v3" / "build_v3_category_corpus.py"
+SPEC = importlib.util.spec_from_file_location("v3_builder", SCRIPT)
+builder = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(builder)
+
+class V3CorpusBuilderTests(unittest.TestCase):
+    def test_normalisation_and_deterministic_validation_bucket(self):
+        self.assertEqual(builder.normalise("  Hello, WORLD!  "), "hello world")
+        self.assertEqual(builder.stable_bucket("same-question"), builder.stable_bucket("same-question"))
+        self.assertNotEqual(builder.stable_bucket("question-a"), builder.stable_bucket("question-b"))
+
+    def test_writer_deduplicates_across_splits_and_records_provenance(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            original = builder.OUT
+            builder.OUT = Path(temporary)
+            try:
+                writer = builder.CategoryWriter("math")
+                writer.add("train", "What is 2 plus 2?", "4", "fixture", "1", "MIT")
+                writer.add("validation", "What is 2 plus 2?", "Four", "fixture", "2", "MIT")
+                writer.add("train", "Contact me at person@example.com", "Reply", "fixture", "3", "MIT")
+                result = writer.finish()
+                self.assertEqual(result["train_examples"], 1)
+                self.assertEqual(result["validation_examples"], 0)
+                self.assertEqual(result["audit"]["duplicate_or_empty_prompt"], 1)
+                self.assertEqual(result["audit"]["possible_pii_or_link"], 1)
+                shard = result["shards"]["train"][0]
+                self.assertEqual(len(shard["sha256"]), 64)
+                provenance = (Path(temporary) / shard["provenance"]).read_text(encoding="utf-8")
+                record = json.loads(provenance)
+                self.assertEqual(record["category"], "math")
+                self.assertEqual(record["split"], "train")
+                self.assertEqual(record["license"], "MIT")
+            finally:
+                builder.OUT = original
+
+    def test_unsuitable_examples_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            original = builder.OUT
+            builder.OUT = Path(temporary)
+            try:
+                writer = builder.CategoryWriter("fixture")
+                writer.add("train", "Explain a weapon attack", "A response", "fixture", "1", "MIT")
+                result = writer.finish()
+                self.assertEqual(result["train_examples"], 0)
+                self.assertEqual(result["audit"]["unsuitable_content"], 1)
+            finally:
+                builder.OUT = original
+
+if __name__ == "__main__":
+    unittest.main()
