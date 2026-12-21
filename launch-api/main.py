@@ -63,7 +63,7 @@ def clean_tickets() -> None:
 
 class LaunchRequest(BaseModel):
     sessions: Literal["1", "2", "3"] = "1"
-    training_minutes: int = Field(default=345, ge=1, le=345)
+    training_minutes: int = Field(default=330, ge=1, le=330)
     session_minutes: str = Field(default="", max_length=11)
     max_steps: int = Field(default=0, ge=0, le=100000000)
     detailed_profile: bool = False
@@ -88,8 +88,8 @@ class LaunchRequest(BaseModel):
 
     def workflow_inputs(self) -> dict[str, str]:
         values = [int(part) for part in self.session_minutes.split(",")] if self.session_minutes else []
-        if values and (len(values) != int(self.sessions) or any(v < 1 or v > 345 for v in values)):
-            raise ValueError("session_minutes must contain one value from 1 to 345 for each session")
+        if values and (len(values) != int(self.sessions) or any(v < 1 or v > 330 for v in values)):
+            raise ValueError("session_minutes must contain one value from 1 to 330 for each session")
         return {
             "sessions": self.sessions,
             "training_minutes": str(self.training_minutes),
