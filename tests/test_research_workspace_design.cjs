@@ -24,7 +24,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.match(html,/<section class="stats" aria-label="Legacy local model metrics" hidden>/);
  assert.ok(html.includes("v0.27.8"));
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.8">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.9">'));
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-paper:#f5f4ef/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
  assert.match(css,/background:linear-gradient\(145deg,#eaf1eb,#dce8df\)!important/);
@@ -57,23 +57,26 @@ test("full cloud metric history remains intact and chart decimation preserves en
 });
 
 test("Playground is versioned and retains its device-local inference contract",()=>{
- assert.ok(playground.includes("<title>Sherlock AI · Playground 1.44</title>"));
- assert.ok(playground.includes("PLAYGROUND 1.44"));
+ assert.ok(playground.includes("<title>Sherlock AI · Playground 1.45</title>"));
+ assert.ok(playground.includes("PLAYGROUND 1.45"));
  assert.ok(playground.includes("Saved on this device"));
  assert.ok(playground.includes("findSavedCheckpoint"));
  assert.ok(playground.includes("Retry requested. Checking this browser"));
  assert.ok(playground.includes("retryButton.setAttribute('aria-busy','true')"));
  assert.ok(playground.includes("private Hugging Face cloud checkpoints"));
- assert.ok(playgroundCss.includes(".trace-box .trace-value"));
- assert.ok(playgroundCss.includes("background:transparent!important;color:#40594d!important"));
+ assert.ok(playgroundCss.includes(".trace-box{"));
+ assert.ok(playgroundCss.includes(".playground-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"));
  assert.ok(playground.includes('circle cx="17" cy="16" r="10.5"'));
  assert.ok(playground.includes("Device storage only"));
  assert.doesNotMatch(playground,/SUPABASE|Supabase|supabase|fetchCloudCheckpoint|playground-model-checkpoint/);
  assert.match(playground,/<link rel="stylesheet" href="workspace\.css\?v=1\.44">/);
- assert.ok(playgroundCss.includes("--bg:#f1f2ed"));
- assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.44</title>"));
- assert.ok(runtimeValidator.includes("PLAYGROUND 1.44"));
- assert.ok(playground.includes("playground-stage-label"));
+ assert.ok(playgroundCss.includes("--paper:#f5f4ef"));
+ assert.ok(runtimeValidator.includes("<title>Sherlock AI · Playground 1.45</title>"));
+ assert.ok(runtimeValidator.includes("PLAYGROUND 1.45"));
+ assert.ok(playground.includes("playground-hero"));
+  assert.ok(playground.includes("id=\"generationInspector\""));
+  assert.ok(playground.includes("sherlock-playground-height"));
+  assert.ok(html.includes("sherlock-playground-height"));
 });
 
 test("all active workspace panels use the same light palette and accessible disabled controls",()=>{
@@ -82,7 +85,7 @@ test("all active workspace panels use the same light palette and accessible disa
  assert.match(css,/#settingsPanel input,#settingsPanel select,#settingsPanel textarea/);
  assert.match(css,/#cloudPanel button:disabled/);
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-danger:#8a443b/);
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.8">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.9">'));
 });
 test("left navigation stays vertical on tablet and mobile drawer widths",()=>{
  assert.match(css,/@media\(max-width:980px\)\{[\s\S]*?\.sidebar \.tabs\{[^}]*flex-direction:column/s);
@@ -95,14 +98,14 @@ test("legacy embedded dark tokens are overridden by one authoritative light pale
  assert.match(css,/body :is\(\.card,\.stat,\.visual-card/);
  assert.match(css,/body :is\(\.field,input,select,textarea\)/);
  assert.match(css,/body :is\(\.btn-secondary,\.tab,\.cloud-action:not\(\.primary\)/);
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.8">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.9">'));
 });
 
 test("human workspace refinement is loaded after legacy styles and keeps the existing layout responsive",()=>{
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
- assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.8">'));
- assert.ok(html.indexOf('workspace.css?v=0.27.8')<html.indexOf('human.css?v=0.27.8'));
- assert.ok(html.includes('Website version 0.27.8'));
+ assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.9">'));
+ assert.ok(html.indexOf('workspace.css?v=0.27.9')<html.indexOf('human.css?v=0.27.9'));
+ assert.ok(html.includes('Website version 0.27.9'));
  assert.match(human,/--human-bg:#f5f4ef/);
  assert.match(human,/--bg:#f5f4ef/);
  assert.match(human,/--workspace-paper:#f5f4ef/);
@@ -117,7 +120,7 @@ test("human workspace refinement is loaded after legacy styles and keeps the exi
  assert.match(human, /\.stats\[hidden\]\{display:none!important\}/);
  assert.match(human,/\.workspace-shell\{grid-template-columns:216px minmax\(0,1fr\)/);
  assert.match(human,/\.cloud-hero\{[\s\S]*?background:#eaf1e9/);
- assert.match(human,/@media\(max-width:900px\)/);
+ assert.match(human,/@media\(min-width:681px\)[\s\S]*?\.workspace-shell\{display:grid!important/s);
  assert.match(human,/prefers-reduced-motion:reduce/);
  assert.match(human,/focus-visible/);
  assert.match(html,/const benchmarkStatus = \$\('gsm8kBenchmarkStatus'\);[\s\S]*?if \(!benchmarkStatus \|\| !benchmarkButton\) return;/);
@@ -186,10 +189,10 @@ test("retired Neural Lab and benchmark DOM references are guarded",()=>{
 });
 
 
-test("v0.27.8 final polish keeps the dashboard readable and mobile navigation reachable",()=>{
+test("v0.27.9 final polish keeps the dashboard readable and mobile navigation reachable",()=>{
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
- assert.ok(html.includes('Website version 0.27.8'));
- assert.ok(html.includes('human.css?v=0.27.8'));
+ assert.ok(html.includes('Website version 0.27.9'));
+ assert.ok(html.includes('human.css?v=0.27.9'));
  assert.match(human,/\.topbar>\.status\{display:none!important\}/);
  assert.match(human,/@media\(max-width:900px\)[\s\S]*?\.nav-toggle\{display:inline-flex!important/s);
  assert.match(human,/@media\(max-width:560px\)[\s\S]*?\.cloud-control-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/s);
@@ -197,16 +200,16 @@ test("v0.27.8 final polish keeps the dashboard readable and mobile navigation re
  assert.match(human,/prefers-reduced-motion:reduce/);
 });
 
-test("v0.27.8 removes legacy navy surfaces and uses the shared paper palette",()=>{
+test("v0.27.9 removes legacy navy surfaces and uses the shared paper palette",()=>{
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
  assert.ok(human.includes("body .visual-caution{background:#edf3ed!important"));
  assert.ok(human.includes(".settings-item>strong{font:650 13px/1.45 system-ui"));
  assert.ok(human.includes("@media(max-width:480px){.settings-grid{grid-template-columns:minmax(0,1fr)!important}"));
- assert.ok(playgroundCss.includes("html,body{background:#f1f2ed!important;background-image:none!important"));
- assert.ok(playgroundCss.includes(".card,.trace-panel{background:#fbfcf9!important"));
+ assert.ok(playgroundCss.includes("html,body{margin:0;min-height:100%;background:var(--paper)"));
+ assert.ok(playgroundCss.includes(".work-card{min-width:0;border:1px solid var(--line)"));
  assert.ok(css.includes(".cloud-playground-embed iframe{background:#f7f8f4!important"));
  assert.ok(playground.includes('theme-color" content="#f1f2ed"'));
- assert.ok(playground.includes("workspace.css?v=1.44"));
+ assert.ok(playground.includes("workspace.css?v=1.45"));
 });
 test("switching workspace tabs resets the previous panel scroll offset",()=>{
  assert.ok(html.includes("window.scrollTo({ top: 0, left: 0, behavior: 'auto' })"));
