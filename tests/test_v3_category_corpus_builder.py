@@ -10,6 +10,15 @@ builder = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(builder)
 
 class V3CorpusBuilderTests(unittest.TestCase):
+    def test_all_external_sources_are_pinned_and_have_declared_licences(self):
+        self.assertEqual(set(builder.SOURCES), {
+            "meta_math", "gsm8k", "ai2_arc", "commonsense_qa", "babi_nli", "mbpp", "apps"
+        })
+        for repo, revision, licence in builder.SOURCES.values():
+            self.assertRegex(repo, r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+            self.assertRegex(revision, r"^[0-9a-f]{40}$")
+            self.assertTrue(licence.strip())
+
     def test_normalisation_and_deterministic_validation_bucket(self):
         self.assertEqual(builder.normalise("  Hello, WORLD!  "), "hello world")
         self.assertEqual(builder.normalise("What is 2 plus 2?"), "what is 2 plus 2")
