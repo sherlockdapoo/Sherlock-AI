@@ -18,6 +18,7 @@ SOURCES = {
     "commonsense_qa": ("tau/commonsense_qa", "94630fe30dad47192a8546eb75f094926d47e155", "MIT"),
     "babi_nli": ("tasksource/babi_nli", "f8d061148ea5612c32b87a4a635c5697bbd4ecfe", "BSD"),
     "mbpp": ("google-research-datasets/mbpp", "4bb6404fdc6cacfda99d4ac4205087b89d32030c", "CC-BY-4.0"),
+    "apps": ("codeparrot/apps", "21e74ddf8de1a21436da12e3e653065c5213e9d1", "MIT"),
 }
 BABI_CONFIGS = [
     "agents-motivations", "basic-coreference", "basic-deduction", "basic-induction",
@@ -251,6 +252,32 @@ def build_coding(writer):
         for row in load_rows(repo, "full", split, revision):
             writer.add(split, row.get("text"), row.get("code"), repo, row.get("task_id"),
                        license_name, {"dataset": repo, "upstream_revision": revision, "upstream_split": split, "config": "full"})
+
+    # APPS adds a small, independently licensed set of human-curated coding
+    # problems. Only its upstream training split is re-split deterministically;
+    # the original APPS test split is never imported into training.
+    import json as _json
+    repo, revision, license_name = SOURCES["apps"]
+    for row in load_rows(repo, None, "train", revision):
+        try:
+            solutions = _json.loads(row.get("solutions") or "[]")
+        except (TypeError, ValueError):
+            writer.audit["apps_invalid_solutions"] += 1
+            continue
+        if isinstance(solutions, str):
+            solutions = [solutions]
+        solution = next((clean(item) for item in solutions if clean(item)), "")
+        question = clean(row.get("question"))
+        if not solution:
+            writer.audit["apps_missing_solution"] += 1
+            continue
+        split = "validation" if stable_bucket("apps:" + question) == 0 else "train"
+        prompt = "Write a Python solution for this programming problem:\n" + question
+        if row.get("starter_code"):
+            prompt += "\nStarter code:\n" + clean(row["starter_code"])
+        writer.add(split, prompt, solution, repo, row.get("problem_id"), license_name,
+                   {"dataset": repo, "upstream_revision": revision, "upstream_split": "train",
+                    "difficulty": clean(row.get("difficulty")), "source_url": clean(row.get("url"))})
 
 def main():
     global OUT

@@ -1,7 +1,7 @@
 {
   "schema": "sherlock-v3-category-catalog",
   "schemaVersion": 1,
-  "status": "research-catalog-only-not-yet-trainable",
+  "status": "research-catalog-with-v3-category-builder; corpus-build-and-validation-required",
   "modelCompatibilityId": "sherlock-v3-shared-167008-param-text-model-v1",
   "tokenizerFingerprint": "pending-global-v3-tokenizer-build",
   "baseCheckpointRef": "pending-explicit-v3-bootstrap-checkpoint",
@@ -106,6 +106,15 @@
           "validation": "full/validation 90",
           "test": "full/test 500",
           "notes": "Beginner Python tasks; keep tests out of training."
+        },
+        {
+          "id": "codeparrot/apps",
+          "revision": "21e74ddf8de1a21436da12e3e653065c5213e9d1",
+          "license": "MIT",
+          "train": "Upstream train split only; deterministic 90% train / 10% validation after quality filters",
+          "validation": "Held-out deterministic 10% of upstream train; upstream test is not imported",
+          "test": null,
+          "notes": "Added alongside MBPP. Preserve APPS task ID, difficulty, source URL and immutable revision in per-record provenance. Filter invalid/missing solutions and unsuitable records."
         }
       ]
     }

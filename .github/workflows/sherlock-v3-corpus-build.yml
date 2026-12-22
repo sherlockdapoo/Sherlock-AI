@@ -1,0 +1,92 @@
+name: Sherlock V3 category corpus build
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_build:
+        description: Build the six isolated V3 category corpora (no model training)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sherlock-v3-corpus-build
+  cancel-in-progress: false
+
+jobs:
+  build-and-validate:
+    if: inputs.confirm_build == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install corpus builder dependencies
+        run: python -m pip install --upgrade "datasets>=3.0,<5" "huggingface_hub>=0.26,<2" pyarrow
+
+      - name: Verify source revisions and licences
+        run: |
+          python - <<'PY'
+          from scripts.v3.build_v3_category_corpus import SOURCES
+          expected = {
+              "meta_math": ("meta-math/MetaMathQA", "MIT"),
+              "gsm8k": ("openai/gsm8k", "MIT"),
+              "ai2_arc": ("allenai/ai2_arc", "CC-BY-SA-4.0"),
+              "commonsense_qa": ("tau/commonsense_qa", "MIT"),
+              "babi_nli": ("tasksource/babi_nli", "BSD"),
+              "mbpp": ("google-research-datasets/mbpp", "CC-BY-4.0"),
+              "apps": ("codeparrot/apps", "MIT"),
+          }
+          for key, (repo, licence) in expected.items():
+              actual = SOURCES[key]
+              assert actual[0] == repo and actual[2].upper() == licence.upper(), (key, actual)
+              assert len(actual[1]) >= 40, (key, "missing immutable revision")
+          print("Seven source pins and declared licences checked.")
+          PY
+
+      - name: Build V3 category corpora
+        run: python scripts/v3/build_v3_category_corpus.py --output data/public-v3
+
+      - name: Validate V3 shards, checksums, provenance and split isolation
+        run: python scripts/v3/validate_v3_category_corpus.py
+
+      - name: Upload validated V3 corpus and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: sherlock-v3-category-corpus
+          path: |
+            data/public-v3/manifest.json
+            data/public-v3/ATTRIBUTION.md
+            data/public-v3/*/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish build summary
+        if: always()
+        run: |
+          if [ -f data/public-v3/manifest.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          m=json.load(open("data/public-v3/manifest.json"))
+          print("# Sherlock V3 corpus build")
+          print("| Category | Train | Validation | Test |")
+          print("|---|---:|---:|---:|")
+          total=0
+          for name, c in m["categories"].items():
+              train=c["train_examples"]; val=c["validation_examples"]; test=c["test_examples"]
+              total += train+val+test
+              print(f"| {name} | {train:,} | {val:,} | {test:,} |")
+          print(f"\n**Total examples:** {total:,}")
+          print(f"\n**Dataset revision:** {m['dataset_revision']}")
+          PY
+          fi

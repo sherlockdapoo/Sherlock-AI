@@ -1269,6 +1269,27 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 @media(max-width:760px){.neural-monitor-grid{grid-template-columns:1fr}.neural-checkpoint-card{grid-column:auto}}
 @media(max-width:520px){.neural-live-card{padding:12px}.neural-live-card .visual-chart-wrap{padding:6px 5px 4px}.neural-live-value strong{font-size:23px}.neural-checkpoint-card{padding:14px}}
  
+.v3-split-list{display:grid;gap:8px;margin-top:14px}
+.v3-split-row{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(150px,1fr) minmax(105px,.8fr);align-items:center;gap:12px;padding:11px 13px;border:1px solid #263c58;border-radius:11px;background:#101e30}
+.v3-split-row strong{display:block;color:#e4efff;font-size:12px}
+.v3-split-row small{display:block;margin-top:4px;color:#8298b6;font-size:10px}
+.v3-split-row>span{color:#9fc2e7;font-size:10px;text-align:right}
+.v3-model-copies{display:flex;gap:5px;flex-wrap:wrap}
+.v3-model-copies i{display:grid;place-items:center;min-width:34px;padding:5px 4px;border:1px solid #355579;border-radius:7px;background:#172d47;color:#c8e1ff;font-size:9px;font-style:normal;font-weight:800}
+@media(max-width:720px){.v3-split-row{grid-template-columns:1fr auto}.v3-split-row>span{grid-column:1/-1;text-align:left}}
+.v3-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.v3-category{min-width:0;padding:15px;border:1px solid #2a405d;border-radius:13px;background:linear-gradient(145deg,#14243a,#101c2e)}
+.v3-category span{display:block;color:#8fa7c6;font-size:10px;font-weight:800;letter-spacing:.7px}
+.v3-category strong{display:block;margin:8px 0 4px;color:#eaf4ff;font-size:25px;font-variant-numeric:tabular-nums}
+.v3-category small{color:#8298b6;font-size:10px}
+.v3-total{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding:13px 15px;border:1px solid #31506f;border-radius:12px;background:#0c1b2d;color:#a9c4e3;font-size:12px}
+.v3-total strong{color:#eaf4ff;font-size:18px;font-variant-numeric:tabular-nums}
+.v3-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.v3-actions a{text-decoration:none}
+.v3-note{margin:13px 0 0;color:#91a6c2;font-size:11px;line-height:1.6}
+@media(max-width:720px){.v3-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v3-actions{display:grid}.v3-actions a{width:100%}}
+@media(max-width:420px){.v3-category{padding:12px}.v3-category strong{font-size:21px}}
+
 /* v0.22.03 · unified technical workstation visual system.
    CSS-only presentation layer. No DOM, worker, training, dataset, storage or chart logic changes. */
 
@@ -2024,8 +2045,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="tabs-wrap">
         <nav class="tabs" role="tablist" aria-label="Sherlock AI sections">
           <button class="tab" id="cloudTab" type="button" role="tab" data-tab="cloud" aria-selected="true" aria-controls="cloudPanel"><span class="tab-icon" aria-hidden="true">01</span> Cloud training</button>
-          <button class="tab" id="playgroundTab" type="button" role="tab" data-tab="playground" aria-selected="false" aria-controls="playgroundPanel"><span class="tab-icon" aria-hidden="true">02</span> Playground</button>
-          <button class="tab" id="settingsTab" type="button" role="tab" data-tab="settings" aria-selected="false" aria-controls="settingsPanel"><span class="tab-icon" aria-hidden="true">03</span> Settings</button>
+          <button class="tab" id="v3Tab" type="button" role="tab" data-tab="v3" aria-selected="false" aria-controls="v3Panel"><span class="tab-icon" aria-hidden="true">02</span> V3 cloud training</button>
+          <button class="tab" id="playgroundTab" type="button" role="tab" data-tab="playground" aria-selected="false" aria-controls="playgroundPanel"><span class="tab-icon" aria-hidden="true">03</span> Playground</button>
+          <button class="tab" id="settingsTab" type="button" role="tab" data-tab="settings" aria-selected="false" aria-controls="settingsPanel"><span class="tab-icon" aria-hidden="true">04</span> Settings</button>
         </nav>
       </div>
       <div class="sidebar-footer">
@@ -2706,6 +2728,54 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </section>
     </div>
   </section>
+  <section class="panel v3-panel" id="v3Panel" role="tabpanel" aria-labelledby="v3Tab" hidden>
+    <div class="cloud-page">
+      <header class="cloud-heading">
+        <div><div class="cloud-eyebrow">Independent V3 workspace</div><h2>V3 cloud training</h2>
+          <p>Six isolated category corpora and independent model groups. V2.1 training and checkpoints remain separate.</p></div>
+        <div class="cloud-live-pill"><i></i><span id="v3CorpusStatus">Corpus not built yet</span></div>
+      </header>
+      <section class="cloud-context-strip" aria-label="V3 training configuration">
+        <div class="cloud-context-item"><span>MODEL GROUPS</span><strong>4 models per category</strong><small>24 independent copies when all six categories are ready</small></div>
+        <div class="cloud-context-item"><span>TRAINING POLICY</span><strong>Category-isolated</strong><small>Same category corpus; independent training and validation</small></div>
+        <div class="cloud-context-item"><span>CHECKPOINTS</span><strong>V3 namespace only</strong><small>No V2.1 checkpoint reuse</small></div>
+        <div class="cloud-context-item"><span>MODEL MERGING</span><strong>Disabled</strong><small>Wait for explicit approval</small></div>
+      </section>
+      <section class="visual-card" aria-labelledby="v3SplitTitle">
+        <div class="visual-card-head"><div><h3 id="v3SplitTitle">V3 model split design</h3><p>Six isolated groups · four independently trained copies in each group.</p></div><span class="visual-mini-tag">24 PLANNED MODELS</span></div>
+        <div class="v3-split-list">
+          <div class="v3-split-row"><div><strong>01 · Conversation</strong><small>Conversation corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best chat model</span></div>
+          <div class="v3-split-row"><div><strong>02 · Mathematics</strong><small>Math corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best maths model</span></div>
+          <div class="v3-split-row"><div><strong>03 · Science</strong><small>Science corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best science model</span></div>
+          <div class="v3-split-row"><div><strong>04 · Commonsense</strong><small>Commonsense corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best commonsense model</span></div>
+          <div class="v3-split-row"><div><strong>05 · Logical reasoning</strong><small>Logic corpus only</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best logic model</span></div>
+          <div class="v3-split-row"><div><strong>06 · Coding</strong><small>MBPP + approved APPS records</small></div><div class="v3-model-copies"><i>M01</i><i>M02</i><i>M03</i><i>M04</i></div><span>Best coding model</span></div>
+        </div>
+        <p class="v3-note">All copies start from the same approved V3 base checkpoint and shared tokenizer, but keep independent weights, optimiser state, seeds and checkpoints. Copies are compared only against their own category validation split. The six category winners stay separate; merging is disabled until you explicitly request it. Training concurrency starts at one model at a time on the hosted CPU.</p>
+      </section>
+      <section class="visual-card" aria-labelledby="v3CorpusTitle">
+        <div class="visual-card-head"><div><h3 id="v3CorpusTitle">Category corpus counter</h3><p>Counts are populated from a validated V3 manifest. They are not estimated.</p></div><span class="visual-mini-tag">6 CATEGORIES</span></div>
+        <div class="v3-category-grid">
+          <article class="v3-category"><span>01 · CONVERSATION</span><strong id="v3CountConversation">—</strong><small id="v3MetaConversation">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>02 · MATHEMATICS</span><strong id="v3CountMathematics">—</strong><small id="v3MetaMathematics">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>03 · SCIENCE</span><strong id="v3CountScience">—</strong><small id="v3MetaScience">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>04 · COMMONSENSE</span><strong id="v3CountCommonsense">—</strong><small id="v3MetaCommonsense">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>05 · LOGICAL REASONING</span><strong id="v3CountLogic">—</strong><small id="v3MetaLogic">Awaiting validated manifest</small></article>
+          <article class="v3-category"><span>06 · CODING</span><strong id="v3CountCoding">—</strong><small id="v3MetaCoding">Awaiting validated manifest</small></article>
+        </div>
+        <div class="v3-total"><span>Total validated examples</span><strong id="v3CountTotal">—</strong></div>
+        <p class="v3-note" id="v3CorpusNote">The first V3 corpus build has not been published. This counter will not substitute V2.1 counts or guessed totals.</p>
+      </section>
+      <section class="visual-card">
+        <div class="visual-card-head"><div><h3>V3 corpus pipeline</h3><p>Build and validate the category corpora before enabling model training.</p></div><span class="visual-mini-tag">SEPARATE WORKFLOW</span></div>
+        <div class="v3-actions">
+          <a class="btn btn-primary" href="https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/sherlock-v3-corpus-build.yml" target="_blank" rel="noopener">Open V3 corpus build workflow ↗</a>
+          <a class="btn btn-secondary" href="https://github.com/sherlockdapoo/Sherlock-AI/actions/workflows/validate-v3-multi-model-engine.yml" target="_blank" rel="noopener">V3 validation checks ↗</a>
+        </div>
+        <p class="v3-note">The corpus workflow builds the six categories and stores a downloadable, checksummed artifact. Model training controls will be enabled only after the V3 model adapter, checkpoint storage and live metrics path are implemented and tested.</p>
+      </section>
+    </div>
+  </section>
   <section class="panel settings-panel" id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
     <div class="settings-page">
       <header class="settings-heading"><div><div class="cloud-eyebrow">Workspace settings</div><h2>System configuration</h2><p>Read-only reference for the active V2.1 training and storage pipeline.</p></div><span class="settings-readonly">READ ONLY</span></header>
@@ -3129,6 +3199,7 @@ function comparePlaygroundRuns() {
 
 const workspaceTabs = {
   cloud: ['cloudTab', 'cloudPanel'],
+  v3: ['v3Tab', 'v3Panel'],
   playground: ['playgroundTab', 'playgroundPanel'],
   neural: ['neuralTab', 'neuralPanel'],
   settings: ['settingsTab', 'settingsPanel']
@@ -7329,6 +7400,43 @@ const BENCH_Q=[{"c":"Logic","q":"All Bloops are Razzies; all Razzies Lazzies. Bl
   $c("cloudRefresh")?.addEventListener("click",refresh);$c("cloudCopyResume")?.addEventListener("click",async()=>{const id=$c("cloudCopyResume").dataset.runId,session=$c("cloudCopyResume").dataset.session||"3";if(!id)return;const text="Resume Sherlock cloud training\nPrevious workflow run ID: "+id+"\nCheckpoint session: "+session;try{await navigator.clipboard.writeText(text);set("cloudControlNote","Resume details copied. Paste the run ID and session into the next GitHub Actions workflow.");}catch(e){set("cloudControlNote",text);}});$c("legacyNeuralLink")?.addEventListener("click",e=>{e.preventDefault();setTab("neural");});let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,120);});refresh();setInterval(refresh,15000);window.addEventListener("focus",refresh);window.addEventListener("sherlock-cloud-tab-open",()=>{requestAnimationFrame(()=>{renderCharts();void refresh();});});if("ResizeObserver" in window){const chartObserver=new ResizeObserver(()=>renderCharts());["cloudLossChart","cloudSpeedChart"].forEach(id=>{const canvas=$c(id);if(canvas?.parentElement)chartObserver.observe(canvas.parentElement);});}
 })();
 </script>
+<script id="v3-corpus-counter">
+(()=> {
+ const note=document.getElementById("v3CorpusNote");
+ const status=document.getElementById("v3CorpusStatus");
+ const mapping={
+  conversation:["v3CountConversation","v3MetaConversation"],
+  mathematics:["v3CountMathematics","v3MetaMathematics"],
+  science:["v3CountScience","v3MetaScience"],
+  commonsense_reasoning:["v3CountCommonsense","v3MetaCommonsense"],
+  logical_reasoning:["v3CountLogic","v3MetaLogic"],
+  coding:["v3CountCoding","v3MetaCoding"]
+ };
+ const fmt=value=>Number(value||0).toLocaleString("en-GB");
+ fetch("data/public-v3/manifest.json?t="+Date.now(),{cache:"no-store"})
+  .then(response=>{if(!response.ok)throw new Error("No published V3 corpus manifest yet");return response.json();})
+  .then(manifest=>{
+   if(manifest.schema!=="sherlock-v3-dataset-manifest"||manifest.schema_version!==1)throw new Error("Unsupported V3 manifest");
+   let total=0;
+   for(const [category,ids] of Object.entries(mapping)){
+    const item=manifest.categories?.[category];
+    if(!item)throw new Error("Manifest is missing "+category);
+    const count=Number(item.train_examples||0)+Number(item.validation_examples||0)+Number(item.test_examples||0);
+    total+=count;
+    document.getElementById(ids[0]).textContent=fmt(count);
+    document.getElementById(ids[1]).textContent=fmt(item.train_examples)+" train · "+fmt(item.validation_examples)+" validation · "+fmt(item.test_examples)+" test";
+   }
+   document.getElementById("v3CountTotal").textContent=fmt(total);
+   if(note)note.textContent="Validated manifest · "+(manifest.dataset_revision||"revision not labelled")+" · totals include train, validation and test.";
+   if(status)status.textContent="Validated corpus manifest loaded";
+  })
+  .catch(error=>{
+   if(note)note.textContent=error.message+". The build workflow currently saves a downloadable artifact; the manifest must be published to the website before live counts can appear.";
+   if(status)status.textContent="Awaiting published corpus";
+  });
+})();
+</script>
+
 </body>
 </html>
 
