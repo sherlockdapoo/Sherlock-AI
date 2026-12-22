@@ -568,5 +568,32 @@ window.addEventListener('pagehide',()=>{
 });
 initialise();
 </script>
+<script>
+/* Keep the parent dashboard iframe fitted to this page's actual content. */
+(function(){
+ if(window.parent===window)return;
+ let queued=false,lastHeight=0;
+ function report(){
+  queued=false;
+  const main=document.querySelector('main');
+  const height=Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,main?main.getBoundingClientRect().bottom+24:0));
+  if(Math.abs(height-lastHeight)<3)return;
+  lastHeight=height;
+  window.parent.postMessage({type:'sherlock-playground-height',height},window.location.origin);
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(report);}
+ if('ResizeObserver' in window){
+  const observer=new ResizeObserver(schedule);
+  observer.observe(document.documentElement);
+  if(document.body)observer.observe(document.body);
+  const main=document.querySelector('main');if(main)observer.observe(main);
+ }
+ new MutationObserver(schedule).observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
+ window.addEventListener('load',schedule);
+ window.addEventListener('resize',schedule);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+ schedule();setTimeout(schedule,250);setTimeout(schedule,900);
+})();
+</script>
 </body>
 </html>
