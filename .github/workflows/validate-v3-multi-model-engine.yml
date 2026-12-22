@@ -7,6 +7,7 @@ on:
       - "tests/test_v3_*.cjs"
       - "tests/test_v3_*.py"
       - ".github/workflows/validate-v3-multi-model-engine.yml"
+      - ".github/workflows/sherlock-v3-corpus-build.yml"
   push:
     branches: [main]
     paths:

@@ -1,6 +1,11 @@
 name: Sherlock V3 category corpus build
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sherlock-v3-corpus-build.yml"
+      - "scripts/v3/**"
   workflow_dispatch:
     inputs:
       confirm_build:
@@ -10,7 +15,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: sherlock-v3-corpus-build
@@ -18,7 +23,7 @@ concurrency:
 
 jobs:
   build-and-validate:
-    if: inputs.confirm_build == true
+    if: github.event_name == 'push' || inputs.confirm_build == true
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -59,6 +64,36 @@ jobs:
 
       - name: Validate V3 shards, checksums, provenance and split isolation
         run: python scripts/v3/validate_v3_category_corpus.py
+
+      - name: Mark manifest as fully validated
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("data/public-v3/manifest.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          manifest["status"] = "validated"
+          manifest["validation"] = {
+              "passed": True,
+              "validator": "scripts/v3/validate_v3_category_corpus.py",
+              "categories": len(manifest.get("categories", {})),
+          }
+          path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+          PY
+
+      - name: Publish validated manifest to GitHub Pages source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/public-v3/manifest.json
+          if git diff --cached --quiet; then
+            echo "Manifest unchanged; nothing to publish."
+            exit 0
+          fi
+          git commit -m "Publish validated Sherlock V3 corpus manifest"
+          git push origin HEAD:main
 
       - name: Upload validated V3 corpus and manifest
         uses: actions/upload-artifact@v4
