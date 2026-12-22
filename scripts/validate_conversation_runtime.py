@@ -243,7 +243,7 @@ def main() -> None:
         raise AssertionError("Standalone Playground still references a stale worker cache key")
     if "learningRate:Number(record.learningRate)||0.0005" not in playground:
         raise AssertionError("Standalone Playground fallback learning rate is not 0.0005")
-    if "<title>Sherlock AI · Playground 1.44</title>" not in playground or "PLAYGROUND 1.44" not in playground:
+    if "<title>Sherlock AI · Playground 1.45</title>" not in playground or "PLAYGROUND 1.45" not in playground:
         raise AssertionError("Standalone Playground release label was not incremented")
     required_playground = [
         "const DATASET_REVISION='sherlock-public-conversation-v2-2026-12';",
