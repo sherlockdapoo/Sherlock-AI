@@ -5,243 +5,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f1f2ed">
 <meta name="description" content="Test Sherlock AI using the saved device model">
-<title>Sherlock AI · Playground 1.44</title>
-<style>
-:root{color-scheme:dark;--bg:#080f1b;--panel:#101c2e;--panel2:#0b1626;--line:#283c58;--text:#eef5ff;--muted:#9aadc7;--blue:#8bbaff;--blue2:#b3d2ff;--green:#5ee0ad;--amber:#f2c66d;--red:#ff8888}
-*{box-sizing:border-box}
-html{min-height:100%;height:auto;background:var(--bg);overflow-x:hidden;overflow-y:auto;scroll-behavior:auto;overscroll-behavior-y:auto;overflow-anchor:none}
-body{margin:0;min-height:100vh;height:auto;position:relative;overflow:visible;background:radial-gradient(ellipse at 50% -22%,#20395c 0,transparent 58%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-anchor:none}
-main{overflow-anchor:none;touch-action:pan-y}
-button,textarea,select{font:inherit}
-main{width:min(820px,100%);margin:0 auto;padding:22px 14px calc(30px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.mark{width:44px;height:44px;flex:0 0 44px;border-radius:15px;background:linear-gradient(145deg,#4777b6,#152a47);display:grid;place-items:center;font-size:24px;font-weight:800;box-shadow:0 8px 28px #0005}
-h1{font-size:20px;line-height:1.16;margin:0;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:12px;margin-top:4px}
-.version{border:1px solid var(--line);background:#0b1728;color:#b9cbe2;border-radius:999px;padding:6px 10px;font-size:11px;white-space:nowrap}
-.card{background:linear-gradient(180deg,rgba(18,31,50,.98),rgba(12,22,37,.98));border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 20px 60px #0005}
-.statusbar{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:#0a1524;margin-bottom:15px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px #f2c66d20;flex:0 0 9px}
-.dot.ready{background:var(--green);box-shadow:0 0 0 4px #5ee0ad20}
-.dot.error{background:var(--red);box-shadow:0 0 0 4px #ff888820}
-#statusText{font-size:13px;color:#d8e5f7;font-weight:650}
-.statusdetail{font-size:11px;color:var(--muted);margin-left:auto;text-align:right}
-.intro{color:var(--muted);font-size:13px;margin:0 0 18px}
-.modelmeta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 20px}
-.metric{background:#0b1626;border:1px solid #233751;border-radius:12px;padding:9px 10px;min-width:0}
-.metric-label{display:block;color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
-.metric-value{display:block;color:#e6f0ff;font-size:13px;font-weight:700;overflow-wrap:anywhere;margin-top:2px}
-.fieldhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-label{font-size:13px;font-weight:700}
-.counter{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-textarea{display:block;width:100%;min-height:112px;max-height:280px;resize:vertical;border:1px solid #344b69;border-radius:14px;background:#081321;color:var(--text);padding:14px;font-size:16px;line-height:1.5;outline:none}
-textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #8bbaff20}
-textarea:disabled{opacity:.55}
-.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
-.length-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
-select{background:#0a1627;color:var(--text);border:1px solid #344b69;border-radius:10px;padding:9px 30px 9px 10px;min-height:42px;outline:none}
-.actions{display:flex;gap:8px;flex:1;min-width:min(100%,220px)}
-button{border:1px solid transparent;border-radius:11px;padding:11px 14px;min-height:44px;font-weight:700;font-size:13px;cursor:pointer;transition:filter .15s ease,transform .15s ease}
-button:active:not(:disabled){transform:translateY(1px)}
-button:disabled{opacity:.42;cursor:not-allowed}
-button:focus-visible,a:focus-visible{outline:3px solid var(--blue2);outline-offset:3px}
-.primary{flex:1;background:linear-gradient(105deg,#83b7ff,#bad6ff);color:#071326}
-.secondary{background:#182a42;border-color:#344b69;color:#e2edfb}
-.ghost{background:transparent;border-color:#344b69;color:#c9d9ed}
-.hint{font-size:12px;color:var(--muted);margin:10px 2px 0;min-height:19px}
-.hint.error{color:#ffb2b2}
-.examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
-.example{background:#14263e;border:1px solid #304866;color:#d9e8fc;border-radius:999px;padding:7px 11px;min-height:36px;font-size:11px}
-.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 2px 9px}
-h2{font-size:14px;margin:0}
-.meta{font-size:11px;color:var(--muted)}
-.output{min-height:132px;white-space:pre-wrap;overflow-wrap:anywhere;background:#081321;border:1px solid var(--line);border-radius:14px;padding:15px;color:#e8f1ff}
-.output.placeholder{color:#8194ad}
-.outputtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.outputtools button{min-height:36px;padding:7px 11px;font-size:11px}
-.history{display:grid;gap:8px}
-.historyitem{background:#0a1524;border:1px solid #243751;border-radius:12px;padding:11px 12px}
-.historyprompt{font-size:11px;color:#a8bdd8;margin-bottom:4px;overflow-wrap:anywhere}
-.historyanswer{font-size:12px;color:#e2ecfa;white-space:pre-wrap;overflow-wrap:anywhere;max-height:66px;overflow:hidden}
-.historyactions{display:flex;justify-content:flex-end;margin-top:8px}
-.historyactions button{min-height:32px;padding:5px 9px;font-size:10px}
-.emptyhistory{color:#7186a2;font-size:12px;padding:11px 2px}
-.notice{border-top:1px solid var(--line);margin-top:18px;padding-top:13px;color:#8fa3bd;font-size:11px}
-.notice strong{color:#cbd9ec}
-footer{text-align:center;color:#7f91a9;font-size:11px;margin:15px 0 0}
-a{color:#a9ceff}
-@media(max-width:520px){main{padding-left:11px;padding-right:11px}.card{padding:13px}.version{font-size:10px}.modelmeta{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.metric{padding:8px}.metric-value{font-size:12px}.controls{align-items:stretch}.length-control{justify-content:space-between;width:100%}.actions{width:100%}}
-@media(min-width:620px){main{padding-top:34px}.card{padding:24px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
-
-/* Playground 1.16 visual refinement — same midnight/blue/green palette. */
-html{scroll-padding-top:14px}
-main{padding-top:clamp(22px,4vw,42px)}
-header{padding:3px 2px 8px}
-.card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .18s ease,box-shadow .18s ease}
-.card:hover{border-color:#3a5578;box-shadow:0 24px 66px rgba(0,0,0,.34)}
-.metric,.historyitem,.output{transition:border-color .18s ease,background .18s ease}
-.metric:hover,.historyitem:hover{border-color:#3a5578}
-textarea{resize:vertical;min-height:124px}
-button,select,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:not(:disabled):hover{filter:brightness(1.07)}
-.output{line-height:1.7}
-.history{gap:10px}
-.statusbar{box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
-@media(max-width:520px){main{padding-top:18px}.card{border-radius:17px}}
-@media(prefers-reduced-motion:reduce){.card,.metric,.historyitem,.output{transition:none}}
-
-
-.trace-panel{margin-top:16px;padding:14px;border:1px solid #2c4260;border-radius:15px;background:linear-gradient(155deg,#111f33,#0b1627)}
-.trace-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
-.trace-head h2{font-size:14px;margin:0}
-.trace-state{font-size:10px;color:#9fc3f4;border:1px solid #344b69;border-radius:999px;padding:4px 8px}
-.trace-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.trace-box{min-width:0;padding:10px;border:1px solid #293e5b;border-radius:11px;background:#091523}
-.trace-box strong{display:block;font-size:11px;color:#dce8fa;margin-bottom:6px}
-.trace-value{font-size:11px;color:#b9d6ff;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}
-.trace-draft{grid-column:1/-1}
-.trace-note{font-size:10px;color:#788eaa;line-height:1.5;margin:10px 1px 0}
-.trace-candidate{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#d5e5fa;padding:3px 0;border-bottom:1px solid #1b2d44}
-.trace-candidate:last-child{border-bottom:0}
-@media(max-width:520px){.trace-grid{grid-template-columns:1fr}.trace-draft{grid-column:auto}}
-
-
-/* Playground 1.37 · cloud-first model controls and improved responsive workspace */
-main{width:min(960px,100%);padding:28px 16px calc(36px + env(safe-area-inset-bottom))}
-header{padding:17px 19px;border:1px solid #2a4262;border-radius:18px;background:linear-gradient(125deg,rgba(20,39,64,.98),rgba(10,20,34,.94));box-shadow:0 14px 38px rgba(0,0,0,.24)}
-.header-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
-.header-link{padding:7px 10px;border:1px solid #385574;border-radius:9px;background:#12243a;color:#c6dcfa;text-decoration:none;font-size:11px;font-weight:750}
-.header-link:hover{border-color:#6592c9;background:#19314e}
-.card{padding:20px;border-color:#304968;box-shadow:0 24px 70px rgba(0,0,0,.3)}
-.sourcebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 18px;padding:12px;border:1px solid #2b4361;border-radius:14px;background:linear-gradient(135deg,#101f33,#0b1728)}
-.source-choice{display:flex;align-items:center;gap:9px;min-width:0}
-.source-choice label{color:#b9cce5;font-size:11px;white-space:nowrap}
-.source-choice select{min-height:38px;padding:7px 28px 7px 9px;font-size:11px}
-.sourcebar button{min-height:38px;padding:7px 11px;font-size:11px}
-.source-status{flex:1 1 180px;color:#91a8c7;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
-.metric{background:linear-gradient(145deg,#10213a,#0b1728)}
-textarea{min-height:130px;background:#071321;border-color:#3a5577}
-.output{min-height:105px;border-color:#334c6c;background:linear-gradient(145deg,#0a1728,#0b1a2d)}
-.trace-panel,.historyitem{border-color:#2d4564;background:linear-gradient(145deg,#101f33,#0b1728)}
-button:not(:disabled):hover{filter:brightness(1.08)}
-@media(max-width:620px){main{padding:15px 11px calc(26px + env(safe-area-inset-bottom))}header{align-items:flex-start;padding:13px;flex-direction:column}.header-actions{width:100%;justify-content:space-between}.card{padding:14px}.sourcebar{align-items:stretch}.source-choice{width:100%;justify-content:space-between}.source-choice select{flex:1;max-width:65%}.sourcebar button{width:100%}.source-status{flex-basis:100%}}
-
-/* Playground 1.41 — match the main engineering workspace. Presentation only. */
-:root{color-scheme:dark;--bg:#0b1118;--panel:#111c27;--panel2:#152332;--line:#2b3c4c;--text:#e5edf5;--muted:#9aaabd;--blue:#75b7f2;--green:#62c49b;--amber:#d8ae68}
-html,body{background:#0b1118!important;color:#e5edf5!important}
-body{background-image:none!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:min(1040px,100%);padding:20px 16px calc(34px + env(safe-area-inset-bottom))}
-header{padding:12px 14px;border:1px solid #2b3c4c;border-radius:8px;background:#111c27;box-shadow:none}
-.mark{width:38px;height:38px;flex:0 0 38px;border:1px solid #3a5268;border-radius:7px;background:#172635;color:#b9d9f3;box-shadow:none;font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace}
-h1{color:#edf3f8;font-size:18px;letter-spacing:-.35px;font-weight:650}
-.sub{color:#92a4b7}
-.version{border:1px solid #344b60;border-radius:5px;background:#142332;color:#a8cbed;font:600 9px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace}
-.header-link{border:1px solid #35485a;border-radius:6px;background:#172431;color:#c5d8e8;box-shadow:none;font-size:10px}
-.header-link:hover{border-color:#58758d;background:#1c2d3b}
-.card{padding:18px;border:1px solid #2b3c4c;border-radius:8px;background:#111c27;box-shadow:none}
-.statusbar{border-color:#344657;border-radius:6px;background:#14202b}
-.intro,.meta,.hint,.trace-note{color:#9aaaba}
-.metric{border-color:#2b3c4c;background:#152330}
-.metric-label{color:#98a9b8}.metric-value{color:#e2ebf3}
-textarea,select,.field{border:1px solid #35495b;border-radius:6px;background:#0d1721;color:#e5edf5;box-shadow:none}
-textarea{font-size:14px;line-height:1.6}
-textarea::placeholder,.field::placeholder{color:#8497a9;opacity:1}
-textarea:focus,select:focus,.field:focus{border-color:#6da9d6;box-shadow:0 0 0 2px rgba(109,169,214,.15);outline:none}
-button{box-shadow:none;transition:background-color .12s,border-color .12s}
-button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #83c3f1;outline-offset:2px}
-.primary,.send-btn{border:1px solid #3977a8;border-radius:6px;background:#245d88;color:#fff;box-shadow:none}
-.primary:hover,.send-btn:hover{background:#2c6b9a}
-.secondary,.ghost{border:1px solid #35485a;border-radius:6px;background:#172431;color:#d5e1eb}
-.secondary:hover,.ghost:hover{border-color:#58758d;background:#1c2d3b}
-.example,.playground-chip{border:1px solid #344b60;border-radius:5px;background:#142332;color:#a9cbe5}
-.output,.trace-panel,.trace-box,.trace-value,.historyitem{border-color:#2b3c4c;border-radius:7px;background:#0e1822;color:#dce6ef}
-.output.placeholder{color:#879bad}
-.sectionhead h2,.trace-head h2{color:#e5edf5}
-.trace-state{border-color:#344b60;background:#172735;color:#9dc3e1}
-.notice{border:1px solid #344b60;border-radius:6px;background:#142332;color:#aebdcc}
-.notice strong{color:#e6eff6}
-footer{color:#8294a5}footer a{color:#8dbce2}
-@media(max-width:620px){main{padding:13px 11px calc(28px + env(safe-area-inset-bottom))}header{padding:11px;border-radius:7px}.card{padding:13px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
-</style>
-<link rel="stylesheet" href="workspace.css?v=1.44">
+<title>Sherlock AI · Playground 1.45</title>
+<style>/* Playground 1.45 styles are maintained in workspace.css. */</style>
+<link rel="stylesheet" href="workspace.css?v=1.45">
 </head>
 <body>
-<main>
-<header>
- <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false" aria-hidden="true"><circle cx="17" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24.5 23.5 34 33" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M22 11.5c-1.2-1.4-2.7-2-4.8-2-2.8 0-4.7 1.4-4.7 3.4 0 4.8 9.4 1.8 9.4 6.4 0 2.1-2 3.6-5 3.6-2.2 0-4-.7-5.4-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27.8" cy="8.3" r="2" fill="#a9673e"/></svg></div><div><h1>Sherlock AI Playground</h1><div class="sub">Local inference workspace · device-saved model</div></div></div>
- <div class="header-actions"><a class="header-link" href="../">Dashboard ↗</a><span class="version">PLAYGROUND 1.44</span></div>
+<main class="playground-app">
+<header class="playground-header">
+<a class="brand" href="../" aria-label="Sherlock AI dashboard"><span class="mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><circle cx="17" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24.5 23.5 34 33" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M22 11.5c-1.2-1.4-2.7-2-4.8-2-2.8 0-4.7 1.4-4.7 3.4 0 4.8 9.4 1.8 9.4 6.4 0 2.1-2 3.6-5 3.6-2.2 0-4-.7-5.4-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27.8" cy="8.3" r="2" fill="#a9673e"/></svg></span><span><strong>Sherlock AI</strong><small>Local model playground</small></span></a>
+<div class="header-actions"><span class="version">PLAYGROUND 1.45</span><a class="header-link" href="../">Dashboard ↗</a></div>
 </header>
-<div class="playground-kicker">INFERENCE / LOCAL RUNTIME <span>MODEL V0.19.1</span></div>
-<section class="card" aria-label="Sherlock model playground">
- <div class="statusbar" role="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Checking your saved model…</span><span class="statusdetail" id="statusDetail">LOCAL MODEL</span></div>
- <p class="intro">Use a model saved on this device. Generation runs locally in a background worker; this page does not connect to cloud checkpoint storage or change training weights.</p>
- <div class="sourcebar"><div class="source-choice"><strong>Model source</strong><span>Saved on this device</span></div><span class="source-status" id="cloudModelUpdated" aria-live="polite">Device storage only</span></div>
- <div class="modelmeta" aria-label="Model details">
-  <div class="metric"><span class="metric-label">Model version</span><span class="metric-value">v0.19.1</span></div>
-  <div class="metric"><span class="metric-label">Training steps</span><span class="metric-value" id="modelSteps">—</span></div>
-  <div class="metric"><span class="metric-label">Examples seen</span><span class="metric-value" id="modelExamples">—</span></div>
-  <div class="metric"><span class="metric-label">Validation loss</span><span class="metric-value" id="modelLoss">—</span></div>
- </div>
- <div class="playground-stage-label"><span>01</span> INPUT / PROMPT</div>
- <div class="fieldhead"><label for="prompt">Your prompt</label><span class="counter" id="charCount">0 / 180</span></div>
- <textarea id="prompt" maxlength="180" placeholder="Start a sentence for Sherlock to continue…" disabled autocomplete="off" autocapitalize="sentences"></textarea>
- <div class="controls">
-  <label class="length-control" for="length">Output length
-   <select id="length" aria-label="Output length">
-    <option value="40">Short</option>
-    <option value="90" selected>Standard</option>
-    <option value="140">Long</option>
-   </select>
-  </label>
-  <label class="length-control" for="decoding">Decoding mode
-   <select id="decoding" aria-label="Decoding mode">
-    <option value="sampling" selected>Sampling</option>
-    <option value="greedy">Greedy</option>
-   </select>
-  </label>
-  <div class="actions">
-   <button class="primary" id="generate" type="button" disabled>Generate ↗</button>
-   <button class="secondary" id="clear" type="button">Clear</button>
-  </div>
- </div>
- <p class="meta" id="decodingHelp">Sampling uses seeded top-p selection; Greedy selects the highest-probability next token.</p>
- <p class="hint" id="hint" aria-live="polite">Loading the saved model and its matching vocabulary…</p>
- <div class="examples" aria-label="Example prompts">
-  <button class="example" type="button" data-prompt="The best way to learn is">Learning</button>
-  <button class="example" type="button" data-prompt="One interesting thing about science is">Science</button>
-  <button class="example" type="button" data-prompt="A good question to ask is">Questions</button>
-  <button class="example" type="button" data-prompt="If I could invent something useful, I would">Ideas</button>
- </div>
- <div class="playground-stage-label"><span>02</span> OUTPUT / GENERATION</div>
- <div class="sectionhead"><h2>Latest output</h2><span class="meta" id="outputMeta">Waiting for model</span></div>
- <div class="output placeholder" id="output" aria-live="polite">Your generated continuation will appear here.</div>
- <div class="playground-stage-label"><span>03</span> DIAGNOSTICS / TOKEN TRACE</div>
- <section class="trace-panel" id="generationInspector" aria-label="Live model trace">
-  <div class="trace-head"><h2>Live model trace · What Sherlock sees</h2><span class="trace-state" id="traceStatus">WAITING</span></div>
-  <div class="trace-grid">
-   <div class="trace-box"><strong>Input tokens and detected task</strong><div class="trace-value" id="traceInput">No prompt processed yet.</div></div>
-   <div class="trace-box"><strong>Model route and token coverage</strong><div class="trace-value" id="traceMeta">Waiting for generation.</div></div>
-   <div class="trace-box"><strong>Raw neural predictions</strong><div class="trace-value" id="traceRawCandidates">Waiting for the first prediction.</div></div>
-   <div class="trace-box"><strong>Next-token candidates after context and decoding</strong><div class="trace-value" id="traceCandidates">Waiting for the first prediction.</div></div>
-   <div class="trace-box trace-draft"><strong>Generated draft · token by token</strong><div class="trace-value" id="traceDraft">The partial draft will appear here while Sherlock generates.</div></div>
-  </div>
-  <p class="trace-note">Candidate percentages are decoder-relative scores, not certainty or a readable record of private thoughts. This trace reports model inputs and outputs, not hidden reasoning.</p>
- </section>
- <div class="outputtools">
-  <button class="ghost" id="copyOutput" type="button" disabled>Copy output</button>
-  <button class="ghost" id="regenerate" type="button" disabled>Generate again</button>
-  <button class="ghost" id="retryLoad" type="button" hidden>Retry model loading</button>
- </div>
- <div class="playground-stage-label"><span>04</span> SESSION / HISTORY</div>
- <div class="sectionhead"><h2>Recent generations</h2><span class="meta" id="historyCount">0 runs</span></div>
- <div class="history" id="history"><div class="emptyhistory">Your recent tests will appear here. History stays in this page session only.</div></div>
- <div class="notice"><strong>What this model does:</strong> Sherlock is currently a small text-continuation model. It learns patterns from training data, but it is not yet a reliable fact-checking or instruction-following chatbot.</div>
+<section class="playground-hero"><div><span class="eyebrow">INFERENCE WORKSPACE / V2.1</span><h1>Test your model.</h1><p>Try prompts against the model saved in this browser. Your tests stay on this device.</p></div><div class="runtime-chip"><span class="runtime-dot"></span> DEVICE-LOCAL INFERENCE</div></section>
+<section class="model-status-card" aria-label="Model status">
+<div class="statusbar" role="status" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">Checking your saved model…</span><span class="statusdetail" id="statusDetail">LOCAL MODEL</span></div>
+<div class="sourcebar"><div class="source-choice"><strong>Model source</strong><span>Saved on this device · read only</span></div><span class="source-status" id="cloudModelUpdated" aria-live="polite">Device storage only</span></div>
+<div class="modelmeta" aria-label="Model details"><div class="metric"><span class="metric-label">Model version</span><span class="metric-value">v0.19.1</span></div><div class="metric"><span class="metric-label">Training steps</span><span class="metric-value" id="modelSteps">—</span></div><div class="metric"><span class="metric-label">Examples seen</span><span class="metric-value" id="modelExamples">—</span></div><div class="metric"><span class="metric-label">Validation loss</span><span class="metric-value" id="modelLoss">—</span></div></div>
 </section>
-<footer><a href="../">Return to cloud dashboard</a> · Device-saved model is read-only · Prompt history is not uploaded</footer>
+<div class="playground-workspace">
+<section class="work-card prompt-card" aria-labelledby="promptHeading"><div class="card-heading"><span class="step-index">01</span><div><h2 id="promptHeading">Write a prompt</h2><p>Give Sherlock a starting point. Keep it clear and conversational.</p></div></div>
+<div class="fieldhead"><label for="prompt">Your prompt</label><span class="counter" id="charCount">0 / 180</span></div>
+<textarea id="prompt" maxlength="180" placeholder="For example: One thing I learned today was…" disabled autocomplete="off" autocapitalize="sentences"></textarea>
+<div class="examples" aria-label="Example prompts"><span class="examples-label">TRY AN EXAMPLE</span><button class="example" type="button" data-prompt="The best way to learn is">Learning</button><button class="example" type="button" data-prompt="One interesting thing about science is">Science</button><button class="example" type="button" data-prompt="A good question to ask is">Questions</button><button class="example" type="button" data-prompt="If I could invent something useful, I would">Ideas</button></div>
+<div class="controls"><label class="length-control" for="length">Output length<select id="length" aria-label="Output length"><option value="40">Short</option><option value="90" selected>Standard</option><option value="140">Long</option></select></label><label class="length-control" for="decoding">Decoding mode<select id="decoding" aria-label="Decoding mode"><option value="sampling" selected>Sampling</option><option value="greedy">Greedy</option></select></label></div>
+<p class="meta decoding-help" id="decodingHelp">Sampling uses seeded top-p selection; Greedy selects the highest-probability next token.</p>
+<div class="prompt-actions"><button class="primary" id="generate" type="button" disabled>Generate response <span aria-hidden="true">↗</span></button><button class="secondary" id="clear" type="button">Clear prompt</button></div>
+<p class="hint" id="hint" aria-live="polite">Loading the saved model and its matching vocabulary…</p></section>
+<section class="work-card response-card" aria-labelledby="responseHeading"><div class="card-heading"><span class="step-index">02</span><div><h2 id="responseHeading">Sherlock's output</h2><p>The latest generated continuation appears here.</p></div></div>
+<div class="response-meta"><span>GENERATED TEXT</span><span class="meta" id="outputMeta">Waiting for model</span></div>
+<div class="output placeholder" id="output" aria-live="polite">Your generated continuation will appear here.</div>
+<div class="outputtools"><button class="ghost" id="copyOutput" type="button" disabled>Copy output</button><button class="ghost" id="regenerate" type="button" disabled>Generate again</button><button class="ghost" id="retryLoad" type="button" hidden>Retry model loading</button></div>
+<div class="response-foot"><span>Local generation</span><span>Cloud weights unchanged</span></div></section></div>
+<details class="work-card diagnostics-card" id="generationInspector"><summary><span><span class="step-index">03</span> Generation diagnostics</span><span class="trace-state" id="traceStatus">WAITING</span></summary><p class="diagnostics-intro">A technical view of model input and output signals. Candidate scores are decoder-relative, not certainty or hidden reasoning.</p>
+<div class="trace-grid"><div class="trace-box"><strong>Input tokens and detected task</strong><div class="trace-value" id="traceInput">No prompt processed yet.</div></div><div class="trace-box"><strong>Model route and token coverage</strong><div class="trace-value" id="traceMeta">Waiting for generation.</div></div><div class="trace-box"><strong>Raw neural predictions</strong><div class="trace-value" id="traceRawCandidates">Waiting for the first prediction.</div></div><div class="trace-box"><strong>Next-token candidates</strong><div class="trace-value" id="traceCandidates">Waiting for the first prediction.</div></div><div class="trace-box trace-draft"><strong>Generated draft · token by token</strong><div class="trace-value" id="traceDraft">The partial draft will appear here while Sherlock generates.</div></div></div></details>
+<section class="work-card history-card" aria-labelledby="historyHeading"><div class="card-heading"><span class="step-index">04</span><div><h2 id="historyHeading">Recent tests</h2><p>Short-term history for this page session only.</p></div><span class="meta history-total" id="historyCount">0 runs</span></div><div class="history" id="history"><div class="emptyhistory">Your recent tests will appear here.</div></div></section>
+<aside class="model-note"><strong>Model limitations:</strong> Sherlock is currently a small text-continuation model. It learns patterns from training data, but it is not yet a reliable fact-checking or instruction-following chatbot.</aside>
+<footer><a href="../">← Return to cloud dashboard</a><span>Device-saved model is read-only · Prompt history is not uploaded</span></footer>
 </main>
 <script>
 'use strict';
@@ -769,6 +567,33 @@ window.addEventListener('pagehide',()=>{
  stopWorker();
 });
 initialise();
+</script>
+<script>
+/* Keep the parent dashboard iframe fitted to this page's actual content. */
+(function(){
+ if(window.parent===window)return;
+ let queued=false,lastHeight=0;
+ function report(){
+  queued=false;
+  const main=document.querySelector('main');
+  const height=Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,main?main.getBoundingClientRect().bottom+24:0));
+  if(Math.abs(height-lastHeight)<3)return;
+  lastHeight=height;
+  window.parent.postMessage({type:'sherlock-playground-height',height},window.location.origin);
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(report);}
+ if('ResizeObserver' in window){
+  const observer=new ResizeObserver(schedule);
+  observer.observe(document.documentElement);
+  if(document.body)observer.observe(document.body);
+  const main=document.querySelector('main');if(main)observer.observe(main);
+ }
+ new MutationObserver(schedule).observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
+ window.addEventListener('load',schedule);
+ window.addEventListener('resize',schedule);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+ schedule();setTimeout(schedule,250);setTimeout(schedule,900);
+})();
 </script>
 </body>
 </html>
