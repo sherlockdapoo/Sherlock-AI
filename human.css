@@ -420,3 +420,6 @@ body .visual-caution-icon{color:#477a61!important}
   .workspace-shell{display:block!important}
   .workspace-content{width:100%!important;min-width:0!important}
 }
+
+/* Embedded Playground now expands to its measured content height. */
+.cloud-playground-embed iframe{height:900px;min-height:900px;max-height:none;border:1px solid var(--human-line);border-radius:10px;background:var(--human-surface)}
