@@ -26,7 +26,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("v0.27.10"));
  assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.10">'));
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-paper:#f5f4ef/);
- assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/@media \\(orientation:landscape\\) and \\(min-height:500px\\)/);
+ assert.ok(fs.readFileSync(path.join(root,"human.css"),"utf8").includes("@media (orientation:landscape) and (min-height:500px)"));
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
  assert.match(css,/background:linear-gradient\(145deg,#eaf1eb,#dce8df\)!important/);
  assert.match(css,/color:#174d46!important/);
