@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build-and-validate:
-    if: inputs.confirm_build == true
+    if: github.event_name == 'push' || inputs.confirm_build == true
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
