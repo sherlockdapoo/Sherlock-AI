@@ -423,3 +423,69 @@ body .visual-caution-icon{color:#477a61!important}
 
 /* Embedded Playground now expands to its measured content height. */
 .cloud-playground-embed iframe{height:900px;min-height:900px;max-height:none;border:1px solid var(--human-line);border-radius:10px;background:var(--human-surface)}
+
+
+/* v0.27.10 · landscape tablet layout.
+   iPad landscape can report a narrow CSS viewport (especially with browser
+   zoom or split-view), so width-only mobile breakpoints incorrectly stack
+   the full-height sidebar above the active tab. Orientation is the stronger
+   signal here: keep the navigation rail beside the content in landscape. */
+@media (orientation:landscape) and (min-height:500px){
+  .workspace-shell{
+    display:grid!important;
+    grid-template-columns:minmax(142px, min(25vw, 210px)) minmax(0,1fr)!important;
+    align-items:start!important;
+    gap:clamp(10px,2vw,22px)!important;
+  }
+  .workspace-shell>.sidebar{
+    position:sticky!important;
+    inset:auto!important;
+    top:10px!important;
+    bottom:auto!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    width:auto!important;
+    max-height:calc(100vh - 20px)!important;
+    overflow-y:auto!important;
+    transform:none!important;
+    padding:12px 9px!important;
+    z-index:2!important;
+  }
+  .workspace-shell>.sidebar .tabs{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    width:100%!important;
+    overflow:visible!important;
+  }
+  .workspace-shell>.sidebar .tab{
+    display:flex!important;
+    width:100%!important;
+    min-height:39px!important;
+    justify-content:flex-start!important;
+    white-space:normal!important;
+  }
+  .workspace-shell>.sidebar .sidebar-heading,
+  .workspace-shell>.sidebar .sidebar-footer{display:flex!important}
+  .workspace-shell>.sidebar .sidebar-footer{
+    flex-direction:column!important;
+    align-items:stretch!important;
+    margin:0!important;
+    padding:12px 7px 2px!important;
+    border-top:1px solid var(--human-line)!important;
+  }
+  .workspace-shell>.sidebar .sidebar-footer small{display:block!important}
+  .workspace-shell>.workspace-content{
+    display:block!important;
+    grid-column:2!important;
+    grid-row:1!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .workspace-shell>.workspace-content>.panel{width:100%!important;min-width:0!important;margin:0!important}
+  .nav-toggle,.nav-backdrop{display:none!important;visibility:hidden!important;opacity:0!important}
+  body.nav-open{overflow:auto!important}
+}
