@@ -350,3 +350,57 @@ body .visual-caution-icon{color:#477a61!important}
 @media(max-width:1180px){.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.settings-item-wide{grid-column:span 2!important}}
 @media(max-width:760px){.settings-page{gap:16px!important}.settings-heading{align-items:flex-start!important;flex-direction:column!important}.settings-heading h2{font-size:27px!important}.settings-section-heading{align-items:flex-start!important;flex-direction:column!important;gap:4px!important}.settings-section-heading>small{text-align:left!important}.settings-item{min-height:unset!important;padding:13px!important}}
 @media(max-width:480px){.settings-grid{grid-template-columns:minmax(0,1fr)!important}.settings-item-wide{grid-column:auto!important}}
+
+
+/* v0.27.8 · authoritative workspace geometry and V3 light-theme repair.
+   Keep the navigation rail and every tab panel in the same desktop grid.
+   On compact screens, return to the existing drawer layout. */
+.workspace-shell{
+  display:grid!important;
+  grid-template-columns:224px minmax(0,1fr)!important;
+  align-items:start!important;
+  gap:25px!important;
+  width:100%!important;
+}
+.workspace-content{display:block!important;min-width:0!important;width:100%!important}
+.workspace-content>.panel{display:none;min-width:0!important;width:100%!important}
+.workspace-content>.panel.active{display:block!important}
+.workspace-content>.panel[hidden]{display:none!important}
+.workspace-content .cloud-page,
+.workspace-content .settings-page{width:100%!important;min-width:0!important;margin:0!important}
+@media(max-width:900px){
+  .workspace-shell{display:block!important;grid-template-columns:minmax(0,1fr)!important;gap:17px!important}
+  .workspace-content{width:100%!important}
+}
+
+/* V3 cards were carrying their own navy palette, bypassing the shared theme. */
+.v3-split-row{
+  border:1px solid var(--human-line)!important;
+  background:var(--human-surface)!important;
+}
+.v3-split-row strong{color:var(--human-ink)!important}
+.v3-split-row small,.v3-note{color:var(--human-muted)!important}
+.v3-split-row>span{color:var(--human-green-dark)!important}
+.v3-model-copies i{
+  border:1px solid #d5e2d6!important;
+  background:var(--human-green-soft)!important;
+  color:var(--human-green-dark)!important;
+}
+.v3-category{
+  border:1px solid var(--human-line)!important;
+  background:var(--human-surface-soft)!important;
+}
+.v3-category span{color:var(--human-green)!important}
+.v3-category strong{color:var(--human-ink)!important}
+.v3-category small{color:var(--human-muted)!important}
+.v3-total{
+  border:1px solid var(--human-line)!important;
+  background:var(--human-surface-soft)!important;
+  color:var(--human-muted)!important;
+}
+.v3-total strong{color:var(--human-ink)!important}
+.v3-panel .visual-card{background:var(--human-surface)!important;color:var(--human-ink)!important}
+@media(max-width:720px){
+  .v3-split-row{grid-template-columns:minmax(0,1fr) auto!important}
+  .v3-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
