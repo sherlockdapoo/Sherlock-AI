@@ -23,7 +23,7 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.match(html,/<section class="stats" aria-label="Legacy local model metrics" hidden>/);
- assert.ok(html.includes("v0.27.8"));
+ assert.ok(html.includes("v0.27.9"));
  assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.9">'));
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-paper:#f5f4ef/);
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
