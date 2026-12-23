@@ -23,8 +23,8 @@ test("research workspace has a distinct, structured information architecture",()
  assert.ok(html.includes("resetSavedModelBtn"));
  assert.ok(html.includes("private Hugging Face cloud checkpoints"));
  assert.match(html,/<section class="stats" aria-label="Legacy local model metrics" hidden>/);
- assert.ok(html.includes("v0.27.12"));
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.12">'));
+ assert.ok(html.includes("v0.27.13"));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.13">'));
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-paper:#f5f4ef/);
  assert.ok(fs.readFileSync(path.join(root,"human.css"),"utf8").includes("@media (orientation:landscape) and (min-height:500px)"));
  assert.match(css,/grid-template-columns:208px minmax\(0,1fr\)/);
@@ -86,7 +86,7 @@ test("all active workspace panels use the same light palette and accessible disa
  assert.match(css,/#settingsPanel input,#settingsPanel select,#settingsPanel textarea/);
  assert.match(css,/#cloudPanel button:disabled/);
  assert.match(fs.readFileSync(path.join(root,"human.css"),"utf8"),/--workspace-danger:#8a443b/);
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.12">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.13">'));
 });
 test("left navigation stays vertical on tablet and mobile drawer widths",()=>{
  assert.match(css,/@media\(max-width:980px\)\{[\s\S]*?\.sidebar \.tabs\{[^}]*flex-direction:column/s);
@@ -99,14 +99,14 @@ test("legacy embedded dark tokens are overridden by one authoritative light pale
  assert.match(css,/body :is\(\.card,\.stat,\.visual-card/);
  assert.match(css,/body :is\(\.field,input,select,textarea\)/);
  assert.match(css,/body :is\(\.btn-secondary,\.tab,\.cloud-action:not\(\.primary\)/);
- assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.12">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="workspace.css?v=0.27.13">'));
 });
 
 test("human workspace refinement is loaded after legacy styles and keeps the existing layout responsive",()=>{
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
- assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.12">'));
- assert.ok(html.indexOf('workspace.css?v=0.27.12')<html.indexOf('human.css?v=0.27.12'));
- assert.ok(html.includes('Website version 0.27.12'));
+ assert.ok(html.includes('<link rel="stylesheet" href="human.css?v=0.27.13">'));
+ assert.ok(html.indexOf('workspace.css?v=0.27.13')<html.indexOf('human.css?v=0.27.13'));
+ assert.ok(html.includes('Website version 0.27.13'));
  assert.match(human,/--human-bg:#f5f4ef/);
  assert.match(human,/--bg:#f5f4ef/);
  assert.match(human,/--workspace-paper:#f5f4ef/);
@@ -190,16 +190,16 @@ test("retired Neural Lab and benchmark DOM references are guarded",()=>{
 });
 
 
-test("v0.27.12 removes the drawer backdrop from the desktop grid so content stays beside navigation",()=>{
+test("v0.27.13 removes the drawer backdrop from the desktop grid so content stays beside navigation",()=>{
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
  assert.match(human,/\.workspace-shell > \.nav-backdrop\s*\{\s*display:none!important/);
- assert.ok(html.includes("Website version 0.27.12"));
+ assert.ok(html.includes("Website version 0.27.13"));
 });
 
-test("v0.27.12 final polish keeps the dashboard readable and mobile navigation reachable",()=>{
+test("v0.27.13 final polish keeps the dashboard readable and mobile navigation reachable",()=>{
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
- assert.ok(html.includes('Website version 0.27.12'));
- assert.ok(html.includes('human.css?v=0.27.12'));
+ assert.ok(html.includes('Website version 0.27.13'));
+ assert.ok(html.includes('human.css?v=0.27.13'));
  assert.match(human,/\.topbar>\.status\{display:none!important\}/);
  assert.match(human,/@media\(max-width:900px\)[\s\S]*?\.nav-toggle\{display:inline-flex!important/s);
  assert.match(human,/@media\(max-width:560px\)[\s\S]*?\.cloud-control-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/s);
@@ -207,7 +207,7 @@ test("v0.27.12 final polish keeps the dashboard readable and mobile navigation r
  assert.match(human,/prefers-reduced-motion:reduce/);
 });
 
-test("v0.27.12 removes legacy navy surfaces and uses the shared paper palette",()=>{
+test("v0.27.13 removes legacy navy surfaces and uses the shared paper palette",()=>{
  const human=fs.readFileSync(path.join(root,"human.css"),"utf8");
  assert.ok(human.includes("body .visual-caution{background:#edf3ed!important"));
  assert.ok(human.includes(".settings-item>strong{font:650 13px/1.45 system-ui"));
