@@ -495,6 +495,13 @@ body .visual-caution-icon{color:#477a61!important}
    Earlier width-only breakpoints could leave V3, Playground and Settings
    below the navigation rail on iPad landscape/split-view CSS viewports. */
 @media (min-width:681px), (orientation:landscape) and (min-height:500px) {
+  /* The drawer backdrop is a real DOM sibling. If it remains display:block,
+     CSS Grid places it in column one, pushes the sidebar into column two,
+     and moves the active panel onto a second row — the exact giant blank gap. */
+  html body .app > .workspace-shell > .nav-backdrop {
+    display:none!important;
+    position:fixed!important;
+  }
   html body .app > .workspace-shell {
     display:grid!important;
     grid-template-columns:minmax(176px,224px) minmax(0,1fr)!important;
