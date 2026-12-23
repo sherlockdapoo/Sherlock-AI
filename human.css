@@ -557,3 +557,65 @@ body .visual-caution-icon{color:#477a61!important}
     min-width:0!important;
   }
 }
+
+
+/* v0.27.13 · final structural layout correction.
+   Use flexbox for the two real workspace children. The previous CSS Grid
+   approach still allowed responsive rules/backdrop participation to create
+   an implicit second row on some iPad Chrome viewport configurations. */
+@media (orientation:landscape), (min-width:681px) {
+  html body .app > .workspace-shell {
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:flex-start!important;
+    justify-content:stretch!important;
+    gap:clamp(12px,2vw,25px)!important;
+    width:100%!important;
+  }
+  html body .app > .workspace-shell > .nav-backdrop {
+    display:none!important;
+    position:fixed!important;
+    inset:0!important;
+    pointer-events:none!important;
+  }
+  html body .app > .workspace-shell > .sidebar {
+    display:flex!important;
+    flex:0 0 clamp(176px,20vw,224px)!important;
+    width:clamp(176px,20vw,224px)!important;
+    min-width:0!important;
+    max-width:224px!important;
+    align-self:flex-start!important;
+    position:sticky!important;
+    top:12px!important;
+    transform:none!important;
+    margin:0!important;
+  }
+  html body .app > .workspace-shell > .workspace-content {
+    display:block!important;
+    flex:1 1 0!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  html body .app > .workspace-shell > .workspace-content > .panel {
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    position:static!important;
+    transform:none!important;
+  }
+}
+@media (max-width:680px) and (orientation:portrait) {
+  html body .app > .workspace-shell {
+    display:block!important;
+  }
+  html body .app > .workspace-shell > .sidebar {
+    width:100%!important;
+    max-width:none!important;
+  }
+  html body .app > .workspace-shell > .workspace-content {
+    width:100%!important;
+  }
+}
