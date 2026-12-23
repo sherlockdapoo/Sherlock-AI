@@ -222,3 +222,12 @@ test("switching workspace tabs resets the previous panel scroll offset",()=>{
  assert.ok(html.includes("window.scrollTo({ top: 0, left: 0, behavior: 'auto' })"));
 });
 
+
+
+test("v0.27.13 uses a flex workspace row so the navigation backdrop cannot create an implicit grid row", () => {
+  const css = fs.readFileSync(path.join(root, "human.css"), "utf8");
+  assert.match(css, /display:flex!important;\s*flex-flow:row nowrap!important/);
+  assert.match(css, /workspace-shell > \.nav-backdrop[\s\S]*?display:none!important/);
+  assert.match(css, /workspace-shell > \.workspace-content[\s\S]*?flex:1 1 0!important/);
+  assert.ok(html.includes("Website version 0.27.13"));
+});
