@@ -489,3 +489,64 @@ body .visual-caution-icon{color:#477a61!important}
   .nav-toggle,.nav-backdrop{display:none!important;visibility:hidden!important;opacity:0!important}
   body.nav-open{overflow:auto!important}
 }
+
+
+/* v0.27.11 · hard-bind every workspace tab to the shared two-column layout.
+   Earlier width-only breakpoints could leave V3, Playground and Settings
+   below the navigation rail on iPad landscape/split-view CSS viewports. */
+@media (min-width:681px), (orientation:landscape) and (min-height:500px) {
+  html body .app > .workspace-shell {
+    display:grid!important;
+    grid-template-columns:minmax(176px,224px) minmax(0,1fr)!important;
+    grid-template-areas:"navigation content"!important;
+    align-items:start!important;
+    column-gap:clamp(12px,2vw,25px)!important;
+    row-gap:0!important;
+    width:100%!important;
+  }
+  html body .app > .workspace-shell > .sidebar {
+    grid-area:navigation!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    align-self:start!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  html body .app > .workspace-shell > .workspace-content {
+    grid-area:content!important;
+    grid-column:2!important;
+    grid-row:1!important;
+    align-self:start!important;
+    display:block!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  html body .app > .workspace-shell > .workspace-content > .panel {
+    position:static!important;
+    inset:auto!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    transform:none!important;
+  }
+  html body .app > .workspace-shell > .workspace-content > .panel[hidden] {
+    display:none!important;
+  }
+  html body .app > .workspace-shell > .workspace-content > .panel.active:not([hidden]) {
+    display:block!important;
+  }
+}
+@media (max-width:680px) and (orientation:portrait) {
+  html body .app > .workspace-shell {
+    display:block!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:none!important;
+  }
+  html body .app > .workspace-shell > .workspace-content {
+    width:100%!important;
+    min-width:0!important;
+  }
+}
